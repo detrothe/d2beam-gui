@@ -26,7 +26,10 @@ import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
 import { myFormat } from '../pages/utility';
 import { global_css } from '../styles/global-css';
+import { haken_css } from '../styles/dialog-css';
+import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
 import { ICON_LOESCHEN } from '../pages/icon_loeschen';
+import { live } from 'lit/directives/live.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 @localized()
@@ -50,7 +53,7 @@ export class drFederkennlinien extends LitElement {
    private alter_name: string | null = null;  // null: neue Kennlinie
 
    static get styles() {
-      return [global_css, css`
+      return [global_css, haken_css, css`
          input,
          select {
             font-size: 1rem;
@@ -160,7 +163,7 @@ export class drFederkennlinien extends LitElement {
             <table>
                <tr>
                   <td>${msg('Name')}</td>
-                  <td><input type="text" id="id_name" /></td>
+                  <td><input type="text" id="id_name" maxlength="50" /></td>
                </tr>
                <tr>
                   <td>${msg('Art')}</td>
@@ -192,8 +195,8 @@ export class drFederkennlinien extends LitElement {
                <tr ?hidden=${this.typ !== 'elastoplastisch'}>
                   <td></td>
                   <td>
-                     <label><input type="checkbox" id="id_symmetrisch" style="width:auto" .checked=${this.symmetrisch}
-                        @change=${this._symmetrisch_geaendert} /> ${msg('symmetrisch')}</label>
+                     <sl-checkbox id="id_symmetrisch" .checked=${this.symmetrisch}
+                        @sl-change=${this._symmetrisch_geaendert}>${msg('symmetrisch')}</sl-checkbox>
                   </td>
                </tr>
                <tr ?hidden=${this.typ !== 'elastoplastisch'}>
@@ -283,8 +286,8 @@ export class drFederkennlinien extends LitElement {
          <table class="punkte">
             <tr><th>${kopf_a}</th><th>${kopf_b}</th><th></th></tr>
             ${liste.map((p, i) => html`<tr>
-               <td><input type="text" inputmode="decimal" .value=${p.a} @input=${(e: Event) => aendern(i, 'a', (e.target as HTMLInputElement).value)} /></td>
-               <td><input type="text" inputmode="decimal" .value=${p.b} @input=${(e: Event) => aendern(i, 'b', (e.target as HTMLInputElement).value)} /></td>
+               <td><input type="number" step="any" .value=${live(p.a)} @input=${(e: Event) => aendern(i, 'a', (e.target as HTMLInputElement).value)} /></td>
+               <td><input type="number" step="any" .value=${live(p.b)} @input=${(e: Event) => aendern(i, 'b', (e.target as HTMLInputElement).value)} /></td>
                <td><sl-button variant="text" title=${msg('Punkt löschen')} @click=${() => setzen(liste.filter((_q, j) => j !== i))}>✕</sl-button></td>
             </tr>`)}
          </table>
@@ -304,8 +307,8 @@ export class drFederkennlinien extends LitElement {
          <p class="hinweis">${msg('Punkte (s; F) ohne den Ursprung, der immer dazugehört. Vorzeichen wie die Schnittgröße am Gelenk (Konvention I). Ein waagerechter Anfangsast (Spiel) ist möglich, z. B. (1; 0).')}</p>
          ${this._punkte_editor(this.punkte, (l) => (this.punkte = l), 's [' + es + ']', 'F [' + einheit_federkraft(this.art) + ']')}
          <p>
-            <label><input type="checkbox" style="width:auto" .checked=${this.spiegeln}
-               @change=${(e: Event) => (this.spiegeln = (e.target as HTMLInputElement).checked)} /> ${msg('negativen Ast spiegeln')}</label>
+            <sl-checkbox .checked=${this.spiegeln}
+               @sl-change=${(e: Event) => (this.spiegeln = (e.target as HTMLInputElement).checked)}>${msg('negativen Ast spiegeln')}</sl-checkbox>
          </p>
          <table>
             <tr><td>${msg('nach dem letzten Punkt')}${this.spiegeln ? '' : ' (+)'}</td><td>${auswahl(this.nach_plus, (w) => (this.nach_plus = w))}</td></tr>

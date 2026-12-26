@@ -561,7 +561,8 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
         // Normalkraft für K − K_G in der Dynamik (vor zv_kette_nl, das davon abhängt)
         el = shadow.getElementById('id_dyn_N_art') as HTMLSelectElement;
-        set_dyn_N_art((el?.value ?? 'keiner') as Ausgangsart);
+        if (THIIO_flag === 0) set_dyn_N_art('keiner');   // Auswahl ist nur bei Th. II. Ordnung sichtbar
+        else set_dyn_N_art((el?.value ?? 'keiner') as Ausgangsart);
         el = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
         set_dyn_N_nr(Math.round(Number(el?.value ?? 1)));
         el = shadow.getElementById('id_dyn_N_verlauf') as HTMLSelectElement;

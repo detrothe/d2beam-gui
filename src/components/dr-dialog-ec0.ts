@@ -14,6 +14,8 @@ import { tabellenAnpassen } from '../pages/haupt_2';
 import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
 import { global_css } from '../styles/global-css';
+import { haken_css } from '../styles/dialog-css';
+import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
 
 interface TLf { j: number; name: string; art: string; }
 
@@ -29,13 +31,13 @@ export class drDialogEc0 extends LitElement {
    @state() private guenstig = false;
 
    static get styles() {
-      return [global_css, css`
+      return [global_css, haken_css, css`
          input, select { font-size: 1rem; }
          select { border-radius: 4px; border-width: 1px; padding: 0.3rem; }
-         input[type="text"] { width: 5rem; }
+         input[type="number"] { width: 5rem; }
          td { padding: 2px 4px; vertical-align: top; }
          .hinweis { font-size: 0.875rem; }
-         .lf label { display: block; white-space: nowrap; }
+         .lf sl-checkbox { display: block; white-space: nowrap; }
          .qtab th { font-weight: normal; font-size: 0.875rem; text-align: left; }
          .qtab td.mitte, .qtab th:not(:last-child) { text-align: center; }
          dialog:not([open]) { display: none; }
@@ -49,6 +51,13 @@ export class drDialogEc0 extends LitElement {
             overflow-y: auto;
          }
          dialog::backdrop { background: hsl(201 50% 40% /0.5); }
+         /* Smartphone: Beschriftung über dem Feld statt daneben, Auswahlfelder so breit wie der Dialog */
+         @media (max-width: 600px) {
+            dialog > table { width: 100%; margin-left: 0; margin-right: 0; }
+            dialog > table > tbody > tr > td { display: block; }
+            dialog > table > tbody > tr > td > select { width: 100%; max-width: 100%; box-sizing: border-box; }
+            .lf sl-checkbox { white-space: normal; }
+         }
       `];
    }
 
@@ -115,30 +124,30 @@ export class drDialogEc0 extends LitElement {
                </tr>
                <tr ?hidden=${s !== '6.10'}>
                   <td>γ<sub>G</sub>, γ<sub>Q</sub>, γ<sub>P</sub></td>
-                  <td><input type="text" id="id_gG" value="1.35" ?disabled=${this.guenstig} />
-                     <input type="text" id="id_gQ" value="1.5" /> <input type="text" id="id_gP" value="1.0" /><br>
-                     <label><input type="checkbox" style="width:auto" .checked=${this.guenstig}
-                        @change=${(e: Event) => { this.guenstig = (e.target as HTMLInputElement).checked; }} />
-                        ${msg('ständige Lasten günstig (γ_G = 1,0)')}</label></td>
+                  <td><input type="number" step="any" id="id_gG" value="1.35" ?disabled=${this.guenstig} />
+                     <input type="number" step="any" id="id_gQ" value="1.5" /> <input type="number" step="any" id="id_gP" value="1.0" /><br>
+                     <sl-checkbox .checked=${this.guenstig}
+                        @sl-change=${(e: Event) => { this.guenstig = (e.target as HTMLInputElement).checked; }}>
+                        ${msg('ständige Lasten günstig (γ_G = 1,0)')}</sl-checkbox></td>
                </tr>
                <tr ?hidden=${q.length === 0}>
                   <td colspan="2">
                      <table class="qtab">
                         <tr><th>${msg('beteiligt')}</th><th ?hidden=${!mit_leit}>${msg('Leit')}</th><th>${msg('veränderliche Lastfälle')}</th></tr>
                         ${q.map((l) => html`<tr>
-                           <td class="mitte"><input type="checkbox" style="width:auto" .checked=${this.beteiligt[l.j] ?? false}
-                              @change=${(e: Event) => this._beteiligt(l.j, (e.target as HTMLInputElement).checked)} /></td>
-                           <td class="mitte" ?hidden=${!mit_leit}><input type="checkbox" style="width:auto" .checked=${this.leit[l.j] ?? false}
-                              @change=${(e: Event) => this._leit(l.j, (e.target as HTMLInputElement).checked)} /></td>
+                           <td class="mitte"><sl-checkbox .checked=${this.beteiligt[l.j] ?? false}
+                              @sl-change=${(e: Event) => this._beteiligt(l.j, (e.target as HTMLInputElement).checked)}></sl-checkbox></td>
+                           <td class="mitte" ?hidden=${!mit_leit}><sl-checkbox .checked=${this.leit[l.j] ?? false}
+                              @sl-change=${(e: Event) => this._leit(l.j, (e.target as HTMLInputElement).checked)}></sl-checkbox></td>
                            <td>${l.name}</td></tr>`)}
                      </table>
                   </td>
                </tr>
                <tr ?hidden=${(s !== '6.11' && s !== '6.12') || a.length === 0}>
                   <td>${s === '6.12' ? msg('Erdbeben-Lastfälle') : msg('außergewöhnliche Lastfälle')}</td>
-                  <td class="lf">${a.map((l) => html`<label><input type="checkbox" style="width:auto"
+                  <td class="lf">${a.map((l) => html`<sl-checkbox
                         .checked=${this.beteiligt[l.j] ?? false}
-                        @change=${(e: Event) => this._beteiligt(l.j, (e.target as HTMLInputElement).checked)} /> ${l.name}</label>`)}</td>
+                        @sl-change=${(e: Event) => this._beteiligt(l.j, (e.target as HTMLInputElement).checked)}>${l.name}</sl-checkbox>`)}</td>
                </tr>
             </table>
             <p class="hinweis">

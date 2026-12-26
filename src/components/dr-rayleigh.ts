@@ -3,6 +3,7 @@
 
 import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { msg, localized } from '@lit/localize';
 
@@ -51,7 +52,7 @@ export class drRayleigh extends LitElement {
             font-size: 1rem;
          }
 
-         input[type='text'] {
+         input[type='number'] {
             width: 6.5rem;
          }
 
@@ -65,7 +66,7 @@ export class drRayleigh extends LitElement {
          }
 
          @media (max-width: 600px) {
-            input[type='text'] {
+            input[type='number'] {
                width: 5rem;
             }
          }
@@ -188,8 +189,9 @@ export class drRayleigh extends LitElement {
       this.scrollIntoView({ block: 'center' });
    }
 
+   // live(): das Feld nicht überschreiben, solange die Eingabe noch keine Zahl ist („0,“)
    private _eingabe(id: string, wert: string, neu: (text: string) => void) {
-      return html`<input type="text" id=${id} .value=${wert} @input=${(e: Event) => { neu((e.target as HTMLInputElement).value); }} />`;
+      return html`<input type="number" step="any" id=${id} .value=${live(wert)} @input=${(e: Event) => { neu((e.target as HTMLInputElement).value); }} />`;
    }
 
    render() {

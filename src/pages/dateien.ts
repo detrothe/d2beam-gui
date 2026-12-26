@@ -319,6 +319,9 @@ export function read_daten(eingabedaten: string): boolean {
             } else {
                 els.options[jobj.THIIO_flag].selected = true;
             }
+            // Dateien vor V3.21.1: K − K_G in der Dynamik ging auch mit „Th. I. Ordnung“, seitdem gehört Th. II. Ordnung dazu
+            const dynamisch = String(jobj.stadyn) === '1' || String(jobj.stadyn) === '3';
+            if (dynamisch && (jobj.dyn_N_art ?? 'keiner') !== 'keiner') els.value = '1';
 
             els = shadow?.getElementById('id_matprop') as HTMLSelectElement;
             if (jobj.matprop_flag === undefined) {

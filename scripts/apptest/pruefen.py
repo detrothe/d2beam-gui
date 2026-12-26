@@ -3227,11 +3227,12 @@ PRUEFUNGEN.append(('t66f2_zi_beta_sechstel_instabil', 'Lösung wächst an: |w| i
                    lambda z: float(max(zv_text(z, r'max w Knoten 2 = ([-0-9.,]+) mm'), -zv_text(z, r'min w Knoten 2 = ([-0-9.,]+) mm')) > 1.0e4)))
 def _t66g(muster):
     return lambda z: float(any(re.search(muster, r) for r in z))
-for _mu, _text in ((r'^##UMSCHALTEN 3: Zeitverlauf=true K-K_G=true Normierung=false Schalter=false', 'Zeitintegration: nur gültige Eingaben sichtbar'),
-                   (r'^##UMSCHALTEN 1: Zeitverlauf=true K-K_G=true Normierung=true Schalter=true', 'modal: Eingaben wieder sichtbar'),
+for _mu, _text in ((r'^##UMSCHALTEN 3: Zeitverlauf=true K-K_G=false Normierung=false Schalter=false', 'Zeitintegration: nur gültige Eingaben sichtbar'),
+                   (r'^##UMSCHALTEN 1: Zeitverlauf=true K-K_G=false Normierung=true Schalter=true', 'modal: Eingaben wieder sichtbar'),
                    (r'^##UMSCHALTEN zeitverlauf gleich: true', 'Umschalten auf modal: Eingabe gleich'),
                    (r'^##UMSCHALTEN zurück gleich: true', 'zurückgeschaltet: Eingabe gleich'),
-                   (r'^##UMSCHALTEN geladen gleich: true, Zeitverlauf=true K-K_G=true Normierung=false', 'gespeichert und geladen: Eingabe gleich'),
+                   (r'^##UMSCHALTEN Th. II. O.: K-K_G=true Nr=false Nr=true Kombination$', 'Th. II. O.: Normalkraft (K − K_G) sichtbar, Nummer nur mit Zustand'),
+                   (r'^##UMSCHALTEN geladen gleich: true, Zeitverlauf=true K-K_G=false Normierung=false', 'gespeichert und geladen: Eingabe gleich'),
                    (r'^##UMSCHALTEN Dialog gleich: true', 'Dialog mit ok: Eingabe gleich')):
     PRUEFUNGEN.append((_A66, 't66g: ' + _text, 1.0, 0.0, _t66g(_mu)))
 PRUEFUNGEN.append((_A66, 'PDF: Verfahren in der Eingabe', 1.0, 0.0, lambda z: pdf_hat(z, r'Verfahren: Newmark, β = 0,25, γ = 0,5')))

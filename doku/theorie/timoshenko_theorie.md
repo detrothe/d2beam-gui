@@ -2787,7 +2787,7 @@ Den Einfluss der Normalkraft auf die Eigenfrequenzen beschreibt der nächste Abs
 ## Einfluss der Normalkraft: $\mathbf{K} - \mathbf{K}_G$
 
 Druckkräfte machen ein Tragwerk weicher, seine Eigenfrequenzen sinken. Unter der Auswahl **„Normalkraft
-(K − K_G)“** (Tab Dynamik) wählst du dafür einen statischen Zustand: einen Lastfall, eine Kombination oder das Ende
+(K − K_G)“** (Tab Dynamik, sichtbar bei „Berechnung nach Th. II. Ordnung“ im Tab Haupt) wählst du dafür einen statischen Zustand: einen Lastfall, eine Kombination oder das Ende
 einer Bauphase. d2beam rechnet diesen Zustand zuerst statisch (Lastfall und Kombination nach Theorie I. Ordnung,
 Ketten mit Bauphasen oder „Ende von …“ wie in Kapitel 15 und 17) und löst dann
 

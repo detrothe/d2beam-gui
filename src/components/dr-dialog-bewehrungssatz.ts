@@ -194,7 +194,7 @@ export class drDialogBewehrungssatz extends LitElement {
       const summe = this.b.lagen.reduce((s, l) => s + (l.As > 0 ? l.As : 0), 0);
       return html`<dialog id="dialog" @cancel=${(e: Event) => { e.preventDefault(); this.schliessen(false); }}>
          <h2>${msg('Bewehrungssatz')}</h2>
-         <p>${msg('Name')}: <input class="name" .value=${this.b.name}
+         <p>${msg('Name')}: <input class="name" maxlength="50" .value=${this.b.name}
             @input=${(e: Event) => { this.b = { ...this.b, name: (e.target as HTMLInputElement).value }; this.name_fehler = ''; }} />
             <span class="fehler">${this.name_fehler}</span></p>
          <p>${msg('Art')}: <select @change=${(e: Event) => {

@@ -7799,10 +7799,6 @@ The file is saved in the default download folder</target>
   <source>mitgeführt, N(t)</source>
   <target>updated, N(t)</target>
 </trans-unit>
-<trans-unit id="s35bf020725d0aca8">
-  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).</source>
-  <target>The load case or combination is calculated statically by first-order theory and added to all results of the time history (e.g. self-weight plus earthquake). This is exact because both are linear; the masses remain your own input (nodal masses, unit weight). A vertical load does not change the horizontal vibration, except with “Normal force (K − K_G)” further up in the Dynamics tab (P-Δ).</target>
-</trans-unit>
 <trans-unit id="sd444e76cee7b5da9">
   <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; abheben können sie nur bei der Zeitintegration mit HHT-α oder Newmark, sonst eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
   <target>Note time history: rigid supports with failure are treated as rigid supports without failure in the time history; they can only lift off in the time integration with HHT-α or Newmark, otherwise use a nodal spring with characteristic curve and failure</target>
@@ -8162,6 +8158,22 @@ The file is saved in the default download folder</target>
 <trans-unit id="s8c7d5ca2436c6342">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt <x id="1" equiv-text="${ql_name.name}"/> lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.</source>
   <target>Member <x id="0" equiv-text="${obj.ID}"/>: creep and shrinkage need the notional size h0. It cannot be calculated for cross-section <x id="1" equiv-text="${ql_name.name}"/>, enter it in the cross-section dialog.</target>
+</trans-unit>
+<trans-unit id="s931d75a1f7c1716b">
+  <source>Druckkräfte in den Stäben machen das System weicher: Die Eigenfrequenzen sinken, bei der Knicklast wird die erste null. d2beam rechnet dafür mit K − K_G statt mit K. K_G ist die geometrische Steifigkeitsmatrix aus den Normalkräften. Zugkräfte werden nicht angesetzt.</source>
+  <target>Compressive forces in the members make the system softer: the natural frequencies decrease, at the buckling load the first one becomes zero. For this, d2beam calculates with K − K_G instead of K. K_G is the geometric stiffness matrix from the normal forces. Tensile forces are not taken into account.</target>
+</trans-unit>
+<trans-unit id="se60d54d8d38bd828">
+  <source>Du wählst, aus welchem Zustand die Normalkräfte kommen, und gibst seine Nummer an: ein Lastfall, eine Kombination oder das Ende einer Bauphase. Beispiel: Steht das Eigengewicht in Lastfall 1, wähle „aus Lastfall“ und die Nummer 1.</source>
+  <target>You choose the state from which the normal forces are taken and enter its number: a load case, a combination or the end of a construction stage. Example: if the self-weight is in load case 1, choose “from load case” and the number 1.</target>
+</trans-unit>
+<trans-unit id="sa3f26a876f06fd45">
+  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer bei Theorie II. Ordnung (Tab Haupt) mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).</source>
+  <target>The load case or combination is calculated statically by first-order theory and added to all results of the time history (e.g. self-weight plus earthquake). This is exact because both are linear; the masses remain your own input (nodal masses, unit weight). A vertical load does not change the horizontal vibration, except with second-order theory (Main tab) and “Normal force (K − K_G)” further up in the Dynamics tab (P-Δ).</target>
+</trans-unit>
+<trans-unit id="sfb4c15d0bcdab1d0">
+  <source>Die Zeile erscheint nur bei der Berechnung nach Theorie II. Ordnung (Tab Haupt). Bei „keine (Th. I. O.)“ bleibt der Einfluss der Normalkraft unberücksichtigt. Hat ein Zeitverlauf einen eigenen Ausgangszustand, gilt dessen Normalkraft.</source>
+  <target>The line only appears for calculations by second-order theory (Main tab). With “none (1st order)” the influence of the normal force is ignored. If a time history has its own initial state, the normal force of that state applies.</target>
 </trans-unit>
 </body>
 </file>

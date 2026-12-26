@@ -625,7 +625,7 @@ for _n in ("t28i", "t28i_ref"):
     m.d["zeitverlauf"] = zv(boden="datei", akzelerogramm=leer if _n == "t28i" else a, faktor=1.5, daempfung="rayleigh",
         rayleigh_alpha=0.3, rayleigh_beta=0.002, dt=0.01, dauer=4.0, tabelle_k=20, kontrollknoten="3", kontroll_richtung=0)
     if _n == "t28i":
-        m.d["apptest"] = {"acc": {"name": "t28i.acc", "inhalt": acc_text(akz_t28i()), "x": 0, "z": 2, "f": ["2", "7", "0,5"],
+        m.d["apptest"] = {"acc": {"name": "t28i.acc", "inhalt": acc_text(akz_t28i()), "x": 0, "z": 2, "f": ["2", "7", "0.5"],
                                   "oben": True, "dauer": "4"}, "pdf": True}
     m.save(_n + ("_zv_acc_dialog.d2beam" if _n == "t28i" else "_zv_acc_zwilling.d2beam"))
 # T29: Zeitverlauf nichtlinear FNA (Stufe 5d), Sollwerte aus nachrechnung/t29_nachrechnung.py

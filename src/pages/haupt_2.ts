@@ -154,6 +154,17 @@ export function tabs_sichtbarkeit() {
   if (b_stoss) b_stoss.hidden = art !== '3';
   const b_N = shadow.getElementById('id_block_dyn_N_verlauf');
   if (b_N) b_N.hidden = art !== '3';
+  // Normalkraft in der Dynamik (K − K_G) nur bei Th. II. Ordnung, beim Antwortspektrum wirkt sie nicht
+  const b_dyn_N = shadow.getElementById('id_block_dyn_N');
+  if (b_dyn_N) b_dyn_N.hidden = thiio === '0' || art === '2';
+  // Nummer des Zustands für K − K_G: nur mit Zustand, Beschriftung je nach Auswahl
+  const N_art = (shadow.getElementById('id_dyn_N_art') as HTMLSelectElement | null)?.value ?? 'keiner';
+  const b_N_nr = shadow.getElementById('id_block_dyn_N_nr');
+  if (b_N_nr) b_N_nr.hidden = N_art === 'keiner';
+  for (const zustand of ['lastfall', 'kombination', 'bauablauf']) {
+    const text = shadow.getElementById('id_dyn_N_text_' + zustand);
+    if (text) text.hidden = N_art !== zustand;
+  }
   zeitverlauf_anzeige_aktualisieren();
   const b_as = shadow.getElementById('id_block_antwortspektrum');
   if (b_as) b_as.hidden = art !== '2';

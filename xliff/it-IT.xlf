@@ -7799,10 +7799,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>mitgeführt, N(t)</source>
   <target>aggiornato, N(t)</target>
 </trans-unit>
-<trans-unit id="s35bf020725d0aca8">
-  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).</source>
-  <target>Il caso di carico o la combinazione viene calcolato staticamente secondo la teoria del primo ordine e sommato a tutti i risultati della storia temporale (p. es. peso proprio più sisma). È esatto perché entrambi sono lineari; le masse restano il tuo input (masse nodali, peso specifico). Un carico verticale non cambia l’oscillazione orizzontale, tranne con «Sforzo normale (K − K_G)» più in alto nella scheda Dinamica (P-Δ).</target>
-</trans-unit>
 <trans-unit id="sd444e76cee7b5da9">
   <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; abheben können sie nur bei der Zeitintegration mit HHT-α oder Newmark, sonst eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
   <target>Nota storia temporale: i vincoli rigidi con cedimento sono calcolati nella storia temporale come vincoli rigidi senza cedimento; possono sollevarsi solo nell’integrazione temporale con HHT-α o Newmark, altrimenti usare una molla nodale con curva caratteristica e cedimento</target>
@@ -8162,6 +8158,22 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s8c7d5ca2436c6342">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt <x id="1" equiv-text="${ql_name.name}"/> lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: viscosità e ritiro richiedono la dimensione fittizia h0. Per la sezione <x id="1" equiv-text="${ql_name.name}"/> non si può calcolare, inseriscila nel dialogo della sezione.</target>
+</trans-unit>
+<trans-unit id="s931d75a1f7c1716b">
+  <source>Druckkräfte in den Stäben machen das System weicher: Die Eigenfrequenzen sinken, bei der Knicklast wird die erste null. d2beam rechnet dafür mit K − K_G statt mit K. K_G ist die geometrische Steifigkeitsmatrix aus den Normalkräften. Zugkräfte werden nicht angesetzt.</source>
+  <target>Le forze di compressione nelle aste rendono il sistema più flessibile: le frequenze proprie diminuiscono e, al carico di instabilità, la prima si annulla. Per questo d2beam calcola con K − K_G invece che con K. K_G è la matrice di rigidezza geometrica dovuta agli sforzi normali. Le forze di trazione non vengono considerate.</target>
+</trans-unit>
+<trans-unit id="se60d54d8d38bd828">
+  <source>Du wählst, aus welchem Zustand die Normalkräfte kommen, und gibst seine Nummer an: ein Lastfall, eine Kombination oder das Ende einer Bauphase. Beispiel: Steht das Eigengewicht in Lastfall 1, wähle „aus Lastfall“ und die Nummer 1.</source>
+  <target>Scegli lo stato da cui provengono gli sforzi normali e indichi il suo numero: un caso di carico, una combinazione o la fine di una fase costruttiva. Esempio: se il peso proprio è nel caso di carico 1, scegli «dal caso di carico» e il numero 1.</target>
+</trans-unit>
+<trans-unit id="sa3f26a876f06fd45">
+  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer bei Theorie II. Ordnung (Tab Haupt) mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).</source>
+  <target>Il caso di carico o la combinazione viene calcolato staticamente secondo la teoria del primo ordine e sommato a tutti i risultati della storia temporale (p. es. peso proprio più sisma). È esatto perché entrambi sono lineari; le masse restano il tuo input (masse nodali, peso specifico). Un carico verticale non cambia l’oscillazione orizzontale, tranne con la teoria del II ordine (scheda Principale) e «Sforzo normale (K − K_G)» più in alto nella scheda Dinamica (P-Δ).</target>
+</trans-unit>
+<trans-unit id="sfb4c15d0bcdab1d0">
+  <source>Die Zeile erscheint nur bei der Berechnung nach Theorie II. Ordnung (Tab Haupt). Bei „keine (Th. I. O.)“ bleibt der Einfluss der Normalkraft unberücksichtigt. Hat ein Zeitverlauf einen eigenen Ausgangszustand, gilt dessen Normalkraft.</source>
+  <target>La riga compare solo nel calcolo secondo la teoria del II ordine (scheda Principale). Con «nessuno (1° ordine)» l'influenza dello sforzo normale non viene considerata. Se un'analisi nel tempo ha un proprio stato iniziale, vale lo sforzo normale di quello stato.</target>
 </trans-unit>
 </body>
 </file>

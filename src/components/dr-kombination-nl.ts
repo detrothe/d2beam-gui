@@ -18,6 +18,9 @@ import {
 import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
 import { global_css } from '../styles/global-css';
+import { filter_zahlenliste } from './eingabe_filter';
+import { haken_css } from '../styles/dialog-css';
+import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
 
 @localized()
 @customElement('dr-kombination-nl')
@@ -35,7 +38,7 @@ export class drKombinationNL extends LitElement {
    private mit_bau = false;                      // mindestens eine Kombination geht vom Bauablauf aus
 
    static get styles() {
-      return [global_css, css`
+      return [global_css, haken_css, css`
          input,
          select {
             font-size: 1rem;
@@ -252,11 +255,11 @@ export class drKombinationNL extends LitElement {
                </tr>
                <tr ?hidden=${!this.ausgang_bau}>
                   <td>${msg('Faktor auf die Lasten des Bauablaufs')}</td>
-                  <td><input type="text" id="id_faktor_bau" style="width: 6rem" /></td>
+                  <td><input type="number" step="any" id="id_faktor_bau" style="width: 6rem" /></td>
                </tr>
                <tr ?hidden=${!this.ausgang_bau}>
                   <td>${msg('davon veränderliche Lastfälle (Kategorie)')}</td>
-                  <td><input type="text" id="id_faktor_bau_q" style="width: 6rem" placeholder=${msg('wie oben')} /></td>
+                  <td><input type="number" step="any" id="id_faktor_bau_q" style="width: 6rem" placeholder=${msg('wie oben')} /></td>
                </tr>
                <tr>
                   <td>${msg('Lasten aufbringen')}</td>
@@ -287,11 +290,11 @@ export class drKombinationNL extends LitElement {
                </tr>
                <tr ?hidden=${this.aufbringen !== 'zyklisch'}>
                   <td>${msg('Zielverschiebungen [mm bzw. mrad]')}</td>
-                  <td><input type="text" id="id_zyklus" style="width: 12rem" placeholder="10; -10; 20; -20" /></td>
+                  <td><input type="text" id="id_zyklus" autocapitalize="off" autocomplete="off" @input=${filter_zahlenliste} style="width: 12rem" placeholder="10; -10; 20; -20" /></td>
                </tr>
                <tr>
                   <td>${msg('Kontrollknoten (ID)')}</td>
-                  <td><input type="text" id="id_kontrollknoten" /></td>
+                  <td><input type="number" step="1" min="1" id="id_kontrollknoten" /></td>
                </tr>
                <tr>
                   <td>${msg('Richtung')}</td>
@@ -305,13 +308,13 @@ export class drKombinationNL extends LitElement {
                </tr>
                <tr ?hidden=${!this.kriechen}>
                   <td>${msg('Dauer (Kriechen, Schwinden)')}</td>
-                  <td><input type="text" id="id_dauer" style="width: 6rem" ?disabled=${this.bis_unendlich} /> ${msg('Tage')}
-                     <label style="margin-left: 1rem; white-space: nowrap"><input type="checkbox" id="id_bis_unendlich" style="width: auto"
-                        .checked=${this.bis_unendlich} @change=${this._unendlich_geaendert} /> ${msg('bis t = ∞')}</label></td>
+                  <td><input type="number" step="any" id="id_dauer" style="width: 6rem" ?disabled=${this.bis_unendlich} /> ${msg('Tage')}
+                     <sl-checkbox id="id_bis_unendlich" style="display: block; margin-top: 0.3rem"
+                        .checked=${this.bis_unendlich} @sl-change=${this._unendlich_geaendert}>${msg('bis t = ∞')}</sl-checkbox></td>
                </tr>
                <tr ?hidden=${!this.kriechen}>
                   <td>${msg('Δφ je Zeitschritt höchstens')}</td>
-                  <td><input type="text" id="id_dphi" style="width: 6rem" /></td>
+                  <td><input type="number" step="any" id="id_dphi" style="width: 6rem" /></td>
                </tr>
             </table>
             <p class="hinweis" ?hidden=${this.nbau === 0}>

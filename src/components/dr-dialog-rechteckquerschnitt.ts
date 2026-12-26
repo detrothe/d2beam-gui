@@ -629,8 +629,8 @@ export class drRechteckQuerSchnitt extends LitElement {
                <summary>${msg('Kriechen und Schwinden (EC 2, Anhang B)')}</summary>
                <table>
                   <tr>
-                     <td><input type="checkbox" id="id_kr_kriechen" /> ${msg('Kriechen')}</td>
-                     <td><input type="checkbox" id="id_kr_schwinden" /> ${msg('Schwinden')}</td>
+                     <td><sl-checkbox id="id_kr_kriechen">${msg('Kriechen')}</sl-checkbox></td>
+                     <td><sl-checkbox id="id_kr_schwinden">${msg('Schwinden')}</sl-checkbox></td>
                   </tr>
                   <tr>
                      <td>${msg('Festigkeitsklasse')}</td>
@@ -658,10 +658,10 @@ export class drRechteckQuerSchnitt extends LitElement {
                      <td><input id="id_kr_ts" type="number" step="any" value="3" style="width: 5rem" /> ${msg('Tage')}</td>
                   </tr>
                   <tr>
-                     <td colspan="2"><input type="checkbox" id="id_kr_vor" /> ${msg('Schwinden vor dem Einbau beim Einbau ansetzen')}</td>
+                     <td colspan="2"><sl-checkbox id="id_kr_vor">${msg('Schwinden vor dem Einbau beim Einbau ansetzen')}</sl-checkbox></td>
                   </tr>
                   <tr>
-                     <td colspan="2"><input type="checkbox" id="id_kr_et" /> ${msg('E-Modul abhängig vom Betonalter E(t) (EC 2, 3.1.2)')}</td>
+                     <td colspan="2"><sl-checkbox id="id_kr_et">${msg('E-Modul abhängig vom Betonalter E(t) (EC 2, 3.1.2)')}</sl-checkbox></td>
                   </tr>
                </table>
                <p style="font-size: 0.8rem; max-width: 36rem;">

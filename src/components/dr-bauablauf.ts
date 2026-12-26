@@ -22,6 +22,9 @@ import {
 import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
 import { global_css } from '../styles/global-css';
+import { filter_gelenkliste, filter_idliste } from './eingabe_filter';
+import { haken_css } from '../styles/dialog-css';
+import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
 
 @localized()
 @customElement('dr-bauablauf')
@@ -33,7 +36,7 @@ export class drBauablauf extends LitElement {
    private zeilen_alt: string[][] = [];          // Inhalt der Tabelle beim letzten Abgleich
 
    static get styles() {
-      return [global_css, css`
+      return [global_css, haken_css, css`
          input,
          select {
             font-size: 1rem;
@@ -145,8 +148,8 @@ export class drBauablauf extends LitElement {
       if (zeilen.length === 0) return html``;
       return html`
          <p class="hinweis">
-            <label><input type="checkbox" style="width: auto" .checked=${bau_versatz} @change=${this._versatz_geaendert} />
-               ${msg('Versatz beim Einbau in die verformte Lage ansetzen (Exzentrizität)')}</label>
+            <sl-checkbox .checked=${bau_versatz} @sl-change=${this._versatz_geaendert}>
+               ${msg('Versatz beim Einbau in die verformte Lage ansetzen (Exzentrizität)')}</sl-checkbox>
          </p>
          <div class="liste">
             ${zeilen.map((z, i) => {
@@ -168,7 +171,7 @@ export class drBauablauf extends LitElement {
                </tr>
                <tr>
                   <td>${msg('Stäbe einbauen')}</td>
-                  <td><input type="text" id="id_stab_ein" placeholder="3; 5-7" /></td>
+                  <td><input type="text" id="id_stab_ein" autocapitalize="off" autocomplete="off" @input=${filter_idliste} placeholder="3; 5-7" /></td>
                </tr>
                <tr>
                   <td>${msg('Einbau')}</td>
@@ -182,31 +185,31 @@ export class drBauablauf extends LitElement {
                </tr>
                <tr>
                   <td>${msg('Stäbe ausbauen')}</td>
-                  <td><input type="text" id="id_stab_aus" placeholder="8" /></td>
+                  <td><input type="text" id="id_stab_aus" autocapitalize="off" autocomplete="off" @input=${filter_idliste} placeholder="8" /></td>
                </tr>
                <tr>
                   <td>${msg('Lager setzen')}</td>
-                  <td><input type="text" id="id_lager_ein" placeholder="${msg('Knoten-IDs')}" /></td>
+                  <td><input type="text" id="id_lager_ein" autocapitalize="off" autocomplete="off" @input=${filter_idliste} placeholder="${msg('Knoten-IDs')}" /></td>
                </tr>
                <tr>
                   <td>${msg('Lager entfernen')}</td>
-                  <td><input type="text" id="id_lager_aus" placeholder="${msg('Knoten-IDs')}" /></td>
+                  <td><input type="text" id="id_lager_aus" autocapitalize="off" autocomplete="off" @input=${filter_idliste} placeholder="${msg('Knoten-IDs')}" /></td>
                </tr>
                <tr>
                   <td>${msg('Gelenke schließen')}</td>
-                  <td><input type="text" id="id_gelenk_zu" placeholder="3; 4a; 5e" /></td>
+                  <td><input type="text" id="id_gelenk_zu" autocapitalize="off" autocomplete="off" @input=${filter_gelenkliste} placeholder="3; 4a; 5e" /></td>
                </tr>
                <tr>
                   <td>${msg('Gelenke öffnen')}</td>
-                  <td><input type="text" id="id_gelenk_auf" placeholder="6e" /></td>
+                  <td><input type="text" id="id_gelenk_auf" autocapitalize="off" autocomplete="off" @input=${filter_gelenkliste} placeholder="6e" /></td>
                </tr>
                <tr ?hidden=${!this.kriechen}>
                   <td>${msg('Dauer (Kriechen, Schwinden)')}</td>
-                  <td><input type="text" id="id_dauer" style="width: 6rem" /> ${msg('Tage')}</td>
+                  <td><input type="number" step="any" id="id_dauer" style="width: 6rem" /> ${msg('Tage')}</td>
                </tr>
                <tr ?hidden=${!this.kriechen}>
                   <td>${msg('Δφ je Zeitschritt höchstens')}</td>
-                  <td><input type="text" id="id_dphi" style="width: 6rem" /></td>
+                  <td><input type="number" step="any" id="id_dphi" style="width: 6rem" /></td>
                </tr>
             </table>
             <p class="hinweis">

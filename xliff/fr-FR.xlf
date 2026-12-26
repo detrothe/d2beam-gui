@@ -7799,10 +7799,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>mitgeführt, N(t)</source>
   <target>actualisé, N(t)</target>
 </trans-unit>
-<trans-unit id="s35bf020725d0aca8">
-  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).</source>
-  <target>Le cas de charge ou la combinaison est calculé statiquement selon la théorie du premier ordre et ajouté à tous les résultats de l’historique temporel (p. ex. poids propre plus séisme). C’est exact car les deux sont linéaires ; les masses restent ta propre saisie (masses nodales, poids volumique). Une charge verticale ne modifie pas l’oscillation horizontale, sauf avec « Effort normal (K − K_G) » plus haut dans l’onglet Dynamique (P-Δ).</target>
-</trans-unit>
 <trans-unit id="sd444e76cee7b5da9">
   <source>Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; abheben können sie nur bei der Zeitintegration mit HHT-α oder Newmark, sonst eine Knotenfeder mit Kennlinie und Ausfall verwenden</source>
   <target>Remarque historique temporel : les appuis rigides avec défaillance sont calculés dans l’historique temporel comme appuis rigides sans défaillance ; ils ne peuvent se soulever que dans l’intégration temporelle avec HHT-α ou Newmark, sinon utiliser un ressort nodal avec courbe caractéristique et défaillance</target>
@@ -8162,6 +8158,22 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s8c7d5ca2436c6342">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt <x id="1" equiv-text="${ql_name.name}"/> lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.</source>
   <target>Barre <x id="0" equiv-text="${obj.ID}"/> : le fluage et le retrait ont besoin du rayon moyen h0. Il ne peut pas être calculé pour la section <x id="1" equiv-text="${ql_name.name}"/>, saisis-le dans le dialogue de la section.</target>
+</trans-unit>
+<trans-unit id="s931d75a1f7c1716b">
+  <source>Druckkräfte in den Stäben machen das System weicher: Die Eigenfrequenzen sinken, bei der Knicklast wird die erste null. d2beam rechnet dafür mit K − K_G statt mit K. K_G ist die geometrische Steifigkeitsmatrix aus den Normalkräften. Zugkräfte werden nicht angesetzt.</source>
+  <target>Les efforts de compression dans les barres rendent le système plus souple : les fréquences propres diminuent et, à la charge de flambement, la première devient nulle. Pour cela, d2beam calcule avec K − K_G au lieu de K. K_G est la matrice de rigidité géométrique due aux efforts normaux. Les efforts de traction ne sont pas pris en compte.</target>
+</trans-unit>
+<trans-unit id="se60d54d8d38bd828">
+  <source>Du wählst, aus welchem Zustand die Normalkräfte kommen, und gibst seine Nummer an: ein Lastfall, eine Kombination oder das Ende einer Bauphase. Beispiel: Steht das Eigengewicht in Lastfall 1, wähle „aus Lastfall“ und die Nummer 1.</source>
+  <target>Tu choisis l'état dont proviennent les efforts normaux et tu indiques son numéro : un cas de charge, une combinaison ou la fin d'une phase de construction. Exemple : si le poids propre est dans le cas de charge 1, choisis « du cas de charge » et le numéro 1.</target>
+</trans-unit>
+<trans-unit id="sa3f26a876f06fd45">
+  <source>Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer bei Theorie II. Ordnung (Tab Haupt) mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).</source>
+  <target>Le cas de charge ou la combinaison est calculé statiquement selon la théorie du premier ordre et ajouté à tous les résultats de l’historique temporel (p. ex. poids propre plus séisme). C’est exact car les deux sont linéaires ; les masses restent ta propre saisie (masses nodales, poids volumique). Une charge verticale ne modifie pas l’oscillation horizontale, sauf avec la théorie du 2nd ordre (onglet Principal) et « Effort normal (K − K_G) » plus haut dans l’onglet Dynamique (P-Δ).</target>
+</trans-unit>
+<trans-unit id="sfb4c15d0bcdab1d0">
+  <source>Die Zeile erscheint nur bei der Berechnung nach Theorie II. Ordnung (Tab Haupt). Bei „keine (Th. I. O.)“ bleibt der Einfluss der Normalkraft unberücksichtigt. Hat ein Zeitverlauf einen eigenen Ausgangszustand, gilt dessen Normalkraft.</source>
+  <target>La ligne n'apparaît que pour le calcul selon la théorie du 2nd ordre (onglet Principal). Avec « aucun (1er ordre) », l'influence de l'effort normal n'est pas prise en compte. Si une analyse temporelle a son propre état initial, c'est l'effort normal de cet état qui s'applique.</target>
 </trans-unit>
 </body>
 </file>

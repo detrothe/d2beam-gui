@@ -20,6 +20,9 @@ import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
 import { myFormat } from '../pages/utility';
 import { global_css } from '../styles/global-css';
+import { filter_zahlenzeilen } from './eingabe_filter';
+import { felder_css, haken_css } from '../styles/dialog-css';
+import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
 
 @localized()
 @customElement('dr-stosskoerper')
@@ -28,7 +31,7 @@ export class drStosskoerper extends LitElement {
    @state() private entwurf = new TStosskoerper();          // Stand des Dialogs, für Bild und Vergleichswerte
 
    static get styles() {
-      return [global_css, css`
+      return [global_css, haken_css, felder_css, css`
          input,
          select,
          textarea {
@@ -50,11 +53,6 @@ export class drStosskoerper extends LitElement {
             font-size: 0.875rem;
          }
 
-         h3 {
-            margin: 0.8rem 0 0.2rem 0;
-            font-size: 1rem;
-         }
-
          td {
             padding: 2px 4px;
          }
@@ -64,7 +62,7 @@ export class drStosskoerper extends LitElement {
          }
 
          dialog[open] {
-            width: min(34rem, 95vw);
+            width: min(39rem, 95vw);
             background: light-dark(var(--dialog-open-light), var(--dialog-open-dark));
             border: thin solid #e7c157;
             border-radius: 0.375rem;
@@ -100,16 +98,16 @@ export class drStosskoerper extends LitElement {
       return html`
          <p><b>${msg('Stoßkörper')}</b></p>
          <p>
-            <label><input type="checkbox" id="id_stoss_aktiv" style="width:auto" .checked=${st.aktiv} @change=${this._aktiv_geaendert} />
-               ${msg('Stoßkörper rechnen')}</label>
+            <sl-checkbox id="id_stoss_aktiv" .checked=${st.aktiv} @sl-change=${this._aktiv_geaendert}>
+               ${msg('Stoßkörper rechnen')}</sl-checkbox>
             <sl-button style="margin-left:1rem" @click=${this._oeffnen}>${msg('Stoßkörper bearbeiten')}</sl-button>
          </p>
          <p class="info" ?hidden=${!st.aktiv}>${this._kurztext(st)}</p>
 
-         <dialog id="dialog_stoss" @input=${this._geaendert}>
+         <dialog id="dialog_stoss" @input=${this._geaendert} @sl-change=${this._geaendert}>
             <h2>${msg('Stoßkörper')}</h2>
             <p class="hinweis">${msg('Eine Punktmasse trifft in fester Richtung auf einen Knoten, zum Beispiel eine fallende Kugel oder ein Fahrzeug. Körper und Knoten sind nur auf Druck verbunden, der Körper kann also zurückspringen und wieder auftreffen.')}</p>
-            <table>
+            <table class="felder">
                <tr><td>${msg('Vorlage')}</td><td>
                   <select id="id_stoss_vorlage" @change=${this._vorlage_gewaehlt}>
                      <option value="kugel">${msg('Kugel')}</option>
@@ -117,34 +115,34 @@ export class drStosskoerper extends LitElement {
                      <option value="lkw">${msg('Lkw')}</option>
                      <option value="eigen">${msg('eigene Werte')}</option>
                   </select></td></tr>
-               <tr><td>${msg('Name')}</td><td><input type="text" id="id_stoss_name" /></td></tr>
-               <tr><td>${msg('Masse [t]')}</td><td><input type="text" id="id_stoss_masse" /></td></tr>
-               <tr><td>${msg('getroffener Knoten (ID)')}</td><td><input type="text" id="id_stoss_knoten" /></td></tr>
-               <tr><td>${msg('Richtung [Grad]')}</td><td><input type="text" id="id_stoss_richtung" /></td></tr>
-               <tr><td>${e.vorlage === 'kugel' ? msg('Fallhöhe bzw. Abstand [m]') : msg('Abstand [m]')}</td><td><input type="text" id="id_stoss_abstand" /></td></tr>
-               <tr><td>${msg('Anfangsgeschwindigkeit [m/s]')}</td><td><input type="text" id="id_stoss_v0" />
-                  ${Number.isFinite(e.v0) ? '= ' + myFormat(e.v0 * 3.6, 0, 1) + ' km/h' : ''}</td></tr>
-               <tr><td colspan="2"><label><input type="checkbox" style="width:auto" id="id_stoss_gravitation" /> ${msg('mit Gravitation')}</label></td></tr>
+               <tr><td>${msg('Name')}</td><td><input type="text" id="id_stoss_name" maxlength="50" /></td></tr>
+               <tr><td>${msg('Masse [t]')}</td><td><input type="number" step="any" id="id_stoss_masse" /></td></tr>
+               <tr><td>${msg('getroffener Knoten (ID)')}</td><td><input type="number" step="1" min="1" id="id_stoss_knoten" /></td></tr>
+               <tr><td>${msg('Richtung [Grad]')}</td><td><input type="number" step="any" id="id_stoss_richtung" /></td></tr>
+               <tr><td>${e.vorlage === 'kugel' ? msg('Fallhöhe bzw. Abstand [m]') : msg('Abstand [m]')}</td><td><input type="number" step="any" id="id_stoss_abstand" /></td></tr>
+               <tr><td>${msg('Anfangsgeschwindigkeit [m/s]')}</td><td><input type="number" step="any" id="id_stoss_v0" />
+                  <span style="white-space: nowrap">${Number.isFinite(e.v0) ? '= ' + myFormat(e.v0 * 3.6, 0, 1) + ' km/h' : ''}</span></td></tr>
+               <tr><td colspan="2"><sl-checkbox id="id_stoss_gravitation">${msg('mit Gravitation')}</sl-checkbox></td></tr>
             </table>
             <p class="hinweis">${msg('Richtung: 0° = in x, 90° = in z nach unten, 180° = gegen x. Der Abstand gilt am Anfang, vom Knoten im Ausgangszustand gemessen.')}</p>
             <p class="hinweis" ?hidden=${!fahrzeug}>${msg('Die Werte der Vorlagen Pkw und Lkw sind Lehrbeispiele. Anpralllasten nach DIN EN 1991-1-7 ersetzen sie nicht: Der Anhang C zur Stoßdynamik ist in Deutschland nicht verbindlich und in der Regel nur für eine Vorbemessung geeignet.')}</p>
 
             <h3>${msg('Kontakt')}</h3>
-            <table>
+            <table class="felder">
                <tr><td>${msg('Kennlinie')}</td><td>
                   <select id="id_stoss_kennlinie">
                      <option value="linear">${msg('linear')}</option>
                      <option value="polygon">${msg('Polygon')}</option>
                   </select></td></tr>
-               <tr ?hidden=${e.kennlinie !== 'linear'}><td>k [kN/m]</td><td><input type="text" id="id_stoss_k" /></td></tr>
+               <tr ?hidden=${e.kennlinie !== 'linear'}><td>k [kN/m]</td><td><input type="number" step="any" id="id_stoss_k" /></td></tr>
                <tr ?hidden=${e.kennlinie !== 'polygon'}><td>${msg('Zeilen s [m]; F [kN]')}</td><td>
-                  <textarea id="id_stoss_punkte" rows="4" cols="16" placeholder="0,1; 150"></textarea></td></tr>
+                  <textarea id="id_stoss_punkte" autocapitalize="off" autocomplete="off" @input=${filter_zahlenzeilen} rows="4" cols="16" placeholder="0,1; 150"></textarea></td></tr>
                <tr><td>${msg('Entlastung')}</td><td>
                   <select id="id_stoss_entlastung">
                      <option value="elastisch">${msg('elastisch')}</option>
                      <option value="plastisch">${msg('plastisch')}</option>
                   </select></td></tr>
-               <tr ?hidden=${e.entlastung !== 'plastisch'}><td>k<sub>e</sub> [kN/m]</td><td><input type="text" id="id_stoss_ke" /></td></tr>
+               <tr ?hidden=${e.entlastung !== 'plastisch'}><td>k<sub>e</sub> [kN/m]</td><td><input type="number" step="any" id="id_stoss_ke" /></td></tr>
             </table>
             <p class="hinweis" ?hidden=${e.kennlinie !== 'polygon'}>${msg('Das Polygon beginnt bei (0; 0), nach dem letzten Punkt geht es mit der letzten Steigung weiter.')}</p>
             <p class="hinweis" ?hidden=${e.entlastung !== 'plastisch'}>${msg('Plastisch: Nach der größten Eindrückung fällt die Kraft mit der Steigung k_e, es bleibt eine Verformung.')}</p>

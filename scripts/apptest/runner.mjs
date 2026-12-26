@@ -490,7 +490,7 @@ for (const f of files) {
       const stand = () => { const j = JSON.parse(d.str_inputToJSON()); return JSON.stringify([j.stadyn, j.zeitverlauf]); };
       const waehlen = async (w) => { id('id_stadyn').value = w; id('id_stadyn').dispatchEvent(new Event('change', { bubbles: true })); await sleep(500); };
       const sicht = () => 'Zeitverlauf=' + !id('id_block_zeitverlauf').hidden + ' K-K_G=' + !id('id_block_dyn_N').hidden
-        + ' Normierung=' + !zvs.getElementById('id_normierung').closest('p').hidden + ' Schalter=' + !zvs.querySelector('label').hidden;
+        + ' Normierung=' + !zvs.getElementById('id_normierung').closest('p').hidden + ' Schalter=' + !zvs.querySelector('sl-checkbox').hidden;
       const vorher = stand();
       txt += '##UMSCHALTEN 3: ' + sicht() + nl;
       await waehlen('1');
@@ -498,6 +498,15 @@ for (const f of files) {
       txt += '##UMSCHALTEN zeitverlauf gleich: ' + (JSON.stringify(JSON.parse(vorher)[1]) === JSON.stringify(JSON.parse(stand())[1])) + nl;
       await waehlen('3');
       txt += '##UMSCHALTEN zurück gleich: ' + (stand() === vorher) + nl;
+      // Normalkraft (K − K_G) nur bei Th. II. Ordnung, Nummer nur mit gewähltem Zustand
+      const setze_wahl = async (x, w) => { id(x).value = w; id(x).dispatchEvent(new Event('change', { bubbles: true })); await sleep(200); };
+      const nummer = () => !id('id_block_dyn_N').hidden && !id('id_block_dyn_N_nr').hidden;
+      await setze_wahl('id_THIIO', '1');
+      let th2 = 'K-K_G=' + !id('id_block_dyn_N').hidden + ' Nr=' + nummer();
+      await setze_wahl('id_dyn_N_art', 'kombination');
+      th2 += ' Nr=' + nummer() + ' ' + [...id('id_block_dyn_N_nr').querySelectorAll('label span')].filter(s => !s.hidden).map(s => s.textContent).join(',');
+      txt += '##UMSCHALTEN Th. II. O.: ' + th2 + nl;
+      await setze_wahl('id_dyn_N_art', 'keiner'); await setze_wahl('id_THIIO', '0');
       const datei = d.str_inputToJSON();
       await waehlen('0');
       d.read_daten(datei);

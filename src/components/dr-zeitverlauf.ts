@@ -36,6 +36,9 @@ import { berechnungErforderlich } from '../pages/globals';
 import { alertdialog } from '../pages/confirm_dialog';
 import { myFormat } from '../pages/utility';
 import { global_css } from '../styles/global-css';
+import { filter_zahlenliste, filter_zahlenzeilen } from './eingabe_filter';
+import { felder_css, haken_css } from '../styles/dialog-css';
+import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
 import './dr-rayleigh';
 import type { drRayleigh, TRayleighWerte } from './dr-rayleigh';
 
@@ -57,7 +60,7 @@ export class drZeitverlauf extends LitElement {
    @state() private spalte_t = 1;                            // 0 = konstanter Zeitschritt
 
    static get styles() {
-      return [global_css, css`
+      return [global_css, haken_css, felder_css, css`
          input,
          select,
          textarea {
@@ -82,11 +85,6 @@ export class drZeitverlauf extends LitElement {
             font-size: 0.875rem;
          }
 
-         h3 {
-            margin: 0.8rem 0 0.2rem 0;
-            font-size: 1rem;
-         }
-
          td {
             padding: 2px 4px;
          }
@@ -96,7 +94,7 @@ export class drZeitverlauf extends LitElement {
          }
 
          dialog[open] {
-            width: min(34rem, 95vw);
+            width: min(39rem, 95vw);
             background: light-dark(var(--dialog-open-light), var(--dialog-open-dark));
             border: thin solid #e7c157;
             border-radius: 0.375rem;
@@ -109,18 +107,7 @@ export class drZeitverlauf extends LitElement {
             background: hsl(201 50% 40% /0.5);
          }
 
-         td select {
-            max-width: 18rem;
-         }
-
-         /* Smartphone: lange Auswahltexte dürfen den Dialog nicht breiter machen als das Fenster */
          @media (max-width: 600px) {
-            td select,
-            td textarea {
-               box-sizing: border-box;
-               max-width: 40vw;
-            }
-
             input[type='file'] {
                box-sizing: border-box;
                max-width: 100%;
@@ -166,8 +153,8 @@ export class drZeitverlauf extends LitElement {
          </p>
          <p><b>${zeitintegration ? msg('Zeitverlauf (Zeitintegration am vollen System)') : msg('Zeitverlauf (linear, modale Superposition)')}</b></p>
          <p>
-            <label ?hidden=${zeitintegration}><input type="checkbox" style="width:auto" .checked=${z.aktiv} @change=${this._aktiv_geaendert} />
-               ${msg('Zeitverlauf berechnen')}</label>
+            <sl-checkbox ?hidden=${zeitintegration} .checked=${z.aktiv} @sl-change=${this._aktiv_geaendert}>
+               ${msg('Zeitverlauf berechnen')}</sl-checkbox>
             <sl-button style=${zeitintegration ? '' : 'margin-left:1rem'} @click=${this._oeffnen}>${msg('Zeitverlauf bearbeiten')}</sl-button>
          </p>
          <p class="info">
@@ -181,16 +168,16 @@ export class drZeitverlauf extends LitElement {
 
             <div ?hidden=${!zeitintegration}>
                <h3>${msg('Verfahren')}</h3>
-               <table>
+               <table class="felder">
                   <tr><td>${msg('Verfahren')}</td><td>
                      <select id="id_verfahren" @change=${() => { this.verfahren = this._sel('id_verfahren') as Verfahren; }}>
                         <option value="hht">HHT-α</option>
                         <option value="newmark">Newmark</option>
                         <option value="zentral">${msg('zentrale Differenzen (explizit)')}</option>
                      </select></td></tr>
-                  <tr ?hidden=${this.verfahren !== 'hht'}><td>α (−1/3 … 0)</td><td><input type="text" id="id_hht_alpha" /></td></tr>
-                  <tr ?hidden=${this.verfahren !== 'newmark'}><td>β</td><td><input type="text" id="id_newmark_beta" /></td></tr>
-                  <tr ?hidden=${this.verfahren !== 'newmark'}><td>γ</td><td><input type="text" id="id_newmark_gamma" /></td></tr>
+                  <tr ?hidden=${this.verfahren !== 'hht'}><td>α (−1/3 … 0)</td><td><input type="number" step="any" id="id_hht_alpha" /></td></tr>
+                  <tr ?hidden=${this.verfahren !== 'newmark'}><td>β</td><td><input type="number" step="any" id="id_newmark_beta" /></td></tr>
+                  <tr ?hidden=${this.verfahren !== 'newmark'}><td>γ</td><td><input type="number" step="any" id="id_newmark_gamma" /></td></tr>
                </table>
                <p class="hinweis" ?hidden=${this.verfahren !== 'hht'}>${msg('Hilber, Hughes und Taylor: wie Newmark, dämpft aber hohe Frequenzen, die der Zeitschritt nicht mehr auflöst. Je kleiner α, desto stärker; α = 0 ist Newmark mit β = 1/4 und γ = 1/2.')}</p>
                <p class="hinweis" ?hidden=${this.verfahren !== 'newmark'}>${msg('β = 1/4 und γ = 1/2 (konstante mittlere Beschleunigung) ist für jeden Zeitschritt stabil und dämpft nicht. β = 1/6 (lineare Beschleunigung) ist etwas genauer, aber nur bei kleinem Zeitschritt stabil.')}</p>
@@ -198,41 +185,41 @@ export class drZeitverlauf extends LitElement {
             </div>
 
             <h3>${msg('Zeit')}</h3>
-            <table>
-               <tr ?hidden=${!zeitintegration || this.verfahren !== 'zentral'}><td colspan="2"><label><input type="checkbox" style="width:auto" id="id_dt_auto"
-                  @change=${() => { this.dt_auto = this._el<HTMLInputElement>('id_dt_auto').checked; }} />
-                  ${msg('Δt automatisch (0,9 Δt_cr, höchstens T₁/20)')}</label></td></tr>
-               <tr ?hidden=${zeitintegration && this.verfahren === 'zentral' && this.dt_auto}><td>${msg('Zeitschritt Δt [s]')}</td><td><input type="text" id="id_dt" /></td></tr>
-               <tr><td>${msg('Dauer [s]')}</td><td><input type="text" id="id_dauer" /></td></tr>
-               <tr ?hidden=${!zeitintegration}><td>${msg('Ausgabeschritt [s] (0 = jeder Zeitschritt)')}</td><td><input type="text" id="id_dt_ausgabe" /></td></tr>
-               <tr><td colspan="2"><label><input type="checkbox" style="width:auto" id="id_tabellen_voll"
-                  @change=${() => { this.tabellen_voll = this._el<HTMLInputElement>('id_tabellen_voll').checked; }} />
-                  ${msg('ausführliche Tabellen in Ausdruck und PDF (sonst nur Extremwerte)')}</label></td></tr>
+            <table class="felder">
+               <tr ?hidden=${!zeitintegration || this.verfahren !== 'zentral'}><td colspan="2"><sl-checkbox id="id_dt_auto"
+                  @sl-change=${() => { this.dt_auto = this._el<HTMLInputElement>('id_dt_auto').checked; }}>
+                  ${msg('Δt automatisch (0,9 Δt_cr, höchstens T₁/20)')}</sl-checkbox></td></tr>
+               <tr ?hidden=${zeitintegration && this.verfahren === 'zentral' && this.dt_auto}><td>${msg('Zeitschritt Δt [s]')}</td><td><input type="number" step="any" id="id_dt" /></td></tr>
+               <tr><td>${msg('Dauer [s]')}</td><td><input type="number" step="any" id="id_dauer" /></td></tr>
+               <tr ?hidden=${!zeitintegration}><td>${msg('Ausgabeschritt [s] (0 = jeder Zeitschritt)')}</td><td><input type="number" step="any" id="id_dt_ausgabe" /></td></tr>
+               <tr><td colspan="2"><sl-checkbox id="id_tabellen_voll"
+                  @sl-change=${() => { this.tabellen_voll = this._el<HTMLInputElement>('id_tabellen_voll').checked; }}>
+                  ${msg('ausführliche Tabellen in Ausdruck und PDF (sonst nur Extremwerte)')}</sl-checkbox></td></tr>
                <tr ?hidden=${!this.tabellen_voll}><td>${msg('Tabelle: jeder k-te Zeitschritt')}</td><td><input type="number" step="1" min="1" id="id_tabelle_k" /></td></tr>
             </table>
             <p class="hinweis" ?hidden=${!zeitintegration}>${msg('Anhaltswert: Δt höchstens 1/20 der Periode, auf die es ankommt. Gespeichert werden höchstens 20 000 Zeitpunkte, daraus kommen auch die Extremwerte.')}</p>
 
             <h3>${msg('Dämpfung')}</h3>
-            <table>
+            <table class="felder">
                <tr><td>${msg('Art')}</td><td>
                   <select id="id_daempfung" @change=${() => { this.daempfung = this._sel('id_daempfung') as Daempfungsart; }}>
                      <option value="einheitlich">${msg('einheitlich')}</option>
                      <option value="liste">${msg('je Eigenform')}</option>
                      <option value="rayleigh">Rayleigh αM + βK</option>
                   </select></td></tr>
-               <tr ?hidden=${this.daempfung !== 'einheitlich'}><td>ξ [%]</td><td><input type="text" id="id_xi" /></td></tr>
-               <tr ?hidden=${this.daempfung !== 'liste'}><td>ξ<sub>1</sub>; ξ<sub>2</sub>; … [%]</td><td><input type="text" id="id_xi_liste" style="width:12rem" placeholder="5; 5; 3" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'einheitlich'}><td>ξ [%]</td><td><input type="number" step="any" id="id_xi" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'liste'}><td>ξ<sub>1</sub>; ξ<sub>2</sub>; … [%]</td><td><input type="text" id="id_xi_liste" autocapitalize="off" autocomplete="off" @input=${filter_zahlenliste} placeholder="5; 5; 3" /></td></tr>
                <tr ?hidden=${this.daempfung !== 'rayleigh'}><td>${msg('Eingabe')}</td><td>
                   <select id="id_rayleigh_art" @change=${() => { this.rayleigh_art = this._sel('id_rayleigh_art') as Rayleighart; }}>
                      <option value="koeffizienten">${msg('α und β')}</option>
                      <option value="frequenzen">${msg('ξ bei zwei Frequenzen')}</option>
                   </select></td></tr>
-               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'koeffizienten'}><td>α [1/s]</td><td><input type="text" id="id_alpha" /></td></tr>
-               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'koeffizienten'}><td>β [s]</td><td><input type="text" id="id_beta" /></td></tr>
-               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'frequenzen'}><td>f<sub>1</sub> [Hz], ξ<sub>1</sub> [%]</td><td>
-                  <input type="text" id="id_ray_f1" /> <input type="text" id="id_ray_xi1" /></td></tr>
-               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'frequenzen'}><td>f<sub>2</sub> [Hz], ξ<sub>2</sub> [%]</td><td>
-                  <input type="text" id="id_ray_f2" /> <input type="text" id="id_ray_xi2" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'koeffizienten'}><td>α [1/s]</td><td><input type="number" step="any" id="id_alpha" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'koeffizienten'}><td>β [s]</td><td><input type="number" step="any" id="id_beta" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'frequenzen'}><td>f<sub>1</sub> [Hz], ξ<sub>1</sub> [%]</td><td class="paar">
+                  <input type="number" step="any" id="id_ray_f1" /> <input type="number" step="any" id="id_ray_xi1" /></td></tr>
+               <tr ?hidden=${this.daempfung !== 'rayleigh' || this.rayleigh_art !== 'frequenzen'}><td>f<sub>2</sub> [Hz], ξ<sub>2</sub> [%]</td><td class="paar">
+                  <input type="number" step="any" id="id_ray_f2" /> <input type="number" step="any" id="id_ray_xi2" /></td></tr>
             </table>
             <dr-rayleigh id="id_rayleigh_hilfe" ?hidden=${this.daempfung !== 'rayleigh'} @rayleigh_uebernehmen=${this._rayleigh_uebernehmen}></dr-rayleigh>
             <p class="hinweis" ?hidden=${this.daempfung !== 'liste'}>${msg('Fehlende Werte: der letzte Wert gilt für alle weiteren Eigenformen.')}</p>
@@ -241,7 +228,7 @@ export class drZeitverlauf extends LitElement {
             <p class="hinweis" ?hidden=${!zeitintegration || this.daempfung === 'rayleigh'}>${msg('Bei der Zeitintegration wirkt diese Dämpfung in den Eigenformen, die im Tab Dynamik gerechnet werden (Anzahl Eigenwerte). Höhere Eigenformen sind ungedämpft.')}</p>
 
             <h3>${msg('Bodenbeschleunigung')}</h3>
-            <table>
+            <table class="felder">
                <tr><td>${msg('Anregung')}</td><td>
                   <select id="id_boden" @change=${() => { this.boden = this._sel('id_boden') as Bodenart; }}>
                      <option value="keine">${msg('keine')}</option>
@@ -258,32 +245,32 @@ export class drZeitverlauf extends LitElement {
                <p class="info">${this._akz_text()}</p>
                <p><input type="file" id="id_datei" style="width:auto" accept=".txt,.csv,.dat,.at2,.AT2,.acc" @change=${this._datei_gewaehlt} /></p>
                ${this._zuordnung()}
-               <table>
-                  <tr><td>${msg('Skalierungsfaktor')}</td><td><input type="text" id="id_faktor" /></td></tr>
+               <table class="felder">
+                  <tr><td>${msg('Skalierungsfaktor')}</td><td><input type="number" step="any" id="id_faktor" /></td></tr>
                </table>
                <p class="hinweis">${msg('Textdatei mit Zahlenspalten (Trenner Leerzeichen, Tabulator, Semikolon oder Komma; Zeilen mit Text werden übersprungen) oder PEER-Format (AT2, Beschleunigung in g) oder acc-Format (Kopf: Δt; Anzahl der Spalten Beschleunigung und Verschiebung; Anzahl der Messpunkte, Werte in m und s). Zu den Beschleunigungen in x und z kann die Bodenverschiebung gehören (korrigierte Aufzeichnungen), sie wird zum Vergleich mit ausgegeben. Der Skalierungsfaktor gilt für Beschleunigung und Verschiebung. Den Zeitschritt Δt am besten gleich dem Abtastschritt wählen.')}</p>
             </div>
 
             <h3>${msg('Kraftanregung')}</h3>
-            <table>
+            <table class="felder">
                <tr><td>${msg('Lastfall (0 = keine)')}</td><td><input type="number" step="1" min="0" id="id_kraft_lf" /></td></tr>
             </table>
             ${this._zeitfunktion('kraft', this.kraft_form, msg('Faktor f'))}
             <p class="hinweis">${msg('Die Lasten des Lastfalls werden mit f(t) multipliziert.')}</p>
 
             <h3>${msg('Ausschwingen aus einer Anfangsverformung')}</h3>
-            <table>
+            <table class="felder">
                <tr><td>${msg('Lastfall (0 = Einheitskraft am Knoten)')}</td><td><input type="number" step="1" min="0" id="id_anfang_lf" /></td></tr>
-               <tr><td>${msg('Knoten (ID)')}</td><td><input type="text" id="id_anfang_knoten" /></td></tr>
+               <tr><td>${msg('Knoten (ID)')}</td><td><input type="number" step="1" min="1" id="id_anfang_knoten" /></td></tr>
                <tr><td>${msg('Richtung')}</td><td>
                   <select id="id_anfang_richtung"><option value="0">u (x')</option><option value="1">w (z')</option><option value="2">φ</option></select></td></tr>
-               <tr><td>${msg('Verformung dort [mm bzw. mrad]')}</td><td><input type="text" id="id_anfang_wert" /></td></tr>
+               <tr><td>${msg('Verformung dort [mm bzw. mrad]')}</td><td><input type="number" step="any" id="id_anfang_wert" /></td></tr>
             </table>
             <p class="hinweis">${msg('Ausschwingversuch: der Lastfall wird statisch gerechnet, die Verformung aller Knoten ist der Anfangszustand, bei t = 0 wird die Last weggenommen. Mit Knoten und Verformung (ungleich 0) wird die Anfangsverformung so skaliert, dass der Knoten diese Verformung hat. Die Ausgabe zeigt, wie gut die gewählten Eigenformen die Anfangsverformung wiedergeben.')}</p>
             <p class="hinweis">${msg('Ohne Lastfall (0) braucht es Knoten und Verformung: dann wird eine Einheitskraft (bei φ ein Einheitsmoment) am Knoten in dieser Richtung statisch gerechnet und so skaliert, dass der Knoten die angegebene Verformung hat. Ohne Knoten und Verformung gibt es kein Ausschwingen.')}</p>
 
             <h3>${msg('Ausgangszustand')}</h3>
-            <table>
+            <table class="felder">
                <tr><td>${msg('statisch, Th. I. O.')}</td><td>
                   <select id="id_ausgang_art">
                      <option value="keiner">${msg('keiner')}</option>
@@ -293,16 +280,16 @@ export class drZeitverlauf extends LitElement {
                   </select></td></tr>
                <tr><td>${msg('Nummer')}</td><td><input type="number" step="1" min="1" id="id_ausgang_nr" /></td></tr>
             </table>
-            <p class="hinweis">${msg('Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).')}</p>
+            <p class="hinweis">${msg('Der Lastfall bzw. die Kombination wird statisch nach Theorie I. Ordnung gerechnet und zu allen Ergebnissen des Zeitverlaufs addiert (z. B. Eigengewicht plus Erdbeben). Das ist exakt, weil beides linear ist; die Massen bleiben die eigene Eingabe (Knotenmassen, Wichte). Eine senkrechte Last ändert die waagerechte Schwingung nicht, außer bei Theorie II. Ordnung (Tab Haupt) mit „Normalkraft (K − K_G)“ weiter oben im Tab Dynamik (P-Δ).')}</p>
 
             <h3>${msg('Ausgabe')}</h3>
-            <table>
-               <tr><td>${msg('Kontrollknoten (ID)')}</td><td><input type="text" id="id_kontrollknoten" /></td></tr>
+            <table class="felder">
+               <tr><td>${msg('Kontrollknoten (ID)')}</td><td><input type="number" step="1" min="1" id="id_kontrollknoten" /></td></tr>
                <tr><td>${msg('Richtung')}</td><td>
                   <select id="id_kontroll_richtung"><option value="0">u (x')</option><option value="1">w (z')</option><option value="2">φ</option></select></td></tr>
             </table>
             <p class="hinweis">${msg('Kontrollknoten: Verschiebung für die Zeitverlaufskurve und die Tabelle; leer = Knoten mit der größten Verschiebung. Verschiebungen relativ zum Boden.')}</p>
-            <table>
+            <table class="felder">
                <tr><td>${msg('dargestellte Kraft')}</td><td>
                   <select id="id_kraft_anzeige" @change=${() => { this.kraft_anzeige = this._sel('id_kraft_anzeige') as Kraftanzeige; }}>
                      <option value="automatisch">${msg('automatisch')}</option>
@@ -313,7 +300,7 @@ export class drZeitverlauf extends LitElement {
                      <option value="stoss">${msg('Kontaktkraft des Stoßkörpers')}</option>
                      <option value="keine">${msg('keine')}</option>
                   </select></td></tr>
-               <tr ?hidden=${this.kraft_anzeige !== 'knoten'}><td>${msg('Knoten (ID)')}</td><td><input type="text" id="id_kraft_knoten" /></td></tr>
+               <tr ?hidden=${this.kraft_anzeige !== 'knoten'}><td>${msg('Knoten (ID)')}</td><td><input type="number" step="1" min="1" id="id_kraft_knoten" /></td></tr>
                <tr ?hidden=${this.kraft_anzeige !== 'knoten'}><td>${msg('Richtung')}</td><td>
                   <select id="id_kraft_richtung"><option value="0">P_x</option><option value="1">P_z</option><option value="2">M</option></select></td></tr>
             </table>
@@ -329,7 +316,7 @@ export class drZeitverlauf extends LitElement {
 
    private _zeitfunktion(p: string, form: Form, amplitude_text: string) {
       return html`
-         <table>
+         <table class="felder">
             <tr><td>${msg('Zeitfunktion')}</td><td>
                <select id="id_${p}_form" @change=${() => this._form_geaendert(p)}>
                   ${p === 'kraft' ? html`<option value="sprung">${msg('Sprung')}</option>` : ''}
@@ -338,10 +325,10 @@ export class drZeitverlauf extends LitElement {
                   <option value="sinus">${msg('Sinus')}</option>
                   <option value="tabelle">${msg('Tabelle')}</option>
                </select></td></tr>
-            <tr ?hidden=${form === 'tabelle'}><td>${amplitude_text}</td><td><input type="text" id="id_${p}_amplitude" /></td></tr>
-            <tr ?hidden=${form === 'tabelle' || form === 'sprung'}><td>${form === 'sinus' ? msg('Periode T [s]') : msg('Dauer t_d [s]')}</td><td><input type="text" id="id_${p}_td" /></td></tr>
-            <tr ?hidden=${form !== 'sinus'}><td>${msg('Anzahl Perioden')}</td><td><input type="text" id="id_${p}_perioden" /></td></tr>
-            <tr ?hidden=${form !== 'tabelle'}><td>${msg('Zeilen t; f')}</td><td><textarea id="id_${p}_tabelle" rows="4" cols="18" placeholder="0; 0\n0,1; 1\n0,2; 0"></textarea></td></tr>
+            <tr ?hidden=${form === 'tabelle'}><td>${amplitude_text}</td><td><input type="number" step="any" id="id_${p}_amplitude" /></td></tr>
+            <tr ?hidden=${form === 'tabelle' || form === 'sprung'}><td>${form === 'sinus' ? msg('Periode T [s]') : msg('Dauer t_d [s]')}</td><td><input type="number" step="any" id="id_${p}_td" /></td></tr>
+            <tr ?hidden=${form !== 'sinus'}><td>${msg('Anzahl Perioden')}</td><td><input type="number" step="any" id="id_${p}_perioden" /></td></tr>
+            <tr ?hidden=${form !== 'tabelle'}><td>${msg('Zeilen t; f')}</td><td><textarea id="id_${p}_tabelle" autocapitalize="off" autocomplete="off" @input=${filter_zahlenzeilen} rows="4" cols="18" placeholder="0; 0\n0,1; 1\n0,2; 0"></textarea></td></tr>
          </table>
          <p class="hinweis" ?hidden=${form !== 'tabelle'}>${msg('Zwischen den Punkten linear, nach dem letzten Punkt bleibt der letzte Wert.')}</p>`;
    }
@@ -366,7 +353,7 @@ export class drZeitverlauf extends LitElement {
       if (d.at2) {
          return html`
             <p class="info">${msg('PEER-Format')}: Δt = ${d.at2.dt} s, ${msg('Beschleunigung in g')}</p>
-            <table><tr><td>${msg('Richtung')}</td><td>
+            <table class="felder"><tr><td>${msg('Richtung')}</td><td>
                <select id="id_at2_richtung"><option value="0">x</option><option value="1">z</option></select></td></tr></table>`;
       }
       const ns = d.spalten.length;
@@ -377,13 +364,13 @@ export class drZeitverlauf extends LitElement {
          </select>`;
       return html`
          <p class="info">${ns} ${msg('Spalten')}, ${msg('erste Zeile')}: ${d.spalten.map((s) => s[0]).join('  ')}</p>
-         <table>
+         <table class="felder">
             <tr><td>t [s]</td><td>
                <select id="id_spalte_t" @change=${() => { this.spalte_t = Number(this._sel('id_spalte_t')); }}>
                   <option value="0" ?selected=${this.spalte_t === 0}>${msg('konstanter Zeitschritt')}</option>
                   ${d.spalten.map((_, j) => html`<option value=${j + 1} ?selected=${this.spalte_t === j + 1}>${msg('Spalte')} ${j + 1}</option>`)}
                </select></td></tr>
-            <tr ?hidden=${this.spalte_t !== 0}><td>${msg('Abtastschritt [s]')}</td><td><input type="text" id="id_datei_dt" value="0.01" /></td></tr>
+            <tr ?hidden=${this.spalte_t !== 0}><td>${msg('Abtastschritt [s]')}</td><td><input type="number" step="any" id="id_datei_dt" value="0.01" /></td></tr>
             <tr><td>a<sub>x</sub></td><td>${auswahl('id_spalte_ax', ns >= 2 ? 2 : 0, '–')}</td></tr>
             <tr><td>a<sub>z</sub></td><td>${auswahl('id_spalte_az', 0, '–')}</td></tr>
             <tr><td>u<sub>x</sub> (${msg('optional')})</td><td>${auswahl('id_spalte_ux', 0, '–')}</td></tr>
@@ -407,13 +394,13 @@ export class drZeitverlauf extends LitElement {
       return html`
          <p class="info">${msg('acc-Format')}: Δt = ${acc.dt} s, ${n} ${msg('Messpunkte')}${n < acc.n_kopf ? html` (<b>${msg(str`laut Kopf ${acc.n_kopf}`)}</b>)` : ''},
             ${na} ${msg('Spalten Beschleunigung')}, ${nu} ${msg('Spalten Verschiebung')}; max |a| = ${acc.a.map((w, j) => r[j] + ' ' + myFormat(max(w), 2, 3)).join(', ')} m/s²</p>
-         <table>
-            <tr><td>${msg('Faktoren der Spalten')} ${r.slice(0, na).join(', ')}</td><td>
-               ${acc.a.map((_, j) => html`<input type="text" id="id_acc_f${j}" value="1" style="width:4rem;margin-right:0.3rem" />`)}</td></tr>
+         <table class="felder">
+            <tr><td>${msg('Faktoren der Spalten')} ${r.slice(0, na).join(', ')}</td><td class="paar">
+               ${acc.a.map((_, j) => html`<input type="number" step="any" id="id_acc_f${j}" value="1" />`)}</td></tr>
             <tr><td>${msg('Anregung in x des Modells')}</td><td>${quelle('id_acc_x', 0)}</td></tr>
             <tr><td>${msg('Anregung in z des Modells')}</td><td>${quelle('id_acc_z', -1)}</td></tr>
-            <tr><td colspan="2"><label><input type="checkbox" style="width:auto" id="id_acc_oben" checked />
-               ${msg('z der Datei zeigt nach oben (Vorzeichen für z des Modells umdrehen, dort zeigt z nach unten)')}</label></td></tr>
+            <tr><td colspan="2"><sl-checkbox id="id_acc_oben" checked>
+               ${msg('z der Datei zeigt nach oben (Vorzeichen für z des Modells umdrehen, dort zeigt z nach unten)')}</sl-checkbox></td></tr>
          </table>
          <p class="hinweis">${msg('Die Faktoren gelten je Spalte der Datei für Beschleunigung und Verschiebung, der Skalierungsfaktor darunter zusätzlich für alles. Sind die Spalten der Datei gleich (nur eine Komponente gespeichert), nur eine Richtung zuordnen. Δt und Dauer wurden aus der Datei übernommen.')}</p>`;
    }

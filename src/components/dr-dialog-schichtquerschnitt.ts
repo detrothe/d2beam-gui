@@ -170,8 +170,10 @@ export class drDialogSchichtQuerschnitt extends LitElement {
 
    // Offset: nur ein wirklich leeres Feld heißt „ideelle Schwerachse“, 0 ist eine gültige Eingabe (Oberkante)
    @state() private offset_fehler = false;
-   private offset_setzen(text: string) {
-      const t = text.trim();
+   private offset_setzen(feld: HTMLInputElement) {
+      // bei einer unvollständigen Zahl („1e“) ist value leer, das ist kein leeres Feld
+      if (feld.validity.badInput) { this.offset_fehler = true; return; }
+      const t = feld.value.trim();
       if (t === '') { this.offset_fehler = false; this.setze({ offset: null }); return; }
       const v = Number(t.replace(/,/g, '.'));
       this.offset_fehler = !isFinite(v);
@@ -302,7 +304,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       const r = (v: number, n = 1) => v.toFixed(n);
       return html`<dialog id="dialog" @cancel=${(e: Event) => { e.preventDefault(); this.schliessen(false); }}>
          <h2>${msg('Schichtenquerschnitt')}</h2>
-         <p>${msg('Name')}: <input class="name" .value=${this.q.name} @input=${(e: Event) => { this.setze({ name: (e.target as HTMLInputElement).value }); this.name_fehler = ''; }} />
+         <p>${msg('Name')}: <input class="name" maxlength="50" .value=${this.q.name} @input=${(e: Event) => { this.setze({ name: (e.target as HTMLInputElement).value }); this.name_fehler = ''; }} />
             <span class="fehler">${this.name_fehler}</span></p>
 
          <p><sl-checkbox ?checked=${vr} @sl-change=${(e: Event) => this.veraenderlich_umschalten((e.target as HTMLInputElement).checked)}
@@ -337,8 +339,8 @@ export class drDialogSchichtQuerschnitt extends LitElement {
                <td>10⁻⁶/K</td><td class="hinweis">${msg('Wärmedehnzahl Beton')}</td></tr>
             <tr title=${msg('Abstand der Bezugsachse (Systemlinie) von der Oberkante. Leer: ideelle Schwerachse, aus Beton und durchgehender Bewehrung berechnet.')}>
                <td>Offset:</td>
-               <td><input type="text" inputmode="decimal" placeholder=${msg('leer')} .value=${this.q.offset === null ? '' : String(this.q.offset)}
-                  @change=${(e: Event) => this.offset_setzen((e.target as HTMLInputElement).value)} /></td>
+               <td><input type="number" step="any" placeholder=${msg('leer')} .value=${this.q.offset === null ? '' : String(this.q.offset)}
+                  @change=${(e: Event) => this.offset_setzen(e.target as HTMLInputElement)} /></td>
                <td>cm</td>
                <td class=${this.offset_fehler ? 'fehler' : 'hinweis'}>${this.offset_fehler
                   ? msg('keine Zahl')

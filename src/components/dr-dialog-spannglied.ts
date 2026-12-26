@@ -146,7 +146,7 @@ export class drDialogSpannglied extends LitElement {
       return html`<dialog id="dialog" @cancel=${(e: Event) => { e.preventDefault(); this.schliessen(false); }}>
          <h2>${msg('Spannglied')}</h2>
          ${g ? html`
-         <p>${msg('Name')}: <input class="name" .value=${g.name}
+         <p>${msg('Name')}: <input class="name" maxlength="50" .value=${g.name}
             @input=${(e: Event) => { this.g = { ...g, name: (e.target as HTMLInputElement).value }; this.name_fehler = ''; }} />
             <span class="fehler">${this.name_fehler}</span></p>
          <p>${msg('Spannstahlsatz')}: <select @change=${(e: Event) => (this.g = { ...this.g!, satz: (e.target as HTMLSelectElement).value })}>
