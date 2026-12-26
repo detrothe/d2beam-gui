@@ -1,6 +1,7 @@
-// Bernoulli-Stab mit Ansätzen vom Grad p (Entwurf doku/entwurf/bernoullistab_entwurf.md): gemeinsame Grundlage der Stabtypen
-// 4–7, herausgezogen aus dem Schichtenstab (schichtenstab.ts, Unterklasse). Der Querschnitt kommt über die abstrakten Methoden
-// steifigkeit_bei, masse_bei, stuetzstellen und lastvektor_aus_zwang.
+// Bernoulli-Stab mit Ansätzen vom Grad p (Entwurf doku/entwurf/bernoullistab_entwurf.md): Stabtypen 4–7. Der Querschnitt
+// kommt über die Methoden steifigkeit_bei, masse_bei, stuetzstellen und lastvektor_aus_zwang: hier der normale Querschnitt
+// (linear elastisch, über die Stablänge konstant, Bezugsachse = Schwerachse, Dehnfaktor wie beim Timoshenko-Stab), mit
+// Schichtquerschnitt in der Unterklasse CSchichtStab (schichtenstab.ts).
 //
 // Ansatz: u vom Grad p+1, w vom Grad p+2, Dehnung ε0 = u' und Krümmung κ = -w'' vom Grad p.
 // Die inneren Freiheitsgrade (Blasen) sind eigene Gleichungen im Gesamtsystem hinter den Gelenkfreiheitsgraden, ohne
@@ -28,7 +29,7 @@ import { TAnsatz, ansatzfunktionen, integrationspunkte, p_wert } from './schicht
 
 export const GAUSS_LAST = integrationspunkte(0, 8);   // Lasten: Polynome bis Grad 15 exakt
 
-export abstract class CBernoulliStab extends CTimoshenko_beam {
+export class CBernoulliStab extends CTimoshenko_beam {
 
     grad = 1                           // Grad p von ε0 und κ (Stabtypen 4–7: p = 1 … 4)
     ansatz: TAnsatz[] = []
@@ -43,12 +44,47 @@ export abstract class CBernoulliStab extends CTimoshenko_beam {
 
     //---------------------------------------------------------------------------------------------
     // Querschnitt an der Stelle ξ des Teilelements, bezogen auf die Bezugsachse
-    protected abstract steifigkeit_bei(xi: number): { EA: number; ES: number; EI: number }
-    protected abstract masse_bei(xi: number): { A: number; S: number; I: number }
-    // Stützstellen der Integration von K entlang des Stabes
-    protected abstract stuetzstellen(): { xi: number[]; w: number[] }
-    // Lastvektor (n) aus Temperatur (art 5), Vorspannung (9) und Spannschloss (10) der Elementlast ieload
-    protected abstract lastvektor_aus_zwang(ieload: number): number[]
+    protected steifigkeit_bei(_xi: number): { EA: number; ES: number; EI: number } {
+        return { EA: this.emodul * this.area * this.faktor_dehn, ES: 0.0, EI: this.emodul * this.Iy }
+    }
+
+    protected masse_bei(_xi: number): { A: number; S: number; I: number } {
+        return { A: this.area, S: 0.0, I: this.Iy }
+    }
+
+    // Stützstellen der Integration von K entlang des Stabes (Integrand vom Grad 2p, Gauss mit p + 1 Punkten exakt)
+    protected stuetzstellen(): { xi: number[]; w: number[] } {
+        return integrationspunkte(0, this.grad + 1)
+    }
+
+    // Lastvektor (n) aus Temperatur (art 5), zentrischer Vorspannung (9) und Spannschloss (10) der Elementlast ieload:
+    // ∫ (B_ε N + B_κ M) dx mit den über das Element konstanten Schnittgrößen N, M, Werte wie beim Timoshenko-Stab
+    protected lastvektor_aus_zwang(ieload: number): number[] {
+        const l = eload[ieload]
+        const L = this.sl
+        const D = this.steifigkeit_bei(0.0)
+        let N = 0.0, M = 0.0
+        if (l.art === 5) {
+            const kappa_dT = this.alphaT * (l.Tu - l.To) / this.h
+            const eps_Ts = this.alphaT * ((l.Tu - l.To) * this.zso / this.h + l.To)
+            N = D.EA * eps_Ts
+            M = D.EI * kappa_dT
+        }
+        else if (l.art === 9) N = -this.area * l.sigmaV * this.faktor_dehn
+        else if (l.art === 10) N = -D.EA * l.delta_s / L
+
+        const f = new Array(this.nfg).fill(0.0)
+        const ip = this.stuetzstellen()
+        for (let g = 0; g < ip.xi.length; g++) {
+            const xi = ip.xi[g], wg = ip.w[g] * L
+            for (let a = 0; a < this.nfg; a++) {
+                const fn = this.ansatz[a]
+                if (fn.u) f[a] += wg * N * p_wert(fn.d1, xi) / L
+                else f[a] -= wg * M * p_wert(fn.d2, xi) / (L * L)
+            }
+        }
+        return f
+    }
 
     // Th. II. O. Art B (von Kármán): nur beim Schichtenstab mit nichtlinearem Material
     karman(): boolean { return false }

@@ -1,7 +1,7 @@
 import Two from 'two.js'
-import { ist_schichtenstab } from './stabtypen';
+import { ist_bernoullistab } from './stabtypen';
 import { polygon_bei, satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
-import { bezugsachse } from './schicht_rechnen';
+import { bezugsachse, hat_schichtquerschnitt } from './schicht_rechnen';
 import { kurve_wert, spannglied_kurve, spannglied_pruefen, spannglieder, stab_auf_gerade, type TSpannglied } from './spannglied';
 import { querschnittset } from './querschnitte';
 
@@ -91,7 +91,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     else if (obj.multiSelected) line1.stroke = multiselect_color;
     group.add(line1);
 
-    if (ist_schichtenstab(obj.stabTyp) && !hoehen) {   // Schichtenstab: helle Mittellinie, der Stab wirkt zweilagig
+    if (hat_schichtquerschnitt(obj.stabTyp, obj.name_querschnitt) && !hoehen) {   // Schichtenstab: helle Mittellinie, der Stab wirkt zweilagig
         const line_s = new Two.Line(tr.xPix(x1), tr.zPix(z1), tr.xPix(x2), tr.zPix(z2));
         line_s.linewidth = 2 / devicePixelRatio;
         line_s.stroke = '#ffffff';
@@ -122,7 +122,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     line2.dashes = [10, 4];
     group.add(line2);
 
-    if (show_bewehrung && (ist_schichtenstab(obj.stabTyp) || obj.stabTyp === 0) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
+    if (show_bewehrung && (ist_bernoullistab(obj.stabTyp) || obj.stabTyp === 0) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
 
 
     // mit Stab-ID wie im Tab Ergebnisse: ID im Kreis auf der Stabmitte, Querschnittsname daneben
@@ -152,7 +152,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
         kn2.fill = 'black'
         group.add(kn2);
 
-        if (obj.stabTyp === 0 || ist_schichtenstab(obj.stabTyp)) {
+        if (obj.stabTyp === 0 || ist_bernoullistab(obj.stabTyp)) {
             if (obj.aL > 0.0 || obj.aR > 0.0) {
                 let gr = draw_stab_starre_Enden(obj as TCAD_Stab, tr);
                 group.add(gr)
@@ -1378,10 +1378,10 @@ function draw_bewehrung(obj: TCAD_Stab, tr: CTrans, x1: number, z1: number, sinu
 
 //-------------------------------------------------------------------------------------------------------
 // Abstände der Ober- und Unterkante von der Systemlinie [m] an der Stelle x im elastischen Teil des Stabes
-// (Biegestab: Schwerpunkt zso; Schichtenstab: Bezugsachse wie beim Rechnen, mit Voute); null = Höhe unbekannt
+// (normaler Querschnitt: Schwerpunkt zso; Schichtquerschnitt: Bezugsachse wie beim Rechnen, mit Voute); null = Höhe unbekannt
 type THoehen = (x: number) => [number, number];
 function stab_hoehen(st: TCAD_Stab): THoehen | null {
-    if (ist_schichtenstab(st.stabTyp)) {
+    if (hat_schichtquerschnitt(st.stabTyp, st.name_querschnitt)) {
         const q = schichtquerschnitte.find((q) => q.name === st.name_querschnitt);
         if (!q || q.zeilen.length < 2) return null;
         const L = stab_laenge(st) - st.aL - st.aR;
@@ -1395,7 +1395,7 @@ function stab_hoehen(st: TCAD_Stab): THoehen | null {
             return [(zr - Z[0].z) / 100, (Z[Z.length - 1].z - zr) / 100];
         };
     }
-    if (st.stabTyp !== 0) return null;
+    if (st.stabTyp !== 0 && !ist_bernoullistab(st.stabTyp)) return null;
     const ql = querschnittset.find((q) => q.name === st.name_querschnitt);
     const h = (ql?.height ?? 0) / 100;                       // Höhe und zso in cm
     if (!(h > 0)) return null;
@@ -1438,7 +1438,7 @@ function draw_spannglied_massstaeblich(g: TSpannglied, tr: CTrans, staebe: TCAD_
     const pa = g.punkte[0].s, pe = g.punkte[g.punkte.length - 1].s;
     let gezeichnet = false, mitte: [number, number] | null = null, mitte_d = Infinity;
     for (const st of staebe) {
-        if (!ist_schichtenstab(st.stabTyp) && st.stabTyp !== 0) continue;
+        if (!ist_bernoullistab(st.stabTyp) && st.stabTyp !== 0) continue;
         const a = CADNodes[st.index1], e = CADNodes[st.index2];
         const lage = stab_auf_gerade(g, a.x, a.z, e.x, e.z);
         if (!lage) continue;
@@ -1491,12 +1491,12 @@ export function draw_spannglieder(tr: CTrans, staebe: TCAD_Stab[]) {
         const ex = (g.xe - g.xa) / L, ez = (g.ze - g.za) / L;
         let h = 0;
         for (const st of staebe) {
-            if (!ist_schichtenstab(st.stabTyp) && st.stabTyp !== 0) continue;
+            if (!ist_bernoullistab(st.stabTyp) && st.stabTyp !== 0) continue;
             const a = CADNodes[st.index1], e = CADNodes[st.index2];
             if (!stab_auf_gerade(g, a.x, a.z, e.x, e.z)) continue;
-            const q = ist_schichtenstab(st.stabTyp) ? schichtquerschnitte.find((q) => q.name === st.name_querschnitt) : undefined;
+            const q = ist_bernoullistab(st.stabTyp) ? schichtquerschnitte.find((q) => q.name === st.name_querschnitt) : undefined;
             if (q && q.zeilen.length > 1) { h = q.zeilen[q.zeilen.length - 1].z - q.zeilen[0].z; break; }
-            const ql = st.stabTyp === 0 ? querschnittset.find((q) => q.name === st.name_querschnitt) : undefined;
+            const ql = st.stabTyp === 0 || ist_bernoullistab(st.stabTyp) ? querschnittset.find((q) => q.name === st.name_querschnitt) : undefined;
             if (ql && ql.height > 0) { h = ql.height; break; }
         }
         if (!(h > 0)) h = Math.max(...g.punkte.map((p) => p.z), 1);

@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 26. Dezember 2026, V3.18.2 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 26. Dezember 2026, V3.18.4 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,8 +8,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (26.12.2026):** V3.18.2 ist auf `federgelenke` gepusht, `dist/` dazu gebaut, Memory gesichert. Es
-  läuft keine angefangene Arbeit; offen sind nur das Hochladen und die Vorschläge unten.
+- **Stand beim Sichern (26.12.2026):** V3.18.4 ist auf `federgelenke` gepusht. In Arbeit sind die Bernoulli-Stäbe mit
+  normalem Querschnitt (`bernoullistab_entwurf.md`): Stufen 1a und 1b fertig, 1c (Eingabe) und 2 (Dokumente) folgen.
 - **Zuletzt fertig (26.12.2026):** V3.18.0: Vertikalkomponente beim Ersatzkraftverfahren (Variante A, Nutzer 26.12.2026):
   F_i = S_dv · m_i, alle Massen mit derselben Beschleunigung, S_dv bei T_v (Eigenform oder von Hand) oder als Größtwert, eigener
   Lastfall „E Ersatzkraft z“ (`ersatzkraft_vertikal_rechnen` in `ersatzkraft.ts`), Kombination von Hand, t93, Handbuch Kap. 21.
@@ -53,7 +53,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.18.2, 26.12.2026): 2992/2992 Prüfungen bestanden, 523 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V3.18.4, 26.12.2026): 3051/3051 Prüfungen bestanden, 587 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
@@ -72,8 +72,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Rollbalken im Dialog Zeitverlauf am Handy: fertig (V3.18.1).** Die Auswahlfelder mit langen Texten machten den Dialog breiter
   als das Fenster; bis 600 px sind sie jetzt höchstens 40 % so breit wie das Fenster. Prüfung mit
   `vorlagen/testwerkzeuge/dialog/zeitverlauf_breite.mjs` (nur lokal).
-- **Entwurf fertig, noch nicht umgesetzt (26.12.2026):** Bernoulli-Stäbe 1–4 (bisher Schichtenstab 1–4) auch mit normalem
-  Querschnitt, Standardstab heißt dann „Timoshenko, 2 Knoten“: `bernoullistab_entwurf.md`, am Ende drei offene Fragen.
+- **Bernoulli-Stäbe 1–4 (bisher Schichtenstab 1–4) auch mit normalem Querschnitt:** Rechenkern fertig (V3.18.3, V3.18.4,
+  Tests t94), in den Dialogen noch nicht wählbar, siehe `bernoullistab_entwurf.md`.
 - **Vorschläge für den nächsten Schritt:**
   1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.18.2 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe

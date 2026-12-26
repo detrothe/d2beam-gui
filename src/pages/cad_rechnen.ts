@@ -4,8 +4,9 @@ import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv, starre_
 import { stoss_fehler } from './stoss';
 import { antwortspektrum } from './antwortspektrum';
 import { el_name, set_elementnamen } from './elementnamen';
-import { STABTYP_BIEGESTAB, ist_schichtenstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
-import { bewehrung_grenzen, bezugsachse, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
+import { STABTYP_BIEGESTAB, ist_bernoullistab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
+import { beton_aktiv } from './kriechen_ec2';
+import { bewehrung_grenzen, bezugsachse, hat_schichtquerschnitt, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
 import { spann_grenze_eingehalten, spann_grenzen_satz } from './spann_grenzen';
 import { spannglied_ohne_verbund, stab_auf_gerade, spannglied_im_stab, spannglied_im_teil, spannglied_lage, spannglied_pruefen, spannglied_teilung, spannglieder, type TSpannglied } from './spannglied';
@@ -112,15 +113,23 @@ export function cad_rechnen(nur_pruefen = false) {
     {
         let fehler_schicht = 0
         const fehler = (t: string) => { write(t); fehler_schicht++ }
-        let hat_schicht = false, ideell_vorsp = false, ideell_bew = false
+        let hat_schicht = false, hat_bernoulli = false, ideell_vorsp = false, ideell_bew = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
             if (obj.elTyp !== CAD_STAB) continue
-            const ist_schicht = ist_schichtenstab(obj.get_stabtyp())
+            const ql_name = querschnittset.find((q) => q.name === obj.name_querschnitt)
+            // Bernoulli-Stab: mit Schichtquerschnitt (auch, wenn es den Namen gar nicht gibt) oder mit normalem Querschnitt
+            const ist_schicht = ist_bernoullistab(obj.get_stabtyp()) && (hat_schichtquerschnitt(obj.get_stabtyp(), obj.name_querschnitt) || !ql_name)
+            const ist_bernoulli = ist_bernoullistab(obj.get_stabtyp()) && !ist_schicht
             const ist_biege = System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB
-            if (!ist_schicht && !ist_biege) continue
+            if (!ist_schicht && !ist_bernoulli && !ist_biege) continue
             const sg = spannglieder_im_stab(obj)
-            if (ist_schicht) {
+            if (ist_bernoulli) {
+                hat_bernoulli = true
+                if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtquerschnitt oder den Timoshenko-Stab.`))
+                if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtquerschnitt oder den Timoshenko-Stab.`))
+                if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.`))
+            } else if (ist_schicht) {
                 hat_schicht = true
                 const q = schichtquerschnitt_von(obj.name_querschnitt)
                 if (!q) fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${obj.name_querschnitt} gibt es nicht`))
@@ -128,7 +137,7 @@ export function cad_rechnen(nur_pruefen = false) {
             } else if (sg.length > 0 || (obj.bewehrung ?? []).length > 0) {
                 // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
                 ideell_bew = true
-                const ql = querschnittset.find((q) => q.name === obj.name_querschnitt)
+                const ql = ql_name
                 if (ql && !(ql.height > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} eine Höhe h`))
                 if (ql && !(ql.emodul > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} einen E-Modul`))
                 if (sg.length > 0 && obj.elast.some((l) => l.typ === 3)) ideell_vorsp = true
@@ -154,7 +163,7 @@ export function cad_rechnen(nur_pruefen = false) {
             if (f !== '') fehler(msg(str`Spannglied ${g.name}: ${f}`))
             for (let i = 0; i < list.size; i++) {
                 const obj = list.getNext(i) as TCAD_Stab;
-                if (obj.elTyp !== CAD_STAB || ist_schichtenstab(obj.get_stabtyp())) continue
+                if (obj.elTyp !== CAD_STAB || ist_bernoullistab(obj.get_stabtyp())) continue
                 if (System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB) continue
                 if (spannglieder_im_stab(obj).some((s) => s.g === g))
                     write(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, einen Fachwerkstab; dort wirkt es nicht`))
@@ -180,6 +189,7 @@ export function cad_rechnen(nur_pruefen = false) {
             // Entlastung und Wiederbelastung des Materials sind nicht zyklisch beschrieben (Entwurf Zeitintegration, Stufe 6)
             if (zeitintegration && matprop_zv > 0) fehler(msg('Schichtenstab: bei der Zeitintegration nur mit linearen Materialeigenschaften, es fehlen Materialgesetze für wechselnde Belastung'))
         }
+        if (hat_bernoulli && hat_bauphasen(nkombinationen)) fehler(msg('Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.'))
         if (ideell_bew && hat_zeiteffekte(nkombinationen)) fehler(msg('Biegestab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe'))
         if (ideell_vorsp) {
             // Vorspannung über ein Spannglied beim Biegestab: Einspannkräfte und Verformungen im Stab nach Th. I. O.
@@ -314,8 +324,8 @@ export function cad_rechnen(nur_pruefen = false) {
             const co = L > 1e-12 ? dx / L : 1.0
             const si = L > 1e-12 ? dz / L : 0.0
             const L_el = L - obj.aL - obj.aR
-            const schicht = ist_schichtenstab(obj.get_stabtyp())
-            const teilbar = System !== FACHWERK && (obj.get_stabtyp() === 0 || schicht) && L_el > 1e-9
+            const bernoulli = ist_bernoullistab(obj.get_stabtyp())
+            const teilbar = System !== FACHWERK && (obj.get_stabtyp() === 0 || bernoulli) && L_el > 1e-9
             const tol = Math.min(0.01 * L_el, 1e-3 * D)
             const eps = 1e-9 * Math.max(1.0, L)
 
@@ -326,7 +336,7 @@ export function cad_rechnen(nur_pruefen = false) {
 
             // Federgelenke: Kennlinie muss existieren und zur Freigabe (N, V, M) passen
             // (Hinweis auf nichtlineare Kennlinie in linearer Rechnung je Kennlinie nur einmal)
-            if (System !== FACHWERK && (obj.get_stabtyp() === 0 || schicht)) {
+            if (System !== FACHWERK && (obj.get_stabtyp() === 0 || bernoulli)) {
                 for (let i = 0; i < 6; i++) {
                     const name = obj.gelenk[i] === 1 ? obj.feder?.[i] : null
                     if (!name) continue
@@ -355,8 +365,8 @@ export function cad_rechnen(nur_pruefen = false) {
                         if ((last as TCAD_Streckenlast).xb >= 0.0) p_strecke.push((last as TCAD_Streckenlast).xb)
                     }
                 }
-                if (schicht || obj.get_stabtyp() === STABTYP_BIEGESTAB) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
-                if (schicht || obj.get_stabtyp() === STABTYP_BIEGESTAB) for (const s of spannglieder_im_stab(obj)) p_strecke.push(...spannglied_teilung(s.g, s.s0, L_el))   // Verlauf je Teilelement ein Polynom
+                if (bernoulli || obj.get_stabtyp() === STABTYP_BIEGESTAB) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
+                if (bernoulli || obj.get_stabtyp() === STABTYP_BIEGESTAB) for (const s of spannglieder_im_stab(obj)) p_strecke.push(...spannglied_teilung(s.g, s.s0, L_el))   // Verlauf je Teilelement ein Polynom
                 teilung = stab_teilen(L_el, obj.nTeil, tol, p_einzel, p_strecke)
                 for (const h of teilung.hinweise) write(msg(str`Stab ${obj.elNo}: Lastpunkt zusammengefasst (Abstand kleiner ${myFormat(tol, 1, 4)} m): ${h}`))
             }
@@ -663,7 +673,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     if (lagen.length > 0 || sg.length > 0)
                         element[ielem].ideell = { lagen, x0, x1, mit_spannglied: sg.length > 0, stab: String(obj.ID) }
                 }
-                if (ist_schichtenstab(obj.get_stabtyp())) {
+                if (hat_schichtquerschnitt(obj.get_stabtyp(), obj.name_querschnitt)) {
                     // Schichtenstab: Querschnitt, Bezugsachse und die im Teilelement wirksame Bewehrung
                     const q = schichtquerschnitt_von(obj.name_querschnitt)!
                     const bew = obj.bewehrung ?? []
@@ -895,7 +905,7 @@ export function cad_rechnen(nur_pruefen = false) {
                         z_vorsp.push([plan.elem0 + k + 1, lf, sigmaV])
                     }
                 }
-                else if (typ === 4 && ist_schichtenstab(obj.get_stabtyp())) {
+                else if (typ === 4 && hat_schichtquerschnitt(obj.get_stabtyp(), obj.name_querschnitt)) {
                     // Schichtenstab: Spannschloss als Dehnung δ_s / L_el in allen Teilelementen (Spannungen überall richtig)
                     const ds = (obj.elast[j] as TCAD_Spannschloss).ds
                     for (let k = 0; k < n; k++) {
@@ -1418,7 +1428,7 @@ function spann_grenzen_hinweise() {
             const obj = list.getNext(i) as TCAD_Stab
             if (obj.elTyp !== CAD_STAB) continue
             const ist_biege = System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB
-            if (!ist_schichtenstab(obj.get_stabtyp()) && !ist_biege) continue
+            if (!ist_bernoullistab(obj.get_stabtyp()) && !ist_biege) continue
             if (!spannglieder_im_stab(obj).some((s) => s.g === g)) continue
             const summe = new Map<number, number>()
             for (const last of obj.elast) {
@@ -1462,7 +1472,7 @@ function spannglieder_ohne_verbund_pruefen(fehler: (t: string) => void): { vorha
             const obj = list.getNext(i) as TCAD_Stab
             if (obj.elTyp !== CAD_STAB) continue
             const ist_biege = System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB
-            if (!ist_schichtenstab(obj.get_stabtyp()) && !ist_biege) continue
+            if (!ist_bernoullistab(obj.get_stabtyp()) && !ist_biege) continue
             const a = CADNodes[obj.index1], e = CADNodes[obj.index2]
             const ort = stab_auf_gerade(g, a.x, a.z, e.x, e.z)
             if (!ort) continue

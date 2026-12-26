@@ -233,6 +233,8 @@ import { starrkoerperbewegungen } from "./kinematik";
 import { kinematik_dialog, type TKinematik, type TKinFigur, type TKinLager, type TKinStab } from "./kinematik_dialog";
 import { CTimoshenko_beam } from "./timoshenko_beam"
 import { CSchichtStab } from "./schichtenstab"
+import { CBernoulliStab } from "./bernoullistab"
+import { ist_bernoullistab, schicht_grad } from "./stabtypen"
 import { ideelle_werte } from "./ideell"
 import { bewehrungssaetze } from "./schichtquerschnitt"
 import {
@@ -1295,6 +1297,12 @@ async function calculate() {
                 if (element[ielem].elTyp > 0 && element[ielem].elTyp < 4) {
                     el.push(new CTruss());
                     el[ielem].stabtyp = element[ielem].elTyp;
+                }
+                else if (ist_bernoullistab(element[ielem].elTyp)) {     // Bernoulli-Stab mit normalem Querschnitt
+                    const st = new CBernoulliStab()
+                    st.grad = schicht_grad(element[ielem].elTyp)
+                    st.faktor_dehn = faktor_dehn
+                    el.push(st)
                 }
                 else {
                     el.push(new CTimoshenko_beam());
@@ -4944,7 +4952,7 @@ function gleichung_text(ieq: number): string {
         const lm = el[ielem].lm as number[]
         if (!lm.includes(ieq)) continue
         let art = msg('innerer Freiheitsgrad')
-        if (el[ielem] instanceof CTimoshenko_beam && !(el[ielem] instanceof CSchichtStab)) art = msg('Gelenk')
+        if (el[ielem] instanceof CTimoshenko_beam && !(el[ielem] instanceof CBernoulliStab)) art = msg('Gelenk')
         return msg('Stab') + ' ' + el_name(ielem) + ' ' + art
     }
     return msg('Gleichung') + ' ' + (ieq + 1)

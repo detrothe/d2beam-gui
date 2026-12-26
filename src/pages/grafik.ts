@@ -27,7 +27,7 @@ import { el as element } from "./rechnen_system";
 import { node, nelem, nnodes, nloads, neloads, eload } from "./rechnen_zustand";
 import { element as stab } from "./rechnen_zustand"
 import { querschnittset } from "./querschnitte"
-import { ist_schichtenstab } from "./stabtypen"
+import { ist_bernoullistab } from "./stabtypen"
 import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
 import { maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_w0 } from "./rechnen_ergebnisse";
 import { maxValue_lf, maxValue_komb } from "./rechnen_system";
@@ -47,8 +47,8 @@ import { saveAs } from 'file-saver';
 import { init_cad, init_two_cad } from './cad_aufrufe';
 import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, opacity, style_txt_knotenlast, style_txt_knotenlast_element, style_pfeil, style_pfeil_moment_element } from './cad_zustand';
 
-/** Biegestab oder Schichtenstab (Biegelinie mit Hermite-Ansätzen) */
-const biegestab = (typ: number) => typ === 0 || ist_schichtenstab(typ)
+/** Timoshenko- oder Bernoulli-Stab (Biegelinie mit Hermite-Ansätzen) */
+const biegestab = (typ: number) => typ === 0 || ist_bernoullistab(typ)
 
 
 let lastFileHandleSVG = 'documents';

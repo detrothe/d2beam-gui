@@ -2,9 +2,11 @@
 //
 //   0     Biegestab d2beam (Timoshenko)
 //   1–3   Fachwerkstab: Zug + Druck, nur Zug, nur Druck
-//   4–7   Schichtenstab 1–4 (Entwurf doku/entwurf/schichtenstab_entwurf.md): Dehnung ε0 = u' und Krümmung κ = −w''
-//         haben denselben Polynomgrad p = 1, 2, 3, 4 (u vom Grad p+1, w vom Grad p+2), stabTyp = 3 + p
-//         Integration entlang des Stabes je Stab: Gauss oder Lobatto mit n Stützstellen
+//   4–7   Bernoulli-Stab 1–4: Dehnung ε0 = u' und Krümmung κ = −w'' haben denselben Polynomgrad p = 1, 2, 3, 4
+//         (u vom Grad p+1, w vom Grad p+2), stabTyp = 3 + p. Der Querschnitt entscheidet (bernoullistab_entwurf.md):
+//         - Schichtquerschnitt: Schichtenstab (schichtenstab_entwurf.md), Integration entlang des Stabes je Stab: Gauss
+//           oder Lobatto mit n Stützstellen
+//         - normaler Querschnitt: linear elastisch mit EA und EI (Eingabe in den Dialogen folgt mit Stufe 1c)
 
 import { msg } from '@lit/localize';
 
@@ -18,9 +20,12 @@ const INT_LOBATTO = 1;
 export const N_INT_MAX = 10;
 
 export function ist_fachwerkstab(typ: number) { return typ >= 1 && typ <= 3; }
+// Ansatz: Bernoulli-Stab, unabhängig vom Querschnitt; ob er einen Schichtquerschnitt hat: hat_schichtquerschnitt
+export function ist_bernoullistab(typ: number) { return typ >= STABTYP_SCHICHT_1 && typ <= STABTYP_SCHICHT_4; }
+// dieselbe Abfrage in der Eingabe, die bis Stufe 1c beim Bernoulli-Stab nur Schichtquerschnitte anbietet
 export function ist_schichtenstab(typ: number) { return typ >= STABTYP_SCHICHT_1 && typ <= STABTYP_SCHICHT_4; }
 
-// Grad p der Dehnungs- und Krümmungsverläufe eines Schichtenstabes (1 linear … 4 x⁴)
+// Grad p der Dehnungs- und Krümmungsverläufe eines Bernoulli-Stabes (1 linear … 4 x⁴)
 export function schicht_grad(typ: number) { return typ - STABTYP_SCHICHT_1 + 1; }
 
 //------------------------------------------------------------------------------------------------

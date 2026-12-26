@@ -3158,4 +3158,121 @@ for _name, _teil, _qv, _e in (("t93b_ersatz_vertikal_rahmen", 4, "1.0", {"Tv_art
     m.d["apptest"] = {"lastfall_e": True}
     m.save(_name + ".d2beam")
 
+# t94: Bernoulli-Stäbe (Typ 4–7) mit normalem Querschnitt (V3.18.4, Entwurf doku/entwurf/bernoullistab_entwurf.md, Stufe 1b)
+#   a) Rahmen Th. I. O.: Bernoulli 1 gegen Timoshenko mit Schubfaktor 0, freie Eingabe von A und I, Dehnfaktor 0,5, zso außermittig,
+#      starre Enden, Gelenk, Winkler- und Schubbettung; Lf 1 Strecken- und Einzellasten, Lf 2 Temperatur, Spannschloss und zentrische
+#      Vorspannung, Lf 3 Knotenlasten und Stützensenkung
+#   b) derselbe Rahmen nach Th. II. O. mit Schiefstellung und Stabvorverformung, ohne Lasten im Feld (dort rechnet der
+#      Timoshenko-Stab mit der genauen Biegelinie); b2) Option P-Δ. a und b ohne Wichte, das Eigengewicht wäre eine Feldlast
+#   c) Einfeldträger 6 m mit vier Elementen, Dynamik ohne und mit Drehträgheit; längs festgehalten, weil Bernoulli 1 für u einen
+#      Ansatz mehr hat und die Längsschwingung sonst unter die ersten drei Frequenzen kommt
+#   d) Bernoulli 1–4 mit normalem Querschnitt gegen Schichtenstab 1–4 (Rechteck 30/60), Rahmen mit allen Lastarten, Th. I. O.
+#      (d), Th. II. O. (e) und Dynamik mit Drehträgheit (f)
+#   g) ein Element, beidseitig gelenkig bzw. Kragarm: Knicklast und Frequenzen gegen die exakte Lösung
+#   h) vorhandene Zeitverlaufs- und Federmodelle mit Bernoulli 1
+#   i) Meldungen: Bewehrung, Spannglied, Kriechen, Bauphase; j) gleicher Name in beiden Listen: Schichtquerschnitt hat Vorrang
+_QS94 = ["t", "mat-1", 30000, 170000, 1100, 40, 30, 0, 0, 0, 0.3, 18, 1e-05, 0, 0, 0, 0, 0, 0.5]
+_QR94 = ["t", "mat-1", 33000, 540000, 1800, 60, 30, 1, 25, 0, 0.2, 30, 1e-05, 0, 0, 0, 0, 0, 1]
+_QR94_0 = _QR94[:8] + [0] + _QR94[9:]        # ohne Eigengewicht
+_K94 = [["K1", "1", "1", "1"], ["K2", "0.5", "-1", "1.5"]]
+
+def last94(m, st, lf, klasse, typ, **kw):
+    e = {"seq": m.s(), "className": klasse, "lastfall": lf, "isActive": True, "isSelected": False, "multiSelected": False, "typ": typ}
+    e.update(kw); st["elast"].append(e)
+
+def rahmen94(name, setze, th2=False, m=None, feldlasten=True):
+    if m is None:
+        m = M(name, nlf=3, kombis=_K94, th2=th2)
+        m.d["qswerte"] = [_QS94]
+    m.d["version"] = 13; m.d["eig_solver"] = "0"
+    k = [m.knoten(0, 0), m.knoten(0, -4), m.knoten(6, -4), m.knoten(6, 0), m.knoten(9, 0)]
+    s1 = m.stab(k[0], k[1])
+    s2 = m.stab(k[1], k[2], aL=0.2, aR=0.3, gelenk=(0, 0, 0, 0, 0, 1))
+    s3 = m.stab(k[3], k[2], nTeil=2)
+    s4 = m.stab(k[3], k[4], k0=20000, k1=5000)
+    for st in (s1, s2, s3, s4): setze(m, st)
+    m.lager(k[0], (1, 1, 1)); m.lager(k[3], (1, 1, 0)); m.lager(k[4], (0, 0, 0), kz=3000)
+    if feldlasten:
+        m.streckenlast(s2, 1, 1, 10.0, 25.0); m.einzellast(s1, 1, 1.5, 30.0, My=8.0)
+    temperaturlast(m, s2, 2, 5.0, 30.0)
+    # im ungeteilten Stab: beim Schichtenstab verteilt sich δ_s auf alle Teilelemente, sonst liegt es im mittleren
+    last94(m, s2, 2, "TCAD_Spannschloss", 4, ds=2.0)
+    if setze is not schicht94: vorspannung(m, s3, 2, 1.5)
+    f = 20.0 if th2 else 1.0
+    m.knotenlast(k[1], 3, 15.0, 40.0 * f); m.knotenlast(k[2], 3, 0.0, 40.0 * f); m.knotenlast(k[4], 3, 0.0, 12.0)
+    if not th2: m.knotenverformung(k[0], 3, uz="4")
+    if th2:
+        m.vorverformung(s1, 3, 0.0, 10.0, 0.0)
+        m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "15"
+    return m
+
+def typ94(typ):
+    def setze(m, st): st["stabTyp"] = typ
+    return setze
+def schicht94(m, st): m.schicht(st)
+
+for _n, _typ in (("bernoulli", 4), ("timoshenko", 0)):
+    m = rahmen94("t94a", typ94(_typ)); m.d["apptest"] = {"pdf": True}; m.save(f"t94a_rahmen_{_n}.d2beam")
+    m = rahmen94("t94b", typ94(_typ), th2=True, feldlasten=False); m.save(f"t94b_rahmen_th2_{_n}.d2beam")
+    m = rahmen94("t94b2", typ94(_typ), th2=True, feldlasten=False); m.d["P_delta"] = "true"; m.save(f"t94b2_rahmen_pdelta_{_n}.d2beam")
+    for _d in ("false", "true"):
+        m = M("t94c", nlf=1); m.d["version"] = 13; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 3; m.d["eig_solver"] = "0"; m.d["drehmasse"] = _d
+        m.d["qswerte"] = [_QR94]
+        a = m.knoten(0, 0); b = m.knoten(6, 0); m.stab(a, b, nTeil=4)["stabTyp"] = _typ; m.lager(a, (1, 1, 0)); m.lager(b, (1, 1, 0))
+        m.save(f"t94c_dyn_drehmasse_{_d}_{_n}.d2beam")
+
+for _p in (1, 2, 3, 4):
+    for _n in ("normal", "schicht"):
+        for _art in ("d", "e", "f"):
+            m = schicht_modell(f"t94{_art}{_p}", 3 + _p, kombis=_K94, nlf=3)
+            m.d["qswerte"] = [_QR94]
+            if _art == "e": m.d["THIIO_flag"] = "1"
+            _setze = schicht94
+            if _n == "normal": _setze = typ94(3 + _p)
+            rahmen94("", _setze, th2=_art == "e", m=m)
+            # beim Schichtenstab gibt es keine zentrische Vorspannung ohne Spannglied, also auch im normalen Zwilling keine
+            for e in m.d["elements"]:
+                if "elast" in e: e["elast"] = [l for l in e["elast"] if l["typ"] != 3]
+            if _art == "f": m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 4; m.d["drehmasse"] = "true"
+            m.save(f"t94{_art}{_p}_{_n}.d2beam")
+    for _kragarm in (False, True):
+        _k = "kragarm" if _kragarm else "gelenkig"
+        m = M("t94g", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["version"] = 13; m.d["qswerte"] = [_QR94_0]; m.d["eig_solver"] = "0"
+        a = m.knoten(0, 0); b = m.knoten(0, -6); m.stab(a, b)["stabTyp"] = 3 + _p
+        m.lager(a, (1, 1, 1) if _kragarm else (1, 1, 0))
+        if not _kragarm: m.lager(b, (1, 0, 0))
+        m.knotenlast(b, 1, 0.0, 100.0); m.save(f"t94g{_p}_knicken_{_k}.d2beam")
+        m = M("t94g", nlf=1); m.d["version"] = 13; m.d["qswerte"] = [_QR94]; m.d["eig_solver"] = "0"; m.d["stadyn"] = "1"
+        m.d["dyn_neigv"] = 2; m.d["drehmasse"] = "false"
+        a = m.knoten(0, 0); b = m.knoten(6, 0); m.stab(a, b)["stabTyp"] = 3 + _p
+        m.lager(a, (1, 1, 1) if _kragarm else (1, 1, 0))
+        # Längsschwingung ausschalten, damit nur Biegeschwingungen gezählt werden
+        m.lager(b, (1, 0, 0) if _kragarm else (1, 1, 0))
+        m.save(f"t94g{_p}_dynamik_{_k}.d2beam")
+
+T94H = (("t18a_federgelenk_th2_knicken", "t94h1_federgelenk_th2"), ("t26a_starr_abheben", "t94h2_lager_abheben"), ("t28a_zv_sprung", "t94h3_zv_modal"),
+        ("t29a_fna_elastoplastisch", "t94h4_fna_elastoplastisch"), ("t66c_zi_newmark_sprung", "t94h5_zeitintegration"),
+        ("t69a_zd_ausschwingen", "t94h6_zentrale_differenzen"), ("t70a_zi_pdelta_konstant", "t94h7_zi_pdelta"),
+        ("t68k_stoss_fliessgelenk", "t94h8_stoss_fliessgelenk"), ("t88c_kugel_zentrale_differenzen", "t94h9_stoss_zentral"))
+def mit_bernoulli94(quelle, name, typ=4):
+    d = json.load(open(quelle + ".d2beam")); d["version"] = max(d["version"], 13)
+    for e in d["elements"]:
+        if e["className"] == "TCAD_Stab" and e["stabTyp"] == 0: e["stabTyp"] = typ
+    json.dump(d, open(name + ".d2beam", "w"), indent=1)
+for _q, _n in T94H: mit_bernoulli94(_q, _n)
+
+m = schicht_modell("t94i1", 4); m.d["version"] = 13
+a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); st["stabTyp"] = 5; m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+st["bewehrung"] = [{"satz": "unten", "xa": 0, "xe": -1, "vom_ende": False, "verankert_a": False, "verankert_e": False}]
+m.save("t94i1_meldung_bewehrung.d2beam")
+m = spann_modell("t94i2", [(0, 50, False, 0.5), (10, 50, False, 0.5)]); m.d["version"] = 13
+a = m.knoten(0, 0); b = m.knoten(10, 0); m.stab(a, b)["stabTyp"] = 5; m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+m.save("t94i2_meldung_spannglied.d2beam")
+mit_bernoulli94("t31a_kriechen_einfeldtraeger", "t94i3_meldung_kriechen")
+mit_bernoulli94("t30a_bau_stiel_riegel_soll", "t94i4_meldung_bauphase")
+
+m = schicht_modell("t94j", 5, wichte=0); m.d["version"] = 13; m.d["schichtquerschnitte"][0]["name"] = "t"
+a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st); st["name_querschnitt"] = "t"; m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 50.0)
+m.save("t94j_gleicher_name.d2beam")
+
 print("Modelle geschrieben")

@@ -11,6 +11,7 @@ import {
 } from './schichtquerschnitt';
 import { ALPHA_T_BETON, ALPHA_T_STAHL, ES_DEFAULT } from './schichtquerschnitt';
 import type { TStahlSorte } from './normen';
+import { ist_bernoullistab } from './stabtypen';
 
 export { ALPHA_T_BETON };
 export const alpha_beton = (q: TSchichtQuerschnitt) => q.alpha_T ?? ALPHA_T_BETON;
@@ -555,6 +556,12 @@ export function bezugsachse(q: TSchichtQuerschnitt, bewehrung: TBewehrungZuordnu
 
 export function schichtquerschnitt_von(name: string): TSchichtQuerschnitt | undefined {
     return schichtquerschnitte.find((q) => q.name === name);
+}
+
+// Schichtenstab = Bernoulli-Stab mit Schichtquerschnitt. Gibt es den Namen auch bei den normalen Querschnitten, hat der
+// Schichtquerschnitt Vorrang (alte Dateien)
+export function hat_schichtquerschnitt(stabtyp: number, name_querschnitt: string): boolean {
+    return ist_bernoullistab(stabtyp) && schichtquerschnitt_von(name_querschnitt) !== undefined;
 }
 
 //------------------------------------------------------------------------------------------------

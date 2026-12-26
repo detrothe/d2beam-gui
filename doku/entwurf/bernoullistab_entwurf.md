@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Bernoulli-Stäbe mit normalem Querschnitt"
-subtitle: "Stand 26. Dezember 2026 (V3.18.3) – Stufe 1a umgesetzt"
+subtitle: "Stand 26. Dezember 2026 (V3.18.4) – Stufen 1a und 1b umgesetzt"
 lang: de
 ---
 
@@ -95,8 +95,7 @@ CTimoshenko_beam
 | Verformungsverlauf und Schnittgrößen (`sg_wert`), Vorverformung | Spannungen, Hauptspannungen, Umriss der Voute |
 
 Den Querschnitt liefern vier Methoden (`steifigkeit_bei`, `masse_bei`, `lastvektor_aus_zwang`, `stuetzstellen`). Seit Stufe 1a
-sind sie in `CBernoulliStab` abstrakt und in `CSchichtStab` mit den bisherigen Aufrufen belegt; die Spalte `CBernoulliStab`
-kommt mit Stufe 1b:
+sind sie in `CSchichtStab` mit den bisherigen Aufrufen belegt, seit Stufe 1b in `CBernoulliStab` mit dem normalen Querschnitt:
 
 | Methode | `CBernoulliStab` | `CSchichtStab` |
 |---|---|---|
@@ -117,7 +116,7 @@ Schichtenstäben mit nichtlinearem Material vorbehalten. Die Option P-Δ wirkt w
 
 Der Bernoulli-Stab mit normalem Querschnitt bleibt elastisch, wie der Timoshenko-Stab. Federgelenke und Knotenfedern
 wirken mit ihrer Kennlinie. Weil er linear ist, sollte er auch bei der nichtlinearen Zeitintegration laufen, wo der
-Schichtenstab gesperrt ist. Das ist mit einem Test zu belegen.
+Schichtenstab gesperrt ist. Belegt mit t94h (Fließgelenk mit Stoß, abhebendes Lager, P-Δ mit $N(t)$).
 
 ## Was in Stufe 1 abgewiesen wird
 
@@ -126,8 +125,13 @@ Jeweils mit einer Meldung, die den Ausweg nennt:
 - Bewehrung oder Spannglied am Bernoulli-Stab mit normalem Querschnitt: Schichtquerschnitt oder Timoshenko-Stab nehmen.
 - Kriechen und Schwinden, wenn der Querschnitt Betonwerte dafür hat: Timoshenko-Stab nehmen.
 
-Bauphasen ohne Kriechen sollen gehen, sofern sie beim Schichtenstab heute gehen. Das ist zu Beginn von Stufe 1 zu
-klären; der Kommentar in `cad_rechnen.ts` dazu ist älter als die heutigen Funktionen.
+- Bauphasen: Sie sind auch beim Schichtenstab gesperrt, darum hier ebenso (geklärt in Stufe 1b).
+
+**Spannschloss:** Beim normalen Querschnitt liegt es wie beim Timoshenko-Stab im mittleren Teilelement, beim Schichtquerschnitt
+verteilt es sich auf alle. $N$ ist gleich, nur die Längsverschiebung innerhalb eines geteilten Stabs ist verschieden.
+
+**Zentrale Differenzen** brauchen an jedem Freiheitsgrad eine Masse, auch an den inneren. Ein Bernoulli-Stab ohne Wichte wird darum
+mit der vorhandenen Meldung abgewiesen, wo der Timoshenko-Stab mit Knotenmassen auskommt.
 
 # Eingabe
 
@@ -185,8 +189,8 @@ Mehrfachauswahl, Undo/Redo und Speichern/Laden werden zusätzlich headless in Ch
 | Stufe | Inhalt |
 |---|---|
 | 1a | **fertig (V3.18.3):** `CBernoulliStab` aus `CSchichtStab` herausgezogen, abstrakt, keine neue Funktion |
-| 1b | Normaler Querschnitt am Bernoulli-Stab: Rechnen, Prüfungen, Tests t94 |
-| 1c | Eingabe: Namen, Querschnittsliste, Sichtbarkeit, Übersetzungen der neuen Texte |
+| 1b | **fertig (V3.18.4):** Normaler Querschnitt am Bernoulli-Stab: Rechnen, Prüfungen, Tests t94 (64 Modelle, 59 Prüfungen). In den Dialogen noch nicht wählbar, nur über Dateien |
+| 1c | Eingabe (`ist_schichtenstab` in den Dialogen durch `ist_bernoullistab` bzw. `hat_schichtquerschnitt` ersetzen): Namen, Querschnittsliste, Sichtbarkeit, Übersetzungen der neuen Texte |
 | 2 | Handbuch, Kurzdoku, Umbenennung in den Dokumenten, Vergleichsbeispiel für Studierende |
 | 3 | nur bei Bedarf: Bewehrung und Spannglieder über ideelle Werte wie beim Timoshenko-Stab |
 

@@ -4598,6 +4598,111 @@ for _m, _text, _soll, _tol, _f in (
         (_D93, 'E in x wird trotzdem angelegt', 1.0, 0.0, lambda z: float(any(r.startswith('LFE1K\t1\t2\t') for r in z)))):
     PRUEFUNGEN.append((_m, _text, _soll, _tol, _f))
 
+# t94: Bernoulli-Stäbe mit normalem Querschnitt (V3.18.4). Zwillinge: alle Zahlen der Ergebnistabellen vergleichen, erlaubt ist
+#      ein Unterschied von einer Einheit in der letzten ausgegebenen Stelle
+def _t94_stellen(s):
+    return len(s.strip().split(',')[1]) if ',' in s else 0
+
+
+def _t94_gleich(a, b):
+    if a.strip() == b.strip():
+        return True
+    # Stabkennzahl ε: ohne Normalkraft leer oder 0,000, je nach Rundung von N
+    if {a.strip(), b.strip()} == {'', '0,000'}:
+        return True
+    if a.strip() in ('', '-') or b.strip() in ('', '-') or not ist_zahl(a) or not ist_zahl(b):
+        return False
+    return abs(zahl(a) - zahl(b)) <= 1.01 * 10.0 ** (-min(_t94_stellen(a), _t94_stellen(b)))
+
+
+def _t94_zeilen(z, ab):
+    """[(Überschrift, Zellen)] der Tabellen ab der Überschrift ab, bis zur PDF-Ausgabe; Eigenformen ohne (Vorzeichen beliebig),
+    ebenso die Spannungstabellen des Schichtenstabs und die Zeitpunkte der Extremwerte (bei gleich großen Werten Zufall)"""
+    start = next(i for i, r in enumerate(z) if r.strip() == ab)
+    titel, erg, spannungen, zeiten = '', [], False, None
+    for r in z[start:]:
+        if r.startswith('====='):
+            break
+        if r.startswith('##'):
+            titel, zeiten = r.strip(), None
+            if titel.startswith(('## Schichtspannungen', '## Hauptspannungen')):
+                spannungen = True
+            elif titel.startswith(('## Lastfall', '## Kombination', '## Stabschnittgrößen', '## Knotenverformungen', '## Lagerreaktionen')):
+                spannungen = False
+            if 'αcr' in titel:
+                erg.append(('αcr', [re.findall(r'=\s*([-\d.,]+)', titel)[0]]))
+        elif r.strip() != '' and 'Eigenform' not in titel and not spannungen:
+            zellen = r.split('\t')
+            if zeiten is None:                  # Kopfzeile
+                zeiten = []
+                if titel.startswith(('## Extremwerte', '## Hüllkurve')):
+                    zeiten = [i for i, k in enumerate(zellen) if k.startswith('t [s]')]
+            erg.append((titel, [k for i, k in enumerate(zellen) if i not in zeiten]))
+    return erg
+
+
+def _t94_abweichungen(z, name, ab='## Ergebnisse', verformung=True, ohne=()):
+    """Zahl der abweichenden Zellen; verformung=False: im Stab nur x, N, V, M vergleichen; ohne: Anfänge der ausgelassenen Tabellen"""
+    a, b = _t94_zeilen(z, ab), _t94_zeilen(zwilling(name), ab)
+    if len(a) != len(b) or len(a) < 5:
+        raise ValueError(f'{len(a)} bzw. {len(b)} Zeilen')
+    n = 0
+    for (ta, ra), (tb, rb) in zip(a, b):
+        if any(ta.startswith(o) for o in ohne):
+            continue
+        zellen = list(zip(ra, rb))
+        if ta.startswith('## Element '):
+            # die letzte Spalte nennt die Extremwerte, bei gleich großen Werten ist die Stelle Zufall
+            zellen = zellen[:-1] if verformung else zellen[:4]
+        for x, y in zellen:
+            if not _t94_gleich(x, y):
+                n += 1
+                if '-v' in sys.argv:
+                    print('     ', name, ta, x, y)
+    return float(n)
+
+
+for _m, _text in (('t94a_rahmen', 'Th. I. O.'), ('t94b_rahmen_th2', 'Th. II. O.'), ('t94b2_rahmen_pdelta', 'P-Δ')):
+    PRUEFUNGEN.append((_m + '_bernoulli', f'Rahmen {_text}: Bernoulli 1 wie Timoshenko schubstarr, abweichende Werte', 0.0, 0.0,
+                       lambda z, m=_m: _t94_abweichungen(z, m + '_timoshenko', verformung=False)))
+for _d in ('false', 'true'):
+    for _i in range(3):
+        PRUEFUNGEN.append((f't94c_dyn_drehmasse_{_d}_bernoulli', f'Frequenz {_i + 1} wie Timoshenko schubstarr: Differenz [Hz]', 0.0, 0.0101,
+                           lambda z, d=_d, i=_i: frequenzen(z)[i] - frequenzen(zwilling(f't94c_dyn_drehmasse_{d}_timoshenko'))[i]))
+for _p in (1, 2, 3, 4):
+    for _art, _text in (('d', 'Th. I. O.'), ('e', 'Th. II. O.'), ('f', 'Dynamik')):
+        PRUEFUNGEN.append((f't94{_art}{_p}_normal', f'Rahmen {_text}: Bernoulli {_p} wie Schichtenstab {_p}, abweichende Werte', 0.0, 0.0,
+                           lambda z, a=_art, p=_p: _t94_abweichungen(z, f't94{a}{p}_schicht')))
+
+# exakte Lösung mal (1 + Abweichung des Ansatzes in %), Abweichungen aus einer eigenen Rechnung für ein Element
+_A94 = {'gelenkig': {1: (21.585, 10.99, 27.16), 2: (0.056, 0.03, 27.16), 3: (0.056, 0.03, 0.42), 4: (0.0, 0.0, 0.42)},
+        'kragarm': {1: (0.752, 0.48, 57.97), 2: (0.014, 0.03, 0.90), 3: (0.0, 0.0, 0.56), 4: (0.0, 0.0, 0.0)}}
+_X94 = {'gelenkig': (math.pi ** 2 * 178200 / 36 / 100, math.pi / 72 * math.sqrt(396000), 4 * math.pi / 72 * math.sqrt(396000)),
+        'kragarm': (math.pi ** 2 * 178200 / 144 / 100, 3.516015 / (72 * math.pi) * math.sqrt(396000), 22.03449 / (72 * math.pi) * math.sqrt(396000))}
+for _k in _A94:
+    for _p in (1, 2, 3, 4):
+        _s = [x * (1 + a / 100) for x, a in zip(_X94[_k], _A94[_k][_p])]
+        PRUEFUNGEN.append((f't94g{_p}_knicken_{_k}', f'ein Element, {_k}: αcr', _s[0], 1.0e-4 * _s[0] + 0.005, lambda z: alpha_cr(z)[0]))
+        for _i in (0, 1):
+            PRUEFUNGEN.append((f't94g{_p}_dynamik_{_k}', f'ein Element, {_k}: Frequenz {_i + 1} [Hz]', _s[1 + _i], 2.0e-4 * _s[1 + _i] + 0.005,
+                               lambda z, i=_i: frequenzen(z)[i]))
+
+for _q, _n in (('t18a_federgelenk_th2_knicken', 't94h1_federgelenk_th2'), ('t26a_starr_abheben', 't94h2_lager_abheben')):
+    PRUEFUNGEN.append((_n, f'wie {_q}, abweichende Werte', 0.0, 0.0, lambda z, q=_q: _t94_abweichungen(z, q, verformung=False)))
+for _q, _n in (('t28a_zv_sprung', 't94h3_zv_modal'), ('t29a_fna_elastoplastisch', 't94h4_fna_elastoplastisch'),
+               ('t66c_zi_newmark_sprung', 't94h5_zeitintegration'),
+               ('t70a_zi_pdelta_konstant', 't94h7_zi_pdelta'), ('t68k_stoss_fliessgelenk', 't94h8_stoss_fliessgelenk')):
+    PRUEFUNGEN.append((_n, f'wie {_q}, abweichende Werte', 0.0, 0.0, lambda z, q=_q: _t94_abweichungen(z, q, '## Zeitverlauf')))
+PRUEFUNGEN.append(('t94h9_stoss_zentral', 'zentrale Differenzen mit Stabmasse: max w / Timoshenko', 1.0, 0.01,
+                   lambda z: zv_text(z, r'max w Knoten 2 = ([\d,]+) mm') / zv_text(zwilling('t88c_kugel_zentrale_differenzen'), r'max w Knoten 2 = ([\d,]+) mm')))
+for _m, _text in (('t94i1_meldung_bewehrung', 'nur ohne Bewehrung'), ('t94i2_meldung_spannglied', 'nur ohne Spannglied'),
+                  ('t94i3_meldung_kriechen', 'Kriechen und Schwinden gehen nicht beim Bernoulli-Stab'),
+                  ('t94i4_meldung_bauphase', 'Bernoulli-Stab: Bauphasen kommen'),
+                  ('t94h6_zentrale_differenzen', 'Ohne Masse: Stab 1 innerer Freiheitsgrad')):
+    PRUEFUNGEN.append((_m, f'Meldung „{_text} …“', 1.0, 0.0, lambda z, t=_text: float(zaehle(z, t) > 0)))
+PRUEFUNGEN.append(('t94j_gleicher_name', 'gleicher Name: der Schichtquerschnitt gilt, w = P L³/(3 EI) [mm]', 50 * 27 / 3 / 178200 * 1000, 0.006,
+                   lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
