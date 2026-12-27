@@ -40,6 +40,7 @@ import {
     type TZVFest,
     type TZVTraegheit,
     type TZVDirekt,
+    type TEnergie,
     type TZeitverlauf,
     type Ausgangsart,
     G_ERDE
@@ -3574,6 +3575,22 @@ function zv_statischer_rest(K: number[][], P: number[], formen: number[][]): num
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function zv_energie_statischer_rest(energie: TEnergie, f: Float64Array, P: number[], rest: number[]) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Energie des statischen Rests u_R f(t): Er folgt der Last ohne Trägheit und ist K-orthogonal zu den Ansatzvektoren, seine
+    // elastische Energie ½ f² Pᵀu_R kommt also dazu, ebenso groß ist die Arbeit der Last
+    let c = 0.0
+    for (let i = 0; i < neq; i++) c += P[i] * rest[i]
+    const E_anfang = 0.5 * c * f[0] * f[0]
+    energie.E0 += E_anfang
+    for (let i = 0; i < f.length; i++) {
+        const E = 0.5 * c * f[i] * f[i]
+        energie.el[i] += E
+        energie.W[i] += E - E_anfang
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function zv_dargestellte_kraft(z: TZeitverlauf, f: Float64Array | null, F_stoss: Float64Array | null): TZVKraft | null {
     //-----------------------------------------------------------------------------------------------------------
     // Kraft für das eigene Diagramm der Zeitverlaufskurve. Gibt es die gewählte Kraft nicht (z. B. Kontaktkraft ohne
@@ -4435,6 +4452,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     if (f && P) {
         festhaltung = zv_festhaltung(z.kraft_lf, statik)
         if (!zeitintegration) rest = zv_statischer_rest(stiff, P, loes.formen)
+        if (rest && loes.energie) zv_energie_statischer_rest(loes.energie, f, P, rest)
         if (festhaltung || rest || (stabmasse && !zeitintegration)) {
             n_fest = q.length
             q.push(f)
@@ -4767,12 +4785,10 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             const Nj = loes.N[j]
             let N_ext: TExtrem | null = null
             if (Nj) { N_ext = extrem_neu(); for (let i = 0; i < nt; i++) extrem_dazu(N_ext, Nj[i], t[i]) }
-            // dissipierte Arbeit: ∫F ds (Trapez über die Zeitschritte) minus die elastisch gespeicherte Energie
+            // dissipierte Arbeit: ∫F ds (Trapez über alle Rechenschritte) minus die elastisch gespeicherte Energie
             // F²/(2c) am Ende gegenüber dem Anfang (Entlastung mit der Anfangssteigung c)
-            const sj = loes.s[j], Fj = loes.F[j]
-            let W = 0.0
-            for (let i = 1; i < nt; i++) W += 0.5 * (Fj[i] + Fj[i - 1]) * (sj[i] - sj[i - 1])
-            let E_hyst = W - (Fj[nt - 1] ** 2 - Fj[0] ** 2) / (2.0 * fe.c)
+            let E_hyst = 0.0
+            if (loes.E_hyst) E_hyst = loes.E_hyst[j]
             if (loes.federwerte) {              // Zeitintegration: aus allen Rechenschritten, nicht nur den gespeicherten
                 const w = loes.federwerte[j]
                 s_ext = w.s
@@ -4791,6 +4807,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             ereignisse: loes.ereignisse.map((e) => ({ t: e.t, stelle: nl.federn[e.feder].name, zustand: e.zustand })),
             xi_gekappt: loes.hinweise.includes('xi_gekappt')
         } : null,
+        energie: loes.energie ?? null,
         direkt: direkt,
         pdelta: pdelta,
         stoss: loes.stoss ? {
@@ -5060,7 +5077,7 @@ function zv_direkt_angaben(name: string, loes: TDynLoesung, dt: number, ausgabe_
     hoehere_ungedaempft: boolean): TZVDirekt | null {
     //-----------------------------------------------------------------------------------------------------------
     // Angaben zur Zeitintegration für die Ausgabe: Verfahren, Energiebilanz und Hinweise
-    if (!loes.energie) return null
+    if (!zeitintegration || !loes.energie) return null
     const hinweise: string[] = []
     const T1 = 2.0 * Math.PI / omega_1
     if (T1 > 0.0 && dt > T1 / 20.0 * (1.0 + 1e-6)) {      // T1 = 0: System ohne Masse
@@ -5074,11 +5091,11 @@ function zv_direkt_angaben(name: string, loes: TDynLoesung, dt: number, ausgabe_
         else hinweise.push(msg(str`Mit β < γ/2 ist Newmark nur bis Δt = ${myFormat(dt_cr, 3, 6)} s stabil, der Zeitschritt hält das ein.`))
     }
     if (hoehere_ungedaempft) hinweise.push(msg('Die Dämpfung wirkt nur in den gerechneten Eigenformen, höhere Eigenformen sind ungedämpft.'))
-    const rest = loes.energie.rest * 100.0
+    const rest = (loes.energie.rest ?? 0.0) * 100.0
     if (rest > 5.0) hinweise.push(msg('Warnung: in der Energiebilanz fehlen mehr als 5 %. Zeitschritt verkleinern.'))
     else if (rest > 1.0) hinweise.push(msg('Hinweis: in der Energiebilanz fehlt mehr als 1 %. Bei HHT-α ist darin die numerische Dämpfung enthalten, ein kleinerer Zeitschritt verringert sie.'))
     for (const text of hinweise) write(msg('Zeitverlauf') + ': ' + text)
-    return { verfahren: name, dt: dt, ausgabe_k: ausgabe_k, energie: loes.energie, hinweise: hinweise }
+    return { verfahren: name, dt: dt, ausgabe_k: ausgabe_k, hinweise: hinweise }
 }
 
 //---------------------------------------------------------------------------------------------------------------

@@ -4783,6 +4783,49 @@ for _m, _text, _soll in (('t96d_beben_andere_standortwerte', 'die Standortwerte 
                          ('t96a_beben_dialog', 'Ein einzelnes Beben reicht für einen Nachweis nicht', 1.0)):
     PRUEFUNGEN.append((_m, f'Meldung „{_text}“ (1 = ja)', _soll, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
 
+# T97: Energien beim modalen Zeitverlauf (V3.23.0). Geschlossene Lösungen: E_0 = ½ k u_0² = 0,1125 kNm, Sprunglast W = F · 2 F/k
+def _t97_spalten(z):
+    """Tabelle Energiebilanz als Spalten: Kopf ohne Einheit -> Werte"""
+    kopf, rows = tabelle_mit_kopf(z, 'Energiebilanz')
+    return {k.split(' [')[0]: [zahl(r[i]) for r in rows] for i, k in enumerate(kopf)}
+def _t97_abstand(z, name):
+    """größter Unterschied aller Energien zum Vergleichsmodell"""
+    a, b = _t97_spalten(z), _t97_spalten(lies(name, ORDNER[0]))
+    return max(abs(x - y) for k in a if k != 'Differenz' for x, y in zip(a[k], b[k], strict=True))
+_t97_xi = 0.05
+def _t97_ausschwingen(t):
+    """E_kin + E_el beim Ausschwingen aus 10 mm in Ruhe"""
+    wd = 15.0 * math.sqrt(1.0 - _t97_xi ** 2)
+    ab = math.exp(-_t97_xi * 15.0 * t)
+    u = 0.01 * ab * (math.cos(wd * t) + _t97_xi * 15.0 / wd * math.sin(wd * t))
+    v = -0.01 * ab * 15.0 ** 2 / wd * math.sin(wd * t)
+    return 0.5 * 10.0 * v ** 2, 0.5 * 2250.0 * u ** 2
+_A97 = 't97a_energie_ausschwingen'
+for _i, _n in ((0, 'E_kin'), (1, 'E_el')):
+    PRUEFUNGEN.append((_A97, f'{_n} gegen geschlossene Lösung, größte Differenz [kNm]', 0.0, 0.00001, lambda z, i=_i, n=_n: max(
+        abs(w - _t97_ausschwingen(t)[i]) for t, w in zip(_t91_csv(z)['t [s]'], _t91_csv(z)[n + ' [kNm]']))))
+PRUEFUNGEN.append((_A97, 'E_D = E_0 - E_kin - E_el, größte Differenz [kNm]', 0.0, 0.00001, lambda z: max(
+    abs(w - 0.1125 + sum(_t97_ausschwingen(t))) for t, w in zip(_t91_csv(z)['t [s]'], _t91_csv(z)['E_D [kNm]']))))
+PRUEFUNGEN.append((_A97, 'PDF: Energiebilanz', 1.0, 0.0, lambda z: pdf_hat(z, r'^Energiebilanz')))
+PRUEFUNGEN.append((_A97, 'JSON: keine Differenz bei linearer Rechnung', 0.0, 0.0, lambda z: float(any('energie_differenz_prozent' in r for r in z))))
+for _n, _soll in (('E_kin', 0.0222), ('E_el', 0.0889), ('E_D', 0.0), ('E_0 + W', 0.0889)):
+    PRUEFUNGEN.append(('t97b_energie_sprunglast', f'max {_n} [kNm]', _soll, 0.00006, lambda z, n=_n: zv_spalte(z, 'Energiebilanz', (n,), 'max')))
+# Sprunglast P = 5 kN am Kopf: E_0 + W = P u(t) - ½ P u(0) mit u(0) aus dem statischen Rest
+PRUEFUNGEN.append(('t97c_energie_statischer_rest', 'E_0 + W = P u - ½ P u(0), größte Differenz [kNm]', 0.0, 0.00006, lambda z: max(
+    abs(w - 0.005 * zahl(r[2]) + 0.0025 * zahl(tabelle_mit_kopf(z, 'Zeitverlauf am Kontrollknoten')[1][0][2]))
+    for w, r in zip(_t97_spalten(z)['E0 + W'], tabelle_mit_kopf(z, 'Zeitverlauf am Kontrollknoten')[1], strict=True))))
+PRUEFUNGEN.append(('t97c_energie_statischer_rest', 'Energien wie mit zwei Eigenformen, größte Differenz [kNm]', 0.0, 0.0004, lambda z: _t97_abstand(z, 't97c_ref_zwei_eigenformen')))
+# modal gegen Zeitintegration: FNA mit Ausgangszustand, Bodenbeben (bis 77 kNm), Stabmasse
+for _m, _ref, _tol in (('t97d_energie_fna', 't97d_ref_zeitintegration', 0.0003), ('t28d_zv_stuetze_aufzeichnung', 't66d_zi_stuetze_aufzeichnung', 0.02),
+                       ('t66i_ref_zv_stabmasse', 't66i_zi_stabmasse', 0.0002)):
+    PRUEFUNGEN.append((_m, 'Energien wie Zeitintegration, größte Differenz [kNm]', 0.0, _tol, lambda z, r=_ref: _t97_abstand(z, r)))
+for _m in ('t97d_energie_fna', 't29d_fna_ausgangszustand_plastisch'):
+    PRUEFUNGEN.append((_m, 'Differenz in der Bilanz [%]', 0.0, 0.05, lambda z: zv_text(z, r'größte Differenz ([\d,]+) %')))
+PRUEFUNGEN.append(('t97d_energie_fna', 'Ehyst der Feder wie in der Bilanz', 0.0, 0.0001, lambda z:
+                   zahl(tabelle_mit_kopf(z, 'Nichtlineare Federn im Zeitverlauf')[1][0][-1]) - _t97_spalten(z)['Ehyst'][-1]))
+for _m, _soll in (('t97e_energie_fna_grob', 1.0), ('t97d_energie_fna', 0.0)):
+    PRUEFUNGEN.append((_m, 'Hinweis: in der Energiebilanz fehlt mehr als 1 % (1 = ja)', _soll, 0.0, lambda z: float(any('in der Energiebilanz fehlt mehr als 1 %' in r for r in z))))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

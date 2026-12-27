@@ -8039,6 +8039,10 @@ und Kleinstwert zählen nicht. Den ganzen Verlauf speicherst du im Tab
 Ausdruck als CSV oder JSON. Die Tabellen über die Zeit und die
 Hüllkurven an jeder Stelle bekommst du mit „ausführliche Tabellen“ im
 Dialog Zeitverlauf.</p>
+<p><strong>Energien.</strong> Die Tabelle „Energiebilanz“ zeigt, wie
+viel Energie in der Bewegung und in der Verformung steckt, wie viel die
+Dämpfung verbraucht hat und wie viel die Anregung zugeführt hat. Die
+Formeln für die Eigenformen stehen in Abschnitt 22.9.</p>
 <p>Liegt die Bodenverschiebung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u_g(t)</annotation></semantics></math>
 als Spalte der Aufzeichnung vor, zeigt d2beam auch die absolute Bewegung
@@ -8131,6 +8135,9 @@ Ende elastisch gespeicherten:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><mo>∫</mo><mi>F</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi><mo>−</mo><mfrac><mrow><msubsup><mi>F</mi><mrow><mi>E</mi><mi>n</mi><mi>d</mi><mi>e</mi></mrow><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>F</mi><mn>0</mn><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><mo>⋅</mo><mi>c</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 E_{hyst} = \int F\,ds - \frac{F_{Ende}^2 - F_0^2}{2\cdot c} .
 </annotation></semantics></math></p>
+<p>Die Tabelle „Energiebilanz“ stellt sie den anderen Energien gegenüber
+(Abschnitt 22.9). Fehlt dort mehr als 1 %, prüfst du das Ergebnis mit
+einem kleineren Zeitschritt.</p>
 <p><strong>P-Δ im Zeitverlauf.</strong> Mit der Auswahl „Normalkraft (K
 − K_G)“ (Abschnitt 13.8) steckt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_G</annotation></semantics></math>
@@ -14446,11 +14453,88 @@ plötzlich aufgebrachten Last.</p>
 <p><strong>Ausgabe.</strong> Der Ausdruck zeigt für alle Anteile den
 Größtwert und den Stand am Ende (mit „ausführliche Tabellen“ den ganzen
 Verlauf) und die größte Differenz bezogen auf die größte Energie. Ab 1 %
-gibt d2beam einen Hinweis, ab 5 % eine Warnung aus. Die Energien gibt es
-nur bei der Zeitintegration, nicht beim modalen Zeitverlauf.</p>
-<p><strong>Vorsicht:</strong> Eine aufgehende Bilanz zeigt, dass richtig
-integriert wurde. Den Periodenfehler durch einen zu großen Zeitschritt
-zeigt sie nicht. Mit nichtlinearen Federn und Newmark
+gibt d2beam einen Hinweis, ab 5 % eine Warnung aus.</p>
+<p><strong>Beim modalen Zeitverlauf</strong> (Kapitel 16) gibt d2beam
+dieselben Energien aus. Die Eigenformen sind zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐌</mi><annotation encoding="application/x-tex">\mathbf{M}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐊</mi><annotation encoding="application/x-tex">\mathbf{K}</annotation></semantics></math>
+orthogonal, darum darfst du die Anteile der Eigenformen einfach
+addieren:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msub><mi>m</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msubsup><mover><mi>q</mi><mo accent="true">̇</mo></mover><mi>j</mi><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msub><mi>m</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msubsup><mi>ω</mi><mi>j</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msubsup><mi>q</mi><mi>j</mi><mn>2</mn></msubsup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+E_{kin} = \sum_j \tfrac12\,m_j\,\dot q_j^2 , \qquad
+E_{el} = \sum_j \tfrac12\,m_j\,\omega_j^2\,q_j^2 ,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>D</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>ξ</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>ω</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>m</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msubsup><mover><mi>q</mi><mo accent="true">̇</mo></mover><mi>j</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>W</mi><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><msub><mi>g</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>q</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">
+E_D = \sum_j \int_0^t 2\,\xi_j\,\omega_j\,m_j\,\dot q_j^2\,d\tau , \qquad
+W = \sum_j \int_0^t g_j\,\dot q_j\,d\tau
+</annotation></semantics></math></p>
+<p>mit den modalen Massen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>j</mi></msub><mo>=</mo><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mi>𝐌</mi><mspace width="0.167em"></mspace><msub><mi>𝛟</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">m_j = \boldsymbol{\phi}_j^T\mathbf{M}\,\boldsymbol{\phi}_j</annotation></semantics></math>
+und den modalen Lasten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g_j(t)</annotation></semantics></math>,
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mi>𝐏</mi><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\boldsymbol{\phi}_j^T\mathbf{P}\,f(t)</annotation></semantics></math>
+bzw.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msubsup><mi>𝛟</mi><mi>j</mi><mi>T</mi></msubsup><mi>𝐌</mi><mspace width="0.167em"></mspace><mi>𝐫</mi><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\boldsymbol{\phi}_j^T\mathbf{M}\,\mathbf{r}\,a_g(t)</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>j</mi></msub><annotation encoding="application/x-tex">g_j</annotation></semantics></math>
+ist im Zeitschritt linear und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>j</mi></msub><annotation encoding="application/x-tex">q_j</annotation></semantics></math>
+dazu exakt (Abschnitt 16.3). Deshalb lässt sich auch die Arbeit exakt
+angeben. Partielle Integration im Schritt von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+nach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+mit der Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+ergibt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>W</mi><mi>j</mi></msub><mo>=</mo><msub><mi>g</mi><mi>B</mi></msub><mspace width="0.167em"></mspace><msub><mi>q</mi><mi>B</mi></msub><mo>−</mo><msub><mi>g</mi><mi>A</mi></msub><mspace width="0.167em"></mspace><msub><mi>q</mi><mi>A</mi></msub><mo>−</mo><mfrac><mrow><msub><mi>g</mi><mi>B</mi></msub><mo>−</mo><msub><mi>g</mi><mi>A</mi></msub></mrow><mi>h</mi></mfrac><msubsup><mo>∫</mo><mi>A</mi><mi>B</mi></msubsup><msub><mi>q</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta W_j = g_B\,q_B - g_A\,q_A - \frac{g_B - g_A}{h}\int_A^B q_j\,d\tau ,
+</annotation></semantics></math></p>
+<p>und das Integral von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>j</mi></msub><annotation encoding="application/x-tex">q_j</annotation></semantics></math>
+folgt aus der integrierten Bewegungsgleichung:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ω</mi><mi>j</mi><mn>2</mn></msubsup><msubsup><mo>∫</mo><mi>A</mi><mi>B</mi></msubsup><msub><mi>q</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi><mo>=</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mspace width="0.167em"></mspace><mfrac><mrow><msub><mi>g</mi><mi>A</mi></msub><mo>+</mo><msub><mi>g</mi><mi>B</mi></msub></mrow><msub><mi>m</mi><mi>j</mi></msub></mfrac><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mover><mi>q</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub><mo>−</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>ξ</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>ω</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>q</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\omega_j^2 \int_A^B q_j\,d\tau = \frac{h}{2}\,\frac{g_A + g_B}{m_j} - \Delta\dot q_j - 2\,\xi_j\,\omega_j\,\Delta q_j .
+</annotation></semantics></math></p>
+<p>Die Dämpfungsarbeit ist der Rest,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>E</mi><mrow><mi>D</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mi mathvariant="normal">Δ</mi><msub><mi>W</mi><mi>j</mi></msub><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta E_{D,j} = \Delta W_j - \Delta E_{kin,j} - \Delta E_{el,j}</annotation></semantics></math>.
+Die Bilanz geht dadurch immer auf, und d2beam gibt hier <strong>keine
+Differenz</strong> aus: Sie wäre keine Kontrolle. Die Energien gelten
+für die gerechneten Eigenformen. Ob das genug sind, siehst du an den
+effektiven Massen oder daran, dass sich die Energien mit mehr
+Eigenformen kaum noch ändern. Bei einer Kraftanregung mit statischer
+Korrektur (Abschnitt 16.4) kommt deren Energie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>f</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><msup><mi>𝐏</mi><mi>T</mi></msup><msub><mi>𝐮</mi><mrow><mi>r</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\tfrac12\,f^2\,\mathbf{P}^T\mathbf{u}_{rest}</annotation></semantics></math>
+zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">E_{el}</annotation></semantics></math>
+dazu, ihr Zuwachs seit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t = 0</annotation></semantics></math>
+zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>0</mn></msub><annotation encoding="application/x-tex">E_0</annotation></semantics></math>
+enthält den Anfangswert.</p>
+<p>Bei <strong>FNA</strong> (Abschnitt 16.5) wirken die Federn als
+Pseudokräfte, die im Zeitschritt linear angesetzt sind.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">E_{hyst}</annotation></semantics></math>
+rechnet d2beam dagegen mit der Trapezregel aus der Kennlinie. Beide
+stimmen nur überein, wenn der Zeitschritt das Fließen gut trifft. Hier
+ist die Differenz also eine echte Kontrolle, und die Grenzen 1 % und 5 %
+gelten wie oben.</p>
+<p>Beispiel (App-Tests t28d und t66d): Kragstütze mit zwei Massen unter
+einer Bodenbeschleunigung. Am Ende sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>0</mn></msub><mo>+</mo><mi>W</mi><mo>=</mo><mn>77</mn><mo>,</mo><mn>334</mn></mrow><annotation encoding="application/x-tex">E_0 + W = 77{,}334</annotation></semantics></math>
+kNm beim modalen Zeitverlauf und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>77</mn><mo>,</mo><mn>332</mn></mrow><annotation encoding="application/x-tex">77{,}332</annotation></semantics></math>
+kNm bei der Zeitintegration, davon in der Dämpfung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>53</mn><mo>,</mo><mn>327</mn></mrow><annotation encoding="application/x-tex">53{,}327</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>53</mn><mo>,</mo><mn>325</mn></mrow><annotation encoding="application/x-tex">53{,}325</annotation></semantics></math>
+kNm.</p>
+<p><strong>Vorsicht:</strong> Eine aufgehende Bilanz zeigt bei der
+Zeitintegration, dass richtig integriert wurde. Den Periodenfehler durch
+einen zu großen Zeitschritt zeigt sie nicht. Mit nichtlinearen Federn
+und Newmark
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\beta = \tfrac14</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\gamma = \tfrac12</annotation></semantics></math>)
 geht sie sogar bei jedem Zeitschritt auf, auch wenn das Fließen nur grob

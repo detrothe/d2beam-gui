@@ -3602,6 +3602,9 @@ zum Ausgangszustand. Schwankungen unter 2 % des Bereichs zwischen Größt- und K
 speicherst du im Tab Ausdruck als CSV oder JSON. Die Tabellen über die Zeit und die Hüllkurven an jeder Stelle bekommst du mit
 „ausführliche Tabellen“ im Dialog Zeitverlauf.
 
+**Energien.** Die Tabelle „Energiebilanz“ zeigt, wie viel Energie in der Bewegung und in der Verformung steckt, wie viel die
+Dämpfung verbraucht hat und wie viel die Anregung zugeführt hat. Die Formeln für die Eigenformen stehen in Abschnitt 22.9.
+
 Liegt die Bodenverschiebung $u_g(t)$ als Spalte der Aufzeichnung vor, zeigt d2beam auch die absolute Bewegung
 $\mathbf{u} + \mathbf{r}\cdot u_g$. Die Beschleunigung wird dafür nicht zweimal integriert.
 
@@ -3666,6 +3669,9 @@ abzüglich der am Ende elastisch gespeicherten:
 $$
 E_{hyst} = \int F\,ds - \frac{F_{Ende}^2 - F_0^2}{2\cdot c} .
 $$
+
+Die Tabelle „Energiebilanz“ stellt sie den anderen Energien gegenüber (Abschnitt 22.9). Fehlt dort mehr als 1 %, prüfst du das
+Ergebnis mit einem kleineren Zeitschritt.
 
 **P-Δ im Zeitverlauf.** Mit der Auswahl „Normalkraft (K − K_G)“ (Abschnitt 13.8) steckt
 $\mathbf{K}_G$ fest in $\mathbf{K}_L$, im linearen Zeitverlauf ebenso wie bei FNA. Die Normalkraft ist die des
@@ -6686,9 +6692,48 @@ Kragarm weiter bis zur doppelten statischen Verschiebung. Das ist der Schwingbei
 
 **Ausgabe.** Der Ausdruck zeigt für alle Anteile den Größtwert und den Stand am Ende (mit „ausführliche Tabellen“ den ganzen
 Verlauf) und die größte Differenz bezogen auf die größte Energie. Ab 1 % gibt d2beam einen Hinweis, ab 5 % eine Warnung aus.
-Die Energien gibt es nur bei der Zeitintegration, nicht beim modalen Zeitverlauf.
 
-**Vorsicht:** Eine aufgehende Bilanz zeigt, dass richtig integriert wurde. Den Periodenfehler durch einen zu großen
+**Beim modalen Zeitverlauf** (Kapitel 16) gibt d2beam dieselben Energien aus. Die Eigenformen sind zu $\mathbf{M}$ und $\mathbf{K}$
+orthogonal, darum darfst du die Anteile der Eigenformen einfach addieren:
+
+$$
+E_{kin} = \sum_j \tfrac12\,m_j\,\dot q_j^2 , \qquad
+E_{el} = \sum_j \tfrac12\,m_j\,\omega_j^2\,q_j^2 ,
+$$
+
+$$
+E_D = \sum_j \int_0^t 2\,\xi_j\,\omega_j\,m_j\,\dot q_j^2\,d\tau , \qquad
+W = \sum_j \int_0^t g_j\,\dot q_j\,d\tau
+$$
+
+mit den modalen Massen $m_j = \boldsymbol{\phi}_j^T\mathbf{M}\,\boldsymbol{\phi}_j$ und den modalen Lasten $g_j(t)$, also $\boldsymbol{\phi}_j^T\mathbf{P}\,f(t)$ bzw.
+$-\boldsymbol{\phi}_j^T\mathbf{M}\,\mathbf{r}\,a_g(t)$. $g_j$ ist im Zeitschritt linear und $q_j$ dazu exakt (Abschnitt 16.3). Deshalb lässt sich auch die Arbeit
+exakt angeben. Partielle Integration im Schritt von $A$ nach $B$ mit der Länge $h$ ergibt
+
+$$
+\Delta W_j = g_B\,q_B - g_A\,q_A - \frac{g_B - g_A}{h}\int_A^B q_j\,d\tau ,
+$$
+
+und das Integral von $q_j$ folgt aus der integrierten Bewegungsgleichung:
+
+$$
+\omega_j^2 \int_A^B q_j\,d\tau = \frac{h}{2}\,\frac{g_A + g_B}{m_j} - \Delta\dot q_j - 2\,\xi_j\,\omega_j\,\Delta q_j .
+$$
+
+Die Dämpfungsarbeit ist der Rest, $\Delta E_{D,j} = \Delta W_j - \Delta E_{kin,j} - \Delta E_{el,j}$. Die Bilanz geht dadurch immer auf, und d2beam
+gibt hier **keine Differenz** aus: Sie wäre keine Kontrolle. Die Energien gelten für die gerechneten Eigenformen. Ob das genug sind,
+siehst du an den effektiven Massen oder daran, dass sich die Energien mit mehr Eigenformen kaum noch ändern. Bei einer
+Kraftanregung mit statischer Korrektur (Abschnitt 16.4) kommt deren Energie $\tfrac12\,f^2\,\mathbf{P}^T\mathbf{u}_{rest}$ zu $E_{el}$ dazu, ihr Zuwachs seit
+$t = 0$ zu $W$. $E_0$ enthält den Anfangswert.
+
+Bei **FNA** (Abschnitt 16.5) wirken die Federn als Pseudokräfte, die im Zeitschritt linear angesetzt sind. $E_{hyst}$ rechnet d2beam
+dagegen mit der Trapezregel aus der Kennlinie. Beide stimmen nur überein, wenn der Zeitschritt das Fließen gut trifft. Hier ist die Differenz also
+eine echte Kontrolle, und die Grenzen 1 % und 5 % gelten wie oben.
+
+Beispiel (App-Tests t28d und t66d): Kragstütze mit zwei Massen unter einer Bodenbeschleunigung. Am Ende sind $E_0 + W = 77{,}334$ kNm
+beim modalen Zeitverlauf und $77{,}332$ kNm bei der Zeitintegration, davon in der Dämpfung $53{,}327$ und $53{,}325$ kNm.
+
+**Vorsicht:** Eine aufgehende Bilanz zeigt bei der Zeitintegration, dass richtig integriert wurde. Den Periodenfehler durch einen zu großen
 Zeitschritt zeigt sie nicht. Mit nichtlinearen Federn und Newmark ($\beta = \tfrac14$, $\gamma = \tfrac12$) geht sie sogar bei
 jedem Zeitschritt auf, auch wenn das Fließen nur grob getroffen wird. Prüfe hier immer mit halbem $\Delta t$.
 

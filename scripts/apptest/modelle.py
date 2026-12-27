@@ -3380,3 +3380,20 @@ for _n, _p in (("t96b_beben_datei_zeitintegration", dict(_DIN96, q="1.5")), ("t9
     m = stuetze96(_n[:4]); zi(m, **_KOPF96, boden="spektrum", akzelerogramm=_akz96, beben=_beb96, dt=0.002, dauer=20.0, dt_ausgabe=0.01); m.d["version"] = 14
     m.d["antwortspektrum"] = as_spektrum("DIN4149", _p, aktiv=False); m.save(_n + ".d2beam")
 m = stuetze96("t96e"); m.d["zeitverlauf"] = zv(**_KOPF96, boden="spektrum"); m.save("t96e_beben_fehlt.d2beam")
+
+# t97: Energien beim modalen Zeitverlauf (V3.23.0)
+#      a) Ausschwingen aus 10 mm mit xi = 5 %, b) Sprunglast ohne Dämpfung, c) Sprunglast auf zwei Massen mit einer Eigenform
+#      (statischer Rest), dazu c_ref mit beiden Eigenformen, d) FNA wie t29d ohne Dämpfung, d_ref dasselbe mit
+#      Zeitintegration, e) FNA mit grobem Zeitschritt: Differenz in der Bilanz
+m = sdof("t97a", last=False); m.d["zeitverlauf"] = zv(**_SPITZE, **_U0, xi=5.0, dt=0.001, dauer=0.42, tabelle_k=10, tabellen_voll=False)
+m.d["apptest"] = {"pdf": True, "zv_export": True}; m.save("t97a_energie_ausschwingen.d2beam")
+m = sdof("t97b"); m.d["zeitverlauf"] = zv(**_SPITZE, kraft_lf=1, xi=0.0, dt=0.001, dauer=1.0, tabelle_k=50, tabellen_voll=False)
+m.save("t97b_energie_sprunglast.d2beam")
+for _n, _neigv in (("t97c_energie_statischer_rest", 1), ("t97c_ref_zwei_eigenformen", 2)):
+    m = stuetze("t97c"); m.d["dyn_neigv"] = _neigv
+    m.d["zeitverlauf"] = zv(kontrollknoten="3", kontroll_richtung=0, kraft_lf=1, xi=5.0, dt=0.01, dauer=2.0, tabelle_k=20); m.save(_n + ".d2beam")
+_kw97 = dict(**_SPITZE, **_HALBSINUS, xi=0.0, dt=0.001, dauer=2.0, tabelle_k=100, ausgang_art="kombination", ausgang_nr=1)
+m = sdof_feder("t97d", 40.0, kombis=[["K1", "1"]], masing=True, P=12.0); m.d["zeitverlauf"] = zv(**_kw97); m.save("t97d_energie_fna.d2beam")
+m = sdof_feder("t97d", 40.0, kombis=[["K1", "1"]], masing=True, P=12.0); zi(m, **_kw97); m.save("t97d_ref_zeitintegration.d2beam")
+m = sdof_feder("t97e", 40.0, last=False); m.d["zeitverlauf"] = zv(**_SPITZE, **_HALBSINUS, dt=0.08, dauer=2.0, tabelle_k=2)
+m.save("t97e_energie_fna_grob.d2beam")

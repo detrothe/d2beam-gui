@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (27.12.2026):** V3.22.2 (Schnee bei Erdbeben mit ψ2 = 0,5, φ-Tabelle im Handbuch 13.5, Abschnitt 1) ist
+- **Stand beim Sichern (27.12.2026):** V3.23.0: Energien auch beim modalen Zeitverlauf, linear und FNA (Handbuch 22.9, Tests t97),
+  gebaut, getestet und auf `federgelenke` gepusht.
+- **Davor:** V3.22.2 (Schnee bei Erdbeben mit ψ2 = 0,5, φ-Tabelle im Handbuch 13.5, Abschnitt 1) ist
   gebaut, getestet und auf `federgelenke` gepusht. V3.22.3 und V3.22.4: Herleitung der Energien im Zeitverlauf im
   Handbuch 22.9 mit Bild 22.1 (`energie_zeitverlauf_entwurf.md`), am Programm nichts geändert.
 - **Davor (26.12.2026):** V3.22.0 (künstliches Beben aus dem Antwortspektrum, Stufe 1; Komma gegen Punkt und Leerzeichen
@@ -60,7 +62,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.22.2, 27.12.2026): 3104/3104 Prüfungen bestanden, 608 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V3.23.0, 27.12.2026): 3123/3123 Prüfungen bestanden, 615 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
@@ -316,7 +318,7 @@ Entwurf: `schichtenstab_entwurf.md`.
   weiter (beim Strang genau die Ordinate des Strangs), das starre Ende verbindet beide Punkte gerade; Moment N·a·φ0 am Knoten.
   Dazu die starren Enden in der Zeichnung der Stabvorverformung und in der Gesamtverformung (dort fehlte auch die Schiefstellung).
   w0m beim Einzelstab gilt für die elastische Länge; Stich über die ganze Länge: Eingabe als Strang (Handbuch 11.4).
-- FNA: starre Lager mit Ausfall im Zeitverlauf, volle Energiebilanz.
+- FNA: starre Lager mit Ausfall im Zeitverlauf (volle Energiebilanz: fertig in V3.23.0).
 - Weitere Hysteresemodelle (Pinching, kinematische Verfestigung), dissipierte Energie je Zyklus.
 - Bogenlängensteuerung nur bei Bedarf.
 - Kriechen: Kelvin- oder Dirichlet-Ketten statt voller Spannungsgeschichte.

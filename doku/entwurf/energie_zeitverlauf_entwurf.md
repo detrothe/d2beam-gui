@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Energien im Zeitverlauf (Handbuch 22.9)"
-subtitle: "Stand 27. Dezember 2026 (V3.22.4) – ins Handbuch 22.9 übernommen"
+subtitle: "Stand 27. Dezember 2026 (V3.23.0) – ins Handbuch 22.9 übernommen, modal ergänzt"
 lang: de
 ---
 
@@ -247,3 +247,4 @@ Eigene Rechnung in Python, unabhängig vom Programmcode, größte Differenz bezo
 
 1. Energien auch beim modalen Zeitverlauf ausgeben? Je Eigenform wären es $\tfrac12 m_j\dot q_j^2$, $\tfrac12 m_j\omega_j^2 q_j^2$ und
    $\int 2\,\xi_j\,\omega_j\,m_j\,\dot q_j^2\,dt$. Das wäre eine Erweiterung des Programms.
+   **Ja, gebaut in V3.23.0**, linear und FNA, mit statischem Rest (Handbuch 22.9, Tests t97).

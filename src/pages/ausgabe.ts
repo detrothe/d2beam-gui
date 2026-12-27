@@ -2339,8 +2339,8 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
             untere.push({ werte: skaliert(st.u_n, 1000.0), farbe: '#d02020', name: msg(str`Knoten ${st.knoten + 1}`), einheit: 'mm' })
         }
     } else if (unten === 'E') {
-        // Energien der Zeitintegration, Größen wie in der Tabelle Energiebilanz
-        const en = z.direkt?.energie
+        // Größen wie in der Tabelle Energiebilanz
+        const en = z.energie
         if (!en) return leer
         const tief = (t: string) => `<tspan font-size="9" dy="3">${t}</tspan>`
         const e = einheit_kraft + 'm'
@@ -2939,8 +2939,8 @@ export function zv_export_reihen(): TExportReihe[] {
         else if (r.art === 'kraft') faktor = fk
         reihen.push({ name: html_als_text(r.name), einheit: r.einheit, werte: r.werte, faktor: faktor })
     }
-    if (z.direkt) {
-        const en = z.direkt.energie
+    if (z.energie) {
+        const en = z.energie
         const e = einheit_kraft + 'm'
         reihen.push({ name: 'E_kin', einheit: e, werte: en.kin, faktor: fk })
         reihen.push({ name: 'E_el', einheit: e, werte: en.el, faktor: fk })
@@ -3024,7 +3024,7 @@ export function zv_export_json(): string {
         ausgangszustand: z.statik ? z.statik.name : null,
         einheiten: { t: 's', x: 'm', verschiebung: 'mm', verdrehung: 'mrad', kraft: einheit_kraft, moment: einheit_kraft + 'm' }
     }
-    if (z.direkt) angaben.energie_differenz_prozent = export_zahl(z.direkt.energie.rest * 100.0)
+    if (z.energie && z.energie.rest !== null) angaben.energie_differenz_prozent = export_zahl(z.energie.rest * 100.0)
     return json_text(angaben, zv_export_reihen(), { knoten: knoten, lager: lager, stabenden: stabenden, schnittgroessen: schnittgroessen })
 }
 
@@ -3117,6 +3117,10 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             absatz(msg('Nichtlinear (FNA, Federkräfte als Pseudolasten)') + ', ' + msg('Verfahren') + ' ' + f.verfahren + ': '
                 + msg(str`${f.n_ansatz} Ansatzvektoren aus ${f.n_eigen} Eigenformen und den Federn`)
                 + (f.n_statisch > 0 ? ', ' + msg(str`davon ${f.n_statisch} quasistatisch`) : '') + geteilt)
+        }
+        if (!z.direkt && z.energie && z.energie.rest !== null) {
+            if (z.energie.rest > 0.05) absatz(msg('Warnung: in der Energiebilanz fehlen mehr als 5 %. Zeitschritt verkleinern.'))
+            else if (z.energie.rest > 0.01) absatz(msg('Hinweis: in der Energiebilanz fehlt mehr als 1 %. Prüfe das Ergebnis mit einem kleineren Zeitschritt.'))
         }
         if (f.xi_gekappt) absatz(msg('Hinweis: bei steifen Ansatzvektoren wurde der Dämpfungsgrad auf 99 % begrenzt'))
     }
@@ -3250,12 +3254,15 @@ export function zeitverlauf_bericht(): TZVBlock[] {
         tabelle(kopf, zeilen)
     }
 
-    // Energiebilanz der Zeitintegration
-    if (z.direkt) {
-        const en = z.direkt.energie
+    // Energiebilanz; linear modal ohne Differenz, sie wäre immer null
+    if (z.energie) {
+        const en = z.energie
+        const mit_differenz = en.rest !== null
         const s_E = Math.max(en.E0, groesst(Array.from(en.kin)), groesst(Array.from(en.el)), groesst(Array.from(en.W)), groesst(Array.from(en.daempfung)), groesst(Array.from(en.federn ?? [])))
         const fmt_E = (E: number) => myFormat(rein(E, s_E) * fk, 3, 4)
-        titel = "<b>" + msg('Energiebilanz') + "</b> (" + msg(str`größte Differenz ${myFormat(en.rest * 100.0, 2, 2)} % der größten Energie`) + ")"
+        titel = "<b>" + msg('Energiebilanz') + "</b> ("
+        if (en.rest !== null) titel += msg(str`größte Differenz ${myFormat(en.rest * 100.0, 2, 2)} % der größten Energie`) + ")"
+        else titel += msg('Summe über die gerechneten Eigenformen, geht von selbst auf') + ")"
         const e = '&nbsp;[' + einheit_kraft + 'm]'
         const kopf: [string, string][] = [['t&nbsp;[s]', msg('Zeit')],
             ['E<sub>kin</sub>' + e, msg('kinetische Energie')],
@@ -3263,7 +3270,10 @@ export function zeitverlauf_bericht(): TZVBlock[] {
             ['E<sub>D</sub>' + e, msg('von der Dämpfung bis zu diesem Zeitpunkt aufgenommene Energie')]]
         if (en.federn) kopf.push(['E<sub>hyst</sub>' + e, z.stoss ? msg('von nichtlinearen Federn und Stoßkörper bis zu diesem Zeitpunkt dissipierte Energie') : msg('von den nichtlinearen Federn bis zu diesem Zeitpunkt dissipierte Energie')])
         kopf.push(['E<sub>0</sub> + W' + e, z.stoss ? msg('Energie am Anfang (Bewegung des Stoßkörpers, Anfangsverformung) und Arbeit der Lasten und der Gravitation') : msg('Energie der Anfangsverformung und Arbeit der Lasten bzw. der Bodenbeschleunigung')])
-        if (en.federn) kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D − E_hyst, bei HHT-α die numerische Dämpfung')])
+        if (!z.direkt) {
+            if (mit_differenz) kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D − E_hyst, Fehler durch den Zeitschritt bei den Federkräften')])
+        }
+        else if (en.federn) kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D − E_hyst, bei HHT-α die numerische Dämpfung')])
         else kopf.push([msg('Differenz') + e, msg('E₀ + W − E_kin − E_el − E_D, bei HHT-α die numerische Dämpfung')])
         const zeilen: string[][] = []
         // kurz: Größtwert und Stand am Ende
@@ -3287,7 +3297,8 @@ export function zeitverlauf_bericht(): TZVBlock[] {
                 zeile.push(fmt_E(en.federn[i]))
                 differenz -= en.federn[i]
             }
-            zeile.push(fmt_E(zufuhr), fmt_E(differenz))
+            zeile.push(fmt_E(zufuhr))
+            if (mit_differenz) zeile.push(fmt_E(differenz))
             zeilen.push(zeile)
         }
         tabelle(kopf, zeilen)

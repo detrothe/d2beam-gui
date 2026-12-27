@@ -90,7 +90,8 @@ export interface TDynLoesung {
     teilschritte: number;      // Anzahl der Zeitschritte, die geteilt werden mussten
     ereignisse: { t: number, feder: number, zustand: string }[];
     hinweise: string[];
-    energie?: TEnergie;        // nur Zeitintegration am vollen System
+    energie?: TEnergie;
+    E_hyst?: number[];         // nur modal: dissipierte Arbeit je Feder aus allen Rechenschritten (sonst in federwerte)
     federwerte?: TFederwerte[];   // nur Zeitintegration am vollen System: je Feder aus allen Rechenschritten
     stoss?: TStossLoesung;
     dN?: Float64Array[];       // P-Δ mit N(t): Änderung der Normalkraft (nur Druck) je Stab in sys.pdelta über t
@@ -327,6 +328,71 @@ export class TFederSatz {
 }
 
 //------------------------------------------------------------------------------------------------
+class TFederArbeit {
+    //--------------------------------------------------------------------------------------------
+    // Arbeit der nichtlinearen Federn beim modalen Verfahren, dieselben Anteile wie bei der Zeitintegration (zv_direkt.ts):
+    //   E_hyst = ∫F ds - (F² - F_a²)/(2c)      ab t = 0 dissipiert
+    //   E_el:    (F - F_0)²/(2c) statt c (s - s_0)²/2, das schon in der Energie der Ansatzvektoren steckt
+    //   W:       F_0 Δs_pl, Arbeit der stehenden Lasten des Ausgangszustands an der bleibenden Verformung
+    readonly E_hyst: number[];
+    private readonly federn: TNLFeder[];
+    private readonly satz: TFederSatz;
+    private readonly F_0: number[];              // Federkraft im Ausgangszustand (Kennliniensinn)
+    private readonly F_a: number[] = [];         // bei t = 0
+    private readonly F: number[] = [];           // aktuell
+    private readonly s: number[] = [];
+    private readonly arbeit: number[] = [];      // ∫F ds
+    private readonly s_pl_a: number[] = [];      // bleibende Verformung bei t = 0
+
+    constructor(federn: TNLFeder[], satz: TFederSatz) {
+        this.federn = federn;
+        this.satz = satz;
+        this.F_0 = satz.kraefte_anfang();
+        this.E_hyst = new Array(federn.length).fill(0.0);
+        for (let j = 0; j < federn.length; j++) {
+            const s = federn[j].sigma * satz.s[j];
+            const F = federn[j].gesetz.kraft(s);
+            this.s.push(s);
+            this.F.push(F);
+            this.F_a.push(F);
+            this.arbeit.push(0.0);
+            this.s_pl_a.push(this.bleibend(j));
+        }
+    }
+
+    private bleibend(j: number): number {
+        const fe = this.federn[j];
+        return this.s[j] - fe.sigma * this.satz.s0[j] - (this.F[j] - this.F_0[j]) / fe.c;
+    }
+
+    // nach jedem angenommenen Rechenschritt, Trapezregel
+    schritt() {
+        for (let j = 0; j < this.federn.length; j++) {
+            const fe = this.federn[j];
+            const s_neu = fe.sigma * this.satz.s[j];
+            const F_neu = fe.gesetz.kraft(s_neu);
+            this.arbeit[j] += 0.5 * (F_neu + this.F[j]) * (s_neu - this.s[j]);
+            this.s[j] = s_neu;
+            this.F[j] = F_neu;
+            this.E_hyst[j] = this.arbeit[j] - (F_neu * F_neu - this.F_a[j] * this.F_a[j]) / (2.0 * fe.c);
+        }
+    }
+
+    summe(): { el: number, hyst: number, W: number } {
+        const summe = { el: 0.0, hyst: 0.0, W: 0.0 };
+        for (let j = 0; j < this.federn.length; j++) {
+            const c = this.federn[j].c;
+            const ds = this.satz.s[j] - this.satz.s0[j];
+            const dF = this.F[j] - this.F_0[j];
+            summe.el += 0.5 * dF * dF / c - 0.5 * c * ds * ds;
+            summe.hyst += this.E_hyst[j];
+            summe.W += this.F_0[j] * (this.bleibend(j) - this.s_pl_a[j]);
+        }
+        return summe;
+    }
+}
+
+//------------------------------------------------------------------------------------------------
 export class ModalNJ implements Zeitintegrator {
     //--------------------------------------------------------------------------------------------
     readonly name = 'modal (Nigam-Jennings)';
@@ -459,9 +525,60 @@ export class ModalNJ implements Zeitintegrator {
         // ---- Ergebnisfelder ---------------------------------------------------------------------
         const Q = Y.map(() => new Float64Array(nt));
         satz.speicher_anlegen(nt);
+
+        // ---- Energien je Ansatzvektor: ½ m q'², ½ k q², ∫2 ξ ω m q'² dt und ∫g q' dt ----------------
+        // Die Anregung ist im Schritt linear, q(t) dazu exakt. Damit sind auch die Integrale exakt:
+        //   ∫p q' dt = [p q] - Δp/h ∫q dt,   ω² ∫q dt = ∫p dt - Δq' - 2 ξ ω Δq
+        // Die Dämpfungsarbeit folgt aus der Bilanz des einzelnen Ansatzvektors.
+        const energie: TEnergie = {
+            kin: new Float64Array(nt), el: new Float64Array(nt), daempfung: new Float64Array(nt),
+            federn: ns > 0 ? new Float64Array(nt) : null, W: new Float64Array(nt), E0: 0.0, rest: null
+        };
+        const federarbeit = new TFederArbeit(sys.federn, satz);
+        let W = 0.0;
+        let E_d = 0.0;
+        let E_max = 0.0;
+        let rest_max = 0.0;
+        const arbeit_dazu = (n: number, gA: number, gB: number, h: number, qA: number, vA: number, pA: number) => {
+            const dq = q[n] - qA;
+            if (statisch[n]) {
+                W += 0.5 * (gA + gB) * dq;
+                return;
+            }
+            const pB = p[n];
+            const w = omega[n];
+            const int_q = (0.5 * h * (pA + pB) - (v[n] - vA) - 2.0 * xi[n] * w * dq) / (w * w);
+            W += gB * q[n] - gA * qA - (gB - gA) / h * int_q;
+            if (xi[n] > 0.0) {
+                const W_p = m[n] * (pB * q[n] - pA * qA - (pB - pA) / h * int_q);
+                const dE_kin = 0.5 * m[n] * (v[n] * v[n] - vA * vA);
+                const dE_el = 0.5 * k[n] * (q[n] * q[n] - qA * qA);
+                E_d += W_p - dE_kin - dE_el;
+            }
+        };
+        const bilanz = (i: number) => {
+            let E_kin = 0.0;
+            let E_el = 0.0;
+            for (let n = 0; n < nb; n++) {
+                if (!statisch[n]) E_kin += 0.5 * m[n] * v[n] * v[n];
+                E_el += 0.5 * k[n] * q[n] * q[n];
+            }
+            const feder = federarbeit.summe();
+            E_el += feder.el;
+            const W_ges = W + feder.W;
+            if (i === 0) energie.E0 = E_kin + E_el;
+            energie.kin[i] = E_kin;
+            energie.el[i] = E_el;
+            energie.daempfung[i] = E_d;
+            if (energie.federn) energie.federn[i] = feder.hyst;
+            energie.W[i] = W_ges;
+            E_max = Math.max(E_max, E_kin + E_el, Math.abs(W_ges), E_d, feder.hyst);
+            rest_max = Math.max(rest_max, Math.abs(energie.E0 + W_ges - E_kin - E_el - E_d - feder.hyst));
+        };
         const speichern = (i: number) => {
             for (let n = 0; n < nb; n++) Q[n][i] = q[n];
             satz.speichern(i);
+            bilanz(i);
         };
         speichern(0);
 
@@ -490,6 +607,7 @@ export class ModalNJ implements Zeitintegrator {
                 return schritt(gA, gM, tA, 0.5 * h, stufe + 1) && schritt(gM, gB, tA + 0.5 * h, 0.5 * h, stufe + 1);
             }
             for (let n = 0; n < nb; n++) {
+                const q_alt = q[n], v_alt = v[n], p_alt = p[n];
                 let pn = 0.0;
                 if (!statisch[n]) {
                     pn = gB[n]; for (let j = 0; j < ns; j++) pn -= G[n][j] * l.r[j]; pn /= m[n];
@@ -497,8 +615,10 @@ export class ModalNJ implements Zeitintegrator {
                     v[n] = Ap * q[n] + Bp * v[n] + Cp * p[n] + Dp * pn;
                 }
                 q[n] = l.q[n]; p[n] = pn;
+                arbeit_dazu(n, gA[n], gB[n], h, q_alt, v_alt, p_alt);
             }
             satz.uebernehmen(l.s, l.r, tA + h);
+            federarbeit.schritt();
             return true;
         };
         let gA = Y.map((_, n) => g_an(0, n));
@@ -508,9 +628,14 @@ export class ModalNJ implements Zeitintegrator {
             speichern(i + 1);
             gA = gB;
         }
+        // Mit Federn zeigt die Differenz den Fehler der im Schritt linear angesetzten Pseudokräfte
+        if (ns > 0) {
+            energie.rest = 0.0;
+            if (E_max > 0.0) energie.rest = rest_max / E_max;
+        }
 
         return {
-            formen: Y, q: Q, ...satz.ergebnis(), omega: omega, xi: xi, n_eigen: sys.eigen.phi.length,
+            energie: energie, E_hyst: federarbeit.E_hyst, formen: Y, q: Q, ...satz.ergebnis(), omega: omega, xi: xi, n_eigen: sys.eigen.phi.length,
             n_statisch: statisch.filter((x) => x).length, teilschritte: geteilt, hinweise: hinweise
         };
     }

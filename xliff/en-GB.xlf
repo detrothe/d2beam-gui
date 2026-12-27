@@ -8391,6 +8391,18 @@ The file is saved in the default download folder</target>
   <source>Schnee bei Erdbeben mit ψ2 = 0,5 nach DIN EN 1998-1/NA, NDP zu 4.2.4(2)P</source>
   <target>Snow in earthquakes with ψ2 = 0.5 according to DIN EN 1998-1/NA, NDP to 4.2.4(2)P</target>
 </trans-unit>
+<trans-unit id="s90a9fa99cec6e802">
+  <source>Hinweis: in der Energiebilanz fehlt mehr als 1 %. Prüfe das Ergebnis mit einem kleineren Zeitschritt.</source>
+  <target>Note: more than 1 % is missing in the energy balance. Check the result with a smaller time step.</target>
+</trans-unit>
+<trans-unit id="s85566671f3407032">
+  <source>Summe über die gerechneten Eigenformen, geht von selbst auf</source>
+  <target>sum over the calculated mode shapes, always balances</target>
+</trans-unit>
+<trans-unit id="sce9946d7722ec916">
+  <source>E₀ + W − E_kin − E_el − E_D − E_hyst, Fehler durch den Zeitschritt bei den Federkräften</source>
+  <target>E₀ + W − E_kin − E_el − E_D − E_hyst, error due to the time step in the spring forces</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

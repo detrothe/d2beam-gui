@@ -513,6 +513,7 @@ export interface TZVErgebnis {
     traegheit: (TZVTraegheit | null)[];  // je Element, null = ohne Masse
     federn: TZVFeder[];                  // nichtlineare Federn (FNA), sonst leer
     fna: TZVFNA | null;                  // Angaben zum nichtlinearen Verfahren
+    energie: TEnergie | null;            // Energien, modal nur die der gerechneten Eigenformen bzw. Ansatzvektoren
     direkt: TZVDirekt | null;            // Angaben zur Zeitintegration am vollen System
     stoss: TZVStoss | null;              // Stoßkörper (nur Zeitintegration)
     pdelta: TZVPDelta | null;            // P-Δ mit N(t) (nur Zeitintegration): Anteil an Stabendgrößen und Lagerkräften
@@ -528,14 +529,14 @@ export interface TEnergie {
     federn: Float64Array | null;   // von nichtlinearen Federn und Stoßkörper dissipiert (null ohne beide)
     W: Float64Array;           // Arbeit der äußeren Kräfte (bei Bodenbeschleunigung der Kräfte -M r a_g)
     E0: number;                // Energie der Anfangsverformung, beim Stoß dazu die Bewegungsenergie des Körpers
-    rest: number;              // größte Restdifferenz über alle Rechenschritte, Anteil an der größten Energie
+    rest: number | null;       // größte Restdifferenz über alle Rechenschritte, Anteil an der größten Energie
+                               // (null = modal linear, die Bilanz geht dort von selbst auf und ist keine Kontrolle)
 }
 
 export interface TZVDirekt {
     verfahren: string;                   // mit Parametern
     dt: number;                          // Rechenschritt in s
     ausgabe_k: number;                   // gespeichert ist jeder k-te Rechenschritt
-    energie: TEnergie;
     hinweise: string[];
 }
 

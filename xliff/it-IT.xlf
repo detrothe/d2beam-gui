@@ -8391,6 +8391,18 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Schnee bei Erdbeben mit ψ2 = 0,5 nach DIN EN 1998-1/NA, NDP zu 4.2.4(2)P</source>
   <target>Neve in caso di sisma con ψ2 = 0,5 secondo la DIN EN 1998-1/NA, NDP relativo a 4.2.4(2)P</target>
 </trans-unit>
+<trans-unit id="s90a9fa99cec6e802">
+  <source>Hinweis: in der Energiebilanz fehlt mehr als 1 %. Prüfe das Ergebnis mit einem kleineren Zeitschritt.</source>
+  <target>Nota: nel bilancio energetico manca più dell'1 %. Verifica il risultato con un passo temporale più piccolo.</target>
+</trans-unit>
+<trans-unit id="s85566671f3407032">
+  <source>Summe über die gerechneten Eigenformen, geht von selbst auf</source>
+  <target>somma sui modi calcolati, sempre in pareggio</target>
+</trans-unit>
+<trans-unit id="sce9946d7722ec916">
+  <source>E₀ + W − E_kin − E_el − E_D − E_hyst, Fehler durch den Zeitschritt bei den Federkräften</source>
+  <target>E₀ + W − E_kin − E_el − E_D − E_hyst, errore dovuto al passo temporale nelle forze delle molle</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
