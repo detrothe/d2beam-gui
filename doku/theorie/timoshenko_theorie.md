@@ -1473,19 +1473,28 @@ Bei „Materialeigenschaften nichtlinear“ und bei Bauzuständen gibt es die An
 System durch ausfallende Stäbe oder Fließgelenke aus, hängt der Mechanismus vom Zustand ab (Kapitel 14 und 15).
 
 **Fast kinematische Systeme.** Ist ein System nur beinahe kinematisch, ist $\mathbf{K}_g$ regulär, und die Rechnung liefert
-eine eindeutige Lösung, aber mit unsinnig großen Verschiebungen und Kräften. Nach einer Rechnung nach Theorie I. oder
-II. Ordnung vergleicht d2beam deshalb die größte Knotenverschiebung aller Lastfälle und Kombinationen mit der
+eine eindeutige Lösung, aber mit unsinnig großen Verschiebungen und Kräften. Nach der Rechnung vergleicht d2beam deshalb
+die größte Knotenverschiebung aller Lastfälle, Kombinationen und Bauphasen und beim Zeitverlauf aller Zeitpunkte mit der
 Systemgröße $L_S$ (Diagonale des Rechtecks um alle Knoten). Bei
 
 $$
 \max \sqrt{u^2 + w^2} > \frac{L_S}{10}
 $$
 
-erscheint ein Hinweis mit Knoten und Lastfall, die Ergebnisse bleiben stehen. Die Grenze ist eine Festlegung, keine
+erscheint ein Hinweis mit Knoten und Lastfall bzw. Kombination, die Ergebnisse bleiben stehen. Die Grenze ist eine Festlegung, keine
 Norm: So große Verschiebungen passen nicht mehr zur Annahme kleiner Verformungen. Ursache können auch viel zu große
 Lasten oder viel zu weiche Querschnitte sein, oft durch falsche Einheiten. Umgekehrt beweist ein ausbleibender Hinweis
-nichts, denn die Verschiebungen hängen von der Last ab. Bei „Materialeigenschaften nichtlinear“, bei Bauzuständen und
-bei Eigenwerten und Zeitverlauf gibt es den Hinweis nicht.
+nichts, denn die Verschiebungen hängen von der Last ab. Bei Laststeigerung und Wegsteuerung gibt es den Hinweis nicht, weil
+große Verschiebungen dort gewollt sind.
+
+Eigenwerte hängen nicht von einer Last ab. Hier ist die kleinste Eigenkreisfrequenz $\omega_1$ das Maß: Wirkt das Gewicht eines
+Einmassenschwingers in Schwingungsrichtung, verschiebt er sich um $m\,g/k = g/\omega_1^2$. Bei
+
+$$
+\frac{g}{\omega_1^2} > L_S
+$$
+
+erscheint ein eigener Hinweis. Bei $L_S = 10$ m ist das eine Periode von mehr als 6,3 s. Auch diese Grenze ist eine Festlegung.
 
 # Elementlasten
 
@@ -2782,8 +2791,20 @@ $z$-Komponente einer Streckenlast:
   Masse. Überwiegt in einem Knoten oder Element eine nach oben gerichtete Last, ist die Masse dort null.
 
 Das Eigengewicht aus der Wichte der Querschnitte ist bereits Masse. Steht dasselbe Eigengewicht zusätzlich als
-Streckenlast in einem Lastfall, nimmst du dort das Häkchen „liefert Masse“ heraus, sonst zählt es doppelt. Der
-Bauablauf geht nicht ein: Jeder Lastfall zählt einmal mit dem Faktor oben, unabhängig von den Faktoren der Bauphasen.
+Streckenlast in einem Lastfall, nimmst du dort das Häkchen „liefert Masse“ heraus, sonst zählt es doppelt.
+
+**Bauablauf.** Lastfälle, die im Bauablauf vorkommen, zählen mit der Summe ihrer Faktoren aus den Bauphasen. Beispiel:
+Der Frischbeton belastet in B1 die Schalung (Faktor 1) und wird beim Ausschalen in B2 wieder abgezogen (Faktor −1). Die Summe
+ist null, er gibt also keine Masse. Welche Bauphasen zählen, hängt von der Berechnungsart ab:
+
+- „statisch + Erdbeben“: alle Bauphasen, wie beim System für die Eigenwerte.
+- Eigenwerte und Zeitverlauf: die Bauphasen bis zum gewählten Ausgangszustand (ohne Zeitverlauf bis zum Zustand für die
+  Normalkraft). Lasten, die erst später kommen, geben noch keine Masse. Ohne einen solchen Zustand gilt der
+  Bauablauf hier nicht, und jeder Lastfall zählt einmal.
+
+Lastfälle außerhalb des Bauablaufs zählen immer einmal. Die Faktoren, mit denen eine Kombination den ganzen
+Bauablauf vervielfacht ($\gamma_G$, $\gamma_Q$), gehen nicht ein, weil Massen aus charakteristischen Lasten gebildet werden. Zählt ein Lastfall
+wegen des Bauablaufs nicht mit 1, steht das im Ausdruck und im PDF unter der Summe der Massen.
 
 d2beam gibt die Massen aus Lasten je Knoten und je Teilelement sowie ihre Summe im Protokoll und im PDF aus. Sie
 stecken in den Eigenfrequenzen, den Beteiligungsfaktoren und effektiven Massen (Abschnitt 13.7) und im Zeitverlauf
@@ -3657,7 +3678,20 @@ das mit Newton gelöst wird (Jacobimatrix $\mathbf{I} + \mathbf{H}\,\mathrm{diag
 Liniensuche). Seine Größe ist die Anzahl der nichtlinearen Federn, deshalb ist FNA schnell. Konvergiert ein Schritt
 nicht, wird er halbiert, höchstens bis $\Delta t/64$. Nach jedem Schritt werden die Federzustände bestätigt
 (Hysterese, Versagen, Ausfall). Bei M-N-Interaktion wird die Normalkraft an der Feder aus demselben Ansatz
-mitgeführt.
+mitgeführt:
+
+$$
+N(t) = N_0 + \mathbf{a}^T\big(\mathbf{Y}\,\mathbf{q}(t) + \mathbf{u}_{rest}\,f(t)\big) + \sum_k d_k\,r_k(t) + N_f\,f(t) .
+$$
+
+$N_0$ kommt aus dem Ausgangszustand, $\mathbf{a}$ enthält die Normalkraft am Gelenk für Einheitsverschiebungen, $d_k$ den Anteil der
+Pseudokräfte im selben Stab. $N_f$ ist die Volleinspannkraft der Elementlasten der Kraftanregung, $\mathbf{u}_{rest}$ die statische
+Korrektur (Abschnitt 16.4). Ohne sie würde eine Längslast fehlen, wenn du nur Biegeeigenformen rechnest. Die
+Trägheitskräfte der Stabmasse (Abschnitt 16.4) sind in diesem $N$ nicht enthalten; mit mehreren Elementen je Stab wird dieser Anteil klein.
+
+Beispiel (App-Test t98a): Kragarm mit 75 kN/m Druck in Stablängsrichtung auf $L = 4$ m, plötzlich aufgebracht, nur die Biegeeigenform. Am Fuß ist
+$N = -75\cdot 4 = -300$ kN, je zur Hälfte aus $N_f$ und aus $\mathbf{u}_{rest}$. Mit $M_y = 40$ kNm und $N_{pl} = 600$ kN fließt das Gelenk bei
+$40\cdot(1 - 0{,}5^2) = 30$ kNm.
 
 **Ausgangszustand.** Ist eine Kombination als Ausgangszustand gewählt, wird sie zuerst nichtlinear statisch
 gerechnet (Kapitel 15). Die Federn starten mit ihrer Verformung $s_0$ und ihrem Zustand aus der Statik, die
@@ -3774,11 +3808,40 @@ d2beam prüft b) und c) für das **einzelne** Beben. Das ist strenger als die No
 $T_1$ nicht an, wird der ganze Periodenbereich geprüft, in $z$-Richtung immer. Ist „anheben“ eingeschaltet, multipliziert
 d2beam das ganze Beben mit einem Faktor $\ge 1$, sodass beide Regeln erfüllt sind. Dialog und Ausdruck zeigen den Faktor.
 
-Regel a) erfüllst du selbst: Rechne mit mindestens drei Startzahlen. Nach 4.3.3.4.3 gilt dann der ungünstigste Wert. Ab
-sieben nichtlinearen Berechnungen darfst du den Mittelwert nehmen.
+Regel a) erfüllst du selbst: Rechne mit mindestens drei Startzahlen.
+
+**Was die Norm für einen Nachweis verlangt (zur Information).** d2beam ist ein Lehrprogramm und rechnet immer nur ein Beben. Wer
+mit Zeitverläufen einen Nachweis führen will, muss nach DIN EN 1998-1 [19] und dem Nationalen Anhang [20] mehr beachten:
+
+| Thema | Anforderung | Stelle |
+|--------------------|----------------------------------------------------------------------|---------------|
+| Zulässigkeit | In Deutschland ist die nichtlineare Zeitverlaufsberechnung nur in Ausnahmefällen vorgesehen, bei ausreichender Erfahrung und mit abgesicherten Eingangsparametern | NA, NDP zu 4.3.3.1(4) |
+| Anzahl | mindestens drei Zeitverläufe | 3.2.3.1.2(4) |
+| Spektrum | Regeln b) und c) von oben, für den Mittelwert aller Verläufe | 3.2.3.1.2(4) |
+| Dauer | passend zur Magnitude des Bebens; ohne Angaben zum Standort Starkbebenphase mindestens 10 s | 3.2.3.1.2(2), (3) |
+| Echte Aufzeichnungen | müssen zu Herd und Boden des Standorts passen, werden auf $a_g\cdot S$ skaliert und erfüllen als Satz ebenfalls 3.2.3.1.2(4) | 3.2.3.1.3 |
+| Räumliches Modell | drei gleichzeitige Verläufe, in den beiden waagerechten Richtungen nicht derselbe | 3.2.3.1.1(2) |
+| Bauteile | mindestens bilineare Kennlinie, bei Stahlbeton mit der Steifigkeit des gerissenen Querschnitts, in der Regel mit Mittelwerten der Baustoffe | 4.3.3.4.1(2), (4) |
+| Hysterese | Entlastung und Wiederbelastung so, dass die verzehrte Energie wirklichkeitsnah ist | 4.3.3.4.3(2) |
+| Ständige Lasten | wirken gleichzeitig; die Normalkraft daraus geht in die Kennlinien ein | 4.3.3.4.1(5), (6) |
+| Vorzeichen | Beben in positiver und in negativer Richtung | 4.3.3.4.1(7) |
+| Auswertung | ab sieben nichtlinearen Berechnungen der Mittelwert der Antwortgrößen, sonst der ungünstigste Wert | 4.3.3.4.3(3) |
+
+So kannst du das in d2beam nachvollziehen: Erzeuge nacheinander Beben mit drei Startzahlen, rechne jedes und schreibe die
+Größtwerte auf, zum Beispiel die Kopfverschiebung und das Einspannmoment. Maßgebend ist der ungünstigste der drei Werte. An den
+Unterschieden siehst du, wie stark das Ergebnis vom Zufall abhängt. Mit dem
+Häkchen „Richtung umkehren“ rechnest du dasselbe Beben in der Gegenrichtung. Die ständigen Lasten wählst du als Ausgangszustand (Abschnitt 16.4), die Kennlinien und die Hysterese
+der Federn beschreibt Kapitel 15.
 
 **Zwei Richtungen.** Mit $x$ und $z$ bekommt jede Richtung ihr eigenes Zielspektrum und eigene Phasen. Für $z$ gilt das
 vertikale Spektrum der Norm.
+
+**Richtung umkehren.** Das Häkchen ersetzt $a(t)$ durch $-a(t)$, bei $x$ und $z$ in beiden Richtungen. Das Antwortspektrum
+bleibt gleich, weil darin nur der Betrag der größten Antwort steht. Bei einem linearen Tragwerk wechseln alle Antworten des
+Bebens das Vorzeichen: Aus dem größten Wert wird der kleinste. Ohne ständige Lasten bringt das nichts Neues. Kommen ständige Lasten dazu,
+sind die Summen verschieden, zum Beispiel $M = M_G + M_E$ und $M = M_G - M_E$. Bei nichtlinearen Federn kann ein
+unsymmetrisches oder einseitig belastetes Tragwerk in einer Richtung deutlich stärker fließen als in der anderen. Rechne dann
+beide Richtungen.
 
 **Beispiel** (App-Test t96a, nachgerechnet mit `t96_nachrechnung.py`). Einmassenschwinger mit $\omega_1 = 15$ 1/s,
 also $T_1 = 0{,}419$ s, und $\xi = 5$ %, Spektrum nach DIN 4149, Zone 3, Untergrund C-S. Das erzeugte Beben hat bei $T_1$ den Spektralwert
@@ -6355,7 +6418,7 @@ $$
 ## Nichtlineare Federn
 
 Mit „Materialeigenschaften nichtlinear“ wirken Federgelenke und Knotenfedern mit ihrer Kennlinie, mit Hysterese, Ausfall
-und M-N-Interaktion (Kapitel 15). Wie bei FNA steckt jede Feder mit der Anfangssteifigkeit $c$ in $\mathbf{K}$, der Rest ist
+und M-N-Interaktion (Kapitel 15; $N$ enthält wie in Abschnitt 16.5 auch die Elementlasten der Kraftanregung). Wie bei FNA steckt jede Feder mit der Anfangssteifigkeit $c$ in $\mathbf{K}$, der Rest ist
 eine Pseudokraft
 
 $$

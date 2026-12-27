@@ -65,6 +65,7 @@ export class TSpektrumBeben {
     richtung: 'x' | 'xz' = 'x';
     T1 = 0.0;                                // Prüfung zwischen 0,2 T1 und 2 T1, 0 = ganzer Periodenbereich
     anheben = true;                          // mit Faktor >= 1 auf die Regeln der Norm anheben
+    umkehren = false;                        // ganzes Beben (x und z) mit -1, im Akzelerogramm schon enthalten
     faktor_x = 1.0;                          // Faktoren aus dem Anheben (im Beben schon enthalten)
     faktor_z = 1.0;
 }

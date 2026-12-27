@@ -4102,22 +4102,37 @@ Fließgelenke aus, hängt der Mechanismus vom Zustand ab (Kapitel 14 und
 beinahe kinematisch, ist
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐊</mi><mi>g</mi></msub><annotation encoding="application/x-tex">\mathbf{K}_g</annotation></semantics></math>
 regulär, und die Rechnung liefert eine eindeutige Lösung, aber mit
-unsinnig großen Verschiebungen und Kräften. Nach einer Rechnung nach
-Theorie I. oder II. Ordnung vergleicht d2beam deshalb die größte
-Knotenverschiebung aller Lastfälle und Kombinationen mit der Systemgröße
+unsinnig großen Verschiebungen und Kräften. Nach der Rechnung vergleicht
+d2beam deshalb die größte Knotenverschiebung aller Lastfälle,
+Kombinationen und Bauphasen und beim Zeitverlauf aller Zeitpunkte mit
+der Systemgröße
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>S</mi></msub><annotation encoding="application/x-tex">L_S</annotation></semantics></math>
 (Diagonale des Rechtecks um alle Knoten). Bei</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><msqrt><mrow><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><msup><mi>w</mi><mn>2</mn></msup></mrow></msqrt><mo>&gt;</mo><mfrac><msub><mi>L</mi><mi>S</mi></msub><mn>10</mn></mfrac></mrow><annotation encoding="application/x-tex">
 \max \sqrt{u^2 + w^2} &gt; \frac{L_S}{10}
 </annotation></semantics></math></p>
-<p>erscheint ein Hinweis mit Knoten und Lastfall, die Ergebnisse bleiben
-stehen. Die Grenze ist eine Festlegung, keine Norm: So große
-Verschiebungen passen nicht mehr zur Annahme kleiner Verformungen.
-Ursache können auch viel zu große Lasten oder viel zu weiche
-Querschnitte sein, oft durch falsche Einheiten. Umgekehrt beweist ein
-ausbleibender Hinweis nichts, denn die Verschiebungen hängen von der
-Last ab. Bei „Materialeigenschaften nichtlinear“, bei Bauzuständen und
-bei Eigenwerten und Zeitverlauf gibt es den Hinweis nicht.</p>
+<p>erscheint ein Hinweis mit Knoten und Lastfall bzw. Kombination, die
+Ergebnisse bleiben stehen. Die Grenze ist eine Festlegung, keine Norm:
+So große Verschiebungen passen nicht mehr zur Annahme kleiner
+Verformungen. Ursache können auch viel zu große Lasten oder viel zu
+weiche Querschnitte sein, oft durch falsche Einheiten. Umgekehrt beweist
+ein ausbleibender Hinweis nichts, denn die Verschiebungen hängen von der
+Last ab. Bei Laststeigerung und Wegsteuerung gibt es den Hinweis nicht,
+weil große Verschiebungen dort gewollt sind.</p>
+<p>Eigenwerte hängen nicht von einer Last ab. Hier ist die kleinste
+Eigenkreisfrequenz
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\omega_1</annotation></semantics></math>
+das Maß: Wirkt das Gewicht eines Einmassenschwingers in
+Schwingungsrichtung, verschiebt er sich um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mspace width="0.167em"></mspace><mi>g</mi><mi>/</mi><mi>k</mi><mo>=</mo><mi>g</mi><mi>/</mi><msubsup><mi>ω</mi><mn>1</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">m\,g/k = g/\omega_1^2</annotation></semantics></math>.
+Bei</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>g</mi><msubsup><mi>ω</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><mo>&gt;</mo><msub><mi>L</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">
+\frac{g}{\omega_1^2} &gt; L_S
+</annotation></semantics></math></p>
+<p>erscheint ein eigener Hinweis. Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>S</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L_S = 10</annotation></semantics></math>
+m ist das eine Periode von mehr als 6,3 s. Auch diese Grenze ist eine
+Festlegung.</p>
 <h1 data-number="7" id="elementlasten-1"><span class="header-section-number">7</span> Elementlasten</h1>
 <h2 data-number="7.1" id="grundgedanke"><span class="header-section-number">7.1</span> Grundgedanke</h2>
 <p>Lasten, die zwischen den Knoten auf einen Stab wirken, werden im
@@ -6529,8 +6544,29 @@ eine nach oben gerichtete Last, ist die Masse dort null.</li>
 <p>Das Eigengewicht aus der Wichte der Querschnitte ist bereits Masse.
 Steht dasselbe Eigengewicht zusätzlich als Streckenlast in einem
 Lastfall, nimmst du dort das Häkchen „liefert Masse“ heraus, sonst zählt
-es doppelt. Der Bauablauf geht nicht ein: Jeder Lastfall zählt einmal
-mit dem Faktor oben, unabhängig von den Faktoren der Bauphasen.</p>
+es doppelt.</p>
+<p><strong>Bauablauf.</strong> Lastfälle, die im Bauablauf vorkommen,
+zählen mit der Summe ihrer Faktoren aus den Bauphasen. Beispiel: Der
+Frischbeton belastet in B1 die Schalung (Faktor 1) und wird beim
+Ausschalen in B2 wieder abgezogen (Faktor −1). Die Summe ist null, er
+gibt also keine Masse. Welche Bauphasen zählen, hängt von der
+Berechnungsart ab:</p>
+<ul>
+<li>„statisch + Erdbeben“: alle Bauphasen, wie beim System für die
+Eigenwerte.</li>
+<li>Eigenwerte und Zeitverlauf: die Bauphasen bis zum gewählten
+Ausgangszustand (ohne Zeitverlauf bis zum Zustand für die Normalkraft).
+Lasten, die erst später kommen, geben noch keine Masse. Ohne einen
+solchen Zustand gilt der Bauablauf hier nicht, und jeder Lastfall zählt
+einmal.</li>
+</ul>
+<p>Lastfälle außerhalb des Bauablaufs zählen immer einmal. Die Faktoren,
+mit denen eine Kombination den ganzen Bauablauf vervielfacht
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\gamma_G</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>Q</mi></msub><annotation encoding="application/x-tex">\gamma_Q</annotation></semantics></math>),
+gehen nicht ein, weil Massen aus charakteristischen Lasten gebildet
+werden. Zählt ein Lastfall wegen des Bauablaufs nicht mit 1, steht das
+im Ausdruck und im PDF unter der Summe der Massen.</p>
 <p>d2beam gibt die Massen aus Lasten je Knoten und je Teilelement sowie
 ihre Summe im Protokoll und im PDF aus. Sie stecken in den
 Eigenfrequenzen, den Beteiligungsfaktoren und effektiven Massen
@@ -8122,7 +8158,41 @@ halbiert, höchstens bis
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">\Delta t/64</annotation></semantics></math>.
 Nach jedem Schritt werden die Federzustände bestätigt (Hysterese,
 Versagen, Ausfall). Bei M-N-Interaktion wird die Normalkraft an der
-Feder aus demselben Ansatz mitgeführt.</p>
+Feder aus demselben Ansatz mitgeführt:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>N</mi><mn>0</mn></msub><mo>+</mo><msup><mi>𝐚</mi><mi>T</mi></msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>𝐘</mi><mspace width="0.167em"></mspace><mi>𝐪</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐮</mi><mrow><mi>r</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>+</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>d</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><msub><mi>r</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>N</mi><mi>f</mi></msub><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+N(t) = N_0 + \mathbf{a}^T\big(\mathbf{Y}\,\mathbf{q}(t) + \mathbf{u}_{rest}\,f(t)\big) + \sum_k d_k\,r_k(t) + N_f\,f(t) .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mn>0</mn></msub><annotation encoding="application/x-tex">N_0</annotation></semantics></math>
+kommt aus dem Ausgangszustand,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐚</mi><annotation encoding="application/x-tex">\mathbf{a}</annotation></semantics></math>
+enthält die Normalkraft am Gelenk für Einheitsverschiebungen,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>k</mi></msub><annotation encoding="application/x-tex">d_k</annotation></semantics></math>
+den Anteil der Pseudokräfte im selben Stab.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>f</mi></msub><annotation encoding="application/x-tex">N_f</annotation></semantics></math>
+ist die Volleinspannkraft der Elementlasten der Kraftanregung,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐮</mi><mrow><mi>r</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{u}_{rest}</annotation></semantics></math>
+die statische Korrektur (Abschnitt 16.4). Ohne sie würde eine Längslast
+fehlen, wenn du nur Biegeeigenformen rechnest. Die Trägheitskräfte der
+Stabmasse (Abschnitt 16.4) sind in diesem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+nicht enthalten; mit mehreren Elementen je Stab wird dieser Anteil
+klein.</p>
+<p>Beispiel (App-Test t98a): Kragarm mit 75 kN/m Druck in
+Stablängsrichtung auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">L = 4</annotation></semantics></math>
+m, plötzlich aufgebracht, nur die Biegeeigenform. Am Fuß ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>−</mi><mn>75</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mi>−</mi><mn>300</mn></mrow><annotation encoding="application/x-tex">N = -75\cdot 4 = -300</annotation></semantics></math>
+kN, je zur Hälfte aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>f</mi></msub><annotation encoding="application/x-tex">N_f</annotation></semantics></math>
+und aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐮</mi><mrow><mi>r</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{u}_{rest}</annotation></semantics></math>.
+Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>y</mi></msub><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">M_y = 40</annotation></semantics></math>
+kNm und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>p</mi><mi>l</mi></mrow></msub><mo>=</mo><mn>600</mn></mrow><annotation encoding="application/x-tex">N_{pl} = 600</annotation></semantics></math>
+kN fließt das Gelenk bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0</mn><mo>,</mo><msup><mn>5</mn><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">40\cdot(1 - 0{,}5^2) = 30</annotation></semantics></math>
+kNm.</p>
 <p><strong>Ausgangszustand.</strong> Ist eine Kombination als
 Ausgangszustand gewählt, wird sie zuerst nichtlinear statisch gerechnet
 (Kapitel 15). Die Federn starten mit ihrer Verformung
@@ -8330,9 +8400,102 @@ mit einem Faktor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\ge 1</annotation></semantics></math>,
 sodass beide Regeln erfüllt sind. Dialog und Ausdruck zeigen den
 Faktor.</p>
-<p>Regel a) erfüllst du selbst: Rechne mit mindestens drei Startzahlen.
-Nach 4.3.3.4.3 gilt dann der ungünstigste Wert. Ab sieben nichtlinearen
-Berechnungen darfst du den Mittelwert nehmen.</p>
+<p>Regel a) erfüllst du selbst: Rechne mit mindestens drei
+Startzahlen.</p>
+<p><strong>Was die Norm für einen Nachweis verlangt (zur
+Information).</strong> d2beam ist ein Lehrprogramm und rechnet immer nur
+ein Beben. Wer mit Zeitverläufen einen Nachweis führen will, muss nach
+DIN EN 1998-1 [19] und dem Nationalen Anhang [20] mehr beachten:</p>
+<table>
+<colgroup>
+<col style="width: 19%" />
+<col style="width: 66%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Thema</th>
+<th>Anforderung</th>
+<th>Stelle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zulässigkeit</td>
+<td>In Deutschland ist die nichtlineare Zeitverlaufsberechnung nur in
+Ausnahmefällen vorgesehen, bei ausreichender Erfahrung und mit
+abgesicherten Eingangsparametern</td>
+<td>NA, NDP zu 4.3.3.1(4)</td>
+</tr>
+<tr>
+<td>Anzahl</td>
+<td>mindestens drei Zeitverläufe</td>
+<td>3.2.3.1.2(4)</td>
+</tr>
+<tr>
+<td>Spektrum</td>
+<td>Regeln b) und c) von oben, für den Mittelwert aller Verläufe</td>
+<td>3.2.3.1.2(4)</td>
+</tr>
+<tr>
+<td>Dauer</td>
+<td>passend zur Magnitude des Bebens; ohne Angaben zum Standort
+Starkbebenphase mindestens 10 s</td>
+<td>3.2.3.1.2(2), (3)</td>
+</tr>
+<tr>
+<td>Echte Aufzeichnungen</td>
+<td>müssen zu Herd und Boden des Standorts passen, werden auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>⋅</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">a_g\cdot S</annotation></semantics></math>
+skaliert und erfüllen als Satz ebenfalls 3.2.3.1.2(4)</td>
+<td>3.2.3.1.3</td>
+</tr>
+<tr>
+<td>Räumliches Modell</td>
+<td>drei gleichzeitige Verläufe, in den beiden waagerechten Richtungen
+nicht derselbe</td>
+<td>3.2.3.1.1(2)</td>
+</tr>
+<tr>
+<td>Bauteile</td>
+<td>mindestens bilineare Kennlinie, bei Stahlbeton mit der Steifigkeit
+des gerissenen Querschnitts, in der Regel mit Mittelwerten der
+Baustoffe</td>
+<td>4.3.3.4.1(2), (4)</td>
+</tr>
+<tr>
+<td>Hysterese</td>
+<td>Entlastung und Wiederbelastung so, dass die verzehrte Energie
+wirklichkeitsnah ist</td>
+<td>4.3.3.4.3(2)</td>
+</tr>
+<tr>
+<td>Ständige Lasten</td>
+<td>wirken gleichzeitig; die Normalkraft daraus geht in die Kennlinien
+ein</td>
+<td>4.3.3.4.1(5), (6)</td>
+</tr>
+<tr>
+<td>Vorzeichen</td>
+<td>Beben in positiver und in negativer Richtung</td>
+<td>4.3.3.4.1(7)</td>
+</tr>
+<tr>
+<td>Auswertung</td>
+<td>ab sieben nichtlinearen Berechnungen der Mittelwert der
+Antwortgrößen, sonst der ungünstigste Wert</td>
+<td>4.3.3.4.3(3)</td>
+</tr>
+</tbody>
+</table>
+<p>So kannst du das in d2beam nachvollziehen: Erzeuge nacheinander Beben
+mit drei Startzahlen, rechne jedes und schreibe die Größtwerte auf, zum
+Beispiel die Kopfverschiebung und das Einspannmoment. Maßgebend ist der
+ungünstigste der drei Werte. An den Unterschieden siehst du, wie stark
+das Ergebnis vom Zufall abhängt. Mit dem Häkchen „Richtung umkehren“
+rechnest du dasselbe Beben in der Gegenrichtung. Die ständigen Lasten
+wählst du als Ausgangszustand (Abschnitt 16.4), die Kennlinien und die
+Hysterese der Federn beschreibt Kapitel 15.</p>
 <p><strong>Zwei Richtungen.</strong> Mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 und
@@ -8340,6 +8503,25 @@ und
 bekommt jede Richtung ihr eigenes Zielspektrum und eigene Phasen. Für
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
 gilt das vertikale Spektrum der Norm.</p>
+<p><strong>Richtung umkehren.</strong> Das Häkchen ersetzt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(t)</annotation></semantics></math>
+durch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-a(t)</annotation></semantics></math>,
+bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+in beiden Richtungen. Das Antwortspektrum bleibt gleich, weil darin nur
+der Betrag der größten Antwort steht. Bei einem linearen Tragwerk
+wechseln alle Antworten des Bebens das Vorzeichen: Aus dem größten Wert
+wird der kleinste. Ohne ständige Lasten bringt das nichts Neues. Kommen
+ständige Lasten dazu, sind die Summen verschieden, zum Beispiel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msub><mi>M</mi><mi>G</mi></msub><mo>+</mo><msub><mi>M</mi><mi>E</mi></msub></mrow><annotation encoding="application/x-tex">M = M_G + M_E</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msub><mi>M</mi><mi>G</mi></msub><mo>−</mo><msub><mi>M</mi><mi>E</mi></msub></mrow><annotation encoding="application/x-tex">M = M_G - M_E</annotation></semantics></math>.
+Bei nichtlinearen Federn kann ein unsymmetrisches oder einseitig
+belastetes Tragwerk in einer Richtung deutlich stärker fließen als in
+der anderen. Rechne dann beide Richtungen.</p>
 <p><strong>Beispiel</strong> (App-Test t96a, nachgerechnet mit
 <code>t96_nachrechnung.py</code>). Einmassenschwinger mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ω</mi><mn>1</mn></msub><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\omega_1 = 15</annotation></semantics></math>
@@ -13800,8 +13982,10 @@ vorab:</p>
 <h2 data-number="22.7" id="nichtlineare-federn"><span class="header-section-number">22.7</span> Nichtlineare Federn</h2>
 <p>Mit „Materialeigenschaften nichtlinear“ wirken Federgelenke und
 Knotenfedern mit ihrer Kennlinie, mit Hysterese, Ausfall und
-M-N-Interaktion (Kapitel 15). Wie bei FNA steckt jede Feder mit der
-Anfangssteifigkeit
+M-N-Interaktion (Kapitel 15;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+enthält wie in Abschnitt 16.5 auch die Elementlasten der Kraftanregung).
+Wie bei FNA steckt jede Feder mit der Anfangssteifigkeit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
 in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐊</mi><annotation encoding="application/x-tex">\mathbf{K}</annotation></semantics></math>,

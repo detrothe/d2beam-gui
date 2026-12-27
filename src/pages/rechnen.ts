@@ -307,6 +307,7 @@ let bauphasen_erzwungen = false     // Bauzustände ohne „Materialeigenschafte
 let zv_bau_lager_frei = false
 let zv_kette_nl = false              // Ausgangszustand aus nonlinear() (Kette „Ende von …“, Bauphasen, Kriechen)
 let zv_lager_weg = new Set<number>()
+let zv_verschiebung_gemeldet = false  // große Verschiebungen stehen schon bei den Hinweisen zur Zeitintegration
 const VERSCHIEBUNG_GRENZE = 0.1        // größte Knotenverschiebung / Systemgröße, darüber Hinweis „fast kinematisch“
 let kinematik_gezeigt = false         // Dialog mit den Starrkörperbewegungen in dieser Rechnung schon geöffnet
 let nl_ausgang_text = ''           // Ergebnis von nonlinear(…, nur_komb): '' = in Ordnung, sonst Grund         // Dynamik: „nichtlinear“ gilt nur für den Zeitverlauf (FNA), System sonst linear
@@ -637,6 +638,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
             } else {
                 init_panel();
                 kinematik_gezeigt = false
+                zv_verschiebung_gemeldet = false
                 status = calculate().then(
                     async (ret): Promise<RechenStatus> => {
                         // statisch + Erdbeben: Lastfall E geändert, die Eingabe neu lesen und noch einmal rechnen
@@ -1340,7 +1342,7 @@ async function calculate() {
         }
         find_maxValues_eloads(neloads);  // Skalierung für grafiache Darstellung der Streckenlasten, jetzt mit Eigengewicht
 
-        if (stadyn > 0) lastmassen_berechnen();   // Massen aus Lasten (Stufe 7, EN 1998-1, 3.2.4)
+        if (stadyn > 0) lastmassen_berechnen(lastfaktoren_bauablauf());   // Massen aus Lasten (Stufe 7, EN 1998-1, 3.2.4)
 
         // Federn addieren
 
@@ -2415,32 +2417,41 @@ async function kinematik_nachpruefen() {
 //---------------------------------------------------------------------------------------------------------------
 async function verschiebungen_pruefen() {
     //-----------------------------------------------------------------------------------------------------------
-    // Hinweis bei unsinnig großen Verschiebungen nach Th. I. und II. O., z. B. bei einem fast kinematischen System: Der
-    // Gleichungslöser findet dort eine eindeutige, aber unbrauchbare Lösung. Die Ergebnisse bleiben stehen. Nicht bei
-    // nichtlinearer Rechnung (Traglast, Wegsteuerung: große Wege gewollt) und nicht bei Eigenwerten und Zeitverlauf.
-    if (kinematik_gezeigt || !berechnung_erfolgreich) return
-    if (stadyn === 1 || matprop_flag > 0 || slmax <= 0.0) return
+    // Hinweis bei unsinnig großen Verschiebungen, z. B. bei einem fast kinematischen System: Der Gleichungslöser findet dort
+    // eine eindeutige, aber unbrauchbare Lösung. Die Ergebnisse bleiben stehen. Nicht bei Laststeigerung und
+    // Wegsteuerung, dort sind große Wege gewollt. Eigenwerte hängen nicht von Lasten ab, siehe eigenfrequenz_pruefen.
+    if (kinematik_gezeigt || !berechnung_erfolgreich || slmax <= 0.0) return
+    if (stadyn === 1) {
+        if (!await verschiebungen_pruefen_zeitverlauf()) await eigenfrequenz_pruefen()
+        return
+    }
+    const nichtlinear = matprop_flag > 0        // auch Bauzustände: nur Einträge der Rechenliste, keine Lastfälle
 
     let groesste = 0.0          // in mm
     let knoten = 0
     let ort = ''
     let anzahl = nlastfaelle
     let name = msg('Lastfall')
-    if (THIIO_flag === 1) {
+    if (THIIO_flag === 1 || nichtlinear) {
         anzahl = nkombinationen
         name = msg('Kombination')
     }
     for (let k = 1; k <= anzahl; k++) {
+        if (nichtlinear) {
+            const glieder = kette(k - 1, nkombinationen)
+            if (glieder.some((g) => get_komb_r(g).aufbringen !== 'voll')) continue
+        }
         for (let i = 1; i <= nnodes; i++) {
             const weg = Math.hypot(disp_lf._(i, 1, k), disp_lf._(i, 2, k))
-            if (weg > groesste) {
+            if (weg > groesste * (1.0 + 1.0e-9)) {       // bei gleichem Weg die erste Stelle nennen
                 groesste = weg
                 knoten = i
                 ort = name + ' ' + k
+                if (nichtlinear) ort = komb_titel(k - 1)
             }
         }
     }
-    if (THIIO_flag === 0) {
+    if (THIIO_flag === 0 && !nichtlinear) {
         for (let k = 1; k <= nkombinationen; k++) {
             for (let i = 1; i <= nnodes; i++) {
                 const weg = Math.hypot(disp_print_kombi._(i, 1, k), disp_print_kombi._(i, 2, k))
@@ -2454,18 +2465,69 @@ async function verschiebungen_pruefen() {
     }
 
     const weg_m = groesste / 1000.0
-    if (weg_m <= VERSCHIEBUNG_GRENZE * slmax) return
+    if (weg_m > VERSCHIEBUNG_GRENZE * slmax) await verschiebungen_hinweis(knoten, weg_m, ort)
+    else if (stadyn === 2) await eigenfrequenz_pruefen()
+}
 
+//---------------------------------------------------------------------------------------------------------------
+async function verschiebungen_pruefen_zeitverlauf(): Promise<boolean> {
+    //-----------------------------------------------------------------------------------------------------------
+    // Größte Verschiebung eines Knotens im Zeitverlauf, relativ zum Boden und mit dem Ausgangszustand. Rückgabe true = Hinweis gegeben.
+    // Mit P-Δ oder abhebenden Lagern steht die Warnung schon bei den Hinweisen zur Zeitintegration (pdelta_hinweise).
+    if (zv_verschiebung_gemeldet) return true
+    if (zv_erg === null) return false
+    let groesste = 0.0
+    let knoten = 0
+    for (let k = 0; k < zv_erg.knoten.length; k++) {
+        for (let j = 0; j < 2; j++) {
+            const weg = Math.max(Math.abs(zv_erg.knoten[k][j].max), Math.abs(zv_erg.knoten[k][j].min))
+            if (weg > groesste) {
+                groesste = weg
+                knoten = k + 1
+            }
+        }
+    }
+    if (groesste <= VERSCHIEBUNG_GRENZE * slmax) return false
+    await verschiebungen_hinweis(knoten, groesste, msg('Zeitverlauf'))
+    return true
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function eigenfrequenz_pruefen() {
+    //-----------------------------------------------------------------------------------------------------------
+    // Fast kinematisches System bei Eigenwerten: Ohne Lasten bleibt als Maß die kleinste Eigenfrequenz. Wirkt das eigene Gewicht
+    // in Richtung der Eigenform, verschiebt sich ein Einmassenschwinger um g/ω². Ist das mehr als die Systemgröße, Hinweis.
+    if (dyn_keine_masse || keineKonvergenzErreicht_eigv || dyn_omega.length === 0) return
+    const omega = dyn_omega[0]
+    if (!(omega > 0.0) || !Number.isFinite(omega)) return
+    const weg = 10.0 / (omega * omega)
+    if (weg <= slmax) return
+
+    const text = msg(str`Sehr kleine Eigenfrequenz: f1 = ${myFormat(omega / (2.0 * Math.PI), 2, 4)} Hz. Unter dem eigenen Gewicht in Richtung dieser Eigenform würde sich das System um rund ${myFormat(weg, 1, 1)} m verschieben, es ist nur ${myFormat(slmax, 2, 2)} m groß.`)
+    let ursache = msg('Mögliche Ursachen: Das System ist fast kinematisch, die Massen sind viel zu groß oder die Querschnitte viel zu weich. Prüf Lager, Gelenke und Einheiten.')
+    if (dyn_N_art !== 'keiner') ursache += ' ' + msg('Mit K − K_G kann auch die Normalkraft nahe an der Knicklast liegen.')
+    await hinweis_zeigen([text, ursache])
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function verschiebungen_hinweis(knoten: number, weg_m: number, ort: string) {
+    //-----------------------------------------------------------------------------------------------------------
     const text_weg = msg(str`Sehr große Verschiebungen: Knoten ${knoten} verschiebt sich um ${myFormat(weg_m, 2, 2)} m (${ort}), das ganze System ist nur ${myFormat(slmax, 2, 2)} m groß.`)
     const text_folge = msg('Die Rechnung gilt nur für kleine Verformungen, die Ergebnisse sind nicht brauchbar!')
     const text_ursache = msg('Mögliche Ursachen: Das System ist fast kinematisch, die Lasten sind viel zu groß oder die Querschnitte viel zu weich. Prüf Lager, Gelenke und Einheiten.')
-    write('\nꚚ ' + text_weg)
-    write(text_folge)
-    write(text_ursache)
+    await hinweis_zeigen([text_weg, text_folge, text_ursache])
+}
+
+//---------------------------------------------------------------------------------------------------------------
+async function hinweis_zeigen(texte: string[]) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Hinweis ins Protokoll und als Dialog
+    write('\nꚚ ' + texte[0])
+    for (let i = 1; i < texte.length; i++) write(texte[i])
 
     const dialogAlert = new AlertDialog({
         trueButton_Text: "ok",
-        question_Text: text_weg + "<br>" + text_folge + "<br>" + text_ursache,
+        question_Text: texte.join("<br>"),
     });
     await dialogAlert.confirm();
 }
@@ -2909,6 +2971,51 @@ function dyn_statik_quelle(): { art: Ausgangsart, nr: number } {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function lastfaktoren_bauablauf(): number[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Massen aus Lasten: Faktor je Lastfall aus dem Bauablauf, 1 für Lastfälle, die dort nicht vorkommen. Sonst die Summe der
+    // Faktoren aller Bauphasen bis zum maßgebenden Zustand: bei „statisch + Erdbeben“ das Ende des Bauablaufs (wie
+    // erdbeben_endsystem_setzen), bei Eigenwerten und Zeitverlauf der gewählte Ausgangszustand. Ohne ihn gilt der
+    // Bauablauf dort nicht. γ-Faktoren auf den Bauablauf zählen nicht mit, Massen sind charakteristisch.
+    const faktoren: number[] = new Array(nlastfaelle).fill(1.0)
+    if (nbau_r === 0) return faktoren
+
+    let glieder: number[] = []
+    if (stadyn === 2) {
+        for (let k = 0; k < nbau_r; k++) glieder.push(k)
+    } else {
+        const quelle = dyn_statik_quelle()
+        const k = zv_ausgang_intern(quelle.art, quelle.nr)
+        if (k >= 1 && k <= nkombinationen) glieder = kette(k - 1, nkombinationen)
+        if (glieder.length === 0 || glieder[0] >= nbau_r) return faktoren
+    }
+
+    for (let lf = 0; lf < nlastfaelle; lf++) {
+        let im_bauablauf = false
+        for (let k = 0; k < nbau_r; k++) {
+            if (kombiTabelle_eingabe[k][lf] !== 0.0) im_bauablauf = true
+        }
+        if (!im_bauablauf) continue
+        let summe = 0.0
+        let bis_hier = false                // in einer Bauphase der Kette
+        let in_kombination = false          // erst in einer Kombination danach
+        for (const k of glieder) {
+            if (kombiTabelle_eingabe[k][lf] === 0.0) continue
+            if (k < nbau_r) {
+                summe += kombiTabelle_eingabe[k][lf]
+                bis_hier = true
+            } else {
+                in_kombination = true
+            }
+        }
+        if (!bis_hier && in_kombination) summe = 1.0
+        if (Math.abs(summe) < 1.0e-9) summe = 0.0
+        faktoren[lf] = summe
+    }
+    return faktoren
+}
+
+//---------------------------------------------------------------------------------------------------------------
 async function dyn_N_zustand(R: number[], u: number[], newDiv: HTMLDivElement): Promise<TZVStatik | null> {
     //-----------------------------------------------------------------------------------------------------------
     // statischer Zustand für die Normalkraft in K − K_G (dyn_N_art, dyn_N_nr), wenn kein Zeitverlauf mit
@@ -3083,7 +3190,7 @@ async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv
                 if (h.art === 'gelenk') {
                     const f = (el[h.element] as CTimoshenko_beam).gelenkfedern[h.index]
                     fe.s0 = f.s
-                    fe.normalkraft = { N0: f.N, a: [], d: [] }      // a, d in dyn_zeitverlauf
+                    fe.normalkraft = { N0: f.N, a: [], d: [], N_f: 0.0 }      // a, d, N_f in dyn_zeitverlauf
                 } else fe.s0 = (el[h.element] as CSpring).s[h.index]
             })
             statik = zv_ausgangszustand(true, art, nr)
@@ -3777,12 +3884,13 @@ function lager_hebt_ab(knoten: number, richtung: number): boolean {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function zv_normalkraft_kopplung(nl: TZVNL) {
+function zv_normalkraft_kopplung(nl: TZVNL, festhaltung: TFesthaltung | null) {
     //-----------------------------------------------------------------------------------------------------------
     // M-N-Interaktion im Zeitverlauf (Stufe 5d): Normalkraft am Federgelenk als lineare Funktion der
     // Verschiebungen (relativ zum Ausgangszustand) und der Pseudokräfte der Federn im selben Stab:
     // N = N0 + a·u + Σ d_k r_k. a aus Einheitsverschiebungen der Freiheitsgrade des Stabs (K·u ohne Elementlasten),
-    // d wie die Stabendkräfte der Pseudokraft-Koordinaten in dyn_zeitverlauf. N0 aus dem Ausgangszustand.
+    // d wie die Stabendkräfte der Pseudokraft-Koordinaten in dyn_zeitverlauf. N0 aus dem Ausgangszustand. Dazu N_f · f(t) aus
+    // den Elementlasten der Kraftanregung (festhaltung). Die Trägheitskräfte der Stabmasse fehlen in N.
     if (!R_internal || R_internal.length !== neq) set_R_internal(new Array(neq).fill(0.0))
     nl.federn.forEach((fe, j) => {
         const h = nl.herkunft[j]
@@ -3804,7 +3912,9 @@ function zv_normalkraft_kopplung(nl: TZVNL) {
             const hk = nl.herkunft[kk]
             return hk.art === 'gelenk' && hk.element === h.element ? pseudokraft_stabendgroessen(e, e.gelenkfedern[hk.index].b)[c] : 0.0
         })
-        fe.normalkraft = { N0: fe.normalkraft?.N0 ?? 0.0, a: a, d: d }
+        let N_f = 0.0
+        if (festhaltung) N_f = festhaltung.FL[h.element][c]
+        fe.normalkraft = { N0: fe.normalkraft?.N0 ?? 0.0, a: a, d: d, N_f: N_f }
     })
 }
 
@@ -4361,7 +4471,12 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         pdelta: pdelta_staebe,
         u0: u0_vek, u_stat: null, federn: nl.federn      // Ausgangszustand nichtlinear: s0 je Feder
     }
-    zv_normalkraft_kopplung(nl)
+    let festhaltung_N: TFesthaltung | null = null
+    if (P && nl.federn.some((fe) => fe.gesetz.setze_normalkraft)) {
+        set_R_internal(new Array(neq).fill(0.0))
+        festhaltung_N = zv_festhaltung(z.kraft_lf, statik)
+    }
+    zv_normalkraft_kopplung(nl, festhaltung_N)
     const zustand_anfang = nl.federn.map((fe) => statik?.nichtlinear ? (fe.gesetz.zustand?.() ?? '') : '')
     const stat_feder = nl.federn.map((fe) => statik?.nichtlinear && fe.s0 !== undefined
         ? { s: fe.sigma * fe.s0, F: fe.gesetz.kraft(fe.sigma * fe.s0) } : null)
@@ -4907,6 +5022,7 @@ function pdelta_hinweise(direkt: TZVDirekt, knoten: TExtrem[][], mit_ausgangszus
         }
     }
     if (groesste > VERSCHIEBUNG_GRENZE * slmax && slmax > 0.0) {
+        zv_verschiebung_gemeldet = true
         hinweise.push(msg(str`Warnung: Knoten ${nr} verschiebt sich um ${myFormat(groesste, 2, 2)} m, das ganze System ist nur ${myFormat(slmax, 2, 2)} m groß. Die Rechnung gilt nur für kleine Verformungen, vermutlich kippt das Tragwerk um.`))
     }
     for (const text of hinweise) {

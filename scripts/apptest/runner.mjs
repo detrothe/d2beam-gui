@@ -116,6 +116,21 @@ for (const f of files) {
       beben_txt += '##BEBEN geändert: ' + b.fehler() + nz;
       await setze(bf('id_b_startzahl'), startzahl);
       beben_txt += '##BEBEN zurück: ' + (b.fehler() === '') + nz;
+      if (beben.umkehren) {
+        // Häkchen „Richtung umkehren“: dreht das fertige Beben um, Dauer und Δt bleiben; neu erzeugt kommt dasselbe heraus
+        const urspruenglich = JSON.stringify(b.akz);
+        const dauer = feld('id_dauer').value, dt = feld('id_dt').value;
+        feld('id_dauer').value = '15'; feld('id_dt').value = '0.005';
+        bf('id_b_umkehren').click(); await sleep(500);
+        const gedreht = JSON.stringify(b.akz);
+        beben_txt += '##BEBEN umgekehrt: Haken=' + bf('id_b_umkehren').checked + ' passt=' + (b.fehler() === '') + ' Dauer=' + feld('id_dauer').value + ' dt=' + feld('id_dt').value + nz;
+        bf('id_b_umkehren').click(); await sleep(500);
+        beben_txt += '##BEBEN zweimal umgekehrt gleich: ' + (JSON.stringify(b.akz) === urspruenglich) + nz;
+        bf('id_b_umkehren').click(); await sleep(500);
+        bf('id_b_erzeugen').click(); await sleep(1000);
+        beben_txt += '##BEBEN neu erzeugt gleich: ' + (JSON.stringify(b.akz) === gedreht) + nz;
+        feld('id_dauer').value = dauer; feld('id_dt').value = dt;
+      }
       zv._ok(); await sleep(500);
       const vorher = stand();
       const j = JSON.parse(vorher);

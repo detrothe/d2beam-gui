@@ -20,7 +20,8 @@ keine Aufzeichnung zu suchen und zu skalieren, und die Anregung passt zum Stando
   unverändert, und das Beben hat eigene Werte.
 - Das Anheben auf die Normregeln ist voreingestellt und abschaltbar, der Faktor wird angezeigt.
 - Die vertikale Richtung gehört schon zu Stufe 1.
-- Stufe 2 folgt erst, wenn es Erfahrungen mit Stufe 1 gibt.
+- Stufe 2 ist zurückgestellt (Nutzer, 27. Dezember 2026): d2beam soll ein Lehrprogramm bleiben. Die Anforderungen der Norm stehen
+  zur Information im Handbuch 16.6.
 
 Stufe 1 ist in V3.22.0 umgesetzt (Tests t96a–e, Handbuch 16.6). Die Abschnitte „Ausgangslage“ und „Vorabprobe“
 beschreiben den Stand davor.
@@ -195,7 +196,7 @@ Das Herauslösen der Spektrumfelder ist ein eigener Schritt vorweg, der am Verha
 Ausdruck weist darauf hin, dass ein einzelnes Beben für einen Nachweis nicht reicht. Drei Beben kann man schon jetzt von
 Hand rechnen, indem man die Startzahl ändert.
 
-**Stufe 2: ein Satz aus 3 oder 7 Beben.** Aufeinanderfolgende Startzahlen, ein gemeinsamer Faktor, Prüfung am mittleren
+**Stufe 2: ein Satz aus 3 oder 7 Beben (zurückgestellt).** Aufeinanderfolgende Startzahlen, ein gemeinsamer Faktor, Prüfung am mittleren
 Spektrum, Rechnung aller Beben nacheinander. Ausgewertet wird der ungünstigste Wert, ab 7 nichtlinearen Berechnungen der
 Mittelwert. Dafür muss `dyn_zeitverlauf` mehrfach laufen und seine Extremwerte zusammenführen. Das greift in Hüllkurven,
 Tabellen und PDF ein und ist deutlich mehr Arbeit als Stufe 1.

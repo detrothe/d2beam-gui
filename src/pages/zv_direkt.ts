@@ -291,7 +291,7 @@ function system_mit_stoss(sys: TDynSystem): TDynSystem {
     for (const fe of sys.federn) {
         if (fe.normalkraft) {
             const nk = fe.normalkraft;
-            federn.push({ ...fe, normalkraft: { N0: nk.N0, a: [...nk.a, 0.0], d: nk.d } });
+            federn.push({ ...fe, normalkraft: { N0: nk.N0, a: [...nk.a, 0.0], d: nk.d, N_f: nk.N_f } });
         } else federn.push(fe);
     }
     federn.push({
@@ -617,6 +617,7 @@ export class DirekteIntegration implements Zeitintegrator {
         // gesuchten Verschiebungen ab, darum Iteration; false = keine Lösung, der Zustand der Federn bleibt unverändert
         const nichtlinear_loesen = (x: Float64Array, nach: TFederNachgiebigkeit, faktor: number, tz: number,
             loesen: (x: Float64Array) => void): boolean => {
+            satz.set_lastfaktor(lastfaktor(tz));
             if (pdelta.length === 0) {
                 const l = federn_gleichgewicht(x, nach, faktor);
                 if (!l) return false;

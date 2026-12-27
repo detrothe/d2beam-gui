@@ -3356,6 +3356,7 @@ print("Modelle geschrieben")
 #      c) x und z, DIN EN 1998-1/NA:2023, S_aP,R = 1,5 m/s², B-R, Startzahl 7, ohne T1; modal
 #      d) wie b, aber im Block Antwortspektrum stehen andere Standortwerte: Hinweis
 #      e) Anregung gewählt, aber kein Beben erzeugt: Fehlermeldung
+#      f, g) wie a und c, aber mit dem Häkchen „Richtung umkehren“ (V3.23.2): alles mit umgekehrtem Vorzeichen
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "nachrechnung"))
 import t96_nachrechnung as n96
@@ -3368,10 +3369,12 @@ _DIN96 = {"zone": "3", "untergrund": "C-S", "gamma_I": "1.0"}
 m = stuetze96("t96a"); m.d["zeitverlauf"] = zv(**_KOPF96)
 m.d["apptest"] = {"beben": {"norm": "DIN4149", "p": _DIN96, "felder": {"startzahl": "1", "T1": "0,4189"}, "richtung": "x"}, "pdf": True}
 m.save("t96a_beben_dialog.d2beam")
+m.d["apptest"]["beben"]["umkehren"] = True; m.save("t96f_beben_umgekehrt.d2beam")
 m = stuetze96("t96c"); m.d["zeitverlauf"] = zv(**_KOPF96)
 m.d["apptest"] = {"beben": {"norm": "NA2023", "p": {"SaPR": "1.5", "untergrund": "B-R", "gamma_I": "1.0"}, "felder": {"startzahl": "7", "T1": ""},
                             "richtung": "xz"}, "pdf": True}
 m.save("t96c_beben_dialog_x_z.d2beam")
+m.d["apptest"]["beben"]["umkehren"] = True; m.save("t96g_beben_umgekehrt_x_z.d2beam")
 _b96 = n96.beben(1, n96.ziel_ab, 0.2 * n96.T1_AB, 2 * n96.T1_AB)
 _akz96 = {"name": "künstliches Beben", "t": _b96["t"], "ax": _b96["a"], "az": [], "ux": _b96["u"], "uz": [], "quelle": ""}
 _beb96 = {"erzeugt": True, "spektrum": "DIN4149", "werte": dict(_DIN96, q="1.0"), "startzahl": 1, "t_anstieg": 2, "t_stark": 10, "dauer": 20,
@@ -3397,3 +3400,61 @@ m = sdof_feder("t97d", 40.0, kombis=[["K1", "1"]], masing=True, P=12.0); m.d["ze
 m = sdof_feder("t97d", 40.0, kombis=[["K1", "1"]], masing=True, P=12.0); zi(m, **_kw97); m.save("t97d_ref_zeitintegration.d2beam")
 m = sdof_feder("t97e", 40.0, last=False); m.d["zeitverlauf"] = zv(**_SPITZE, **_HALBSINUS, dt=0.08, dauer=2.0, tabelle_k=2)
 m.save("t97e_energie_fna_grob.d2beam")
+
+# t98: M-N-Interaktion im Zeitverlauf mit der Normalkraft aus der Kraftanregung (V3.23.1). sdof_mn (L = 4 m, M_y = 40 kNm,
+#      N_pl = 600 kN), Sprunglast: 75 kN/m Druck in Stablängsrichtung (am Fuß N = -300 kN, M_y,N = 40 (1 - 0,25) = 30 kNm) und 6 kN quer
+#      a) eine Eigenform (nur Biegung): N(t) = -300 kN fest, b) mit Längsschwingung, b_ref dasselbe mit Zeitintegration,
+#      c) wie a, aber Kopflast 300 kN statt der Streckenlast: N kommt ganz aus dem statischen Rest
+def mn98(name, kopflast=False):
+    m, b = sdof_mn(name)
+    m.knotenlast(b, 1, -300.0 if kopflast else 0.0, 6.0)
+    if not kopflast: m.streckenlast(m.d["elements"][0], 1, 3, -75.0, -75.0)
+    return m
+_kw98 = dict(**_SPITZE, kraft_lf=1, dauer=1.0)
+m = mn98("t98a"); m.d["zeitverlauf"] = zv(**_kw98, dt=0.001, tabelle_k=100); m.save("t98a_fna_mn_streckenlast.d2beam")
+m = mn98("t98b"); m.d["dyn_neigv"] = 2; m.d["zeitverlauf"] = zv(**_kw98, xi=0.0, dt=0.0001, tabelle_k=1000); m.save("t98b_fna_mn_laengsschwingung.d2beam")
+m = mn98("t98b"); m.d["dyn_neigv"] = 2; zi(m, **_kw98, xi=0.0, dt=0.0001, tabelle_k=1000); m.save("t98b_ref_zeitintegration.d2beam")
+m = mn98("t98c", True); m.d["zeitverlauf"] = zv(**_kw98, dt=0.001, tabelle_k=100); m.save("t98c_fna_mn_kopflast.d2beam")
+
+# t99: Massen aus Lasten mit Bauablauf (V3.23.1). Einfeldträger wie t51b, Einzellasten in Feldmitte: Lf 1 Frischbeton 100 kN (B1 mit +1,
+#      B2 mit -1), Lf 2 Ausbau 60 kN (B2), Lf 3 Nutzlast B 100 kN, nur in Kombination 1 (100 · 0,3 / 10 = 3 t)
+#      a) statisch + Erdbeben: Ende des Bauablaufs, 0 + 6 + 3 = 9 t, b) Eigenwerte, Zeitverlauf ab Ende von B1: 10 + 0 + 3 = 13 t,
+#      c) Eigenwerte ohne Ausgangszustand: Bauablauf gilt nicht, 10 + 6 + 3 = 19 t
+def massen99(name):
+    m = M(name, nlf=3, kombis=[["B1", "1", "", ""], ["B2", "-1", "1", ""], ["K1", "", "", "1"]])
+    m.d["version"] = 12; m.d["qswerte"] = [QS10_0]; m.d["dyn_neigv"] = 1; m.d["drehmasse"] = "false"; m.d["eig_solver"] = "0"; m.d["minMass"] = "1e-6"
+    m.d["loadcases"] = [["Frischbeton", "G", "", "", "", "", "true", ""], ["Ausbau", "G", "", "", "", "", "true", ""],
+                        ["Büro", "QB", "0.7", "0.5", "0.3", "", "true", "1"]]
+    a = m.knoten(0, 0); b = m.knoten(5, 0); st = m.stab(a, b, nTeil=2); st["name_querschnitt"] = "d"
+    m.einzellast(st, 1, 2.5, 100.0); m.einzellast(st, 2, 2.5, 60.0); m.einzellast(st, 3, 2.5, 100.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
+    m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1)), knl(ausgang=2)]
+    return m
+m = massen99("t99a"); m.d["stadyn"] = "2"
+m.d["antwortspektrum"] = as_modal("DIN4149", {"zone": "1", "untergrund": "A-R", "gamma_I": "1.0", "q": "1.0"}, grund_art="kombination", grund_nr=1)
+m.save("t99a_massen_bauablauf_erdbeben.d2beam")
+_kw99 = dict(kontrollknoten="2", kontroll_richtung=0, boden="generator", boden_richtung=1, dt=0.01, dauer=0.5,
+             boden_f={"form": "sinus", "amplitude": 1.0, "td": 0.2, "perioden": 1, "tabelle": ""})
+m = massen99("t99b"); m.d["stadyn"] = "1"; m.d["zeitverlauf"] = zv(**_kw99, ausgang_art="kombination", ausgang_nr=1); m.save("t99b_massen_bauablauf_zeitverlauf.d2beam")
+m = massen99("t99c"); m.d["stadyn"] = "1"; m.save("t99c_massen_ohne_ausgangszustand.d2beam")
+
+# t100: Hinweis auf große Verschiebungen auch bei Zeitverlauf, Eigenwerten, nichtlinearem Material und Bauzuständen (V3.23.1),
+#       fast kinematisches System aus t90
+def pendel100(name, e=0.01, F=10.0, masse=None, **kw):
+    m = pendel90(name, e, F, **kw)
+    if masse: knotenmasse(m, 4, masse, 1.0e-6); m.d["dyn_neigv"] = 1; m.d["eig_solver"] = "0"; m.d["stadyn"] = "1"
+    return m
+_kw100 = dict(kontrollknoten="4", kontroll_richtung=0, kraft_lf=1, dt=0.01, dauer=5.0, tabelle_k=50)
+m = pendel100("t100a", masse=1.0); m.d["zeitverlauf"] = zv(**_kw100); m.save("t100a_zeitverlauf_fast_kinematisch.d2beam")
+m = pendel100("t100a2", e=1.0, masse=1.0); m.d["zeitverlauf"] = zv(**_kw100); m.save("t100a2_zeitverlauf_ohne_hinweis.d2beam")
+pendel100("t100b", masse=100.0).save("t100b_eigenwerte_fast_kinematisch.d2beam")
+pendel100("t100b2", e=1.0, masse=100.0).save("t100b2_eigenwerte_ohne_hinweis.d2beam")
+# c–e: Kragarm wie t90c (u = 0,41 m), das Pendelsystem konvergiert nichtlinear nicht und hat dafür eine eigene Meldung
+def kragarm100(name, kombis, knls):
+    m = M(name, nlf=1, kombis=kombis); a = m.knoten(0, 0); b = m.knoten(4, 0); m.stab(a, b); m.lager(a, (1, 1, 1))
+    m.knotenlast(b, 1, 0.0, 1.02 * F90); m.d["kombination_nl"] = knls
+    return m
+m = kragarm100("t100c", [["K1", "1"]], [knl()]); m.d["matprop_flag"] = "1"; m.save("t100c_nichtlinear.d2beam")
+kragarm100("t100d", [["B1", "1"], ["K1", ""]], [bau(knl()), knl(ausgang=1)]).save("t100d_bauzustand.d2beam")
+m = kragarm100("t100e", [["K1", "1"]], [knl(aufbringen="steigern", dl=0.5, lmax=1.0, kk="2", r=1)]); m.d["matprop_flag"] = "1"
+m.save("t100e_laststeigerung_ohne_hinweis.d2beam")

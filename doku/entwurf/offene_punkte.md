@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 27. Dezember 2026, V3.22.4 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 27. Dezember 2026, V3.23.2 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (27.12.2026):** V3.23.0: Energien auch beim modalen Zeitverlauf, linear und FNA (Handbuch 22.9, Tests t97),
+- **Stand beim Sichern (27.12.2026):** V3.23.2: Häkchen „Richtung umkehren“ beim künstlichen Beben (t96f, g), Anforderungen der
+  Norm an Zeitverläufe im Handbuch 16.6. V3.23.1: drei kleinere Punkte (N aus Elementlasten bei M-N im Zeitverlauf, Bauablauf bei den
+  Massen, Hinweis auf große Verschiebungen in allen Berechnungsarten; t98–t100). V3.23.0: Energien auch beim modalen Zeitverlauf, linear und FNA (Handbuch 22.9, Tests t97),
   gebaut, getestet und auf `federgelenke` gepusht.
 - **Davor:** V3.22.2 (Schnee bei Erdbeben mit ψ2 = 0,5, φ-Tabelle im Handbuch 13.5, Abschnitt 1) ist
   gebaut, getestet und auf `federgelenke` gepusht. V3.22.3 und V3.22.4: Herleitung der Energien im Zeitverlauf im
@@ -62,18 +64,18 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.23.0, 27.12.2026): 3123/3123 Prüfungen bestanden, 615 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V3.23.1, 27.12.2026, t96 mit V3.23.2): 3197/3197 Prüfungen bestanden, 631 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 166 Seiten, Stand 27.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 168 Seiten, Stand 27.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 27.12.2026, nicht bestätigt):** ganzes `dist/` von V3.22.4 (federgelenke) auf
+- **Hochladen ausstehend (Stand 27.12.2026, nicht bestätigt):** ganzes `dist/` von V3.23.2 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -88,11 +90,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.22.4 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.23.2 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
-  3. Künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben mit gemeinsamem Faktor und Auswertung, `spektrum_beben_entwurf.md`):
-     erst nach Erfahrungen mit Stufe 1 (Nutzer 26.12.2026).
+  3. Zurückgestellt: künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben, `spektrum_beben_entwurf.md`), d2beam soll ein
+     Lehrprogramm bleiben (Nutzer 27.12.2026). Die Anforderungen der Norm stehen im Handbuch 16.6.
   4. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
   5. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
@@ -125,7 +127,8 @@ selbst aufstellen. Mehr ist in Stufe 7 nicht geplant.
   ohne Gruppe/Einwirkung. Beteiligte Lastfälle und Leiteinwirkung je Lastfall ankreuzen; mehrere Lastfälle als
   Leiteinwirkung = eine Einwirkung (feldweise Nutzlast). Keine automatische Kombinatorik.
 - Erdbeben (Kategorie AE) liefert nie Masse (V3.7.5), auch mit Häkchen „Masse“.
-- Offen: Faktoren des Bauablaufs bei den Massen (Frischbeton mit −1), Nationale
+- Faktoren des Bauablaufs bei den Massen (Frischbeton mit −1): fertig (V3.23.1, `lastfaktoren_bauablauf`, t99).
+- Offen: Nationale
   Anhänge anderer Länder als Vorbelegung.
 
 ### ψ- und φ-Werte gegen die Normen geprüft (26.12.2026), Schneeregel umgesetzt (V3.22.2, 27.12.2026)
@@ -267,7 +270,8 @@ Entwurf: `schichtenstab_entwurf.md`.
   Stufe 5 (P-Δ mit N(t), starre Lager mit Ausfall, t70): fertig (V3.16.0). Offen: Stufe 6 (Schichtenstab zyklisch).
 - **Zeitverlauf, Kraftanregung mit Elementlasten: fertig (V3.14.1, t71).** Volleinspanngrößen und Verlauf im Feld mal f(t),
   Lasten direkt im Lager, modal und in der FNA dazu die statische Korrektur für den Lastanteil außerhalb der Eigenformen
-  (Handbuch 16, Ergebnisse). Noch nicht enthalten: die Normalkraft aus Elementlasten bei der M-N-Interaktion nichtlinearer Federn.
+  (Handbuch 16, Ergebnisse). Normalkraft aus Elementlasten und statischem Rest bei der M-N-Interaktion: fertig (V3.23.1, t98). Offen: die
+  Trägheitskräfte der Stabmasse in diesem N.
 - **Verformungsfiguren bei starrem Stabanfang: fertig (V3.14.2, t72).** Zeitverlauf, dynamische Eigenformen und
   Stabvorverformung begannen ohne `aL`; bei Knickfigur und Schiefstellung war nur der Maßpfeil versetzt. Die starren Enden
   selbst zeichnet d2beam im Zeitverlauf seit V3.14.3 (t73), bei der Stabvorverformung seit V3.14.8 (t79), bei Knickfigur,
@@ -390,8 +394,9 @@ Offen und erledigt (chronologisch):
 ## 5. Bekannte Schwachstellen (notiert, nicht behoben)
 
 - Fast kinematische Systeme: Hinweis seit V3.15.6 (t90), wenn ein Knoten sich um mehr als 1/10 der Systemgröße verschiebt
-  (`verschiebungen_pruefen` in rechnen.ts, Th. I. und II. O.). Er hängt von der Last ab (kleine Last: kein Hinweis) und fehlt bei
-  „Materialeigenschaften nichtlinear“, Bauzuständen, Eigenwerten und Zeitverlauf.
+  (`verschiebungen_pruefen` in rechnen.ts), seit V3.23.1 auch bei nichtlinearem Material, Bauzuständen und Zeitverlauf, bei
+  Eigenwerten über g/ω₁² > Systemgröße (t100). Er hängt von der Last ab (kleine Last: kein Hinweis), bei Laststeigerung und
+  Wegsteuerung entfällt er. Die Grenze bei Eigenwerten hat Claude gewählt.
 
 ## 6. Dokumentation und Übersetzung
 

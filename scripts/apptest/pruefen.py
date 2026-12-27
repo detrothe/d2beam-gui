@@ -4782,6 +4782,22 @@ for _m, _text, _soll in (('t96d_beben_andere_standortwerte', 'die Standortwerte 
                          ('t96e_beben_fehlt', 'das künstliche Beben ist noch nicht erzeugt', 1.0),
                          ('t96a_beben_dialog', 'Ein einzelnes Beben reicht für einen Nachweis nicht', 1.0)):
     PRUEFUNGEN.append((_m, f'Meldung „{_text}“ (1 = ja)', _soll, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
+# f, g: „Richtung umkehren“ (V3.23.2), Sollwerte wie a und c mit umgekehrtem Vorzeichen
+for _m, _reihe, _w500, _w1000, _max in (
+        ('t96f_beben_umgekehrt', 'ax', -0.22206, 0.043705, 0.66505),
+        ('t96g_beben_umgekehrt_x_z', 'ax', 0.44783, -0.0026628, 0.75565), ('t96g_beben_umgekehrt_x_z', 'az', 0.15831, 0.029966, 0.57311)):
+    for _feld, _soll in (('w500', _w500), ('w1000', _w1000), ('max', _max)):
+        PRUEFUNGEN.append((_m, f'{_reihe}: {_feld} [m/s²]', _soll, 2e-5 * _max, lambda z, r=_reihe, f=_feld: _beben(z, r, f)))
+for _m in ('t96f_beben_umgekehrt', 't96g_beben_umgekehrt_x_z'):
+    for _text, _was in (('umgekehrt: Haken=true passt=true Dauer=15 dt=0.005', 'Häkchen dreht das Beben um, Dauer und Δt bleiben'),
+                        ('zweimal umgekehrt gleich: true', 'zweimal umkehren ändert nichts'), ('neu erzeugt gleich: true', 'neu erzeugt kommt dasselbe Beben heraus'),
+                        ('Dialog gleich: true', 'Dialog mit ok ändert nichts'), ('geladen gleich: true', 'Speichern und Laden')):
+        PRUEFUNGEN.append((_m, _was, 1.0, 0.0, _beben_text(_text)))
+    PRUEFUNGEN.append((_m, 'PDF: Richtung umgekehrt', 1.0, 0.0, lambda z: pdf_hat(z, r'^Richtung umgekehrt')))
+for _a, _b in (('max', 'min'), ('min', 'max')):
+    PRUEFUNGEN.append(('t96f_beben_umgekehrt', f'Kopfverschiebung {_a} = -{_b} aus t96a [mm]', 0.0, 0.0, lambda z, a=_a, b=_b:
+                       zv_knoten(z, 2, 'u [mm]', a) + zv_knoten(lies('t96a_beben_dialog', ORDNER[0]), 2, 'u [mm]', b)))
+PRUEFUNGEN.append(('t96a_beben_dialog', 'ohne Häkchen kein Text „Richtung umgekehrt“', 0.0, 0.0, lambda z: float(any('Richtung umgekehrt' in r for r in z))))
 
 # T97: Energien beim modalen Zeitverlauf (V3.23.0). Geschlossene Lösungen: E_0 = ½ k u_0² = 0,1125 kNm, Sprunglast W = F · 2 F/k
 def _t97_spalten(z):
@@ -4825,6 +4841,41 @@ PRUEFUNGEN.append(('t97d_energie_fna', 'Ehyst der Feder wie in der Bilanz', 0.0,
                    zahl(tabelle_mit_kopf(z, 'Nichtlineare Federn im Zeitverlauf')[1][0][-1]) - _t97_spalten(z)['Ehyst'][-1]))
 for _m, _soll in (('t97e_energie_fna_grob', 1.0), ('t97d_energie_fna', 0.0)):
     PRUEFUNGEN.append((_m, 'Hinweis: in der Energiebilanz fehlt mehr als 1 % (1 = ja)', _soll, 0.0, lambda z: float(any('in der Energiebilanz fehlt mehr als 1 %' in r for r in z))))
+
+# T98: M-N-Interaktion im Zeitverlauf mit N aus der Kraftanregung (V3.23.1), Handrechnung in modelle.py
+def _t98_feder(z, zeile, spalte):
+    kopf, rows = tabelle_mit_kopf(z, 'Nichtlineare Federn im Zeitverlauf')
+    r = next(r for r in rows if r[2] == zeile)
+    return zahl(r[kopf.index(spalte)])
+for _m in ('t98a_fna_mn_streckenlast', 't98c_fna_mn_kopflast'):
+    for _zeile, _spalte, _soll in (('N [kN]', 'max', -300.0), ('N [kN]', 'min', -300.0), ('F [kNm]', 'min', -30.0)):
+        PRUEFUNGEN.append((_m, f'{_zeile} {_spalte}', _soll, 0.01, lambda z, a=_zeile, b=_spalte: _t98_feder(z, a, b)))
+# Sprunglast ungedämpft: Kopfmasse schwingt längs um den statischen Wert, N = -150 - 150 (1 - cos ωt): -150 bis -450
+for _m in ('t98b_fna_mn_laengsschwingung', 't98b_ref_zeitintegration'):
+    for _spalte, _soll in (('max', -150.0), ('min', -450.0)):
+        PRUEFUNGEN.append((_m, f'N [kN] {_spalte}', _soll, 0.2, lambda z, b=_spalte: _t98_feder(z, 'N [kN]', b)))
+for _zeile, _spalte, _tol in (('s [mrad]', 'min', 0.1), ('F [kNm]', 'min', 0.1), ('s [mrad]', 'Ehyst [kNm]', 0.002)):
+    PRUEFUNGEN.append(('t98b_fna_mn_laengsschwingung', f'{_zeile} {_spalte} wie Zeitintegration, Differenz', 0.0, _tol,
+                       lambda z, a=_zeile, b=_spalte: _t98_feder(z, a, b) - _t98_feder(lies('t98b_ref_zeitintegration', ORDNER[0]), a, b)))
+
+# T99: Massen aus Lasten mit Bauablauf (V3.23.1)
+for _m, _soll, _hinweis in (('t99a_massen_bauablauf_erdbeben', 9.0, 'Lf 1: 0'), ('t99b_massen_bauablauf_zeitverlauf', 13.0, 'Lf 2: 0'),
+                            ('t99c_massen_ohne_ausgangszustand', 19.0, '')):
+    PRUEFUNGEN.append((_m, 'Summe der Massen aus Lasten [t]', _soll, 0.001, lambda z: zv_text(z, r'Summe der Massen aus Lasten = ([\d.,]+)')))
+    PRUEFUNGEN.append((_m, 'Hinweis zum Bauablauf (Tab Ausdruck und PDF)', 1.0, 0.0, lambda z, h=_hinweis: float(
+        {r.split('Bauablauf: ')[1].strip() for r in z if 'Faktoren aus dem Bauablauf: ' in r} == ({h} if h else set()))))
+
+# T100: Hinweis auf große Verschiebungen und sehr kleine Eigenfrequenz (V3.23.1)
+_KLEIN100 = 'Ꚛ Sehr kleine Eigenfrequenz'
+for _m, _gross, _klein in (('t100a_zeitverlauf_fast_kinematisch', 1, 0), ('t100a2_zeitverlauf_ohne_hinweis', 0, 0), ('t100b_eigenwerte_fast_kinematisch', 0, 1),
+                           ('t100b2_eigenwerte_ohne_hinweis', 0, 0), ('t100c_nichtlinear', 1, 0), ('t100d_bauzustand', 1, 0), ('t100e_laststeigerung_ohne_hinweis', 0, 0)):
+    PRUEFUNGEN.append((_m, 'Hinweis große Verschiebungen', float(_gross), 0.0, _t81_zeile(_GROSS90)))
+    PRUEFUNGEN.append((_m, 'Hinweis kleine Eigenfrequenz', float(_klein), 0.0, _t81_zeile(_KLEIN100)))
+    PRUEFUNGEN.append((_m, 'Dialog', float(_gross + _klein), 0.0, _t81_zeile('##DIALOG Sehr ')))
+    PRUEFUNGEN.append((_m, 'Berechnung erfolgreich beendet', 1.0, 0.0, _t81_zeile(_ENDE_OK)))
+for _m in ('t100c_nichtlinear', 't100d_bauzustand'):
+    PRUEFUNGEN.append((_m, 'Verschiebung [m]', 0.41, 0.001, _weg90))
+PRUEFUNGEN.append(('t100d_bauzustand', 'Bauphase genannt', 1.0, 0.0, lambda z: float(any(r.startswith(_GROSS90) and '(Bauphase 1)' in r for r in z))))
 
 
 def main():

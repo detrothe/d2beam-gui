@@ -41,7 +41,8 @@ export function beben_kennung(b: TSpektrumBeben): string {
     const s = spektrum_zu(b.spektrum);
     let werte: TWerte = b.werte;
     if (s) werte = werte_ohne_q(s, b.werte);
-    return JSON.stringify([b.spektrum, werte, b.startzahl, b.t_anstieg, b.t_stark, b.dauer, b.T_min, b.T_max, b.richtung, b.T1, b.anheben]);
+    return JSON.stringify([b.spektrum, werte, b.startzahl, b.t_anstieg, b.t_stark, b.dauer, b.T_min, b.T_max, b.richtung, b.T1, b.anheben,
+        b.umkehren]);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -123,7 +124,21 @@ export function beben_erzeugen(b: TSpektrumBeben): TAkzelerogramm {
         akz.uz = z.u;
         b.faktor_z = Number(z.faktor.toFixed(4));
     }
+    if (b.umkehren) return beben_umgekehrt(akz);
     return akz;
+}
+
+//------------------------------------------------------------------------------------------------
+export function beben_umgekehrt(akz: TAkzelerogramm): TAkzelerogramm {
+    //--------------------------------------------------------------------------------------------
+    // dasselbe Beben in der Gegenrichtung (EN 1998-1, 4.3.3.4.1(7)), akz selbst bleibt unverändert.
+    // 0 - x statt -x, damit aus 0 nicht -0 wird
+    const neu = Object.assign(new TAkzelerogramm(), akz);
+    neu.ax = akz.ax.map((x) => 0.0 - x);
+    neu.az = akz.az.map((x) => 0.0 - x);
+    neu.ux = akz.ux.map((x) => 0.0 - x);
+    neu.uz = akz.uz.map((x) => 0.0 - x);
+    return neu;
 }
 
 //------------------------------------------------------------------------------------------------

@@ -8403,6 +8403,38 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>E₀ + W − E_kin − E_el − E_D − E_hyst, Fehler durch den Zeitschritt bei den Federkräften</source>
   <target>E₀ + W − E_kin − E_el − E_D − E_hyst, errore dovuto al passo temporale nelle forze delle molle</target>
 </trans-unit>
+<trans-unit id="scc437296f9bc9ad5">
+  <source>Massen mit der Summe der Faktoren aus dem Bauablauf</source>
+  <target>Masse con la somma dei fattori delle fasi costruttive</target>
+</trans-unit>
+<trans-unit id="scd2d10c61c07ac13">
+  <source>Sehr kleine Eigenfrequenz: f1 = <x id="0" equiv-text="${myFormat(omega / (2.0 * Math.PI), 2, 4)}"/> Hz. Unter dem eigenen Gewicht in Richtung dieser Eigenform würde sich das System um rund <x id="1" equiv-text="${myFormat(weg, 1, 1)}"/> m verschieben, es ist nur <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m groß.</source>
+  <target>Frequenza propria molto bassa: f1 = <x id="0" equiv-text="${myFormat(omega / (2.0 * Math.PI), 2, 4)}"/> Hz. Sotto il peso proprio nella direzione di questo modo, il sistema si sposterebbe di circa <x id="1" equiv-text="${myFormat(weg, 1, 1)}"/> m, ma misura solo <x id="2" equiv-text="${myFormat(slmax, 2, 2)}"/> m.</target>
+</trans-unit>
+<trans-unit id="sbd1da028ff60db2b">
+  <source>Mögliche Ursachen: Das System ist fast kinematisch, die Massen sind viel zu groß oder die Querschnitte viel zu weich. Prüf Lager, Gelenke und Einheiten.</source>
+  <target>Possibili cause: il sistema è quasi labile, le masse sono troppo grandi o le sezioni troppo deformabili. Controlla vincoli, cerniere e unità.</target>
+</trans-unit>
+<trans-unit id="sa1e801c544f95c33">
+  <source>Mit K − K_G kann auch die Normalkraft nahe an der Knicklast liegen.</source>
+  <target>Con K − K_G anche lo sforzo normale può essere vicino al carico critico.</target>
+</trans-unit>
+<trans-unit id="sf7239c853f678e22">
+  <source>Richtung umkehren</source>
+  <target>Inverti la direzione</target>
+</trans-unit>
+<trans-unit id="s0a64807b32290eb8">
+  <source>Richtung umkehren wechselt das Vorzeichen des ganzen Bebens, bei x und z in beiden Richtungen. Das Antwortspektrum bleibt gleich. Ist dein Tragwerk unsymmetrisch oder einseitig belastet, rechne mit und ohne Häkchen und nimm das ungünstigere Ergebnis.</source>
+  <target>Inverti la direzione cambia il segno dell’intero sisma; con x e z, in entrambe le direzioni. Lo spettro di risposta resta uguale. Se la tua struttura è asimmetrica o caricata da un solo lato, calcola con e senza la casella selezionata e prendi il risultato più sfavorevole.</target>
+</trans-unit>
+<trans-unit id="sa64aa948c008da73">
+  <source>Richtung umgekehrt</source>
+  <target>direzione invertita</target>
+</trans-unit>
+<trans-unit id="s1b661620831aa89d">
+  <source>Richtung umgekehrt: Vorzeichen des ganzen Bebens gewechselt</source>
+  <target>Direzione invertita: segno dell’intero sisma cambiato</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -33,8 +33,9 @@ export interface TNLFeder {
     starr?: number;            // starres Lager mit Ausfall (sehr steife Feder): Richtung wie in FederAusfall
     s0?: number;               // Verformung im statischen Ausgangszustand (Elementsinn); sonst aus u_stat
     // M-N-Interaktion (Stufe 5d): Normalkraft an der Feder N = N0 + a·u + Σ d[k] r[k] (u relativ zum
-    // Ausgangszustand, r Pseudokräfte aller Federn); vor kraft()/tangente() mit setze_normalkraft gesetzt
-    normalkraft?: { N0: number, a: number[], d: number[] };
+    // Ausgangszustand, r Pseudokräfte aller Federn); vor kraft()/tangente() mit setze_normalkraft gesetzt.
+    // N_f: Anteil der Elementlasten der Kraftanregung bei festgehaltenen Knoten für f = 1
+    normalkraft?: { N0: number, a: number[], d: number[], N_f: number };
 }
 
 //------------------------------------------------------------------------------------------------
@@ -169,6 +170,8 @@ export class TFederSatz {
     private readonly r0: number[];
     private readonly F0: number[];         // Federkräfte im Ausgangszustand (Kennliniensinn)
     private readonly nN: number;
+    readonly N_f: number[];                // Normalkraft direkt aus der Kraftanregung für f = 1
+    private lastfaktor = 0.0;              // f(t) zum gesuchten Zeitpunkt
     private readonly zustand: string[];
     private Rr: Float64Array[] = [];
     private Ss: Float64Array[] = [];
@@ -187,6 +190,7 @@ export class TFederSatz {
         this.N = this.federn.map((fe, j) => (this.mitN[j] ? fe.normalkraft!.N0 : 0.0));
         this.federn.forEach((fe, j) => { if (this.mitN[j]) fe.gesetz.setze_normalkraft!(this.N[j]); });
         this.nN = this.mitN.filter((x) => x).length;
+        this.N_f = this.federn.map((fe, j) => (this.mitN[j] ? fe.normalkraft!.N_f : 0.0));
 
         this.s0 = this.federn.map((fe) => {
             if (fe.s0 !== undefined) return fe.s0;
@@ -207,6 +211,7 @@ export class TFederSatz {
         return fe.sigma * fe.gesetz.kraft(fe.sigma * s);
     }
     kraefte_anfang(): number[] { return this.F0; }
+    set_lastfaktor(f: number) { this.lastfaktor = f; }       // vor loesen()
     private pseudo(j: number, s: number): number { return this.kraft(j, s) - this.federn[j].c * s - this.r0[j]; }
     private tangente(j: number, s: number): number { const fe = this.federn[j]; return fe.gesetz.tangente(fe.sigma * s) - fe.c; }
 
@@ -220,7 +225,7 @@ export class TFederSatz {
             let dN = 0.0;
             for (let j = 0; j < ns; j++) {
                 if (!this.mitN[j]) continue;
-                let w = Nh[j]; for (let kk = 0; kk < ns; kk++) w += E[j][kk] * r[kk];
+                let w = Nh[j] + this.N_f[j] * this.lastfaktor; for (let kk = 0; kk < ns; kk++) w += E[j][kk] * r[kk];
                 dN = Math.max(dN, Math.abs(w - N[j]) / (1.0 + Math.abs(w)));
                 N[j] = w; this.federn[j].gesetz.setze_normalkraft!(w);
             }
@@ -478,6 +483,25 @@ export class ModalNJ implements Zeitintegrator {
         const s0 = satz.s0;
         const aY = sys.federn.map((fe, j) => (satz.mitN[j] ? Y.map((y) => dot(fe.normalkraft!.a, y)) : []));
 
+        // Statischer Rest der Last außerhalb der Ansatzvektoren, u_R f(t) (zv_statischer_rest in rechnen.ts): Er verformt die
+        // Federn nicht, gehört aber zur Normalkraft, z. B. wenn keine Längsschwingung unter den Eigenformen ist
+        if (sys.F && satz.mitN.includes(true)) {
+            const u_st = sys.F.slice();
+            const K = sys.K.map((zeile) => zeile.slice());
+            if (gauss(neq, K, u_st) !== 0) return 'Steifigkeitsmatrix singulär';
+            for (let j = 0; j < ns; j++) {
+                if (!satz.mitN[j]) continue;
+                let N_rest = dot(sys.federn[j].normalkraft!.a, u_st);
+                for (let n = 0; n < nb; n++) N_rest -= aY[j][n] * gF[n] / k[n];
+                satz.N_f[j] += N_rest;
+            }
+        }
+        const lastfaktor = (tz: number): number => {
+            if (!sys.f) return 0.0;
+            const i = Math.min(Math.max(Math.floor((tz - t[0]) / dt + 1.0e-9), 0), nt - 2);
+            return sys.f[i] + (sys.f[i + 1] - sys.f[i]) * (tz - t[i]) / dt;
+        };
+
         // ---- Lösung im Ansatzraum: q = â - c ∘ (G r(s)), s = s0 + Gᵀ q; Newton in s ----------------------
         const loese = (a: number[], cf: number[]): { q: number[], s: number[], r: number[] } | null => {
             const sh = s0.slice();
@@ -511,6 +535,7 @@ export class ModalNJ implements Zeitintegrator {
             // t = 0: dynamische Koordinaten fest, quasistatische aus dem Gleichgewicht
             const a = q.map((x, n) => (statisch[n] ? g_an(0, n) / k[n] : x));
             const cf = statisch.map((st, n) => (st ? 1.0 / k[n] : 0.0));
+            satz.set_lastfaktor(lastfaktor(t[0]));
             const l = loese(a, cf);
             if (!l) return 'keine Konvergenz bei t = 0';
             for (let n = 0; n < nb; n++) q[n] = l.q[n];
@@ -599,6 +624,7 @@ export class ModalNJ implements Zeitintegrator {
                 a[n] = A * q[n] + B * v[n] + C * p[n] + D * gB[n] / m[n];
                 cf[n] = D / m[n];
             }
+            satz.set_lastfaktor(lastfaktor(tA + h));
             const l = loese(a, cf);
             if (!l) {
                 if (stufe >= 6) return false;

@@ -16,31 +16,36 @@
 //
 // Das Eigengewicht aus der Wichte der Querschnitte (die ersten nelem_Balken Einträge von eload) ist schon Masse und
 // wird hier übersprungen. Ein negativer Saldo je Knoten oder Element (z. B. Sog) gibt keine Masse.
-// Der Bauablauf geht nicht ein: jeder Lastfall zählt einfach (nicht mit den Faktoren der Bauphasen).
+// Lastfälle des Bauablaufs zählen mit der Summe ihrer Faktoren bis zum maßgebenden Zustand (lastfaktoren_bauablauf in
+// rechnen.ts): Frischbeton, der beim Ausschalen mit -1 wieder abgezogen wird, gibt keine Masse. Alle anderen zählen einfach.
 
+import { msg } from '@lit/localize';
 import { el } from './rechnen_system';
 import { eload, load, nelem_Balken, neloads, nloads, nnodesTotal } from './rechnen_zustand';
 import { lastfall_massenfaktor } from './lastfall_kategorien';
+import { myFormat } from './utility';
 
 const G = 10.0;                       // m/s², wie die Masse aus der Wichte
 
 export let lastmasse_knoten: number[] = [];    // t je FE-Knoten
 let lastmasse_element: number[] = [];   // t/m je Teilelement (Balken und Fachwerkstäbe)
+let faktor_bauablauf: number[] = [];    // je Lastfall Summe der Faktoren aus dem Bauablauf, sonst 1
 
 /** Massen aus Lasten berechnen und an die Elemente geben (nach initialisiereElementdaten, nur bei Dynamik) */
-export function lastmassen_berechnen() {
+export function lastmassen_berechnen(faktoren: number[]) {
+    faktor_bauablauf = faktoren;
     lastmasse_knoten = new Array(nnodesTotal).fill(0.0);
     lastmasse_element = new Array(nelem_Balken).fill(0.0);
 
     for (let i = 0; i < nloads; i++) {
-        const f = lastfall_massenfaktor(load[i].lf - 1);
+        const f = massenfaktor(load[i].lf - 1);
         if (f === 0.0 || load[i].node < 0) continue;
         lastmasse_knoten[load[i].node] += f * load[i].Pz / G;
     }
 
     for (let i = nelem_Balken; i < neloads; i++) {
         const ld = eload[i];
-        const f = lastfall_massenfaktor(ld.lf - 1);
+        const f = massenfaktor(ld.lf - 1);
         if (f === 0.0) continue;
         const e = el[ld.element];
         if (!e || ld.element >= nelem_Balken || !(e.sl > 0)) continue;
@@ -61,6 +66,22 @@ export function lastmassen_berechnen() {
         const e = el[ie];
         if (e?.isActive && typeof e.set_lastmasse === 'function') e.set_lastmasse(lastmasse_element[ie]);
     }
+}
+
+/** Faktor des Lastfalls i (0-basiert) für die Masse, mit dem Bauablauf */
+function massenfaktor(i: number): number {
+    return lastfall_massenfaktor(i) * (faktor_bauablauf[i] ?? 1.0);
+}
+
+/** Hinweis, welche Lastfälle wegen des Bauablaufs nicht einfach als Masse zählen ('' = keiner) */
+export function massen_bauablauf_hinweis(): string {
+    const teile: string[] = [];
+    for (let i = 0; i < faktor_bauablauf.length; i++) {
+        if (faktor_bauablauf[i] === 1.0 || lastfall_massenfaktor(i) === 0.0) continue;
+        teile.push('Lf ' + (i + 1) + ': ' + myFormat(faktor_bauablauf[i], 0, 3));
+    }
+    if (teile.length === 0) return '';
+    return msg('Massen mit der Summe der Faktoren aus dem Bauablauf') + ': ' + teile.join('; ');
 }
 
 /** true, wenn es Massen aus Lasten gibt */

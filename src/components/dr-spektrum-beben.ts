@@ -8,7 +8,8 @@ import { msg, str, localized } from '@lit/localize';
 
 import { antwortspektrum, antwortspektrum_anzeige_aktualisieren, spektrum_gewaehlt } from '../pages/antwortspektrum';
 import {
-   beben_befund, beben_befund_text, beben_erzeugen, beben_fehler, beben_kennung, beben_spektren, werte_ohne_q, type TBebenBefund,
+   beben_befund, beben_befund_text, beben_erzeugen, beben_fehler, beben_kennung, beben_spektren, beben_umgekehrt, werte_ohne_q,
+   type TBebenBefund,
 } from '../pages/beben_spektrum';
 import { BEBEN_ANTEIL, BEBEN_DT, perioden_log, spektralwert } from '../pages/beben_generator';
 import { dyn_omega } from '../pages/rechnen_ergebnisse';
@@ -169,6 +170,19 @@ export class drSpektrumBeben extends LitElement {
       this.dispatchEvent(new CustomEvent('beben_erzeugt', { detail: { dauer: b.dauer, dt: BEBEN_DT } }));
    }
 
+   private _umkehren(umkehren: boolean) {
+      // ein passendes Beben gleich umdrehen, ohne es neu zu erzeugen (Dauer und Δt der Rechnung bleiben so unverändert)
+      const war_aktuell = this._aktuell();
+      const wechsel = umkehren !== this.beben.umkehren;
+      this._setze({ umkehren: umkehren });
+      if (war_aktuell && wechsel) {
+         const b = this._eingaben();
+         this.akz = beben_umgekehrt(this.akz!);
+         this.kennung = beben_kennung(b);
+         this._kurven_rechnen(b);
+      }
+   }
+
    private _andere_startzahl() {
       let startzahl = this.beben.startzahl + 1;
       if (!(startzahl <= 999999)) startzahl = 1;
@@ -219,6 +233,11 @@ export class drSpektrumBeben extends LitElement {
             <sl-checkbox id="id_b_anheben" .checked=${b.anheben} @sl-change=${(ev: Event) => this._setze({ anheben: (ev.target as HTMLInputElement).checked })}>
                ${msg('auf die Regeln der Norm anheben')}</sl-checkbox>
          </div>
+         <div class="haken">
+            <sl-checkbox id="id_b_umkehren" .checked=${b.umkehren} @sl-change=${(ev: Event) => this._umkehren((ev.target as HTMLInputElement).checked)}>
+               ${msg('Richtung umkehren')}</sl-checkbox>
+         </div>
+         <p class="hinweis">${msg('Richtung umkehren wechselt das Vorzeichen des ganzen Bebens, bei x und z in beiden Richtungen. Das Antwortspektrum bleibt gleich. Ist dein Tragwerk unsymmetrisch oder einseitig belastet, rechne mit und ohne Häkchen und nimm das ungünstigere Ergebnis.')}</p>
          <details>
             <summary>${msg('weitere Einstellungen')}</summary>
             ${this._zahlenfeld('id_b_t_anstieg', msg('Anstieg bis zur Starkbebenphase'), 's', b.t_anstieg, 'any', (x) => this._setze({ t_anstieg: x }))}

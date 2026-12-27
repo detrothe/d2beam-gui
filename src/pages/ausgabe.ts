@@ -2109,6 +2109,7 @@ function beben_eingabe_text(): string[] {
     zeilen.push(mit_sub(beben_spektrum_text(b)))
     zeilen.push(msg('Startzahl') + ' ' + b.startzahl + ', ' + msg('Anstieg') + ' ' + myFormat(b.t_anstieg, 0, 2) + ' s, ' + msg('Starkbebenphase') + ' '
         + myFormat(b.t_stark, 0, 2) + ' s, ' + msg('Dauer') + ' ' + myFormat(b.dauer, 0, 2) + ' s, ' + msg('Perioden') + ' ' + myFormat(b.T_min, 0, 3) + '–' + myFormat(b.T_max, 0, 3) + ' s')
+    if (b.umkehren) zeilen.push(msg('Richtung umgekehrt: Vorzeichen des ganzen Bebens gewechselt'))
     for (const e of beben_befund(b, zeitverlauf.akzelerogramm)) zeilen.push(mit_sub(beben_befund_text(e)))
     zeilen.push(msg('Ein einzelnes Beben reicht für einen Nachweis nicht: mindestens 3 Zeitverläufe (EN 1998-1, 3.2.3.1.2(4)). Das Beben enthält keinen Verhaltensbeiwert q.'))
     return zeilen

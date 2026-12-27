@@ -1,4 +1,4 @@
-import { hat_lastmassen, lastmassen_zeilen, summe_lastmassen } from './lastmassen';
+import { hat_lastmassen, lastmassen_zeilen, massen_bauablauf_hinweis, summe_lastmassen } from './lastmassen';
 import { schneeregel_hinweis } from './lastfall_kategorien';
 import { el_name } from './elementnamen';
 import { msg, str } from '@lit/localize';
@@ -640,6 +640,12 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
             const q = document.createElement("p");
             q.innerHTML = "&nbsp;&nbsp;  " + msg('Summe der Massen aus Lasten') + " = " + myFormat(summe_lastmassen(), 1, 2) + ' [t]';
             newDiv?.appendChild(q);
+            const bau_text = massen_bauablauf_hinweis();
+            if (bau_text !== '') {
+                const b = document.createElement("p");
+                b.textContent = bau_text;
+                newDiv?.appendChild(b);
+            }
             const schnee_text = schneeregel_hinweis();
             if (schnee_text !== '') {
                 const s = document.createElement("p");
