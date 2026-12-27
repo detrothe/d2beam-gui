@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Energien im Zeitverlauf (Handbuch 22.9)"
-subtitle: "Stand 27. Dezember 2026 (V3.22.3) – ins Handbuch 22.9 übernommen"
+subtitle: "Stand 27. Dezember 2026 (V3.22.4) – ins Handbuch 22.9 übernommen"
 lang: de
 ---
 
@@ -245,6 +245,5 @@ Eigene Rechnung in Python, unabhängig vom Programmcode, größte Differenz bezo
 
 # Offene Fragen
 
-1. Ein Bild mit den gestapelten Energien über der Zeit (Ausschwingen mit Dämpfung) wäre anschaulich.
-2. Energien auch beim modalen Zeitverlauf ausgeben? Je Eigenform wären es $\tfrac12 m_j\dot q_j^2$, $\tfrac12 m_j\omega_j^2 q_j^2$ und
+1. Energien auch beim modalen Zeitverlauf ausgeben? Je Eigenform wären es $\tfrac12 m_j\dot q_j^2$, $\tfrac12 m_j\omega_j^2 q_j^2$ und
    $\int 2\,\xi_j\,\omega_j\,m_j\,\dot q_j^2\,dt$. Das wäre eine Erweiterung des Programms.

@@ -1982,6 +1982,59 @@ def bild_spektrum():
     s.save('spektrum')
 
 
+# Kapitel 22: Energien beim gedämpften Ausschwingen
+def bild_energien():
+    """Kragarm aus 22.9/22.10 (ω = 15 1/s), Ausschwingen aus 10 mm mit ξ = 5 %, exakte Lösung. Gestapelt in % von E_0:
+    E_el, E_kin und als Rest bis 100 % die Dämpfungsarbeit E_D."""
+    s = Svg(880, 390)
+    ox, oy, kx, ky = 90, 310, 560, 2.5      # Ursprung, Pixel je s bzw. je %
+    w, xi = 15.0, 0.05
+    wd = w * math.sqrt(1 - xi ** 2)
+    T = 2 * math.pi / wd
+    t_ende = 3 * T
+    n = 600
+    P = lambda t, e: (ox + kx * t, oy - ky * e)
+    unten, mitte, oben = [], [], []         # Grenzlinien: 0, E_el, E_el + E_kin
+    for i in range(n + 1):
+        t = t_ende * i / n
+        ab = math.exp(-xi * w * t)
+        u = ab * (math.cos(wd * t) + xi * w / wd * math.sin(wd * t))      # u/u_0
+        v = -ab * w * w / wd * math.sin(wd * t)                          # Geschwindigkeit/u_0
+        e_el = 100 * u * u
+        e_kin = 100 * (v / w) ** 2
+        unten.append(P(t, 0))
+        mitte.append(P(t, e_el))
+        oben.append(P(t, e_el + e_kin))
+    voll = [P(0, 100), P(t_ende, 100)]
+    flaeche = lambda a, b: 'M ' + ' L '.join(f'{x:.1f} {y:.1f}' for x, y in a + b[::-1]) + ' Z'
+    s.path(flaeche(oben, voll), 'none', 0, fill='#e3e3e3')
+    s.path(flaeche(mitte, oben), 'none', 0, fill='#efb9b0')
+    s.path(flaeche(unten, mitte), 'none', 0, fill='#a9bfe3')
+    polyline(s, mitte, BLAU, 1.5)
+    polyline(s, oben, ROT, 2.5)
+    polyline(s, voll, SCHWARZ, 1.5)
+    achsen(s, ox, oy, 0, kx * t_ende + 35, 275, 0, xt='', yt='')
+    s.text(ox + kx * t_ende + 42, oy + 6, 't', 17, anchor='start', italic=True)
+    s.text(ox + 8, oy - 266, fmt('Energie in % von E_0', 15), 15, anchor='start')
+    for e in (0, 50, 100):
+        s.line(ox - 6, P(0, e)[1], ox, P(0, e)[1], SCHWARZ, 1)
+        s.text(ox - 10, P(0, e)[1] + 5, str(e), 14, anchor='end')
+    for j in (1, 2, 3):
+        rest = 100 * math.exp(-2 * xi * w * j * T)
+        x, y = P(j * T, rest)
+        s.line(x, oy + 6, x, P(0, 100)[1], GRAU, 0.8, dash='3,4')
+        s.circle(x, y, 4, fill=ROT, stroke=ROT)
+        s.text(x - 8, y - 12, f'{rest:.0f} %', 15, ROT, anchor='end', halo=True)
+        s.text(x, oy + 25, ('' if j == 1 else str(j) + ' ') + 'T', 15, italic=True)
+    s.text(*P(1.75 * T, 75), fmt('Dämpfungsarbeit E_D', 16), 16)
+    # Legende
+    for x, farbe, name in ((ox, '#a9bfe3', 'elastische Energie E_el'), (ox + 260, '#efb9b0', 'kinetische Energie E_kin'),
+                           (ox + 520, '#e3e3e3', 'Dämpfungsarbeit E_D')):
+        s.add(f'<rect x="{x}" y="{oy + 48}" width="22" height="15" fill="{farbe}" stroke="{GRAU}" stroke-width="0.8"/>')
+        s.text(x + 30, oy + 61, fmt(name, 15), 15, anchor='start')
+    s.save('energien')
+
+
 def rollenlager(s, x, y, waagerecht=False):
     """Verschiebliches Lager unter dem Punkt (x, y), waagerecht = hält nur in waagerechter Richtung (Symbol rechts davon)."""
     if waagerecht:
@@ -2078,5 +2131,6 @@ if __name__ == '__main__':
     bild_schicht_material()
     bild_zuggurt()
     bild_spektrum()
+    bild_energien()
     bild_starrkoerper()
     print('SVG geschrieben')

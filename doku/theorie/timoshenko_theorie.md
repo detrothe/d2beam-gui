@@ -6667,6 +6667,13 @@ Bewegung umgewandelt: $\tfrac12\,m\,v^2 = E_0$ gibt $v = 0{,}15$ m/s $= \omega\c
 je Periode auf das $e^{-2\pi\xi/\sqrt{1-\xi^2}} = 0{,}73$-Fache ab, die Energie auf das $0{,}73^2 = 0{,}53$-Fache. 47 % der Energie
 gehen also in jeder Periode in die Dämpfung.
 
+![Bild 22.1: Gestapelte Energien beim Ausschwingen mit $\xi = 5$ %](bilder/energien){width=95%}
+
+Bild 22.1 zeigt die drei Anteile übereinander. Weil keine Last wirkt, ist $W = 0$ und die Summe immer $E_0$. In den Umkehrpunkten
+($0$, $\tfrac12 T$, $T$, …) ist $E_{kin} = 0$, beim Nulldurchgang ist $E_{el} = 0$. Die rote Linie ist die Energie, die noch in der Schwingung
+steckt. Sie fällt in Stufen: steil, wenn die Geschwindigkeit groß ist, und fast waagerecht in den Umkehrpunkten, weil die
+Dämpfungsleistung mit $\dot u^2$ geht.
+
 *Sprunglast 10 kN ohne Dämpfung:* Die statische Verschiebung ist $u_{st} = F/k = 4{,}44$ mm.
 
 | Zeitpunkt | $u$ [mm] | $W = F\,u$ [kNm] | $E_{el}$ [kNm] | $E_{kin}$ [kNm] |

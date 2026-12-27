@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 27. Dezember 2026, V3.22.3 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 27. Dezember 2026, V3.22.4 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -9,8 +9,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 ## Zum Weitermachen in einem neuen Chat
 
 - **Stand beim Sichern (27.12.2026):** V3.22.2 (Schnee bei Erdbeben mit ψ2 = 0,5, φ-Tabelle im Handbuch 13.5, Abschnitt 1) ist
-  gebaut, getestet und auf `federgelenke` gepusht. V3.22.3: Herleitung der Energien im Zeitverlauf im
-  Handbuch 22.9 (`energie_zeitverlauf_entwurf.md`), am Programm nichts geändert.
+  gebaut, getestet und auf `federgelenke` gepusht. V3.22.3 und V3.22.4: Herleitung der Energien im Zeitverlauf im
+  Handbuch 22.9 mit Bild 22.1 (`energie_zeitverlauf_entwurf.md`), am Programm nichts geändert.
 - **Davor (26.12.2026):** V3.22.0 (künstliches Beben aus dem Antwortspektrum, Stufe 1; Komma gegen Punkt und Leerzeichen
   in allen Eingabefeldern) und V3.22.1 (Häkchen im Willkommen-Dialog) sind auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
   normalem Querschnitt (`bernoullistab_entwurf.md`, Stufen 1a bis 1c und 2, V3.18.3–V3.19.1) und die Querschnittsart Polygon.
@@ -67,11 +67,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 165 Seiten, Stand 27.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 166 Seiten, Stand 27.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 27.12.2026, nicht bestätigt):** ganzes `dist/` von V3.22.3 (federgelenke) auf
+- **Hochladen ausstehend (Stand 27.12.2026, nicht bestätigt):** ganzes `dist/` von V3.22.4 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -86,8 +86,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  0. Bild der gestapelten Energien (gedämpftes Ausschwingen) für Handbuch 22.9, vom Nutzer noch nicht beauftragt.
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.22.3 fehlen dort).
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.22.4 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben mit gemeinsamem Faktor und Auswertung, `spektrum_beben_entwurf.md`):
@@ -136,7 +135,7 @@ selbst aufstellen. Mehr ist in Stufe 7 nicht geplant.
 - **Schnee bei Erdbeben: fertig.** ψ2 = 0,5 nach DIN EN 1998-1/NA, NDP zu 4.2.4(2)P, für S1 und S2 mit Vorbelegung DE, in den Massen und
   in der Kombination 6.12 (`psi2_erdbeben` in `lastfall_kategorien.ts`). Die Tabelle zeigt weiter 0 bzw. 0,2, weil die anderen
   Kombinationen diese Werte brauchen. Hinweis im Tab Kombinationen, im Dialog „Faktoren nach EC 0“, im Protokoll und im PDF. Tests t51d–f.
-  Ein von Hand geändertes ψ2 hat Vorrang (Wahl von Claude, vom Nutzer noch nicht bestätigt).
+  Ein von Hand geändertes ψ2 hat Vorrang (vom Nutzer am 27.12.2026 bestätigt).
 - **φ:** Vorbelegung 1,0 bleibt (sichere Seite, d2beam kennt das Geschoss nicht). Tabelle mit den Werten von NA, EN und DIN 4149 steht im
   Handbuch 13.5.
 - **Vereinfachte Regeln NA.D:** pauschal 30 % der Nutzlasten (80 % bei Lagern, Bibliotheken, Warenhäusern, Parkhäusern, Werkstätten,
