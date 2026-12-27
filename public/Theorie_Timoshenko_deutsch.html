@@ -458,7 +458,8 @@ Genauigkeit</a></li>
 ohne Masse</a></li>
 <li><a href="#nichtlineare-federn" id="toc-nichtlineare-federn"><span class="toc-section-number">22.7</span> Nichtlineare Federn</a></li>
 <li><a href="#stoßkörper" id="toc-stoßkörper"><span class="toc-section-number">22.8</span> Stoßkörper</a></li>
-<li><a href="#kontrolle-energiebilanz" id="toc-kontrolle-energiebilanz"><span class="toc-section-number">22.9</span> Kontrolle: Energiebilanz</a></li>
+<li><a href="#energien-und-energiebilanz" id="toc-energien-und-energiebilanz"><span class="toc-section-number">22.9</span> Energien und
+Energiebilanz</a></li>
 <li><a href="#beispiel-3" id="toc-beispiel-3"><span class="toc-section-number">22.10</span> Beispiel</a></li>
 <li><a href="#explizit-zentrale-differenzen" id="toc-explizit-zentrale-differenzen"><span class="toc-section-number">22.11</span> Explizit: zentrale
 Differenzen</a></li>
@@ -1755,6 +1756,19 @@ Massen</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></td>
 <td style="text-align: left;">kinetische und elastische Energie,
 Dämpfungsarbeit, Arbeit der Lasten</td>
+<td style="text-align: center;">22.9</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>0</mn></msub><annotation encoding="application/x-tex">E_0</annotation></semantics></math></td>
+<td style="text-align: left;">Energie am Anfang der Rechnung</td>
+<td style="text-align: center;">22.9</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>g</mi></msub><annotation encoding="application/x-tex">v_g</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi><mo>,</mo><mi>a</mi><mi>b</mi><mi>s</mi></mrow></msub><annotation encoding="application/x-tex">E_{kin,abs}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mrow><mi>a</mi><mi>b</mi><mi>s</mi></mrow></msub><annotation encoding="application/x-tex">W_{abs}</annotation></semantics></math></td>
+<td style="text-align: left;">Bodengeschwindigkeit, absolute kinetische
+Energie, Arbeit der Fußpunktkraft</td>
 <td style="text-align: center;">22.9</td>
 </tr>
 <tr>
@@ -14076,48 +14090,339 @@ geeignet.</li>
 <li>Örtliche Schäden am Tragwerk und höhere Festigkeiten bei schneller
 Belastung sind nicht erfasst.</li>
 </ul>
-<h2 data-number="22.9" id="kontrolle-energiebilanz"><span class="header-section-number">22.9</span> Kontrolle: Energiebilanz</h2>
-<p>Zu jedem Zeitpunkt muss die Energie aufgehen:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub></munder><mo>+</mo><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>𝐮</mi><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub></munder><mo>+</mo><munder><munder><mrow><mo>∫</mo><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐂</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mi>D</mi></msub></munder><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub><mo>+</mo><munder><munder><mrow><mo>∫</mo><msup><mi>𝐅</mi><mi>T</mi></msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><mo accent="true">⏟</mo></munder><mi>W</mi></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\underbrace{\tfrac12\,\dot{\mathbf{u}}^T\mathbf{M}\,\dot{\mathbf{u}}}_{E_{kin}}
-+ \underbrace{\tfrac12\,\mathbf{u}^T\mathbf{K}\,\mathbf{u}}_{E_{el}}
-+ \underbrace{\int \dot{\mathbf{u}}^T\mathbf{C}\,\dot{\mathbf{u}}\,dt}_{E_D}
-= E_0 + \underbrace{\int \mathbf{F}^T\dot{\mathbf{u}}\,dt}_{W} .
+<h2 data-number="22.9" id="energien-und-energiebilanz"><span class="header-section-number">22.9</span> Energien und
+Energiebilanz</h2>
+<p><strong>Zuerst am Einmassenschwinger.</strong> Masse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>,
+Dämpfung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+und Feder
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+stehen auf einem Boden, der sich mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a_g(t)</annotation></semantics></math>
+beschleunigt;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+ist der Weg relativ zum Boden. Das dynamische Gleichgewicht lautet</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mspace width="0.167em"></mspace><mover><mi>u</mi><mo accent="true">̈</mo></mover><mo>+</mo><mi>d</mi><mspace width="0.167em"></mspace><mover><mi>u</mi><mo accent="true">̇</mo></mover><mo>+</mo><mi>k</mi><mspace width="0.167em"></mspace><mi>u</mi><mo>=</mo><mi>−</mi><mi>m</mi><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>g</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m\,\ddot u + d\,\dot u + k\,u = -m\,a_g .
 </annotation></semantics></math></p>
-<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>0</mn></msub><annotation encoding="application/x-tex">E_0</annotation></semantics></math>
-ist die elastische Energie der Anfangsverformung. Die Integrale bildet
-d2beam mit der Trapezregel. Der Ausdruck zeigt für alle Anteile den
-Größtwert und den Stand am Ende (mit „ausführliche Tabellen“ den ganzen
-Verlauf) und die größte Differenz bezogen auf die größte Energie.
-Newmark mit
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\beta = \tfrac14</annotation></semantics></math>
+<p>Multiplizierst du mit dem Wegzuwachs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>u</mi><mo>=</mo><mover><mi>u</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">du = \dot u\,dt</annotation></semantics></math>
+und integrierst, wird aus jeder Kraft eine Arbeit. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>u</mi><mo accent="true">̈</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi><mo>=</mo><mover><mi>u</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mover><mi>u</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">\ddot u\,du = \dot u\,d\dot u</annotation></semantics></math>
+folgt für den Start aus der Ruhe</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mi>m</mi><mspace width="0.167em"></mspace><msup><mover><mi>u</mi><mo accent="true">̇</mo></mover><mn>2</mn></msup></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub></munder><mo>+</mo><munder><munder><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>d</mi><mspace width="0.167em"></mspace><msup><mover><mi>u</mi><mo accent="true">̇</mo></mover><mn>2</mn></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mi>D</mi></msub></munder><mo>+</mo><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mi>k</mi><mspace width="0.167em"></mspace><msup><mi>u</mi><mn>2</mn></msup></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub></munder><mo>=</mo><munder><munder><mrow><mi>−</mi><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>m</mi><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><mover><mi>u</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi></mrow><mo accent="true">⏟</mo></munder><mi>W</mi></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\underbrace{\tfrac12\,m\,\dot u^2}_{E_{kin}} + \underbrace{\int_0^t d\,\dot u^2\,d\tau}_{E_D}
++ \underbrace{\tfrac12\,k\,u^2}_{E_{el}} = \underbrace{-\int_0^t m\,a_g\,\dot u\,d\tau}_{W} .
+</annotation></semantics></math></p>
+<p>Ist die Feder nichtlinear, tritt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mover><mi>u</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">\int_0^t f(u)\,\dot u\,d\tau</annotation></semantics></math>
+an die Stelle von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mi>k</mi><mspace width="0.167em"></mspace><msup><mi>u</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\tfrac12\,k\,u^2</annotation></semantics></math>
+und muss numerisch bestimmt werden. Genauso geht es mit vielen
+Freiheitsgraden.</p>
+<p><strong>Vom Gleichgewicht zur Leistung.</strong> Ausgangspunkt ist
+die Bewegungsgleichung, also das Gleichgewicht der Kräfte zu jedem
+Zeitpunkt:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>+</mo><mi>𝐂</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>+</mo><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mo>=</mo><mi>𝐅</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{M}\,\ddot{\mathbf{u}} + \mathbf{C}\,\dot{\mathbf{u}} + \mathbf{K}\,\mathbf{u} = \mathbf{F}(t) .
+</annotation></semantics></math></p>
+<p>Kraft mal Geschwindigkeit ist Leistung. Multiplizierst du die
+Gleichung von links mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><annotation encoding="application/x-tex">\dot{\mathbf{u}}^T</annotation></semantics></math>,
+wird aus dem Gleichgewicht der Kräfte eine einzige skalare Gleichung,
+die Bilanz der Leistungen in kNm/s = kW:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>+</mo><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐂</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>+</mo><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mo>=</mo><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐅</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\dot{\mathbf{u}}^T\mathbf{M}\,\ddot{\mathbf{u}} + \dot{\mathbf{u}}^T\mathbf{C}\,\dot{\mathbf{u}}
++ \dot{\mathbf{u}}^T\mathbf{K}\,\mathbf{u} = \dot{\mathbf{u}}^T\mathbf{F}(t) .
+</annotation></semantics></math></p>
+<p><strong>Von der Leistung zur Energie.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐌</mi><annotation encoding="application/x-tex">\mathbf{M}</annotation></semantics></math>
 und
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\gamma = \tfrac12</annotation></semantics></math>
-erfüllt die Bilanz bis auf Rundungsfehler. Bei HHT-α ist die Differenz
-die numerische Dämpfung. Ab 1 % gibt d2beam einen Hinweis, ab 5 % eine
-Warnung aus.</p>
-<p>Mit nichtlinearen Federn kommt links die dissipierte Energie
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">E_{hyst}</annotation></semantics></math>
-aller Federn hinzu (Abschnitt 16.5).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐊</mi><annotation encoding="application/x-tex">\mathbf{K}</annotation></semantics></math>
+sind symmetrisch und konstant. Nach der Produktregel ist dann</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>=</mo><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mi>d</mi><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>𝐮</mi><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{d}{dt}\left(\tfrac12\,\dot{\mathbf{u}}^T\mathbf{M}\,\dot{\mathbf{u}}\right)
+= \tfrac12\,\ddot{\mathbf{u}}^T\mathbf{M}\,\dot{\mathbf{u}} + \tfrac12\,\dot{\mathbf{u}}^T\mathbf{M}\,\ddot{\mathbf{u}}
+= \dot{\mathbf{u}}^T\mathbf{M}\,\ddot{\mathbf{u}} , \qquad
+\frac{d}{dt}\left(\tfrac12\,\mathbf{u}^T\mathbf{K}\,\mathbf{u}\right) = \dot{\mathbf{u}}^T\mathbf{K}\,\mathbf{u} .
+</annotation></semantics></math></p>
+<p>Das erste und das dritte Glied sind also Ableitungen und lassen sich
+sofort integrieren. Von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+bis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+folgt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover></mrow><mo accent="true">⏟</mo></munder><mrow><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><mo>+</mo><munder><munder><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>𝐮</mi><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi></mrow><mo accent="true">⏟</mo></munder><mrow><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><mo>+</mo><munder><munder><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐂</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi></mrow><mo accent="true">⏟</mo></munder><mrow><msub><mi>E</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><mo>=</mo><munder><munder><mrow><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mn>0</mn></msub></munder><mo>+</mo><munder><munder><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><msup><mi>𝐅</mi><mi>T</mi></msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi></mrow><mo accent="true">⏟</mo></munder><mrow><mi>W</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\underbrace{\tfrac12\,\dot{\mathbf{u}}^T\mathbf{M}\,\dot{\mathbf{u}}}_{E_{kin}(t)}
++ \underbrace{\tfrac12\,\mathbf{u}^T\mathbf{K}\,\mathbf{u}}_{E_{el}(t)}
++ \underbrace{\int_0^t \dot{\mathbf{u}}^T\mathbf{C}\,\dot{\mathbf{u}}\,d\tau}_{E_D(t)}
+= \underbrace{E_{kin}(0) + E_{el}(0)}_{E_0}
++ \underbrace{\int_0^t \mathbf{F}^T\dot{\mathbf{u}}\,d\tau}_{W(t)} .
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">E_{kin}</annotation></semantics></math>
+und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">E_{el}</annotation></semantics></math>
-enthält dann die elastische Energie der Federn
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>F</mi><mi>j</mi></msub><mo>−</mo><msub><mi>F</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>c</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum (F_j - F_{0j})^2/(2\,c_j)</annotation></semantics></math>.
-Bleibt die Last eines Ausgangszustands stehen, leistet auch sie an den
-bleibenden Federverformungen Arbeit; dieser Anteil
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>F</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>s</mi><mrow><mi>p</mi><mi>l</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum F_{0j}\,\Delta s_{pl,j}</annotation></semantics></math>
-zählt zu
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>,
-ebenso die Arbeit von
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐩</mi><annotation encoding="application/x-tex">\mathbf{p}</annotation></semantics></math>
-aus der veränderlichen Normalkraft (Abschnitt 22.12).</p>
-<p>Mit einem Stoßkörper (Abschnitt 22.8) enthält
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>0</mn></msub><annotation encoding="application/x-tex">E_0</annotation></semantics></math>
-auch seine kinetische Energie am Anfang und
+hängen nur vom augenblicklichen Zustand ab. Sie wandeln sich ineinander
+um und können wieder kleiner werden.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>D</mi></msub><annotation encoding="application/x-tex">E_D</annotation></semantics></math>
+und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
-die Arbeit der Gravitation. Die Arbeit der Kontaktkraft berechnet d2beam
+hängen vom ganzen Verlauf ab, deshalb bleibt das Integral stehen. Bei
+der Rayleigh-Dämpfung mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>,</mo><msub><mi>a</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a_0, a_1 \ge 0</annotation></semantics></math>
+und bei modaler Dämpfung ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐂</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\dot{\mathbf{u}}^T\mathbf{C}\,\dot{\mathbf{u}} \ge 0</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>D</mi></msub><annotation encoding="application/x-tex">E_D</annotation></semantics></math>
+wächst oder bleibt gleich, diese Energie ist für die Schwingung
+verloren.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+kann auch abnehmen, nämlich dann, wenn die Last der Bewegung
+entgegenwirkt und dem Tragwerk Energie entzieht.</li>
+</ul>
+<p>Die Bilanz ist keine zusätzliche Bedingung: Sie folgt allein aus dem
+Gleichgewicht. Deshalb taugt sie als Kontrolle der Rechnung.</p>
+<p><strong>Ausgangszustand.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐮</mi><annotation encoding="application/x-tex">\mathbf{u}</annotation></semantics></math>
+ist die Bewegung gegenüber dem Ausgangszustand
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐮</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_s</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mi>s</mi></msub><mo>=</mo><msub><mi>𝐅</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K}\,\mathbf{u}_s = \mathbf{F}_s</annotation></semantics></math>.
+Die gesamte elastische Energie wäre</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐮</mi><mi>s</mi></msub><mo>+</mo><mi>𝐮</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐮</mi><mi>s</mi></msub><mo>+</mo><mi>𝐮</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msubsup><mi>𝐮</mi><mi>s</mi><mi>T</mi></msubsup><mi>𝐊</mi><mspace width="0.167em"></mspace><msub><mi>𝐮</mi><mi>s</mi></msub><mo>+</mo><msubsup><mi>𝐅</mi><mi>s</mi><mi>T</mi></msubsup><mspace width="0.167em"></mspace><mi>𝐮</mi><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>𝐮</mi><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tfrac12\,(\mathbf{u}_s + \mathbf{u})^T\mathbf{K}\,(\mathbf{u}_s + \mathbf{u})
+= \tfrac12\,\mathbf{u}_s^T\mathbf{K}\,\mathbf{u}_s + \mathbf{F}_s^T\,\mathbf{u} + \tfrac12\,\mathbf{u}^T\mathbf{K}\,\mathbf{u} .
+</annotation></semantics></math></p>
+<p>Der erste Anteil ist konstant, und der zweite ist genau die Arbeit
+der stehenden Lasten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐅</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mathbf{F}_s</annotation></semantics></math>.
+Beide heben sich in der Bilanz heraus. d2beam gibt deshalb nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>𝐮</mi><mi>T</mi></msup><mi>𝐊</mi><mspace width="0.167em"></mspace><mi>𝐮</mi></mrow><annotation encoding="application/x-tex">\tfrac12\,\mathbf{u}^T\mathbf{K}\,\mathbf{u}</annotation></semantics></math>
+aus, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+enthält nur die Arbeit der veränderlichen Lasten.</p>
+<p><strong>Bodenbeschleunigung.</strong> Hier ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐮</mi><annotation encoding="application/x-tex">\mathbf{u}</annotation></semantics></math>
+die Bewegung relativ zum Boden, und die Last ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐅</mi><mo>=</mo><mi>−</mi><mi>𝐌</mi><mspace width="0.167em"></mspace><mi>𝐫</mi><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{F} = -\mathbf{M}\,\mathbf{r}\,a_g(t)</annotation></semantics></math>
+(Abschnitt 16.1). Damit sind</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mi>W</mi><mo>=</mo><mi>−</mi><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mspace width="0.167em"></mspace><mi>𝐌</mi><mspace width="0.167em"></mspace><mi>𝐫</mi><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">
+E_{kin} = \tfrac12\,\dot{\mathbf{u}}^T\mathbf{M}\,\dot{\mathbf{u}} , \qquad
+W = -\int_0^t \dot{\mathbf{u}}^T\,\mathbf{M}\,\mathbf{r}\,a_g\,d\tau
+</annotation></semantics></math></p>
+<p><strong>relative</strong> Größen. Ein Beobachter, der nicht mitbewegt
+wird, sieht die Geschwindigkeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>+</mo><mi>𝐫</mi><mspace width="0.167em"></mspace><msub><mi>v</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\dot{\mathbf{u}} + \mathbf{r}\,v_g</annotation></semantics></math>
+mit der Bodengeschwindigkeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>g</mi></msub><annotation encoding="application/x-tex">v_g</annotation></semantics></math>
+und misst die <strong>absolute</strong> kinetische Energie</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi><mo>,</mo><mi>a</mi><mi>b</mi><mi>s</mi></mrow></msub><mo>=</mo><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>+</mo><msub><mi>v</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mi>𝐫</mi><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msubsup><mi>v</mi><mi>g</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msup><mi>𝐫</mi><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mi>𝐫</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E_{kin,abs} = E_{kin} + v_g\,\dot{\mathbf{u}}^T\mathbf{M}\,\mathbf{r} + \tfrac12\,v_g^2\,\mathbf{r}^T\mathbf{M}\,\mathbf{r} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐌</mi><mspace width="0.167em"></mspace><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">\mathbf{M}\,\mathbf{r}</annotation></semantics></math>
+ist wie in Abschnitt 16.1 mit der vollen Massenmatrix gebildet,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐫</mi><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">\mathbf{r}^T\mathbf{M}\,\mathbf{r}</annotation></semantics></math>
+ist die gesamte bewegte Masse.</p>
+<p>Um denselben Unterschied weichen auch die eingetragenen Energien
+voneinander ab [31]. Beim Einmassenschwinger leistet der Boden mit der
+Fußpunktkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mover><mi>u</mi><mo accent="true">̈</mo></mover><mo>+</mo><msub><mi>a</mi><mi>g</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m\,(\ddot u + a_g)</annotation></semantics></math>
+die Arbeit</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mrow><mi>a</mi><mi>b</mi><mi>s</mi></mrow></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>m</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mover><mi>u</mi><mo accent="true">̈</mo></mover><mo>+</mo><msub><mi>a</mi><mi>g</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>v</mi><mi>g</mi></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>W</mi><mrow><mi>a</mi><mi>b</mi><mi>s</mi></mrow></msub><mo>−</mo><mi>W</mi><mo>=</mo><mi>m</mi><mspace width="0.167em"></mspace><mover><mi>u</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><msub><mi>v</mi><mi>g</mi></msub><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mi>m</mi><mspace width="0.167em"></mspace><msubsup><mi>v</mi><mi>g</mi><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+W_{abs} = \int_0^t m\,(\ddot u + a_g)\,v_g\,d\tau , \qquad
+W_{abs} - W = m\,\dot u\,v_g + \tfrac12\,m\,v_g^2 .
+</annotation></semantics></math></p>
+<p>Für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mrow><mi>a</mi><mi>b</mi><mi>s</mi></mrow></msub><annotation encoding="application/x-tex">W_{abs}</annotation></semantics></math>
+brauchst du die Bodengeschwindigkeit, also das Integral der
+Aufzeichnung, das empfindlich auf kleine Fehler der Nulllinie ist. Für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+genügt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>g</mi></msub><annotation encoding="application/x-tex">a_g</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">E_{el}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>D</mi></msub><annotation encoding="application/x-tex">E_D</annotation></semantics></math>
+sind in beiden Fällen gleich. Steht der Boden am Ende still, stimmen
+beide Bilanzen wieder überein. d2beam gibt die relativen Werte aus.</p>
+<p><strong>Im Zeitschritt.</strong> Die Integrale bildet d2beam mit der
+Trapezregel: mittlere Kraft mal Wegzuwachs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>𝐮</mi><mo>=</mo><msub><mi>𝐮</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>𝐮</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\Delta\mathbf{u} = \mathbf{u}_{n+1} - \mathbf{u}_n</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>W</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐅</mi><mi>n</mi></msub><mo>+</mo><msub><mi>𝐅</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mi mathvariant="normal">Δ</mi><mi>𝐮</mi><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>E</mi><mi>D</mi></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>𝐂</mi><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>n</mi></msub><mo>+</mo><mi>𝐂</mi><mspace width="0.167em"></mspace><msub><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mi mathvariant="normal">Δ</mi><mi>𝐮</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta W = \tfrac12\,(\mathbf{F}_n + \mathbf{F}_{n+1})^T\Delta\mathbf{u} , \qquad
+\Delta E_D = \tfrac12\,(\mathbf{C}\,\dot{\mathbf{u}}_n + \mathbf{C}\,\dot{\mathbf{u}}_{n+1})^T\Delta\mathbf{u} .
+</annotation></semantics></math></p>
+<p>Bei Newmark mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\beta = \tfrac14</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\gamma = \tfrac12</annotation></semantics></math>
+gilt im Schritt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>𝐮</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>n</mi></msub><mo>+</mo><msub><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta\mathbf{u} = \tfrac{\Delta t}{2}(\dot{\mathbf{u}}_n + \dot{\mathbf{u}}_{n+1})</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>=</mo><mstyle displaystyle="false"><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>n</mi></msub><mo>+</mo><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta\dot{\mathbf{u}} = \tfrac{\Delta t}{2}(\ddot{\mathbf{u}}_n + \ddot{\mathbf{u}}_{n+1})</annotation></semantics></math>.
+Die Arbeit der mittleren Trägheitskraft ist dann</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msup><mi>𝐮</mi><mi>T</mi></msup><mspace width="0.167em"></mspace><mi>𝐌</mi><mspace width="0.167em"></mspace><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mi>n</mi></msub><mo>+</mo><msub><mover><mi>𝐮</mi><mo accent="true">̈</mo></mover><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>n</mi></msub><mo>+</mo><msub><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mi>𝐌</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="normal">Δ</mi><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta\mathbf{u}^T\,\mathbf{M}\,\tfrac12(\ddot{\mathbf{u}}_n + \ddot{\mathbf{u}}_{n+1})
+= \tfrac12\,(\dot{\mathbf{u}}_n + \dot{\mathbf{u}}_{n+1})^T\mathbf{M}\,(\dot{\mathbf{u}}_{n+1} - \dot{\mathbf{u}}_n)
+= \Delta E_{kin} ,
+</annotation></semantics></math></p>
+<p>und ebenso ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msup><mi>𝐮</mi><mi>T</mi></msup><mspace width="0.167em"></mspace><mi>𝐊</mi><mspace width="0.167em"></mspace><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐮</mi><mi>n</mi></msub><mo>+</mo><msub><mi>𝐮</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="normal">Δ</mi><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta\mathbf{u}^T\,\mathbf{K}\,\tfrac12(\mathbf{u}_n + \mathbf{u}_{n+1}) = \Delta E_{el}</annotation></semantics></math>.
+Bildest du das Mittel aus dem Gleichgewicht zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>n</mi></msub><annotation encoding="application/x-tex">t_n</annotation></semantics></math>
+und zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">t_{n+1}</annotation></semantics></math>
+und multiplizierst es mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msup><mi>𝐮</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\Delta\mathbf{u}^T</annotation></semantics></math>,
+steht da</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><msub><mi>E</mi><mi>D</mi></msub><mo>=</mo><mi mathvariant="normal">Δ</mi><mi>W</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta E_{kin} + \Delta E_{el} + \Delta E_D = \Delta W .
+</annotation></semantics></math></p>
+<p>Die Bilanz geht also <strong>für jeden Zeitschritt</strong> bis auf
+Rundungsfehler auf. Bei HHT-α ist die Differenz im Wesentlichen die
+numerische Dämpfung. Bei den zentralen Differenzen steht die passende
+Form der kinetischen Energie in Abschnitt 22.11.</p>
+<p><strong>Nichtlineare Federn.</strong> Der Weg
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+einer Feder besteht aus einem elastischen und einem bleibenden Teil,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>s</mi><mo>=</mo><mi>d</mi><mi>F</mi><mi>/</mi><mi>c</mi><mo>+</mo><mi>d</mi><msub><mi>s</mi><mrow><mi>p</mi><mi>l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">ds = dF/c + ds_{pl}</annotation></semantics></math>.
+Die Arbeit der Federkraft wird damit</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><mi>F</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi><mo>=</mo><munder><munder><mrow><mo>∫</mo><mfrac><mi>F</mi><mi>c</mi></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>F</mi></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">elastisch</mtext></munder><mo>+</mo><munder><munder><mrow><mo>∫</mo><mi>F</mi><mspace width="0.167em"></mspace><mi>d</mi><msub><mi>s</mi><mrow><mi>p</mi><mi>l</mi></mrow></msub></mrow><mo accent="true">⏟</mo></munder><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub></munder><mspace width="2.0em"></mspace><mo>⇒</mo><mspace width="2.0em"></mspace><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><mo>∫</mo><mi>F</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi><mo>−</mo><mfrac><mrow><msup><mi>F</mi><mn>2</mn></msup><mo>−</mo><msubsup><mi>F</mi><mi>a</mi><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>c</mi></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\int F\,ds = \underbrace{\int \frac{F}{c}\,dF}_{\text{elastisch}} + \underbrace{\int F\,ds_{pl}}_{E_{hyst}}
+\qquad\Rightarrow\qquad
+E_{hyst} = \int F\,ds - \frac{F^2 - F_a^2}{2\,c} ,
+</annotation></semantics></math></p>
+<p>mit der Kraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>a</mi></msub><annotation encoding="application/x-tex">F_a</annotation></semantics></math>
+zu Beginn, wie in Abschnitt 16.5. Startet die Feder aus einem
+Ausgangszustand mit der Kraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mn>0</mn></msub><annotation encoding="application/x-tex">F_0</annotation></semantics></math>,
+zählt in der Bilanz nur der Zuwachs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">F - F_0</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><mo stretchy="false" form="prefix">(</mo><mi>F</mi><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi><mo>=</mo><mi mathvariant="normal">Δ</mi><mspace width="0.167em"></mspace><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>F</mi><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>c</mi></mrow></mfrac><mo>+</mo><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>s</mi><mrow><mi>p</mi><mi>l</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\int (F - F_0)\,ds = \Delta\,\frac{(F - F_0)^2}{2\,c} + E_{hyst} - F_0\,\Delta s_{pl} .
+</annotation></semantics></math></p>
+<p>Das erste Glied gehört zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">E_{el}</annotation></semantics></math>,
+das zweite steht als eigene Spalte in der Tabelle. Das dritte bringt
+d2beam auf die rechte Seite:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>s</mi><mrow><mi>p</mi><mi>l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">F_0\,\Delta s_{pl}</annotation></semantics></math>
+ist die Arbeit, die die stehenden Lasten an der bleibenden Verformung
+leisten, und zählt zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>.
+Mit nichtlinearen Federn lautet die Bilanz</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>+</mo><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><mo>+</mo><msub><mi>E</mi><mi>D</mi></msub><mo>+</mo><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub><mo>+</mo><mi>W</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E_{kin} + E_{el} + E_D + E_{hyst} = E_0 + W .
+</annotation></semantics></math></p>
+<p><strong>Weitere Anteile:</strong></p>
+<ul>
+<li><p><strong>Normalkraft (P-Δ).</strong> Rechnest du mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>,
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>𝐮</mi><mi>T</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>𝐮</mi></mrow><annotation encoding="application/x-tex">E_{el} = \tfrac12\,\mathbf{u}^T(\mathbf{K} - \mathbf{K}_G)\,\mathbf{u}</annotation></semantics></math>.
+Darin steckt neben der Formänderung auch die Arbeit der Druckkräfte beim
+Absenken;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">E_{el}</annotation></semantics></math>
+ist deshalb kleiner als die reine Formänderungsenergie. Ändert sich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+mit der Zeit, zählt die Arbeit von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>𝐩</mi></mrow><annotation encoding="application/x-tex">-\mathbf{p}</annotation></semantics></math>
+zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+(Abschnitt 22.12).</p></li>
+<li><p><strong>Stoßkörper.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>0</mn></msub><annotation encoding="application/x-tex">E_0</annotation></semantics></math>
+enthält auch seine kinetische Energie am Anfang und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+die Arbeit der Gravitation. Die Energie des Kontakts berechnet d2beam
 aus der Kennlinie und nicht mit der Trapezregel. Die Bilanz geht deshalb
 nicht von selbst auf: Die Differenz zeigt hier, ob der Kontakt fein
-genug aufgelöst ist.</p>
+genug aufgelöst ist.</p></li>
+<li><p><strong>Aufsetzende Lager.</strong> Beim plastischen Stoß nach
+Abschnitt 22.12 springt die Geschwindigkeit. Verloren geht dabei</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>E</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msubsup><mi>𝐯</mi><mi>L</mi><mi>T</mi></msubsup><mspace width="0.167em"></mspace><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msup><mi>𝐁</mi><mi>T</mi></msup><msup><mi>𝐌</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐁</mi><msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mspace width="0.167em"></mspace><msub><mi>𝐯</mi><mi>L</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐯</mi><mi>L</mi></msub><mo>=</mo><msup><mi>𝐁</mi><mi>T</mi></msup><mspace width="0.167em"></mspace><msup><mover><mi>𝐮</mi><mo accent="true">̇</mo></mover><mo>−</mo></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta E = \tfrac12\,\mathbf{v}_L^T\,\big(\mathbf{B}^T\mathbf{M}^{-1}\mathbf{B}\big)^{-1}\,\mathbf{v}_L ,
+\qquad \mathbf{v}_L = \mathbf{B}^T\,\dot{\mathbf{u}}^{-} ,
+</annotation></semantics></math></p>
+<p>mit den Geschwindigkeiten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐯</mi><mi>L</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_L</annotation></semantics></math>
+der aufsetzenden Lagerknoten. Dieser Anteil zählt zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>h</mi><mi>y</mi><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">E_{hyst}</annotation></semantics></math>.</p></li>
+</ul>
+<p><strong>Beispiel.</strong> Kragarm aus Abschnitt 22.10 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2250</mn></mrow><annotation encoding="application/x-tex">k = 2250</annotation></semantics></math>
+kN/m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">m = 10</annotation></semantics></math>
+t und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\omega = 15</annotation></semantics></math>
+1/s.</p>
+<p><em>Ausschwingen aus 10 mm:</em>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>0</mn></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>⋅</mo><mn>2250</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><msup><mn>01</mn><mn>2</mn></msup><mo>=</mo><mn>0</mn><mo>,</mo><mn>1125</mn></mrow><annotation encoding="application/x-tex">E_0 = \tfrac12\cdot 2250\cdot 0{,}01^2 = 0{,}1125</annotation></semantics></math>
+kNm. Ohne Dämpfung ist beim Nulldurchgang alles in Bewegung umgewandelt:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mi>m</mi><mspace width="0.167em"></mspace><msup><mi>v</mi><mn>2</mn></msup><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\tfrac12\,m\,v^2 = E_0</annotation></semantics></math>
+gibt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">v = 0{,}15</annotation></semantics></math>
+m/s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>ω</mi><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>01</mn></mrow><annotation encoding="application/x-tex">= \omega\cdot 0{,}01</annotation></semantics></math>
+m. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\xi = 5</annotation></semantics></math>
+% nimmt die Amplitude je Periode auf das
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>π</mi><mi>ξ</mi><mi>/</mi><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>ξ</mi><mn>2</mn></msup></mrow></msqrt></mrow></msup><mo>=</mo><mn>0</mn><mo>,</mo><mn>73</mn></mrow><annotation encoding="application/x-tex">e^{-2\pi\xi/\sqrt{1-\xi^2}} = 0{,}73</annotation></semantics></math>-Fache
+ab, die Energie auf das
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><msup><mn>73</mn><mn>2</mn></msup><mo>=</mo><mn>0</mn><mo>,</mo><mn>53</mn></mrow><annotation encoding="application/x-tex">0{,}73^2 = 0{,}53</annotation></semantics></math>-Fache.
+47 % der Energie gehen also in jeder Periode in die Dämpfung.</p>
+<p><em>Sprunglast 10 kN ohne Dämpfung:</em> Die statische Verschiebung
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>F</mi><mi>/</mi><mi>k</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>44</mn></mrow><annotation encoding="application/x-tex">u_{st} = F/k = 4{,}44</annotation></semantics></math>
+mm.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 11%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Zeitpunkt</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+[mm]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mi>F</mi><mspace width="0.167em"></mspace><mi>u</mi></mrow><annotation encoding="application/x-tex">W = F\,u</annotation></semantics></math>
+[kNm]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>e</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">E_{el}</annotation></semantics></math>
+[kNm]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi>k</mi><mi>i</mi><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">E_{kin}</annotation></semantics></math>
+[kNm]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>u</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">u = u_{st}</annotation></semantics></math></td>
+<td style="text-align: center;">4,44</td>
+<td style="text-align: center;">0,0444</td>
+<td style="text-align: center;">0,0222</td>
+<td style="text-align: center;">0,0222</td>
+</tr>
+<tr>
+<td style="text-align: left;">Umkehrpunkt</td>
+<td style="text-align: center;">8,89</td>
+<td style="text-align: center;">0,0889</td>
+<td style="text-align: center;">0,0889</td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">u_{st}</annotation></semantics></math>
+ist erst die halbe Arbeit in der Feder gespeichert, die andere Hälfte
+steckt in der Bewegung. Deshalb schwingt der Kragarm weiter bis zur
+doppelten statischen Verschiebung. Das ist der Schwingbeiwert 2 der
+plötzlich aufgebrachten Last.</p>
+<p><strong>Ausgabe.</strong> Der Ausdruck zeigt für alle Anteile den
+Größtwert und den Stand am Ende (mit „ausführliche Tabellen“ den ganzen
+Verlauf) und die größte Differenz bezogen auf die größte Energie. Ab 1 %
+gibt d2beam einen Hinweis, ab 5 % eine Warnung aus. Die Energien gibt es
+nur bei der Zeitintegration, nicht beim modalen Zeitverlauf.</p>
 <p><strong>Vorsicht:</strong> Eine aufgehende Bilanz zeigt, dass richtig
 integriert wurde. Den Periodenfehler durch einen zu großen Zeitschritt
 zeigt sie nicht. Mit nichtlinearen Federn und Newmark
@@ -14754,6 +15059,9 @@ Theory. Journal of Applied Mechanics 33 (1966), Nr. 2, S. 335–340.</p>
 <p>[30] Gasparini, D. A.; Vanmarcke, E. H.: Simulated Earthquake Motions
 Compatible with Prescribed Response Spectra. MIT, Department of Civil
 Engineering, Report R76-4, Cambridge (Mass.) 1976.</p>
+<p>[31] Uang, C.-M.; Bertero, V. V.: Evaluation of Seismic Energy in
+Structures. Earthquake Engineering and Structural Dynamics 19 (1990),
+Nr. 1, S. 77–90.</p>
 </div>
 </body>
 </html>

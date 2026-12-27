@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Energien im Zeitverlauf (Handbuch 22.9)"
-subtitle: "Stand 27. Dezember 2026 (V3.22.2) – noch nicht im Handbuch"
+subtitle: "Stand 27. Dezember 2026 (V3.22.3) – ins Handbuch 22.9 übernommen"
 lang: de
 ---
 
@@ -22,6 +22,24 @@ Alle Formeln sind gegen `src/pages/zv_direkt.ts` abgeglichen und an kleinen Beis
 # Text für das Handbuch
 
 ## Energien und Energiebilanz
+
+**Zuerst am Einmassenschwinger.** Masse $m$, Dämpfung $d$ und Feder $k$ stehen auf einem Boden, der sich mit $a_g(t)$ beschleunigt;
+$u$ ist der Weg relativ zum Boden. Das dynamische Gleichgewicht lautet
+
+$$
+m\,\ddot u + d\,\dot u + k\,u = -m\,a_g .
+$$
+
+Multiplizierst du mit dem Wegzuwachs $du = \dot u\,dt$ und integrierst, wird aus jeder Kraft eine Arbeit. Mit
+$\ddot u\,du = \dot u\,d\dot u$ folgt für den Start aus der Ruhe
+
+$$
+\underbrace{\tfrac12\,m\,\dot u^2}_{E_{kin}} + \underbrace{\int_0^t d\,\dot u^2\,d\tau}_{E_D}
++ \underbrace{\tfrac12\,k\,u^2}_{E_{el}} = \underbrace{-\int_0^t m\,a_g\,\dot u\,d\tau}_{W} .
+$$
+
+Ist die Feder nichtlinear, tritt $\int_0^t f(u)\,\dot u\,d\tau$ an die Stelle von $\tfrac12\,k\,u^2$ und muss numerisch bestimmt
+werden. Genauso geht es mit vielen Freiheitsgraden.
 
 **Vom Gleichgewicht zur Leistung.** Ausgangspunkt ist die Bewegungsgleichung, also das Gleichgewicht der Kräfte zu jedem
 Zeitpunkt:
@@ -93,7 +111,16 @@ $$
 E_{kin,abs} = E_{kin} + v_g\,\dot{\mathbf{u}}^T\mathbf{M}\,\mathbf{r} + \tfrac12\,v_g^2\,\mathbf{r}^T\mathbf{M}\,\mathbf{r} .
 $$
 
-Um denselben Unterschied weichen auch die eingetragenen Energien voneinander ab [31]. $E_{el}$ und $E_D$ sind in beiden
+Um denselben Unterschied weichen auch die eingetragenen Energien voneinander ab [31]. Beim Einmassenschwinger leistet der Boden mit
+der Fußpunktkraft $m\,(\ddot u + a_g)$ die Arbeit
+
+$$
+W_{abs} = \int_0^t m\,(\ddot u + a_g)\,v_g\,d\tau , \qquad
+W_{abs} - W = m\,\dot u\,v_g + \tfrac12\,m\,v_g^2 .
+$$
+
+Für $W_{abs}$ brauchst du die Bodengeschwindigkeit, also das Integral der Aufzeichnung, das empfindlich auf kleine Fehler der
+Nulllinie ist. Für $W$ genügt $a_g$. $E_{el}$ und $E_D$ sind in beiden
 Fällen gleich. Steht der Boden am Ende still, stimmen beide Bilanzen wieder überein. d2beam gibt die relativen Werte aus.
 
 **Im Zeitschritt.** Die Integrale bildet d2beam mit der Trapezregel: mittlere Kraft mal Wegzuwachs
@@ -192,7 +219,7 @@ Die Energien gibt es nur bei der Zeitintegration, nicht beim modalen Zeitverlauf
 ## Neue Literaturstelle
 
 [31] Uang, C.-M.; Bertero, V. V.: Evaluation of Seismic Energy in Structures. Earthquake Engineering and Structural Dynamics 19
-(1990), Nr. 1, S. 77–90. *(Aus dem Gedächtnis angegeben, vor der Übernahme prüfen.)*
+(1990), Nr. 1, S. 77–90.
 
 # Nachrechnung
 
@@ -206,10 +233,18 @@ Eigene Rechnung in Python, unabhängig vom Programmcode, größte Differenz bezo
 | Einmassenschwinger, elastisch-plastische Feder mit $F_0 \ne 0$, Newmark | $< 10^{-12}$ |
 | Energieverlust beim plastischen Stoß, Formel gegen direkte Rechnung | gleich |
 
+# Vergleich mit der Vorlage „Energiebetrachtungen.pdf“ (Nutzer, 2013)
+
+- Der relative Teil (Gleichgewicht mal $du$, elastisch und nichtlinear) stimmt mit dem Text oben überein. Der Einstieg am
+  Einmassenschwinger ist daraus übernommen.
+- Der absolute Teil ist hier anders. In der Vorlage wird im zweiten und dritten Integral $du_g$ durch $du$ ersetzt, das erste und die
+  rechte Seite behalten $du_g$. Diese Gleichung geht nicht auf. Richtig wird sie mit $du = du_t - du_g$ und
+  $u_t = u + u_g$: $\int m\,\ddot u_t\,du_t + \int d\,\dot u\,du + \int k\,u\,du = \int m\,\ddot u_t\,du_g$.
+- Damit ist auch die Differenz eine andere: $W_{abs} - W = \int m\,\ddot u_t\,du_g + \int m\,\ddot u_g\,du$ statt
+  $\int m\,\ddot u_t\,du_g - \int m\,\ddot u_t\,du$.
+
 # Offene Fragen
 
-1. Soll der Text so in 22.9 übernommen werden, oder lieber die Herleitung als eigener Abschnitt vor der Kontrolle?
-2. Ist der Absatz zur absoluten Energie bei Bodenbeschleunigung gewünscht? Er erklärt nur, d2beam gibt sie nicht aus.
-3. Ein Bild mit den gestapelten Energien über der Zeit (Ausschwingen mit Dämpfung) wäre anschaulich.
-4. Energien auch beim modalen Zeitverlauf ausgeben? Je Eigenform wären es $\tfrac12 m_j\dot q_j^2$, $\tfrac12 m_j\omega_j^2 q_j^2$ und
+1. Ein Bild mit den gestapelten Energien über der Zeit (Ausschwingen mit Dämpfung) wäre anschaulich.
+2. Energien auch beim modalen Zeitverlauf ausgeben? Je Eigenform wären es $\tfrac12 m_j\dot q_j^2$, $\tfrac12 m_j\omega_j^2 q_j^2$ und
    $\int 2\,\xi_j\,\omega_j\,m_j\,\dot q_j^2\,dt$. Das wäre eine Erweiterung des Programms.

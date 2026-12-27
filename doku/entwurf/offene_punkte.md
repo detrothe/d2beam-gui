@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 27. Dezember 2026, V3.22.2 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 27. Dezember 2026, V3.22.3 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -9,8 +9,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 ## Zum Weitermachen in einem neuen Chat
 
 - **Stand beim Sichern (27.12.2026):** V3.22.2 (Schnee bei Erdbeben mit ψ2 = 0,5, φ-Tabelle im Handbuch 13.5, Abschnitt 1) ist
-  gebaut, getestet und auf `federgelenke` gepusht. Neu ist der Textentwurf `energie_zeitverlauf_entwurf.md` (Herleitung der Energien
-  für Handbuch 22.9), noch nicht im Handbuch.
+  gebaut, getestet und auf `federgelenke` gepusht. V3.22.3: Herleitung der Energien im Zeitverlauf im
+  Handbuch 22.9 (`energie_zeitverlauf_entwurf.md`), am Programm nichts geändert.
 - **Davor (26.12.2026):** V3.22.0 (künstliches Beben aus dem Antwortspektrum, Stufe 1; Komma gegen Punkt und Leerzeichen
   in allen Eingabefeldern) und V3.22.1 (Häkchen im Willkommen-Dialog) sind auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
   normalem Querschnitt (`bernoullistab_entwurf.md`, Stufen 1a bis 1c und 2, V3.18.3–V3.19.1) und die Querschnittsart Polygon.
@@ -67,11 +67,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 162 Seiten, Stand 27.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 165 Seiten, Stand 27.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 27.12.2026, nicht bestätigt):** ganzes `dist/` von V3.22.2 (federgelenke) auf
+- **Hochladen ausstehend (Stand 27.12.2026, nicht bestätigt):** ganzes `dist/` von V3.22.3 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -86,8 +86,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  0. Zuerst: Entwurf `energie_zeitverlauf_entwurf.md` durchsehen (offene Fragen am Ende), dann in Handbuch 22.9 übernehmen.
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.22.2 fehlen dort).
+  0. Bild der gestapelten Energien (gedämpftes Ausschwingen) für Handbuch 22.9, vom Nutzer noch nicht beauftragt.
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.22.3 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben mit gemeinsamem Faktor und Auswertung, `spektrum_beben_entwurf.md`):
