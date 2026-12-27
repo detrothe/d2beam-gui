@@ -41,7 +41,7 @@ sed 's#](bilder/\([a-z0-9_]*\))#](bilder/pdf/\1)#' "$QUELLE" > ausgabe/_pdf.md
   -V documentclass=scrartcl -V classoption=table -V papersize=a4 -V geometry:margin=2.3cm -V fontsize=11pt \
   -V mainfont="DejaVu Serif" -V sansfont="DejaVu Sans" -V mathfont="Latin Modern Math" \
   -V colorlinks=true -V linkcolor=blue \
-  -H latex_kopf.tex -o "ausgabe/$NAME.pdf"
+  -H latex_kopf.tex -H latex_inhalt.tex -o "ausgabe/$NAME.pdf"
 rm -f ausgabe/_docx.md ausgabe/_pdf.md
 cp "ausgabe/$NAME.pdf" "../../public/$NAME.pdf"     # PDF zum Herunterladen, im HTML verlinkt
 echo "fertig: public/$NAME.html, public/$NAME.pdf, ausgabe/$NAME.docx, ausgabe/$NAME.pdf"

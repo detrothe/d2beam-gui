@@ -28,7 +28,8 @@ sed -i "s#</title>#</title>\n  <style>@font-face { font-family: \"DejaVu Math Te
 sed -e "s#](beispiele/#]($DIR/beispiele/#g" tutorial_stoss.md > ausgabe/_pdf.md
 "$PANDOC" ausgabe/_pdf.md --number-sections --toc --toc-depth=2 -M toc-title="Inhalt" --pdf-engine=xelatex \
   --resource-path=.:ausgabe -V documentclass=scrartcl -V papersize=a4 -V geometry:margin=2.3cm -V fontsize=11pt \
-  -V mainfont="DejaVu Serif" -V sansfont="DejaVu Sans" -V colorlinks=true -V linkcolor=blue -o "ausgabe/$NAME.pdf"
+  -V mainfont="DejaVu Serif" -V sansfont="DejaVu Sans" -V colorlinks=true -V linkcolor=blue \
+  -H ../theorie/latex_inhalt.tex -o "ausgabe/$NAME.pdf"
 cp "ausgabe/$NAME.pdf" "$PUB/$NAME.pdf"
 rm -f ausgabe/_pdf.md ausgabe/_html.md ausgabe/_kopf.html
 echo "fertig: public/$NAME.html, public/$NAME.pdf, public/$DIR/"
