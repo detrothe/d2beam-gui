@@ -8,7 +8,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 
 import { ec0_faktoren, faktor_text, kategorie_art, type TSituation } from '../pages/ec0_faktoren';
-import { kategorie, lastfall_daten_lesen, lastfall_kategorie, lastfall_psi } from '../pages/lastfall_kategorien';
+import { kategorie, lastfall_daten_lesen, lastfall_kategorie, lastfall_psi, schneeregel_hinweis } from '../pages/lastfall_kategorien';
 import { bau_modus, get_kombination_nl, kombination_nl_anzeige_aktualisieren } from '../pages/kombination_nl';
 import { tabellenAnpassen } from '../pages/haupt_2';
 import { berechnungErforderlich } from '../pages/globals';
@@ -92,6 +92,8 @@ export class drDialogEc0 extends LitElement {
       const mit_leit = s !== '6.12' && s !== 'quasi';
       const bau = this.ziel > 0 && bau_modus > 0 && get_kombination_nl(this.ziel - 1).ausgang_bau > 0;
       const kette = this.ziel > 0 && get_kombination_nl(this.ziel - 1).ausgangszustand > 0;
+      let schnee_text = '';
+      if (s === '6.12') schnee_text = schneeregel_hinweis();
       return html`
          <p>
             <sl-button @click=${this._oeffnen}
@@ -153,6 +155,7 @@ export class drDialogEc0 extends LitElement {
             <p class="hinweis">
                ${msg('Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Haken bei „beteiligt“. Gehören mehrere Lastfälle zu einer Einwirkung, z. B. die feldweise Nutzlast, kreuze bei der Leiteinwirkung alle an: Sie bekommen denselben Faktor, ψ0 gilt nur für andere Einwirkungen. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.')}
             </p>
+            <p class="hinweis" ?hidden=${schnee_text === ''}>${schnee_text}</p>
             <p class="hinweis" ?hidden=${!bau}>
                ${msg('Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1.')}
             </p>

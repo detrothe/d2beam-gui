@@ -8383,6 +8383,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Hinweis Zeitverlauf: die Standortwerte im Dialog Antwortspektrum wurden geändert, das künstliche Beben gehört noch zu den alten Werten. Erzeuge es im Dialog Zeitverlauf neu</source>
   <target>Remarque sur l’analyse temporelle : les valeurs du site dans la boîte de dialogue Spectre de réponse ont été modifiées, le séisme artificiel correspond encore aux anciennes valeurs. Générez-le à nouveau dans la boîte de dialogue Analyse temporelle</target>
 </trans-unit>
+<trans-unit id="s94c3448ecdcccfb4">
+  <source>Schnee zählt bei Erdbeben (Massen und Kombination 6.12) mit der Vorbelegung DIN EN 1990/NA mit ψ2 = 0,5 nach DIN EN 1998-1/NA, 4.2.4(2)P, auch wenn in der Tabelle 0 bzw. 0,2 steht. Hast du ψ2 von Hand geändert, gilt dein Wert.</source>
+  <target>En cas de séisme (masses et combinaison 6.12), avec les valeurs prédéfinies de la DIN EN 1990/NA, la neige compte avec ψ2 = 0,5 selon la DIN EN 1998-1/NA, 4.2.4(2)P, même si le tableau indique 0 ou 0,2. Si tu as modifié ψ2 à la main, c’est ta valeur qui s’applique.</target>
+</trans-unit>
+<trans-unit id="see0cd71f9ffedfd9">
+  <source>Schnee bei Erdbeben mit ψ2 = 0,5 nach DIN EN 1998-1/NA, NDP zu 4.2.4(2)P</source>
+  <target>Neige en cas de séisme avec ψ2 = 0,5 selon la DIN EN 1998-1/NA, NDP relatif à 4.2.4(2)P</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 26.12.2026</p>
+<p class="date">Stand 27.12.2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -6372,12 +6372,100 @@ Die Kategorie belegt die
 vor. Du wählst über der Tabelle, ob nach DIN EN 1990/NA, Tabelle
 NA.A.1.1 (gilt nur in Deutschland), oder nach den empfohlenen Werten der
 EN 1990, Tabelle A1.1 [18]. Für andere Länder trägst du die Werte des
-Nationalen Anhangs von Hand ein.
+Nationalen Anhangs von Hand ein.</p>
+<p><strong>Beiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>.</strong>
+Er berücksichtigt, dass bei einem Erdbeben selten alle Geschosse
+gleichzeitig voll belastet sind, und hängt von der Nutzung und von der
+Lage des Geschosses ab:</p>
+<table>
+<colgroup>
+<col style="width: 51%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Nutzlast, Lage</th>
+<th style="text-align: center;">DIN EN 1998-1/NA</th>
+<th style="text-align: center;">EN 1998-1, Tab. 4.2</th>
+<th style="text-align: center;">DIN 4149, Tab. 6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A bis C, oberstes Geschoss bzw. Dach</td>
+<td style="text-align: center;">1,0</td>
+<td style="text-align: center;">1,0</td>
+<td style="text-align: center;">1,0</td>
+</tr>
+<tr>
+<td>A bis C, andere Geschosse, Nutzung in Beziehung zueinander</td>
+<td style="text-align: center;">0,7</td>
+<td style="text-align: center;">0,8</td>
+<td style="text-align: center;">0,7</td>
+</tr>
+<tr>
+<td>A bis C, andere Geschosse, unabhängig genutzt</td>
+<td style="text-align: center;">0,7</td>
+<td style="text-align: center;">0,5</td>
+<td style="text-align: center;">0,5</td>
+</tr>
+<tr>
+<td>D bis F, alle Geschosse</td>
+<td style="text-align: center;">1,0</td>
+<td style="text-align: center;">1,0</td>
+<td style="text-align: center;">1,0</td>
+</tr>
+<tr>
+<td>Schnee auf dem Dach</td>
+<td style="text-align: center;">1,0</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">–</td>
+</tr>
+</tbody>
+</table>
+<p>Die Werte des NA stehen in Tabelle NA.4 (Ausgabe 2023 [20]) bzw. NA.5
+(Ausgabe 2011 [22], dort ohne die Zeile für Schnee). Nach der Ausgabe
+2023 zählt das oberste Geschoss nur dann als oberstes Vollgeschoss, wenn
+seine Masse mehr als die Hälfte der Masse des Geschosses darunter
+beträgt. Bei der EN gilt die Zeile D bis F auch für Archive. DIN 4149
+[21] teilt nicht nach Kategorien ein: 1,0 gilt dort für Lager,
+Bibliotheken, Warenhäuser, Parkhäuser sowie Werkstätten und Fabriken mit
+schwerem Betrieb, die übrigen Zeilen für sonstige Gebäude wie Wohn- und
+Bürohäuser. Für Kategorie G (Fahrzeuge über 30 kN) nennt keine der
+Tabellen einen Wert.</p>
+<p>d2beam kennt die Geschosse nicht und belegt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varphi = 1</annotation></semantics></math>
+vor, das gibt die größte Masse; ein leeres Feld gilt ebenfalls als
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varphi = 1</annotation></semantics></math>.
+Kleinere Werte trägst du selbst ein. Sollen Dach und andere Geschosse
+verschiedene
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
-hängt nach EN 1998-1, Tabelle 4.2, davon ab, ob ein Geschoss das Dach
-ist und ob die Geschosse unabhängig genutzt werden. Ein leeres Feld gilt
-als
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\varphi = 1</annotation></semantics></math>.</p>
+bekommen, brauchst du dafür getrennte Lastfälle.</p>
+<p><strong>Schnee bei Erdbeben.</strong> In Deutschland zählt Schnee im
+Erdbebenfall mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\psi_2 = 0{,}5</annotation></semantics></math>
+(DIN EN 1998-1/NA, NDP zu 4.2.4(2)P), obwohl in Tabelle NA.A.1.1 für
+Orte bis 1000 m
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\psi_2 = 0</annotation></semantics></math>
+und darüber
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\psi_2 = 0{,}2</annotation></semantics></math>
+steht. Das gilt für die Massen und für den Standsicherheitsnachweis,
+also auch für die Kombination 6.12 (Abschnitt 19.5). Hast du DIN EN
+1990/NA als Vorbelegung gewählt, nimmt d2beam in beiden Fällen
+automatisch 0,5. In der Lastfalltabelle bleibt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\psi_2</annotation></semantics></math>
+bei 0 bzw. 0,2 stehen, weil die häufige, die quasi-ständige und die
+außergewöhnliche Kombination diesen Wert brauchen. Ein Hinweis im
+Protokoll und im PDF nennt die betroffenen Lastfälle. Hast du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\psi_2</annotation></semantics></math>
+von Hand geändert, gilt dein Wert auch bei Erdbeben. Mit den empfohlenen
+Werten der EN 1990 gibt es diese Regel nicht. Beispiel: 100 kN Schnee
+auf dem Dach geben
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>0</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>100</mn><mi>/</mi><mn>10</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">1{,}0\cdot 0{,}5\cdot 100/10 = 5</annotation></semantics></math>
+t Masse.</p>
 <p>Jeder Lastfall mit Häkchen „liefert Masse“ geht mit dem Faktor</p>
 <ul>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>,
@@ -6387,7 +6475,8 @@ hat (ständige Lasten, Kategorie G),</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>⋅</mo><msub><mi>ψ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\varphi\cdot\psi_2</annotation></semantics></math>,
 wenn er
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>-Werte
-hat (veränderliche Lasten),</li>
+hat (veränderliche Lasten, Schnee in Deutschland mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\psi_2 = 0{,}5</annotation></semantics></math>),</li>
 </ul>
 <p>in die Masse ein. Masse geben nur die senkrechten, nach unten
 gerichteten Anteile der Lasten, also
@@ -9131,7 +9220,12 @@ Die Beiwerte
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\psi_2</annotation></semantics></math>
 stehen in der Lastfalltabelle, wenn du dort eine Kategorie wählst
 (vorbelegt nach DIN EN 1990/NA oder nach den empfohlenen Werten,
-Abschnitt 13.5).</p>
+Abschnitt 13.5). In der Situation Erdbeben (6.12) gilt für Schnee in
+Deutschland
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\psi_2 = 0{,}5</annotation></semantics></math>
+statt 0 bzw. 0,2 (DIN EN 1998-1/NA, NDP zu 4.2.4(2)P); der Knopf
+<strong>Faktoren nach EC 0</strong> setzt das bei der Vorbelegung DIN EN
+1990/NA von selbst ein.</p>
 <p><strong>Eine Einwirkung, mehrere Lastfälle.</strong> Die Nutzlast
 einer Kategorie ist <em>eine</em> Einwirkung, auch wenn du sie feldweise
 mit einem Lastfall je Feld eingibst. Alle belasteten Felder bekommen

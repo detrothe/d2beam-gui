@@ -118,7 +118,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.22.1, 26-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.22.2, 27-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -1002,6 +1002,7 @@ export class drHaupt extends LitElement {
         ></dr-tabelle>
         <p>
           ${msg('Kategorie nach EC 0, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Masse und φ sind optional. Kategorie und ψ nutzt der Knopf „Faktoren nach EC 0“ unter der Kombinationstabelle. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit Haken bei Masse zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1).')}
+          ${msg('Schnee zählt bei Erdbeben (Massen und Kombination 6.12) mit der Vorbelegung DIN EN 1990/NA mit ψ2 = 0,5 nach DIN EN 1998-1/NA, 4.2.4(2)P, auch wenn in der Tabelle 0 bzw. 0,2 steht. Hast du ψ2 von Hand geändert, gilt dein Wert.')}
         </p>
 
         <br>

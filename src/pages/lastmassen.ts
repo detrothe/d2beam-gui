@@ -3,7 +3,7 @@
 //     m = (Σ G_k,j + Σ ψ_E,i · Q_k,i) / g,   ψ_E,i = φ · ψ2,i,   g = 10 m/s²
 //
 // Es zählen nur Lastfälle mit „liefert Masse“ (Lastfalltabelle), Faktor lastfall_massenfaktor(): 1 für Lastfälle
-// ohne ψ-Werte (ständig), φ·ψ2 sonst. Massen geben nur die senkrechten Anteile der Lasten (global z, nach unten
+// ohne ψ-Werte (ständig), φ·ψ2 sonst (Schnee in Deutschland mit ψ2 = 0,5). Massen geben nur die senkrechten Anteile der Lasten (global z, nach unten
 // positiv); Lasten in x-Richtung, Momente, Temperatur, Vorspannung usw. geben keine Masse.
 //
 // - Knotenlasten (auch Einzellasten, die bei der Elementteilung zu Knotenlasten wurden) -> Knotenmasse Pz/g,

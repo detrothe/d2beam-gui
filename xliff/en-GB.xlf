@@ -8383,6 +8383,14 @@ The file is saved in the default download folder</target>
   <source>Hinweis Zeitverlauf: die Standortwerte im Dialog Antwortspektrum wurden geändert, das künstliche Beben gehört noch zu den alten Werten. Erzeuge es im Dialog Zeitverlauf neu</source>
   <target>Note on the time history: the site values in the Response spectrum dialog have been changed, the artificial earthquake still belongs to the old values. Generate it again in the Time history dialog</target>
 </trans-unit>
+<trans-unit id="s94c3448ecdcccfb4">
+  <source>Schnee zählt bei Erdbeben (Massen und Kombination 6.12) mit der Vorbelegung DIN EN 1990/NA mit ψ2 = 0,5 nach DIN EN 1998-1/NA, 4.2.4(2)P, auch wenn in der Tabelle 0 bzw. 0,2 steht. Hast du ψ2 von Hand geändert, gilt dein Wert.</source>
+  <target>In earthquakes (masses and combination 6.12), snow counts with ψ2 = 0.5 according to DIN EN 1998-1/NA, 4.2.4(2)P, when the DIN EN 1990/NA presets are selected, even if the table shows 0 or 0.2. If you have changed ψ2 by hand, your value applies.</target>
+</trans-unit>
+<trans-unit id="see0cd71f9ffedfd9">
+  <source>Schnee bei Erdbeben mit ψ2 = 0,5 nach DIN EN 1998-1/NA, NDP zu 4.2.4(2)P</source>
+  <target>Snow in earthquakes with ψ2 = 0.5 according to DIN EN 1998-1/NA, NDP to 4.2.4(2)P</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

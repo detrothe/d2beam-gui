@@ -1,16 +1,18 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 26. Dezember 2026, V3.22.1 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
+Stand 27. Dezember 2026, V3.22.2 (Branch `federgelenke`; main steht auf V3.9.16). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
-`zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md` sowie den Arbeitsnotizen.
+`zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
 `doku/theorie/ausgabe/Chat_Stufe7_Antwortspektrum_2026-12-14.pdf` (nur lokal, nicht im Repo).
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (26.12.2026):** V3.22.0 (künstliches Beben aus dem Antwortspektrum, Stufe 1; Komma gegen Punkt und Leerzeichen
-  in allen Eingabefeldern) und V3.22.1 (Häkchen im Willkommen-Dialog) sind auf `federgelenke` gepusht. Danach nur geprüft, nichts am
-  Programm geändert: ψ- und φ-Werte gegen die Normen, Befund und Vorschlag in Abschnitt 1. Fertig sind die Bernoulli-Stäbe mit
+- **Stand beim Sichern (27.12.2026):** V3.22.2 (Schnee bei Erdbeben mit ψ2 = 0,5, φ-Tabelle im Handbuch 13.5, Abschnitt 1) ist
+  gebaut, getestet und auf `federgelenke` gepusht. Neu ist der Textentwurf `energie_zeitverlauf_entwurf.md` (Herleitung der Energien
+  für Handbuch 22.9), noch nicht im Handbuch.
+- **Davor (26.12.2026):** V3.22.0 (künstliches Beben aus dem Antwortspektrum, Stufe 1; Komma gegen Punkt und Leerzeichen
+  in allen Eingabefeldern) und V3.22.1 (Häkchen im Willkommen-Dialog) sind auf `federgelenke` gepusht. Fertig sind die Bernoulli-Stäbe mit
   normalem Querschnitt (`bernoullistab_entwurf.md`, Stufen 1a bis 1c und 2, V3.18.3–V3.19.1) und die Querschnittsart Polygon.
 - **Zuletzt fertig (26.12.2026):** V3.22.0: künstliches Beben im Dialog Zeitverlauf (`beben_generator.ts`,
   `beben_spektrum.ts`, `dr-spektrum-beben.ts`, `spektrum_eingabe.ts`), Dateiversion 14, t96a–e, Handbuch 16.6, Texte in en/fr/es/it;
@@ -58,18 +60,18 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.22.0, 26.12.2026): 3097/3097 Prüfungen bestanden, 605 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V3.22.2, 27.12.2026): 3104/3104 Prüfungen bestanden, 608 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 157 Seiten, Stand 26.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 162 Seiten, Stand 27.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 26.12.2026, nicht bestätigt):** ganzes `dist/` von V3.22.1 (federgelenke) auf
+- **Hochladen ausstehend (Stand 27.12.2026, nicht bestätigt):** ganzes `dist/` von V3.22.2 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -84,9 +86,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  0. Zuerst: Schnee bei Erdbeben mit ψ2 = 0,5 nach DIN EN 1998-1/NA (Fehler auf der unsicheren Seite, Abschnitt 1). Vorgeschlagen,
-     vom Nutzer noch nicht beauftragt.
-  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.22.1 fehlen dort).
+  0. Zuerst: Entwurf `energie_zeitverlauf_entwurf.md` durchsehen (offene Fragen am Ende), dann in Handbuch 22.9 übernehmen.
+  1. Nach dem Hochladen den Server-Abgleich; ggf. vorher Fast-Forward von main (V3.9.17–V3.22.2 fehlen dort).
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben mit gemeinsamem Faktor und Auswertung, `spektrum_beben_entwurf.md`):
@@ -123,33 +124,21 @@ selbst aufstellen. Mehr ist in Stufe 7 nicht geplant.
   ohne Gruppe/Einwirkung. Beteiligte Lastfälle und Leiteinwirkung je Lastfall ankreuzen; mehrere Lastfälle als
   Leiteinwirkung = eine Einwirkung (feldweise Nutzlast). Keine automatische Kombinatorik.
 - Erdbeben (Kategorie AE) liefert nie Masse (V3.7.5), auch mit Häkchen „Masse“.
-- Offen: Faktoren des Bauablaufs bei den Massen (Frischbeton mit −1), Schneeregel bei Erdbeben (siehe unten), Nationale
+- Offen: Faktoren des Bauablaufs bei den Massen (Frischbeton mit −1), Nationale
   Anhänge anderer Länder als Vorbelegung.
 
-### ψ- und φ-Werte gegen die Normen geprüft (26.12.2026, noch nichts geändert)
+### ψ- und φ-Werte gegen die Normen geprüft (26.12.2026), Schneeregel umgesetzt (V3.22.2, 27.12.2026)
 
 - **ψ0, ψ1, ψ2 in Ordnung:** Alle Vorbelegungen in `lastfall_kategorien.ts` stimmen mit Tabelle NA.A.1.1 (DIN EN 1990/NA:2010-12)
   bzw. Tabelle A1.1 (EN 1990) überein. Spätere Änderungen des NA sind nicht geprüft. Wortlaut: Niedersächsisches Ministerialblatt
   37/2012, Anlagenband 37a,
   https://www.niedersachsen.de/download/80784/Nds._MBl._Nr._37_2012_vom_30.10.2012_Anlagenband_37a.pdf
-- **Fehler, Schnee bei Erdbeben:** DIN EN 1998-1/NA, NDP zu 4.2.4(2)P (Ausgaben 2011, 2021 und 2023 gleich) verlangt für Schneelasten
-  in Gl. (4.2) ψ2 = 0,5, auch beim Standsicherheitsnachweis. d2beam nimmt 0 (S1, bis 1000 m) bzw. 0,2 (S2, darüber); bei S1 zählt
-  der Schnee trotz Häkchen „Masse“ also gar nicht. Betroffen sind die Massen (`lastfall_massenfaktor`) und die
-  Erdbebenkombination 6.12 im Dialog „Faktoren nach EC 0“ (`ec0_faktoren.ts`).
-- **Vorschlag, nicht beauftragt:** ψ2 in der Tabelle so lassen (häufig, quasi-ständig und außergewöhnlich brauchen 0 bzw. 0,2) und nur
-  bei Vorbelegung DE für S1/S2 im Erdbebenfall 0,5 nehmen, an beiden Stellen über eine gemeinsame Funktion. Dazu Hinweis im
-  Tab, Ausdruck, Handbuch 13.5, Kurzdoku, Übersetzungen und ein Test (z. B. t51d). Zu klären: was gilt, wenn ψ2 von Hand geändert ist.
-- **φ:** Vorbelegung 1,0 bleibt (sichere Seite, d2beam kennt das Geschoss nicht). Im Handbuch 13.5 fehlen die Werte des NA:
-
-  | Kategorie, Lage | NA | EN 1998-1, Tab. 4.2 | DIN 4149, Tab. 6 |
-  |---|---|---|---|
-  | A–C, oberstes Geschoss bzw. Dach | 1,0 | 1,0 | 1,0 |
-  | A–C, andere Geschosse, Nutzung in Beziehung | 0,7 | 0,8 | 0,7 |
-  | A–C, andere Geschosse, unabhängig genutzt | 0,7 | 0,5 | 0,5 |
-  | D–F (EN: auch Archive; DIN 4149: Lager, Warenhäuser, Parkhäuser) | 1,0 | 1,0 | 1,0 |
-  | Schnee (nur NA 2021 und 2023) | 1,0 | – | – |
-
-  NA: Tabelle NA.5 (2011) bzw. NA.4 (2021, 2023). Kategorie G steht in keiner der Tabellen.
+- **Schnee bei Erdbeben: fertig.** ψ2 = 0,5 nach DIN EN 1998-1/NA, NDP zu 4.2.4(2)P, für S1 und S2 mit Vorbelegung DE, in den Massen und
+  in der Kombination 6.12 (`psi2_erdbeben` in `lastfall_kategorien.ts`). Die Tabelle zeigt weiter 0 bzw. 0,2, weil die anderen
+  Kombinationen diese Werte brauchen. Hinweis im Tab Kombinationen, im Dialog „Faktoren nach EC 0“, im Protokoll und im PDF. Tests t51d–f.
+  Ein von Hand geändertes ψ2 hat Vorrang (Wahl von Claude, vom Nutzer noch nicht bestätigt).
+- **φ:** Vorbelegung 1,0 bleibt (sichere Seite, d2beam kennt das Geschoss nicht). Tabelle mit den Werten von NA, EN und DIN 4149 steht im
+  Handbuch 13.5.
 - **Vereinfachte Regeln NA.D:** pauschal 30 % der Nutzlasten (80 % bei Lagern, Bibliotheken, Warenhäusern, Parkhäusern, Werkstätten,
   Fabriken) und 50 % Schnee; mit φ·ψ2 trifft man das nur teilweise. DIN 4149 verweist für ψ2 auf DIN 1055-100 (liegt nicht vor).
 

@@ -17,6 +17,7 @@
 // Ohne Kategorie verhält sich ein Lastfall wie bisher.
 // „liefert Masse“, ψ2 und φ bestimmen die Massen aus Lasten (Schritt 2, lastmassen.ts): Faktor ψ_E = φ·ψ2 für
 // Lastfälle mit ψ-Werten, sonst 1.
+// Schnee bei Erdbeben: mit der Vorbelegung 'DE' gilt ψ2 = 0,5 statt des Tabellenwerts (psi2_erdbeben).
 
 import { msg } from '@lit/localize';
 import { testNumber } from './utility';
@@ -192,15 +193,46 @@ export function lastfall_daten_lesen(shadow: ShadowRoot, nlastfaelle: number) {
     }
 }
 
+const PSI2_SCHNEE_ERDBEBEN = 0.5;
+
+/**
+ * true, wenn für den Lastfall bei Erdbeben ψ2 = 0,5 statt des Tabellenwerts gilt: Schnee, Vorbelegung 'DE'
+ * (DIN EN 1998-1/NA, NDP zu 4.2.4(2)P) und ψ2 nicht von Hand geändert. Ein geänderter Wert bleibt maßgebend.
+ */
+function schneeregel_erdbeben(kuerzel: string, psi: [number, number, number]): boolean {
+    if (psi_norm !== 'DE') return false;
+    if (kuerzel !== 'S1' && kuerzel !== 'S2') return false;
+    const vorbelegung = psi_vorbelegung(kategorie(kuerzel));
+    return vorbelegung !== null && psi[2] === vorbelegung[2];
+}
+
+/** ψ2 eines Lastfalls für Erdbeben: Massen (EN 1998-1, Gl. 4.2) und Kombination 6.12; sonst gilt psi[2] */
+export function psi2_erdbeben(kuerzel: string, psi: [number, number, number]): number {
+    if (schneeregel_erdbeben(kuerzel, psi)) return PSI2_SCHNEE_ERDBEBEN;
+    return psi[2];
+}
+
+/** Hinweis für Protokoll, PDF und Dialog, für welche Lastfälle die Schneeregel gilt ('' = für keinen) */
+export function schneeregel_hinweis(): string {
+    const nummern: string[] = [];
+    for (let i = 0; i < lastfall_kategorie.length; i++) {
+        const psi = lastfall_psi[i];
+        if (psi && schneeregel_erdbeben(lastfall_kategorie[i], psi)) nummern.push(String(i + 1));
+    }
+    if (nummern.length === 0) return '';
+    return msg('Schnee bei Erdbeben mit ψ2 = 0,5 nach DIN EN 1998-1/NA, NDP zu 4.2.4(2)P') + ': Lf ' + nummern.join(', ');
+}
+
 /**
  * Faktor, mit dem die Lasten des Lastfalls i (0-basiert) als Masse zählen (EN 1998-1, 3.2.4 (2)):
  * 0 ohne „liefert Masse“, φ·ψ2 bei Lastfällen mit ψ-Werten (veränderliche), sonst 1 (ständige).
+ * ψ2 kommt aus psi2_erdbeben, für Schnee in Deutschland also 0,5.
  */
 export function lastfall_massenfaktor(i: number): number {
     if (!lastfall_masse[i] || lastfall_kategorie[i] === 'AE') return 0.0;   // Erdbeben ist keine Masse
     const psi = lastfall_psi[i];
     if (!psi) return 1.0;
-    return (lastfall_phi[i] ?? 1.0) * psi[2];
+    return (lastfall_phi[i] ?? 1.0) * psi2_erdbeben(lastfall_kategorie[i], psi);
 }
 
 /** true, wenn irgendein Lastfall Kategorie, ψ oder Masse hat (dann erweiterte Ausgabe) */

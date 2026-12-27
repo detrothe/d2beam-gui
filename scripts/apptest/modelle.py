@@ -1710,6 +1710,10 @@ m.save("t50b_lastfaelle_alte_datei.d2beam")
 #      LF 2 Nutzlast B 100 kN, φ = 0,5 -> 100·0,5·0,3/10 = 1,5 t, LF 3 Wind (Knotenlast in x, keine Masse),
 #      LF 4 Nutzlast A ohne „liefert Masse“; m = 11,5 t, f1 = √(48 EI/L³ / m)/(2π)
 #   c) wie t39a (Schichtenstab 4, ein Element) ohne Wichte, LF 1 G 4,5 kN/m -> 0,45 t/m wie t39a
+#   d) wie b, Schnee bei Erdbeben nach DIN EN 1998-1/NA mit ψ2 = 0,5 (psi_norm DE), je Lastfall 100 kN: LF 1 G -> 10 t,
+#      LF 2 S1 (Tabelle 0) -> 5 t, LF 3 S2 (Tabelle 0,2) mit φ = 0,8 -> 4 t, LF 4 S1 mit ψ2 = 0,1 von Hand -> 1 t; 20 t
+#   e) wie d mit psi_norm EN (keine Schneeregel): 10 + 0 + 0,8·0,2·10 + 1 = 12,6 t
+#   f) nur statisch, LF 1 Schnee S1, LF 2 Erdbeben: Hinweis zur Schneeregel unter der Lastfalltabelle im PDF
 QS10_0 = list(QS10); QS10_0[8] = 0
 m = M("t51a", nlf=2); m.d["version"] = 11; m.d["qswerte"] = [QS10_0]; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 4
 m.d["drehmasse"] = "false"
@@ -1726,6 +1730,22 @@ a = m.knoten(0, 0); b = m.knoten(5, 0); st = m.stab(a, b, nTeil=2); st["name_que
 m.einzellast(st, 1, 2.5, 100.0); m.einzellast(st, 2, 2.5, 100.0); m.einzellast(st, 4, 2.5, 100.0); m.knotenlast(b, 3, 10.0, 0.0)
 m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
 m.save("t51b_lastmassen_einzellast.d2beam")
+for _name, _norm in (("t51d", "DE"), ("t51e", "EN")):
+    m = M(_name, nlf=4); m.d["version"] = 11; m.d["qswerte"] = [QS10_0]; m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1
+    m.d["drehmasse"] = "false"; m.d["eig_solver"] = "0"; m.d["minMass"] = "1e-6"; m.d["psi_norm"] = _norm
+    m.d["loadcases"] = [["Ausbau", "G", "", "", "", "", "true", ""], ["Schnee", "S1", "0.5", "0.2", "0", "", "true", "1"],
+                        ["Schnee hoch", "S2", "0.7", "0.5", "0.2", "", "true", "0.8"],
+                        ["Schnee Hand", "S1", "0.5", "0.2", "0.1", "", "true", ""]]
+    a = m.knoten(0, 0); b = m.knoten(5, 0); st = m.stab(a, b, nTeil=2); st["name_querschnitt"] = "d"
+    for _lf in (1, 2, 3, 4): m.einzellast(st, _lf, 2.5, 100.0)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
+    m.save(_name + "_lastmassen_schnee_" + _norm.lower() + ".d2beam")
+m = M("t51f", nlf=2); m.d["version"] = 11; m.d["qswerte"] = [QS10_0]; m.d["psi_norm"] = "DE"
+m.d["loadcases"] = [["Schnee", "S1", "0.5", "0.2", "0", "", "true", "1"], ["Beben", "AE", "", "", "", "", "false", ""]]
+a = m.knoten(0, 0); b = m.knoten(5, 0); st = m.stab(a, b, nTeil=2); st["name_querschnitt"] = "d"
+m.einzellast(st, 1, 2.5, 100.0); m.einzellast(st, 2, 2.5, 10.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["apptest"] = {"pdf": True}
+m.save("t51f_schneehinweis_statisch.d2beam")
 m, a, b, st = dyn_schicht("t51c", 7, 6.0, wichte=0)
 m.d["version"] = max(m.d["version"], 11); m.d["loadcases"] = [["Ausbau", "G", "", "", "", "", "true", ""]]
 m.streckenlast(st, 1, 1, 4.5, 4.5)

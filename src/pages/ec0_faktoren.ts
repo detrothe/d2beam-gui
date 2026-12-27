@@ -3,7 +3,7 @@
 //
 //   6.10  ständig/vorübergehend   Σ γ_G G + γ_P P + γ_Q Q_1 + Σ γ_Q ψ0,i Q_i
 //   6.11  außergewöhnlich         Σ G + P + A_d + ψ1,1 (oder ψ2,1) Q_1 + Σ ψ2,i Q_i
-//   6.12  Erdbeben                Σ G + P + A_Ed + Σ ψ2,i Q_i
+//   6.12  Erdbeben                Σ G + P + A_Ed + Σ ψ2,i Q_i   (Schnee in Deutschland ψ2 = 0,5, psi2_erdbeben)
 //   charakteristisch              Σ G + P + Q_1 + Σ ψ0,i Q_i
 //   häufig                        Σ G + P + ψ1,1 Q_1 + Σ ψ2,i Q_i
 //   quasi-ständig                 Σ G + P + Σ ψ2,i Q_i
@@ -15,7 +15,7 @@
 // Lastfälle, die schon im Bauablauf bis zum Ausgangszustand stehen, sind in der Kombination nicht noch einmal
 // beteiligt; dafür trägt der Faktor auf den Bauablauf γ_G (ständige) bzw. γ_Q (veränderliche) in 6.10, sonst 1.
 
-import { kategorie_art } from './lastfall_kategorien';
+import { kategorie_art, psi2_erdbeben } from './lastfall_kategorien';
 export { kategorie_art };
 
 export type TSituation = '6.10' | '6.11' | '6.12' | 'char' | 'haeufig' | 'quasi';
@@ -58,7 +58,7 @@ export function ec0_faktoren(e: TEc0Eingabe): TEc0Ergebnis {
         switch (s) {
             case '6.10': return e.gamma_Q * (leit ? 1.0 : psi[0]);
             case '6.11': return leit ? psi[e.psi_leit_611] : psi[2];
-            case '6.12': return psi[2];
+            case '6.12': return psi2_erdbeben(kat, psi);
             case 'char': return leit ? 1.0 : psi[0];
             case 'haeufig': return leit ? psi[1] : psi[2];
             case 'quasi': return psi[2];

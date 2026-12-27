@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 26.12.2026"
+date: "Stand 27.12.2026"
 lang: de
 ---
 
@@ -2727,14 +2727,43 @@ $$
 Dafür hat die Lastfalltabelle die Spalten **Kategorie**, $\psi_0$, $\psi_1$, $\psi_2$, **liefert Masse** und
 $\varphi$. Die Kategorie belegt die $\psi$-Werte vor. Du wählst über der Tabelle, ob nach DIN EN 1990/NA,
 Tabelle NA.A.1.1 (gilt nur in Deutschland), oder nach den empfohlenen Werten der EN 1990, Tabelle A1.1 [18].
-Für andere Länder trägst du die Werte des Nationalen Anhangs von Hand ein. $\varphi$ hängt nach EN 1998-1,
-Tabelle 4.2, davon ab, ob ein Geschoss das Dach ist und ob die Geschosse unabhängig genutzt werden. Ein leeres Feld
-gilt als $\varphi = 1$.
+Für andere Länder trägst du die Werte des Nationalen Anhangs von Hand ein.
+
+**Beiwert $\varphi$.** Er berücksichtigt, dass bei einem Erdbeben selten alle Geschosse gleichzeitig voll belastet sind,
+und hängt von der Nutzung und von der Lage des Geschosses ab:
+
+| Nutzlast, Lage | DIN EN 1998-1/NA | EN 1998-1, Tab. 4.2 | DIN 4149, Tab. 6 |
+|------------------------------------------|:-----------:|:-----------:|:-----------:|
+| A bis C, oberstes Geschoss bzw. Dach | 1,0 | 1,0 | 1,0 |
+| A bis C, andere Geschosse, Nutzung in Beziehung zueinander | 0,7 | 0,8 | 0,7 |
+| A bis C, andere Geschosse, unabhängig genutzt | 0,7 | 0,5 | 0,5 |
+| D bis F, alle Geschosse | 1,0 | 1,0 | 1,0 |
+| Schnee auf dem Dach | 1,0 | – | – |
+
+Die Werte des NA stehen in Tabelle NA.4 (Ausgabe 2023 [20]) bzw. NA.5 (Ausgabe 2011 [22], dort ohne die Zeile für
+Schnee). Nach der Ausgabe 2023 zählt das oberste Geschoss nur dann als oberstes Vollgeschoss, wenn seine Masse mehr als die
+Hälfte der Masse des Geschosses darunter beträgt. Bei der EN gilt die Zeile D bis F auch für Archive. DIN 4149 [21] teilt
+nicht nach Kategorien ein: 1,0 gilt dort für Lager, Bibliotheken, Warenhäuser, Parkhäuser sowie Werkstätten und Fabriken mit
+schwerem Betrieb, die übrigen Zeilen für sonstige Gebäude wie Wohn- und Bürohäuser. Für Kategorie G (Fahrzeuge über 30 kN)
+nennt keine der Tabellen einen Wert.
+
+d2beam kennt die Geschosse nicht und belegt $\varphi = 1$ vor, das gibt die größte Masse; ein leeres Feld gilt ebenfalls
+als $\varphi = 1$. Kleinere Werte trägst du selbst ein. Sollen Dach und andere Geschosse verschiedene $\varphi$ bekommen,
+brauchst du dafür getrennte Lastfälle.
+
+**Schnee bei Erdbeben.** In Deutschland zählt Schnee im Erdbebenfall mit $\psi_2 = 0{,}5$ (DIN EN 1998-1/NA, NDP zu
+4.2.4(2)P), obwohl in Tabelle NA.A.1.1 für Orte bis 1000 m $\psi_2 = 0$ und darüber $\psi_2 = 0{,}2$ steht. Das gilt für
+die Massen und für den Standsicherheitsnachweis, also auch für die Kombination 6.12 (Abschnitt 19.5). Hast du DIN EN 1990/NA
+als Vorbelegung gewählt, nimmt d2beam in beiden Fällen automatisch 0,5. In der Lastfalltabelle bleibt $\psi_2$ bei 0 bzw.
+0,2 stehen, weil die häufige, die quasi-ständige und die außergewöhnliche Kombination diesen Wert brauchen. Ein Hinweis im
+Protokoll und im PDF nennt die betroffenen Lastfälle. Hast du $\psi_2$ von Hand geändert, gilt dein Wert auch bei Erdbeben.
+Mit den empfohlenen Werten der EN 1990 gibt es diese Regel nicht. Beispiel: 100 kN Schnee auf dem Dach geben
+$1{,}0\cdot 0{,}5\cdot 100/10 = 5$ t Masse.
 
 Jeder Lastfall mit Häkchen „liefert Masse“ geht mit dem Faktor
 
 - $1$, wenn er keine $\psi$-Werte hat (ständige Lasten, Kategorie G),
-- $\varphi\cdot\psi_2$, wenn er $\psi$-Werte hat (veränderliche Lasten),
+- $\varphi\cdot\psi_2$, wenn er $\psi$-Werte hat (veränderliche Lasten, Schnee in Deutschland mit $\psi_2 = 0{,}5$),
 
 in die Masse ein. Masse geben nur die senkrechten, nach unten gerichteten Anteile der Lasten, also $P_z$ bzw. die
 $z$-Komponente einer Streckenlast:
@@ -4227,7 +4256,9 @@ oder mit dem Knopf **Faktoren nach EC 0**, siehe unten) und fasst sie in der Tab
 
 Üblich sind $\gamma_G = 1{,}35$ (wirkt die ständige Last günstig: $1{,}0$), $\gamma_Q = 1{,}5$ und $\gamma_P = 1{,}0$.
 Die Beiwerte $\psi_0$, $\psi_1$, $\psi_2$ stehen in der Lastfalltabelle, wenn du dort eine Kategorie wählst
-(vorbelegt nach DIN EN 1990/NA oder nach den empfohlenen Werten, Abschnitt 13.5).
+(vorbelegt nach DIN EN 1990/NA oder nach den empfohlenen Werten, Abschnitt 13.5). In der Situation Erdbeben (6.12) gilt für
+Schnee in Deutschland $\psi_2 = 0{,}5$ statt 0 bzw. 0,2 (DIN EN 1998-1/NA, NDP zu 4.2.4(2)P); der Knopf **Faktoren nach
+EC 0** setzt das bei der Vorbelegung DIN EN 1990/NA von selbst ein.
 
 **Eine Einwirkung, mehrere Lastfälle.** Die Nutzlast einer Kategorie ist *eine* Einwirkung, auch wenn du sie
 feldweise mit einem Lastfall je Feld eingibst. Alle belasteten Felder bekommen deshalb denselben Faktor, in 6.10

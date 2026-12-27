@@ -2142,6 +2142,15 @@ PRUEFUNGEN.append(('t51b_lastmassen_einzellast', 'PDF-Text: Summe der Massen aus
                    lambda z: pdf_hat(z, r'^Summe der Massen aus Lasten = 11,5 \[t\]')))
 PRUEFUNGEN.append(('t51b_lastmassen_einzellast', 'PDF-Text: Knotenmasse 11,50 t in Feldmitte', 1.0, 0.0,
                    lambda z: pdf_hat(z, r'^3\s+11,50$')))
+for _name, _m, _text, _regel in (('t51d_lastmassen_schnee_de', 20.0, 'Schnee mit ψ2 = 0,5 (NA), von Hand 0,1 bleibt', 1.0),
+                                 ('t51e_lastmassen_schnee_en', 12.6, 'EN 1990: Schnee mit ψ2 der Tabelle', 0.0)):
+    PRUEFUNGEN.append((_name, _text + ': f1 [Hz]', math.sqrt(48 * 750000 / 125 / _m) / (2 * math.pi), 0.006, _freq(0)))
+    PRUEFUNGEN.append((_name, _text + ': PDF-Text Summe der Massen', 1.0, 0.0,
+                       lambda z, mu=r'^Summe der Massen aus Lasten = ' + f'{_m:g}'.replace('.', ',') + r'(,0)? \[t\]': pdf_hat(z, mu)))
+    PRUEFUNGEN.append((_name, _text + ': PDF-Text Hinweis Lf 2, 3', _regel, 0.0,
+                       lambda z: pdf_hat(z, r'Schnee bei Erdbeben mit ψ2 = 0,5.*: Lf 2, 3$')))
+PRUEFUNGEN.append(('t51f_schneehinweis_statisch', 'PDF-Text: Hinweis zur Schneeregel mit Erdbeben-Lastfall', 1.0, 0.0,
+                   lambda z: pdf_hat(z, r'Schnee bei Erdbeben mit ψ2 = 0,5.*: Lf 1$')))
 PRUEFUNGEN.append(('t51c_lastmassen_schichtenstab', 'Schichtenstab, Masse aus Last wie t39a: f1 [Hz]', _fE(1, 6), 0.01, _freq(0)))
 PRUEFUNGEN.append(('t51c_lastmassen_schichtenstab', 'Schichtenstab, Masse aus Last wie t39a: Längsschwingung [Hz]', _fL, 0.01, _freq(2)))
 

@@ -13,7 +13,7 @@ import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
 import { msg } from '@lit/localize';
 import { hat_lastmassen, lastmassen_zeilen, summe_lastmassen } from './lastmassen';
-import { hat_lastfall_kategorien, kategorie, lastfall_kategorie, lastfall_masse, lastfall_phi, lastfall_psi } from './lastfall_kategorien';
+import { hat_lastfall_kategorien, kategorie, lastfall_kategorie, lastfall_masse, lastfall_phi, lastfall_psi, schneeregel_hinweis } from './lastfall_kategorien';
 import { jsPDF } from "jspdf";
 import { Canvg } from "canvg";
 
@@ -829,6 +829,11 @@ export async function my_jspdf() {
         }
         doc.text(msg('Summe der Massen aus Lasten') + " = " + myFormat(summe_lastmassen(), 1, 2) + ' [t]', links, yy);
         yy = neueZeile(yy, fs, 1);
+        const schnee_text = schneeregel_hinweis();
+        if (schnee_text !== '') {
+          yy = testSeite(yy, fs, 1, 2);
+          yy = pdf_absatz(schnee_text, yy, links, fs);
+        }
       }
 
       // Stufe 5c: Eingabe des Zeitverlaufs
@@ -1123,6 +1128,13 @@ export async function my_jspdf() {
             const phi = lastfall_phi[i];
             el_table.htmlText(phi === null ? '–' : myFormat(phi, 0, 3), 7, "center", yy);
             yy = neueZeile(yy, fs, 1);
+          }
+          // Kombination 6.12: nur mit Erdbeben-Lastfall und wenn der Hinweis nicht schon bei den Massen steht
+          const schnee_text = schneeregel_hinweis();
+          const bei_massen = stadyn > 0 && hat_lastmassen();
+          if (schnee_text !== '' && lastfall_kategorie.includes('AE') && !bei_massen) {
+            yy = testSeite(yy, fs, 1, 2);
+            yy = pdf_absatz(schnee_text, yy, links, fs);
           }
         } else if (nBezeichnungen > 0) {
           yy = testSeite(yy, fs1, 1, 4 + nBezeichnungen);
