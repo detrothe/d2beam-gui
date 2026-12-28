@@ -181,7 +181,9 @@ export class drDialogStabEigenschaften extends LitElement {
          @media (max-width: 600px) {
             dialog[open] { box-sizing: border-box; }
             .bw_rollen { overflow-x: auto; }
+            #id_querschnitt { max-width: 100%; }
             .boden td.r { white-space: normal; }
+            .boden select { width: 8.5rem; }
             #stab_table,
             #stab_table thead,
             #stab_table tbody {

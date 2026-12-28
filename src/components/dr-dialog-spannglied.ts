@@ -9,6 +9,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 import { bewehrungssaetze } from '../pages/schichtquerschnitt';
 import { kurve_wert, spannglied_kurve, spannglied_pruefen, type TSpannglied, type TSpanngliedPunkt } from '../pages/spannglied';
+import { schmal_css } from '../styles/dialog-css';
 
 // Zusatzangaben für die Skizze: Grenzen der Stäbe (Lauflänge s [m]) und Querschnittshöhe [cm] (0 = unbekannt)
 interface TSpanngliedInfo { grenzen: number[]; h: number }
@@ -22,7 +23,7 @@ export class drDialogSpannglied extends LitElement {
    private fertig: ((g: TSpannglied | null) => void) | null = null;
    private name_pruefen: (name: string) => boolean = () => true;
 
-   static styles = css`
+   static styles = [css`
       h2, p { color: inherit; }
       input, label { font-size: 1rem; }
       input { width: 6rem; padding: 0.2rem; border-radius: 4px; border: 1px solid #888; }
@@ -47,7 +48,7 @@ export class drDialogSpannglied extends LitElement {
       .fehler { color: #c0392b; }
       .hinweis { font-size: 0.875rem; font-weight: normal; }
       svg { width: 100%; height: auto; background: light-dark(#fafafa, #222); border-radius: 0.375rem; }
-   `;
+   `, schmal_css];
 
    private get tabelle(): any { return this.shadowRoot?.getElementById('id_sg_tabelle'); }
 
@@ -164,11 +165,11 @@ export class drDialogSpannglied extends LitElement {
          <p class="hinweis">${msg('Gerade des Spannglieds')}: (${g.xa.toFixed(3)}, ${g.za.toFixed(3)}) → (${g.xe.toFixed(3)}, ${g.ze.toFixed(3)}) m, L = ${L.toFixed(3)} m</p>
          ` : ''}
 
-         <dr-tabelle id="id_sg_tabelle" nzeilen="3" nspalten="4"
+         <div class="tabelle_rollt"><dr-tabelle id="id_sg_tabelle" nzeilen="3" nspalten="4"
             columns=${JSON.stringify(['No', 's [m]', 'z̄ [cm]', msg('Punkt'), msg('Wendepunkt (Anteil)')])} typs='["-", "number", "number", "auswahl", "number"]'
             colwidth='["3","6","6","10","8"]' allow_delete_row allow_insert_row
             @rows-changed=${() => this.tabelle_lesen()} @input=${() => this.tabelle_lesen()}
-            @zelle-geaendert=${() => this.tabelle_lesen()}></dr-tabelle>
+            @zelle-geaendert=${() => this.tabelle_lesen()}></dr-tabelle></div>
 
          ${g ? html`
          ${this.verbund_eingabe(g)}

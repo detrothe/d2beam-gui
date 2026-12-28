@@ -127,6 +127,24 @@ export class drDialogLager extends LitElement {
       dialog::backdrop {
         background: hsl(201 50% 40% /0.5);
       }
+
+      /* Smartphone: Kennlinie und Ausfallrichtung teilen sich die Breite */
+      @media (max-width: 600px) {
+        #federn_nichtlinear {
+          box-sizing: border-box;
+          table-layout: fixed;
+          width: calc(100% - 10px);
+        }
+
+        #federn_nichtlinear td:first-child {
+          width: 1.5rem;
+        }
+
+        #federn_nichtlinear select {
+          box-sizing: border-box;
+          width: 100%;
+        }
+      }
     `;
   }
 

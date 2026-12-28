@@ -137,6 +137,14 @@ export class drDialogEinstellungen extends LitElement {
          dialog::backdrop {
             background: hsl(201 50% 40% /0.5);
          }
+
+         /* Smartphone: zwei Felder mit Einheit nebeneinander */
+         @media (max-width: 600px) {
+            td input {
+               box-sizing: border-box;
+               width: 4.25rem;
+            }
+         }
       `;
    }
 

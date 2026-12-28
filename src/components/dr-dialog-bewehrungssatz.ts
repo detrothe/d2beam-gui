@@ -10,6 +10,7 @@ import { ALPHA_T_STAHL, EIGENE_WERTE, TBewehrungssatz, TBewehrungsLage, as_aus_n
 import { aktive_norm, type TStahlSorte } from '../pages/normen';
 import { spann_grenzen_satz } from '../pages/spann_grenzen';
 import { myFormat } from '../pages/utility';
+import { schmal_css } from '../styles/dialog-css';
 
 
 function bewehrungssatz_standard(name: string, art?: 'spann'): TBewehrungssatz {
@@ -33,7 +34,7 @@ export class drDialogBewehrungssatz extends LitElement {
    private name_pruefen: (name: string) => boolean = () => true;
 
    // wie die anderen Dialoge: Größen in rem, gerundete Ecken, Farben aus den Variablen
-   static styles = css`
+   static styles = [css`
       h2, p { color: inherit; }
       input, label { font-size: 1rem; }
       input { width: 6rem; padding: 0.2rem; border-radius: 4px; border: 1px solid #888; }
@@ -63,7 +64,7 @@ export class drDialogBewehrungssatz extends LitElement {
          border-radius: 0.375rem; padding: 0.5rem 0.75rem; margin: 0.5rem 0;
       }
       .titel { font-weight: bold; margin: 0 0 0.5rem 0; }
-   `;
+   `, schmal_css];
 
    private get tabelle(): any { return this.shadowRoot?.getElementById('id_bw_tabelle'); }
 
@@ -209,11 +210,11 @@ export class drDialogBewehrungssatz extends LitElement {
          ${this.stahl_auswahl()}
          ${this.spann_grenzen_text()}
 
-         <dr-tabelle id="id_bw_tabelle" nzeilen="1" nspalten="5"
+         <div class="tabelle_rollt"><dr-tabelle id="id_bw_tabelle" nzeilen="1" nspalten="5"
             columns=${JSON.stringify(['No', 'n', 'Ø [mm]', 'A<sub>s</sub> [cm²]', 'z̄ [cm]', msg('Bezug')])} typs='["-", "number", "number", "number", "number", "auswahl"]'
             colwidth='["3","4","5","6","6","8"]' allow_delete_row allow_insert_row
             @rows-changed=${() => this.tabelle_lesen()} @input=${this.input_geaendert}
-            @zelle-geaendert=${this.zelle_geaendert}></dr-tabelle>
+            @zelle-geaendert=${this.zelle_geaendert}></dr-tabelle></div>
 
          <p>${msg('Summe')} ${this.b.art === 'spann' ? html`A<sub>p</sub>` : html`A<sub>s</sub>`} = ${summe.toFixed(2)} cm²</p>
          <p class="fehler">${fehler}</p>

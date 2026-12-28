@@ -18,6 +18,7 @@ import { TPolygonZeile, brutto_werte } from '../pages/schichtquerschnitt';
 import './dr-dialog-polygon';
 import type { drDialogPolygon } from './dr-dialog-polygon';
 import { draw_querschnitt, export_svg, grafik_rechteck, grafik_TQ } from '../pages/querschnitt_grafik';
+import { schmal_css } from '../styles/dialog-css';
 
 // Profilename, E-Modul, A, Iy, Iz, Wichte, h, b, kappa_Vz, kappa_Vy
 
@@ -205,7 +206,7 @@ export class drRechteckQuerSchnitt extends LitElement {
    @state() EI = 'EI =';
 
    static get styles() {
-      return css`
+      return [css`
          :host { color-scheme: light dark; }
 
          input,
@@ -392,7 +393,14 @@ export class drRechteckQuerSchnitt extends LitElement {
             font-size: 0.875rem;
             padding: 0 0.25rem 0.25rem 0.25rem;
          }
-      `;
+
+         /* Smartphone: Platz für Einheit und Info-Knopf */
+         @media (max-width: 600px) {
+            #querschnittwerte_table td input {
+               width: 4rem;
+            }
+         }
+      `, schmal_css];
    }
 
    constructor() {

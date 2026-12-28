@@ -13,6 +13,7 @@ import { aktive_norm, type TBetonKlasse } from '../pages/normen';
 import { EIGENE_WERTE } from '../pages/schichtquerschnitt';
 import { LAMBDA_SR, EPS_E_AST } from '../pages/schicht_material';
 import { draw_querschnitt, grafik_zeilen } from '../pages/querschnitt_grafik';
+import { schmal_css } from '../styles/dialog-css';
 
 function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
    const n = aktive_norm(), k = n.beton.find((k) => k.name === n.beton_default)!;
@@ -50,7 +51,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    private fertig: ((q: TSchichtQuerschnitt | null) => void) | null = null;
 
    // wie die anderen Dialoge (z. B. Stab-Eigenschaften): Größen in rem, gerundete Ecken, Farben aus den Variablen
-   static styles = css`
+   static styles = [css`
       h2, p { color: inherit; }
       input, label { font-size: 1rem; }
       input { width: 5rem; padding: 0.2rem; border-radius: 4px; border: 1px solid #888; }
@@ -93,7 +94,10 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       .hinweis { font-size: 0.875rem; font-weight: normal; }
       .titel { font-weight: bold; margin: 0 0 0.5rem 0; }
       sl-button.uebernehmen { margin-top: 0.75rem; }   /* Abstand zur Grafik darüber */
-   `;
+      @media (max-width: 600px) {
+         .grafik { max-width: 100%; box-sizing: border-box; }
+      }
+   `, schmal_css];
 
    private get tabelle(): any { return this.shadowRoot?.getElementById('id_sq_tabelle'); }
 
@@ -315,12 +319,12 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          ${this.generator_offen ? this.generator() : ''}
 
          <div class="zeile">
-            <dr-tabelle id="id_sq_tabelle" nzeilen="2" nspalten="4"
+            <div class="tabelle_rollt"><dr-tabelle id="id_sq_tabelle" nzeilen="2" nspalten="4"
                columns='["No", "b<sub>a</sub> [cm]", "z̄<sub>a</sub> [cm]", "b<sub>e</sub> [cm]", "z̄<sub>e</sub> [cm]"]'
                typs='["-", "number", "number", "number", "number"]' colwidth='["3","5","5","5","5"]'
                allow_delete_row allow_insert_row
                @rows-changed=${() => this.tabelle_lesen()} @input=${() => this.tabelle_lesen()}
-               @zelle-geaendert=${() => this.tabelle_lesen()}></dr-tabelle>
+               @zelle-geaendert=${() => this.tabelle_lesen()}></dr-tabelle></div>
             ${w && !w_e ? html`<div id="id_sq_grafik" class="grafik klein"></div>` : ''}
             ${w && w_e ? ansicht_svg(this.q.zeilen, this.q.zeilen_e!, 320, 180, {
                zs: [w.zs, w_e.zs], achse: this.q.offset === null ? [w.zs, w_e.zs] : [this.q.offset, this.q.offset] }) : ''}

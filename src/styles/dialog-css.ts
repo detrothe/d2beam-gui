@@ -24,6 +24,24 @@ export const haken_css = css`
    }
 `;
 
+/** Smartphone: der Dialog bleibt samt Rand im Fenster, breite Eingabetabellen (dr-tabelle) rollen in class="tabelle_rollt" für sich.
+    Nach dem css des Dialogs einbinden */
+export const schmal_css = css`
+
+   @media (max-width: 600px) {
+      dialog[open] {
+         box-sizing: border-box;
+         min-width: 0;
+         max-width: 95vw;
+      }
+
+      .tabelle_rollt {
+         max-width: 100%;
+         overflow-x: auto;
+      }
+   }
+`;
+
 /** Tabellen mit class="felder": Beschriftung links, alle Eingabefelder untereinander und gleich breit */
 export const felder_css = css`
 

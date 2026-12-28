@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import {msg, localized} from '@lit/localize';
+import { schmal_css } from '../styles/dialog-css';
 
 
 @localized()
@@ -11,7 +12,7 @@ export class drDialogInfo extends LitElement {
    @property({ type: Number }) xValue = 0;
 
    static get styles() {
-      return css`
+      return [css`
          input,
          label {
             font-size: 1rem;
@@ -122,7 +123,7 @@ export class drDialogInfo extends LitElement {
          dialog::backdrop {
             background: hsl(201 50% 40% /0.5);
          }
-      `;
+      `, schmal_css];
    }
 
    constructor() {

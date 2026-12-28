@@ -102,6 +102,22 @@ export class drKombinationNL extends LitElement {
          dialog::backdrop {
             background: hsl(201 50% 40% /0.5);
          }
+
+         /* Smartphone: Beschriftung und Feld je zur Hälfte */
+         @media (max-width: 600px) {
+            #dialog_kombination_nl table {
+               box-sizing: border-box;
+               table-layout: fixed;
+               width: 100%;
+               margin-left: 0;
+               margin-right: 0;
+            }
+
+            #dialog_kombination_nl td select,
+            #dialog_kombination_nl td input {
+               max-width: 100%;
+            }
+         }
       `];
    }
 
