@@ -171,7 +171,7 @@ export function cad_rechnen(nur_pruefen = false) {
     {
         let fehler_schicht = 0
         const fehler = (t: string) => { write(t); fehler_schicht++ }
-        let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, hat_voute = false, ideell_vorsp = false, ideell_bew = false
+        let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false, ideell_bew = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
             if (obj.elTyp !== CAD_STAB) continue
@@ -196,7 +196,6 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Rubin-Stab nur ohne Spannglied. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.`))
                 if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Rubin-Stab. Nimm den Timoshenko-Stab.`))
                 if (obj.get_querschnitt_ende() !== '') {
-                    hat_voute = true
                     for (const text of voute_pruefen(obj)) fehler(text)
                 }
             } else if (ist_bernoulli) {
@@ -269,7 +268,6 @@ export function cad_rechnen(nur_pruefen = false) {
             const art = elStadyn ? elStadyn.value : '0'
             const text = msg('Rubin-Stab: In der Dynamik nur Eigenfrequenzen und Eigenformen, kein Zeitverlauf und kein Antwortspektrum. Nimm dafür den Timoshenko- oder einen Bernoulli-Stab.')
             if (art !== '0' && (art !== '1' || zeitverlauf_rechnen())) fehler(text)
-            if (art === '1' && !zeitverlauf_rechnen() && hat_voute) fehler(msg('Rubin-Stab mit veränderlichem Querschnitt: Eigenfrequenzen gehen noch nicht. Teile den Stab dafür in mehrere Stäbe mit konstantem Querschnitt.'))
             if (hat_bauphasen(nkombinationen)) fehler(msg('Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.'))
         }
         if (hat_bernoulli && hat_bauphasen(nkombinationen)) fehler(msg('Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.'))

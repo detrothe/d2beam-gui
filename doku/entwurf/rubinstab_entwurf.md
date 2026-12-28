@@ -251,7 +251,7 @@ wie in IQ 100 sind nicht praktisch. Die Stabachse läuft durch die Schwerpunkte,
 Umsetzung: `TRubinWerte.dEI` und `TRubinLast.MT` in `rubin_funktionen.ts`, `set_voute`, `voute_bei` und `voute_integral` in `rubinstab.ts`,
 Eingabeprüfung `voute_pruefen` in `cad_rechnen.ts`, `Stab.name_querschnitt_ende`. Handbuch 11.6, Tests t108. Die Teile sind so kurz, dass die
 veränderlichen Anteile von $EI(x)$ zusammen höchstens so groß sind wie $EI$ am Anfang des Teils (Konvergenz der Reihen); $h$ und $b$ dürfen
-sich höchstens um den Faktor 20 ändern. Offen: Eigenfrequenzen mit Voute ($\mu(x)$ vom Grad 2, $J(x)$ vom Grad 4, Längsschwingung als Reihe).
+sich höchstens um den Faktor 20 ändern. Eigenfrequenzen mit Voute ($\mu(x)$ vom Grad 2, $J(x)$ vom Grad 4, Längsschwingung als Reihe): umgesetzt in V4.1.0, Tests t109.
 
 Die Rekursion nimmt einen veränderlichen Querschnitt auf: Aus $EI(x)\cdot\beta' = -M$ wird
 $\beta_{n+1} = -\left[M_n + \sum_{k\ge1} EI_k\cdot(n+1-k)\cdot\beta_{n+1-k}\right]/\left[(n+1)\cdot EI_0\right]$. Voraussetzung ist, dass
@@ -264,7 +264,7 @@ $EI(x)$ ein Polynom ist. Die Arbeit liegt in Eingabe, Längsanteil mit $EA(x)$, 
 | **Schub** | schubstarr wie bei Rubin, mit Hinweis, wenn ein Schubfaktor eingegeben ist |
 | **Stabachse** | gerade Verbindung der Schwerpunkte, die Höhe ändert sich symmetrisch zur Achse |
 | **Knicklast** | von Anfang an ohne Teilung |
-| **Eigenfrequenzen** | bei Vouten zunächst abgewiesen |
+| **Eigenfrequenzen** | bei Vouten in V4.0.0 abgewiesen, seit V4.1.0 exakt |
 | **Eigengewicht** | trapezförmig aus den Flächen an den Enden; der quadratische Anteil bei veränderlichem $b$ und $h$ wird vernachlässigt |
 
 Die Hilfe zu IQ 100 (`vorlagen/IQ100-Hilfe.pdf`, nur lokal) zeigt Rubins eigene Eingabe: Höhe als Polynom dritten Grades, Breite zweiten Grades,

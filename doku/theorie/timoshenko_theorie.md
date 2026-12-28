@@ -390,6 +390,54 @@ Ohne starre Enden ($\ell_a = \ell_e = 0$) fallen $K_a$ mit $a$ und $K_e$ mit $e$
 Kapitel 3 und 4 beziehen sich immer auf den elastischen Stab von $a$ nach $e$. Die starren Enden und Gelenke
 kommen erst in Kapitel 5 über die Transformation hinzu.
 
+## Welche Stabart kann was? {#stabarten-tabelle}
+
+Die Art des Stabes wählst du im Dialog Stab-Eigenschaften. Mit „Timoshenko, 2 Knoten“ rechnest du die meisten Aufgaben. „Bernoulli
+Schichten“ ist der Bernoulli-Stab mit Schichtenquerschnitt, in diesem Handbuch heißt er **Schichtenstab** (Kapitel 20). Den Rubin-Stab
+beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende von Kapitel 20, den Fachwerkstab Kapitel 14.
+„ja“ heißt: geht. Steht eine Zahl dabei, gilt die Anmerkung unter der Tabelle.
+
+| | Timoshenko | Rubin | Bernoulli normal | Bernoulli Schichten | Fachwerk |
+|:------------------------------|:------------:|:-------:|:----------:|:----------:|:----------:|
+| **Querschnitt und Stab** | | | | | |
+| Schubverformung | ja | ja ^1^ | – | – | – |
+| veränderlicher Querschnitt (Voute) | – | ja | – | ja | – |
+| Bewehrung | ja | – | – | ja | – |
+| Spannglieder | ja ^2,3^ | – | – | ja ^3^ | – |
+| Gelenke, Federgelenke, starre Enden | ja | ja | ja | ja | – |
+| Bettung und Schubbettung | ja | ja | ja | ja | – |
+| **Lasten auf dem Stab** | | | | | |
+| Streckenlast, Temperatur, Spannschloss | ja | ja | ja | ja | ja |
+| Einzellast, Teilstreckenlast | ja | ja | ja | ja | – |
+| zentrische Vorspannung $\sigma_V$ | ja | ja ^1^ | ja | ja ^4^ | ja |
+| **Statik** | | | | | |
+| Theorie II. Ordnung, Knicklast $\alpha_{cr}$ | ja | ja | ja | ja | ja |
+| Theorie II. Ordnung ohne Elementteilung genau | – | ja | ja ^5^ | ja ^5^ | – |
+| Zugkraft versteift den Stab (Theorie II. Ordnung) | – | ja | – | ja ^6^ | – |
+| nichtlineares Material | – | – | – | ja | ja ^7^ |
+| nichtlineare Federgelenke, Fließgelenke | ja | ja | ja | ja | – |
+| Bauzustände | ja | – | – | – | ja |
+| Kriechen und Schwinden | ja ^8^ | – | – | – | ja ^8^ |
+| **Dynamik** | | | | | |
+| Eigenfrequenzen, Eigenformen | ja | ja | ja | ja | ja |
+| Zeitverlauf (modal, Zeitintegration) | ja | – | ja | ja ^9^ | ja |
+| Antwortspektrum | ja | – | ja | ja | ja |
+
+Anmerkungen:
+
+1. nicht mit Voute; die Voute gibt es beim Rubin-Stab nur für Rechtecke
+2. nur Theorie I. Ordnung, ohne Bauzustände und Kriechen, lineares Material
+3. ohne Verbund nur in der Statik, nicht in der Dynamik
+4. nur über Spannglieder
+5. fast genau ab Bernoulli 2; Bernoulli 1 musst du teilen wie den Timoshenko-Stab
+6. nur mit nichtlinearem Material
+7. als „nur Zug“ oder „nur Druck“
+8. nicht mit Bewehrung oder Spanngliedern; beim Fachwerkstab nur für „Zug + Druck“
+9. Zeitintegration nur mit linearem Material
+
+Verschiedene Stabarten darfst du in einem System mischen. Bei der Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
+schließt den Zeitverlauf und das Antwortspektrum aus.
+
 # Koordinatensysteme und Vorzeichen
 
 ## Globales und lokales Koordinatensystem
@@ -2809,7 +2857,7 @@ Das solltest du dabei beachten:
   Elementteilung verschwindet der Fehler.
 - Die Spannungen $\sigma = N/A \mp M/W$ gelten mit den Werten an der Stelle $x$. Einen Verlauf von $\tau$ zeigt d2beam nicht, denn
   $\tau = V\cdot S/(I\cdot b)$ gilt nur bei konstantem Querschnitt.
-- Eigenfrequenzen und Vorspannung gibt es mit einer Voute nicht.
+- Vorspannung gibt es mit einer Voute nicht. Eigenfrequenzen und Eigenformen sind auch mit Voute exakt (Abschnitt 13.10).
 
 **Beispiel 4: Knicklast eines gelenkigen Stabes mit Voute.** Ändern sich $b$ und $h$ im gleichen Verhältnis $r = h_e/h_a$, dann ist
 $EI_y \sim z^4$ mit dem Abstand $z$ von der gedachten Spitze, und es gibt eine geschlossene Lösung:
@@ -3356,6 +3404,42 @@ $L = 6$ m, $EI_y = 48000$ kNm², $EA = 3{,}6\cdot 10^6$ kN und $\mu = 0{,}3$ t/m
 Fett gedruckt ist die Längsschwingung $f = \frac{1}{4\cdot L}\cdot\sqrt{EA/\mu}$, ein Ende ist längs frei. Alle Werte stimmen mit den
 geschlossenen Lösungen überein. In der letzten Zeile ist $\omega^2 = (EI_y\cdot k^4 - P\cdot k^2)/\mu$ mit $k = n\cdot\pi/L$.
 
+**Veränderlicher Querschnitt (Voute).** Beim Rechteck mit linearem $b$ und $h$ (Abschnitt 11.6) sind auch die Masse und die Drehträgheit
+je Länge Polynome: $\mu(x) = \rho\cdot b\cdot h + \mu_{Last}$ hat den Grad 2, $J(x) = \rho\cdot b\cdot h^3/12$ den Grad 4. $\mu_{Last}$ ist die Masse aus
+Lasten, d2beam setzt sie je Element mit ihrem Mittelwert an. In der Potenzreihe aus Abschnitt 11.6 werden aus den Produkten mit $\mu$ und $J$ Summen,
+zum Beispiel für die Querkraft
+
+$$
+T_{n+1} = \frac{1}{n+1}\cdot\Big(k_0\cdot w_n - \omega^2\cdot\sum_{k=0}^{\min(2,\,n)} \mu_k\cdot w_{n-k}\Big) .
+$$
+
+Längs reichen Sinus und Kosinus nicht mehr, dafür nimmt d2beam dieselbe Art von Reihe. Mit $\varepsilon = u'$ und $N = EA(x)\cdot\varepsilon$ gilt
+
+$$
+\varepsilon_n = \frac{1}{EA_0}\cdot\Big(N_n - \sum_{k=1}^{\min(2,\,n)} EA_k\cdot\varepsilon_{n-k}\Big) , \qquad
+u_{n+1} = \frac{\varepsilon_n}{n+1} ,
+$$
+
+$$
+N_{n+1} = -\frac{\omega^2}{n+1}\cdot\sum_{k=0}^{\min(2,\,n)} \mu_k\cdot u_{n-k} .
+$$
+
+Den Längsanteil von $J_0$ findet d2beam durch Zählen: So oft die Lösung mit $u(0) = 0$ im Stab null wird, so viele Eigenfrequenzen des
+an beiden Enden festgehaltenen Stabes liegen unter $\omega$.
+
+Beispiel: ein Kragarm aus einem einzigen Rubin-Stab mit $L = 6$ m, $b/h = 30/40$ cm am Fuß und $15/20$ cm am freien Ende,
+$E = 30000$ N/mm² und $\rho = 2{,}5$ t/m³. Zum Vergleich steht darunter eine unabhängige Integration der Differentialgleichungen
+nach Runge-Kutta, alle Werte in Hz:
+
+| | $f_1$ | $f_2$ | $f_3$ | $f_4$ | $f_5$ | $f_6$ |
+|:------------------|-----:|-----:|-----:|-----:|-----:|-----:|
+| Rubin-Stab | 8,18 | 34,57 | 85,91 | 162,36 | **186,42** | 264,18 |
+| Integration | 8,179 | 34,568 | 85,906 | 162,361 | **186,419** | 264,179 |
+
+Fett gedruckt ist die Längsschwingung. Für sie gibt es hier eine geschlossene Lösung, weil sich $b$ und $h$ im gleichen Verhältnis ändern:
+$f = \frac{y}{2\pi\cdot L}\cdot\sqrt{E/\rho}$ mit $\tan y = -y$, also $y = 2{,}029$. Der Turm aus Rubins Aufsatz [34] hat, mit zwei Rubin-Stäben und nach
+Theorie II. Ordnung gerechnet, die Periode $4{,}48$ s, Rubin gibt $4{,}4813$ s an.
+
 **Normalkraft.** Du wählst den Zustand wie in Abschnitt 13.8. Beim Rubin-Stab zählt auch der Zug, er erhöht die Eigenfrequenzen
 wie bei einer Saite. Längslasten machen $N(x)$ veränderlich, das ist ebenfalls exakt enthalten. Vor der Rechnung prüft d2beam, ob
 der Zustand unter der Knicklast liegt, auch für das Knicken zwischen den Knoten.
@@ -3373,8 +3457,8 @@ erste Eigenform erfasst $8/\pi^2 = 81{,}06$ % der Masse.
 
 **Grenzen.** Zeitverlauf und Antwortspektrum brauchen eine Massenmatrix, die nicht von $\omega$ abhängt. Dafür nimmst du Timoshenko- oder
 Bernoulli-Stäbe. Mit dem Rubin-Stab kannst du vorher prüfen, wie fein du sie teilen musst. Die Matrizen $\mathbf K$ und $\mathbf M$,
-die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element und dienen nur zum Vergleich. Mit veränderlichem Querschnitt
-(Voute, Abschnitt 11.6) gibt es noch keine Eigenfrequenzen. Die App-Tests dazu heißen t107.
+die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element und dienen nur zum Vergleich. Die App-Tests dazu
+heißen t107, mit Voute t109.
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 

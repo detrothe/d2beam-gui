@@ -275,8 +275,8 @@
 					ohne Bewehrung, Spannglieder, Kriechen und Bauphasen. Auch α<sub>cr</sub> und die Knickfigur
 					stimmen ohne Teilung, selbst wenn der Stab nur zwischen seinen Knoten ausknickt.
 					Für eine Voute wählst du einen zweiten Rechteckquerschnitt am Stabende. Breite und Höhe ändern sich dann
-					linear, die Stabachse läuft durch die Schwerpunkte. Der Stab ist dabei schubstarr, und Eigenfrequenzen gibt
-					es noch nicht. Für eine gerade Oberkante nimmst du einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.
+					linear, die Stabachse läuft durch die Schwerpunkte. Der Stab ist dabei schubstarr. Auch seine
+					Eigenfrequenzen stimmen ohne Teilung. Für eine gerade Oberkante nimmst du einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.
 					In der Dynamik liefert er Eigenfrequenzen und Eigenformen ohne Teilung, aber keinen Zeitverlauf und kein
 					Antwortspektrum.</li>
 				<li><b>Bernoulli 1 bis 4:</b> immer schubstarr, der Schubfaktor wirkt nicht. Die Biegelinie w hat im Element den Grad
@@ -303,6 +303,50 @@
 				<a href="Theorie_Timoshenko_deutsch.html#kontrollrechnung-mit-der-exakten-lösung-nach-rubin" target="_blank">Theorie-Handbuch</a>
 				in Abschnitt 11.6. Vergleichst du mit einem anderen Programm, stelle dort und hier denselben Schubfaktor ein.
 			</p>
+
+			<h3 id="stabarten-tabelle">Welche Stabart kann was?</h3>
+			<p>
+				„ja“ heißt: geht. Steht eine Zahl dabei, gilt die Anmerkung unter der Tabelle.
+			</p>
+			<div style="overflow-x: auto;">
+				<table style="border-collapse: collapse; text-align: center;">
+					<tr><th style="border: 1px solid #999; padding: 0.2rem 0.5rem;"></th><th style="border: 1px solid #999; padding: 0.2rem 0.5rem;">Timoshenko</th><th style="border: 1px solid #999; padding: 0.2rem 0.5rem;">Rubin</th><th style="border: 1px solid #999; padding: 0.2rem 0.5rem;">Bernoulli, normaler Querschnitt</th><th style="border: 1px solid #999; padding: 0.2rem 0.5rem;">Bernoulli, Schichten&shy;querschnitt</th><th style="border: 1px solid #999; padding: 0.2rem 0.5rem;">Fachwerkstab</th></tr>
+					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Querschnitt und Stab</th></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Schubverformung</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">veränderlicher Querschnitt (Voute)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Bewehrung</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Spannglieder</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>2, 3</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>3</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Gelenke, Federgelenke, starre Enden</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Bettung und Schubbettung</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Lasten auf dem Stab</th></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Streckenlast, Temperatur, Spannschloss</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Einzellast, Teilstreckenlast</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">zentrische Vorspannung σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
+					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statik</th></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Theorie II. Ordnung, Knicklast α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Theorie II. Ordnung ohne Elementteilung genau</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Zugkraft versteift den Stab (Theorie II. Ordnung)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>6</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">nichtlineares Material</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>7</sup></td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">nichtlineare Federgelenke, Fließgelenke</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Bauzustände</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Kriechen und Schwinden</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>8</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>8</sup></td></tr>
+					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Dynamik</th></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Eigenfrequenzen, Eigenformen</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Zeitverlauf (modal, Zeitintegration)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>9</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Antwortspektrum</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
+				</table>
+			</div>
+			<ol>
+				<li>nicht mit Voute; die Voute gibt es beim Rubin-Stab nur für Rechtecke</li>
+				<li>nur Theorie I. Ordnung, ohne Bauzustände und Kriechen, lineares Material</li>
+				<li>ohne Verbund nur in der Statik, nicht in der Dynamik</li>
+				<li>nur über Spannglieder</li>
+				<li>fast genau ab Bernoulli 2; Bernoulli 1 musst du teilen wie den Timoshenko-Stab</li>
+				<li>nur mit nichtlinearem Material</li>
+				<li>als „nur Zug“ oder „nur Druck“</li>
+				<li>nicht mit Bewehrung oder Spanngliedern; beim Fachwerkstab nur für „Zug + Druck“</li>
+				<li>Zeitintegration nur mit linearem Material</li>
+			</ol>
 
 			<h3 id="polygon">Querschnittsart Polygon</h3>
 			<p>
@@ -695,6 +739,10 @@
 			<p>
 				Nichtlinear (und nach Theorie II. Ordnung) werden nur Kombinationen gerechnet. Unter der Tabelle der
 				Kombinationen hat jede Kombination einen Knopf „Ausgangszustand und Laststeigerung“:
+			</p>
+			<p>
+				Nach Theorie II. Ordnung geht das auch mit linearen Materialeigenschaften. Fließgelenke, Risse und ausfallende
+				Lager oder Stäbe berücksichtigt d2beam nur, wenn du im Tab Haupt „Materialeigenschaften nichtlinear“ wählst.
 			</p>
 			<ul>
 				<li>

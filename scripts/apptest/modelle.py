@@ -3819,6 +3819,79 @@ def meldung108(name, qe, stadyn="0", typ=8):
     A = m.knoten(0, 0); B = m.knoten(6, 0); st = m.stab(A, B); voute108(st, "A", "E"); st["stabTyp"] = typ
     m.lager(A, (1, 1, 1)); m.knotenlast(B, 1, 0.0, 10.0); m.save(name + ".d2beam")
 meldung108("t108f1_kein_rechteck", qs108("E", 30, 60, art=2)); meldung108("t108f2_anderer_e_modul", qs108("E", 30, 60, E=33000))
-meldung108("t108f3_eigenfrequenz", qs108("E", 30, 60, wichte=0.0), stadyn="1"); meldung108("t108f4_fehlt", None)
+meldung108("t108f4_fehlt", None)
 meldung108("t108f5_faktor_20", qs108("E", 30, 1.9)); meldung108("t108f6_schubfaktor_hinweis", qs108("E", 30, 60))
 meldung108("t108f7_timoshenko_konstant", qs108("E", 30, 60), typ=0)
+
+# t109: Rubin-Stab mit Voute, Eigenfrequenzen ohne Elementteilung (V4.1.0), ein Element je Stab, E = 30000 N/mm², Wichte 25 kN/m³
+#       a) gegen eine unabhängige Integration (Runge-Kutta), längs dazu geschlossene Lösungen: a1) Kragarm 30/40 auf 15/20, a2) gelenkig, b
+#       wächst und h fällt, mit Druckkraft und Drehträgheit, a3) eingespannt – gelenkig 3/4 auf 30/40, b) Rahmen (wie t107b) mit
+#       Federgelenk, starren Enden, Knotenmasse, Masse aus Lasten, N(x) aus einer Kombination gegen 32 Teile, c) Stütze mit
+#       Eigengewicht und Längslast in N(x) gegen 120 abgestufte Timoshenko-Stäbe, d) Turm von Rubin (t103b) mit zwei Stäben,
+#       e) masselos mit Kopfmasse, f) zwischen den Knoten ausgeknickt
+def dyn109(m, neigv, drehm="false", norm="masse"):
+    m.d["stadyn"] = "1"; m.d["dyn_neigv"] = neigv; m.d["eig_solver"] = "0"; m.d["drehmasse"] = drehm
+    m.d["zeitverlauf"] = dict(zv(), aktiv=False, normierung=norm); return m
+def stab109(name, qa, qe, a, b, neigv, P=0.0, wichte=25.0, **kw):
+    m = dyn109(M(name, nlf=1), neigv, **kw); querschnitte108(m, [qs108("A", *qa, wichte=wichte), qs108("E", *qe, wichte=wichte)])
+    A = m.knoten(0, 0); B = m.knoten(6, 0); voute108(m.stab(A, B), "A", "E"); m.lager(A, a); m.d["apptest"] = {"eigenform_grafik": [1, 2]}
+    if b: m.lager(B, b)
+    if P: m.knotenlast(B, 1, -P, 0.0); m.d["dyn_N_art"] = "lastfall"; m.d["dyn_N_nr"] = 1
+    return m
+stab109("t109a1", (30, 40), (15, 20), (1, 1, 1), None, 6).save("t109a1_kragarm.d2beam")
+stab109("t109a2", (20, 60), (40, 25), (1, 1, 0), (0, 1, 0), 6, P=3000.0, drehm="true").save("t109a2_gelenkig_druck_drehmasse.d2beam")
+stab109("t109a3", (3, 4), (30, 40), (1, 1, 1), (0, 1, 0), 8).save("t109a3_eingespannt_gelenkig_1_zu_10.d2beam")
+def rahmen109(nTeil):
+    m = rahmen107(nTeil); querschnitte108(m, [qs108("t", 30, 40, wichte=25.0), qs108("dick", 35, 70, wichte=25.0)])
+    for e in m.d["elements"]:
+        if e["className"] == "TCAD_Stab": voute108(e, "t", "dick")
+    m.streckenlast([e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][1], 3, 1, 15.0, 15.0)     # Gleichlast: Masse je Element ist der Mittelwert
+    m.d["nloadcases"] = m.d["max_Lastfall"] = 3; m.d["combination"] = [["K1", "1", "1", "1"]]; m.d["max_value_lasten"].append({"eload": 0}); m.d["loadcases"] = [["Wind", "W", "0.6", "0.2", "0", "", "false", ""]] * 2 + [["Ausbau", "G", "", "", "", "", "true", ""]]
+    return m
+rahmen109(1).save("t109b_rahmen.d2beam"); rahmen109(32).save("t109b_ref_32_teile.d2beam")
+def stuetze109(stufen=0):
+    m = dyn109(M("t109c", nlf=2, kombis=[["K1", "1", "1"]]), 5, drehm="true"); L = 6.0; n = stufen or 1; lin = lambda a, e, x: a + (e - a) * x / L
+    kn = [m.knoten(0, -L * i / n) for i in range(n + 1)]; m.lager(kn[0], (1, 1, 1)); m.knotenlast(kn[-1], 2, 0.0, 300.0)
+    if stufen: querschnitte108(m, [qs108(f"q{i}", lin(30, 20, (i + 0.5) * L / n), lin(50, 25, (i + 0.5) * L / n), wichte=25.0) for i in range(n)])
+    else: querschnitte108(m, [qs108("A", 30, 50, wichte=25.0), qs108("E", 20, 25, wichte=25.0)])
+    for i in range(n):
+        st = m.stab(kn[i], kn[i + 1], qs=f"q{i}"); m.streckenlast(st, 2, 1, lin(200.0, 80.0, L * i / n), lin(200.0, 80.0, L * (i + 1) / n))
+        if not stufen: voute108(st, "A", "E")
+    m.d["dyn_N_art"] = "kombination"; m.d["dyn_N_nr"] = 1; return m
+stuetze109().save("t109c_stuetze.d2beam"); stuetze109(120).save("t109c_ref_120_stufen.d2beam")
+def turm109():
+    r = lambda x: 4.0 - 0.01 * x
+    m = dyn109(M("t109d", nlf=2), 3)
+    def ersatz(name, x):
+        A = math.pi * r(x); h = math.sqrt(6.0 * (r(x) ** 2 + 0.0625)); return qs108(name, 100.0 * A / h, 100.0 * h, wichte=90.0 / math.pi)
+    querschnitte108(m, [ersatz("x0", 0.0), ersatz("x100", 100.0), ersatz("x150", 150.0)])
+    kn = [m.knoten(0, 0), m.knoten(0, -100), m.knoten(0, -150)]; m.lager(kn[0], (1, 1, 1)); m.knotenlast(kn[2], 2, 0.0, 20000.0)
+    for i, (xa, xe) in enumerate(((0.0, 100.0), (100.0, 150.0))):
+        st = m.stab(kn[i], kn[i + 1]); voute108(st, ("x0", "x100")[i], ("x100", "x150")[i]); m.streckenlast(st, 2, 1, 480.0 - 1.2 * xa, 480.0 - 1.2 * xe)
+    m.d["dyn_N_art"] = "lastfall"; m.d["dyn_N_nr"] = 2; return m
+turm109().save("t109d_turm_zwei_staebe.d2beam")
+m = stab109("t109e", (30, 40), (15, 20), (1, 1, 1), None, 5, wichte=0.0); knotenmasse(m, 1, 10.0, 0.0); m.save("t109e_masselos_kopfmasse.d2beam")
+stab109("t109f", (30, 40), (15, 20), (1, 1, 1), (0, 1, 1), 3, P=13200.0).save("t109f_instabil_im_stab.d2beam")
+
+# t110: Ausgangszustand und Laststeigerung nach Th. II. O. mit linearen Materialeigenschaften (V4.1.0, vorher wurde die Einstellung übergangen)
+#       a) Kragstütze wie t101a mit Wegsteuerung, b) wie t101c, Pendelstütze „nur Zug“ unter Druck und Riegel „nur Druck“: beide wirken linear,
+#       c) Rahmen wie t23d: Fließgelenke bleiben elastisch, K2 = 5 LF 2 in Schritten ab K1, K3 = dieselbe Last auf einmal,
+#       c_ref) nur K3 ohne Laststeigerung, d) Schichtenstab wie t38c, Last in 8 Schritten
+m = stuetze101("t110a", 20.0, nr="a"); m.d["matprop_flag"] = "0"; m.save("t110a_weg_th2_linear.d2beam")
+m = weg101("t110b", 15.0, "2", n=20, nr="c"); m.d["matprop_flag"] = "0"
+a = m.knoten(0, 0); b = m.knoten(0, -6); c = m.knoten(4, 0); d = m.knoten(4, -6); m.stab(a, b, nTeil=4)
+m.stab(c, d)["stabTyp"] = 2; m.stab(b, d)["stabTyp"] = 3
+m.lager(a, (1, 1, 1)); m.lager(c, (1, 1, 0)); m.knotenlast(b, 1, 5.0, 0.0); m.knotenlast(d, 2, 0.0, 1000.0)
+m.save("t110b_weg_th2_linear_nur_zug.d2beam")
+for name in ("t110c_rahmen_linear", "t110c_ref_eine_kombination"):
+    ref = "ref" in name
+    m = M(name[:5], th2=True, nlf=2, kombis=[["K3", "1", "5"]] if ref else [["K1", "1", ""], ["K2", "", "1"], ["K3", "1", "5"]]); m.d["matprop_flag"] = "0"
+    m.federkennlinie("Mpl", "M", 1.0e7, 100.0, -100.0)
+    A = m.knoten(0, 0); B = m.knoten(0, -4); C = m.knoten(3, -4); D = m.knoten(6, -4); E = m.knoten(6, 0)
+    m.stab(A, B, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Mpl", None, None, None)); m.stab(B, C); m.stab(C, D)
+    m.stab(E, D, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Mpl", None, None, None))
+    m.lager(A, (1, 1, 1)); m.lager(E, (1, 1, 1)); m.knotenlast(C, 1, 0.0, 100.0); m.knotenlast(B, 2, 10.0, 0.0)
+    if not ref: m.d["kombination_nl"] = [knl(), knl(ausgang=1, aufbringen="steigern", dl=0.5, lmax=5.0, kk="2", r=0), knl()]
+    m.save(name + ".d2beam")
+m, a, b, st = th2_schicht("t110d", 6, 3.0, kragarm=True); m.knotenlast(b, 1, 50.0, 10000.0)
+m.d["kombination_nl"] = [knl(n=8, kk="2", r=0)]; m.save("t110d_schicht_schritte.d2beam")

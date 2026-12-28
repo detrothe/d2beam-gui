@@ -9,20 +9,21 @@
 // - w, φ, M, V im Stab kommen aus der Übertragungsmatrix statt aus den Ansatzfunktionen
 // - Knicklasten und Knickfiguren rechnet rubin_knicken.ts mit K(α·N), auch die Schiefstellung benutzt die exakte Knickfigur
 // - Voute (Rechteck, b und h linear veränderlich): EI(x) ist ein Polynom vierten Grades und geht ohne Näherung in die Reihen ein,
-//   längs wird 1/EA(x) integriert. Schubstarr, Eigengewicht trapezförmig, keine Dynamik
+//   längs wird 1/EA(x) integriert. Schubstarr, Eigengewicht trapezförmig
 // - Eigenfrequenzen ebenso mit der dynamischen Steifigkeit K(ω²), längs und quer exakt. Die Massenmatrix des Timoshenko-Stabes
-//   dient nur der Ausgabe der Matrizen und der Gesamtmasse
+//   dient nur der Ausgabe der Matrizen und der Gesamtmasse. Bei einer Voute sind Masse und Drehträgheit Polynome wie EA(x) und EI(x)
 
 import { type TNormalkraftKopplung } from './element';
 import { CTimoshenko_beam } from './timoshenko_beam';
 import { eigenform_dyn, kombiTabelle, stabvorverformung_komb } from './rechnen_system';
 import { type TKnickStab } from './rubin_knicken';
-import { THIIO_flag, drehmasse, matprop_flag, nelTeilungen } from './rechnen_optionen';
+import { THIIO_flag, drehmasse, matprop_flag, nelTeilungen, stadyn } from './rechnen_optionen';
 import { eload, neloads } from './rechnen_zustand';
 import { type TVoute } from './rechnen_typen';
 import {
-    rubin_ab, rubin_anzahl_teile, rubin_EI, rubin_EI_min, rubin_knickt_im_stab, rubin_lastvektor, rubin_leere_last, rubin_loesung, rubin_N, rubin_N_grenzen,
-    rubin_neigung, rubin_schub_versagt, rubin_steifigkeit, rubin_verlauf, rubin_zustand, type TRubinLast, type TRubinLoesung, type TRubinWerte
+    rubin_ab, rubin_anzahl_teile, rubin_EI, rubin_EI_min, rubin_knickt_im_stab, rubin_laengs_anfangskraft, rubin_laengs_fest,
+    rubin_laengs_ruhig, rubin_laengs_steifigkeit, rubin_laengs_zustand, rubin_lastvektor, rubin_leere_last, rubin_loesung, rubin_N, rubin_N_grenzen,
+    rubin_neigung, rubin_schub_versagt, rubin_steifigkeit, rubin_traegheit_grenzen, rubin_verlauf, rubin_zustand, type TRubinLaengs, type TRubinLast, type TRubinLoesung, type TRubinWerte
 } from './rubin_funktionen';
 
 const IDX = [1, 2, 4, 5];                      // Biegeanteile w_a, φ_a, w_e, φ_e in den lokalen Freiheitsgraden
@@ -47,6 +48,8 @@ interface TRubinEigenform {
     lsg: TRubinLoesung;
     u: number[];
     s: number;                                 // Längsschwingung: s² = ω²·μ/EA
+    laengs: TRubinLaengs | null;               // dasselbe bei einer Voute, sonst null
+    Na: number[];                              // Voute: Normalkraft der Schwingung am Anfang jedes Teils
 }
 
 export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
@@ -91,7 +94,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
             N_a = N + dN[0]
             verlauf = [dN[1], dN[2]]
         }
-        return { EI: EI, dEI: dEI, S: S, N: N_a, dN: verlauf, k0: this.k_0 > 0.0 ? this.k_0 : 0.0, k1: this.k_1, r: 0.0 }
+        return { EI: EI, dEI: dEI, S: S, N: N_a, dN: verlauf, k0: this.k_0 > 0.0 ? this.k_0 : 0.0, dk0: null, k1: this.k_1, r: 0.0, dr: null }
     }
 
     // Druckkraft (mit der Schubbettung) erreicht fast GA_s
@@ -188,6 +191,14 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         // Eigengewicht trapezförmig aus den Flächen an den Enden
         eload[ielem].pL = this.voute.b_a * this.voute.h_a * this.wichte
         eload[ielem].pR = this.voute.b_e * this.voute.h_e * this.wichte
+        if (stadyn > 0) {
+            // Masse aus der genauen mittleren Fläche (A(x) ist quadratisch, Simpson-Regel)
+            const A_mitte = this.voute_bei(0.5, 1.0)!.A
+            const A = (this.voute.b_a * this.voute.h_a + 4.0 * A_mitte + this.voute.b_e * this.voute.h_e) / 6.0
+            this.mue = this.wichte * A / 10
+            this.mass_gesamt = this.mue * this.sl
+            this.berechneLokaleElementmassenmatrix()
+        }
     }
 
     protected normalkraft_ende(ende: number): number {
@@ -772,11 +783,28 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     //---------------------------------------------------------------------------------------------
     // Eigenfrequenzen (rechnen.ts, rubin_knicken.ts mit α = ω²)
 
-    // Masse je Länge aus Wichte und Lasten in t/m, Drehträgheit je Länge in tm
+    // Masse je Länge aus Wichte und Lasten in t/m, Drehträgheit je Länge in tm. Voute: Mittelwert bzw. Wert in Stabmitte
     private massen(): { mue: number, J: number } {
         let J = 0.0
         if (drehmasse) J = this.wichte * this.Iy / 10
         return { mue: this.mue + this.mue_last, J: J }
+    }
+
+    // Voute: Beiwerte der x^k von A(x)
+    private voute_flaeche(): number[] {
+        return this.voute_polynom(1).map((wert) => wert * 12.0 / this.emodul)
+    }
+
+    // Masse und Drehträgheit je Länge an der Stelle x
+    private massen_bei(): (x: number) => { mue: number, J: number } {
+        const m = this.massen()
+        if (!this.voute) return () => m
+        return (x: number) => {
+            const qs = this.voute_bei(x)!
+            let J = 0.0
+            if (drehmasse) J = this.wichte * qs.I / 10
+            return { mue: this.wichte * qs.A / 10 + this.mue_last, J: J }
+        }
     }
 
     hat_masse(): boolean { return this.mue + this.mue_last > 0.0 }
@@ -800,10 +828,31 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
     private dyn_werte(omega2: number): TRubinWerte {
         const w = this.werte(this.normalkraft, this.dN)
+        if (this.voute) {
+            const k0 = this.voute_flaeche().map((A) => -omega2 * this.wichte * A / 10)      // Beiwerte von −μ(x)·ω²
+            w.k0 += k0[0] - omega2 * this.mue_last
+            w.dk0 = k0.slice(1)
+            if (drehmasse) {
+                const r = this.EI_x.map((EI) => omega2 * this.wichte * EI / this.emodul / 10)
+                w.r = r[0]
+                w.dr = r.slice(1)
+            }
+            return w
+        }
         const m = this.massen()
         w.k0 -= m.mue * omega2
         w.r = m.J * omega2
         return w
+    }
+
+    // Voute: Längsschwingung mit EA(x) und μ(x)·ω², sonst null
+    private dyn_laengs(omega2: number): TRubinLaengs | null {
+        if (!this.voute) return null
+        const A = this.voute_flaeche()
+        const E = this.estm[0][0] * this.sl / this.area         // mit dem Faktor für die Dehnsteifigkeit
+        const mue = A.map((wert) => omega2 * this.wichte * wert / 10)
+        mue[0] += omega2 * this.mue_last
+        return { EA: A.map((wert) => E * wert), mue: mue }
     }
 
     // Längsschwingung: s = ω·√(μ/EA)
@@ -811,13 +860,21 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
     // Eigenfrequenzen unter ω bei festgehaltenen Enden, längs und quer
     dyn_fest(omega2: number): number {
-        const laengs = Math.max(0, Math.ceil(this.dyn_s(omega2) * this.sl / Math.PI) - 1)
+        let laengs = Math.max(0, Math.ceil(this.dyn_s(omega2) * this.sl / Math.PI) - 1)
+        const voute = this.dyn_laengs(omega2)
+        if (voute) laengs = rubin_laengs_fest(voute, this.sl)
         return laengs + rubin_knickt_im_stab(this.dyn_werte(omega2), this.sl)
     }
 
     // so viele Teile, dass kein Teil für sich allein schwingen kann, längs höchstens eine viertel Welle
     private dyn_teile(omega2: number): number {
         const w = this.dyn_werte(omega2)
+        const voute = this.dyn_laengs(omega2)
+        if (voute) {
+            let teile = rubin_anzahl_teile(w, this.sl)
+            while (teile < 256 && !this.teile_ruhig(w, voute, teile)) teile++
+            return teile
+        }
         let n = Math.max(rubin_anzahl_teile(w, this.sl), Math.ceil(this.dyn_s(omega2) * this.sl / (0.5 * Math.PI)))
         const D = -rubin_N_grenzen(w, this.sl).min - w.k1
         while (n < 256) {
@@ -827,6 +884,21 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
             n++
         }
         return n
+    }
+
+    // Voute: Bedingung wie in dyn_teile, aber mit den Werten jedes Teils
+    private teile_ruhig(w: TRubinWerte, laengs: TRubinLaengs, teile: number): boolean {
+        const l = this.sl / teile
+        const l2 = l * l / (Math.PI * Math.PI)
+        for (let t = 0; t < teile; t++) {
+            if (!rubin_laengs_ruhig(laengs, t * l, l)) return false
+            const wt = rubin_ab(w, t * l)
+            const { k0_min, r_max } = rubin_traegheit_grenzen(wt, l)
+            const EI = rubin_EI_min(wt, l)
+            const last = -rubin_N_grenzen(wt, l).min - wt.k1 - Math.min(k0_min, 0.0) * l2
+            if (Math.max(last, 0.0) * l2 / (4.0 * EI) + r_max * l2 / EI > 0.5) return false
+        }
+        return true
     }
 
     // K(ω²) an den Element-FG, dahinter u, w und φ der Zwischenpunkte
@@ -849,6 +921,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
             k_aa = f * Math.cos(s * l)
             k_ae = -f
         }
+        const voute = this.dyn_laengs(omega2)
         this.teile_addieren(A, teile, [[0, 1, 2], [3, 4, 5]], (t) => {
             const K: number[][] = Array.from(Array(6), () => new Array(6).fill(0.0))
             const KB = rubin_steifigkeit(rubin_ab(w, t * l), l)
@@ -857,8 +930,14 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
             }
             K[0][0] = K[3][3] = k_aa
             K[0][3] = K[3][0] = k_ae
+            if (voute) {
+                const k = rubin_laengs_steifigkeit(voute, t * l, l)
+                K[0][0] = k[0]
+                K[0][3] = K[3][0] = k[1]
+                K[3][3] = k[2]
+            }
             return K
-        }, w.dN !== null)
+        }, w.dN !== null || voute !== null)
         return A
     }
 
@@ -886,14 +965,17 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         const l = this.sl / teile
         const lsg: TRubinLoesung = { werte: w, laenge: l, anfang: [], lasten: [] }
         const u: number[] = [wege[0]]
+        const laengs = this.dyn_laengs(omega2)
+        const Na: number[] = []
         for (let t = 0; t < teile; t++) {
             const d = [wege[3 * t + 1], wege[3 * t + 2], wege[3 * t + 4], wege[3 * t + 5]]
             const teil = rubin_loesung(rubin_ab(w, t * l), l, d, rubin_leere_last())
             lsg.anfang.push(teil.anfang[0])
             lsg.lasten.push(rubin_leere_last())
             u.push(wege[3 * t + 3])
+            if (laengs) Na.push(rubin_laengs_anfangskraft(laengs, t * l, l, u[t], u[t + 1]))
         }
-        return { lsg, u, s: this.dyn_s(omega2) }
+        return { lsg, u, s: this.dyn_s(omega2), laengs, Na }
     }
 
     // Eigenform an der Stelle x: [u, w, φ] lokal
@@ -905,7 +987,8 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         const xt = x - t * l
         const ua = form.u[t], ue = form.u[t + 1]
         let u = ua + (ue - ua) * xt / l
-        if (form.s * l > 1.0e-6) u = (ua * Math.sin(form.s * (l - xt)) + ue * Math.sin(form.s * xt)) / Math.sin(form.s * l)
+        if (form.laengs) u = rubin_laengs_zustand(form.laengs, t * l, xt, [ua, form.Na[t]]).u
+        else if (form.s * l > 1.0e-6) u = (ua * Math.sin(form.s * (l - xt)) + ue * Math.sin(form.s * xt)) / Math.sin(form.s * l)
         const z = rubin_zustand(form.lsg, x, true)
         return [u, z[0], -z[1]]
     }
@@ -923,8 +1006,9 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
     // ∫ (μ·u1·u2 + μ·w1·w2 + J·φ1·φ2) dx, für form1 = form2 der Anteil an der generalisierten Masse
     dyn_masse(form1: TRubinEigenform, form2: TRubinEigenform): number {
-        const m = this.massen()
+        const massen = this.massen_bei()
         return this.dyn_integral(form1, (x) => {
+            const m = massen(x)
             const a = this.dyn_weg(form1, x)
             let b = a
             if (form2 !== form1) b = this.dyn_weg(form2, x)
@@ -936,10 +1020,10 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     dyn_anteil(form: TRubinEigenform, rx: number, rz: number): number {
         const ru = this.cosinus * rx + this.sinus * rz
         const rw = -this.sinus * rx + this.cosinus * rz
-        const mue = this.massen().mue
+        const massen = this.massen_bei()
         return this.dyn_integral(form, (x) => {
             const d = this.dyn_weg(form, x)
-            return mue * (d[0] * ru + d[1] * rw)
+            return massen(x).mue * (d[0] * ru + d[1] * rw)
         })
     }
 
@@ -977,6 +1061,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         const form = this.eigenformen[ieigv]
         if (!form) return
         for (let i = 0; i < form.u.length; i++) form.u[i] *= faktor
+        for (let i = 0; i < form.Na.length; i++) form.Na[i] *= faktor
         for (const z of form.lsg.anfang) {
             for (let i = 0; i < 4; i++) z[i] *= faktor
         }

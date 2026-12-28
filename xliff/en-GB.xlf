@@ -8519,10 +8519,6 @@ The file is saved in the default download folder</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung geht nicht mit veränderlichem Querschnitt.</source>
   <target>Member <x id="0" equiv-text="${obj.ID}"/>: prestressing is not possible with a variable cross-section.</target>
 </trans-unit>
-<trans-unit id="s7ddb7544f548875e">
-  <source>Rubin-Stab mit veränderlichem Querschnitt: Eigenfrequenzen gehen noch nicht. Teile den Stab dafür in mehrere Stäbe mit konstantem Querschnitt.</source>
-  <target>Rubin member with variable cross-section: natural frequencies are not available yet. For this, divide the member into several members with constant cross-section.</target>
-</trans-unit>
 <trans-unit id="s836c57e2fd86d034">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm am Anfang und <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm am Ende</source>
   <target>Member <x id="0" equiv-text="${obj.elNo}"/>: variable cross-section, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm at the start and <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm at the end</target>

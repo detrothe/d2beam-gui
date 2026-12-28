@@ -884,7 +884,7 @@ export class CTruss extends CElement {
 
         // internen Kraftvektor berechnen für Iterationen
 
-        if (this.stabtyp === 1) {
+        if (this.stabtyp === 1 || matprop_flag === 0) {     // bei linearem Material wirken auch „nur Zug“ und „nur Druck“ wie Zug + Druck
             for (j = 0; j < this.neqeG; j++) {
                 ieq = this.lm[j]
                 if (ieq >= 0) {

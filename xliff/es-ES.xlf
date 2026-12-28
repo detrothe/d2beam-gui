@@ -8520,10 +8520,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung geht nicht mit veränderlichem Querschnitt.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: el pretensado no es posible con una sección variable.</target>
 </trans-unit>
-<trans-unit id="s7ddb7544f548875e">
-  <source>Rubin-Stab mit veränderlichem Querschnitt: Eigenfrequenzen gehen noch nicht. Teile den Stab dafür in mehrere Stäbe mit konstantem Querschnitt.</source>
-  <target>Barra de Rubin con sección variable: las frecuencias propias aún no están disponibles. Para ello, divide la barra en varias barras de sección constante.</target>
-</trans-unit>
 <trans-unit id="s836c57e2fd86d034">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm am Anfang und <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm am Ende</source>
   <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: sección variable, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm en el inicio y <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm en el final</target>

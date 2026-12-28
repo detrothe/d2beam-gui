@@ -8519,10 +8519,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung geht nicht mit veränderlichem Querschnitt.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: la precompressione non è possibile con una sezione variabile.</target>
 </trans-unit>
-<trans-unit id="s7ddb7544f548875e">
-  <source>Rubin-Stab mit veränderlichem Querschnitt: Eigenfrequenzen gehen noch nicht. Teile den Stab dafür in mehrere Stäbe mit konstantem Querschnitt.</source>
-  <target>Asta di Rubin con sezione variabile: le frequenze proprie non sono ancora disponibili. Per questo dividi l’asta in più aste a sezione costante.</target>
-</trans-unit>
 <trans-unit id="s836c57e2fd86d034">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm am Anfang und <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm am Ende</source>
   <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: sezione variabile, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm all’inizio e <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm alla fine</target>

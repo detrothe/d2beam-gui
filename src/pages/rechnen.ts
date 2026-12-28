@@ -304,6 +304,7 @@ let intArt = 2;
 let erdbeben_wiederholung = false
 let erdbeben_meldung_vorlauf = ''
 let erdbeben_endsystem_text = ''        // Hinweis: Eigenwerte am Endsystem des Bauablaufs
+let kette_th2_linear = false        // Th. II. O. mit linearem Material, aber Ausgangszustand bzw. Laststeigerung: Rechnung über nonlinear()
 let bauphasen_erzwungen = false     // Bauzustände ohne „Materialeigenschaften nichtlinear“: nichtlinear gerechnet
 // Zeitverlauf aus einer Kombination in einem Modell mit Bauphasen (Stufe 6b): Lager mit Bauphase wie in nonlinear()
 // als steife Federn; System am Ende der Kette des Ausgangszustands; im Endsystem fehlende Lager (Knoten · 3 + Richtung)
@@ -597,6 +598,12 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         // linearen Materialeigenschaften nichtlinear rechnen (lineare Federn bleiben linear)
         bauphasen_erzwungen = false
         if (stadyn !== 1 && matprop_flag === 0 && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) { set_matprop_flag(1); bauphasen_erzwungen = true }
+        // Ausgangszustand und Laststeigerung nach Th. II. O. auch mit linearem Material: gleiche Rechnung in Schritten, aber matprop_flag
+        // bleibt 0 (Federkennlinien, Ausfall und Schichtenstäbe wirken linear)
+        kette_th2_linear = false
+        if (stadyn !== 1 && matprop_flag === 0 && THIIO_flag === 1) {
+            for (let k = 0; k < nkombinationen; k++) if (!ist_standard(get_komb_r(k))) kette_th2_linear = true
+        }
         console.log("== stadyn =", stadyn)
 
         el = shadow.getElementById('id_button_nnodalmass') as any;
@@ -1077,6 +1084,7 @@ function getMaterialIndex(ielem: number) {
 
 async function calculate() {
 
+    set_laststeigerung([])              // keine alte Last-Verformungs-Kurve zeigen
     stufen_loeschen()                   // Laststufen der letzten nichtlinearen Rechnung (nl_stufen.ts)
 
     //-----------------------------------------------------------------------------------------------------------
@@ -1436,7 +1444,7 @@ async function calculate() {
 
         if (stadyn !== 1) {
 
-            if (matprop_flag === 1) {   // nichtlineare Berechnung
+            if (matprop_flag === 1 || kette_th2_linear) {   // nichtlineare Berechnung
                 await nonlinear(stiff, R, u, newDiv)
             }
 
@@ -2550,7 +2558,7 @@ async function kinematik_nachpruefen() {
     // Ergebnisse bleiben stehen, der Dialog erklärt nur. Nicht bei nichtlinearer Rechnung (Bauzustände, Federn mit
     // Ausfall, Fließgelenke) und nicht, wenn Zugkräfte das System nach Th. II. O. stabilisieren.
     if (kinematik_gezeigt || neq > 1000) return
-    if (matprop_flag > 0 || zv_kette_nl || zv_bau_lager_frei) return
+    if (matprop_flag > 0 || kette_th2_linear || zv_kette_nl || zv_bau_lager_frei) return
     if (stadyn !== 1 && THIIO_flag === 1 && berechnung_erfolgreich) return
     await kinematik_zeigen(msg('Die Ergebnisse sind wahrscheinlich nicht brauchbar!'))
 }
@@ -2566,7 +2574,7 @@ async function verschiebungen_pruefen() {
         if (!await verschiebungen_pruefen_zeitverlauf()) await eigenfrequenz_pruefen()
         return
     }
-    const nichtlinear = matprop_flag > 0        // auch Bauzustände: nur Einträge der Rechenliste, keine Lastfälle
+    const nichtlinear = matprop_flag > 0 || kette_th2_linear        // auch Bauzustände: nur Einträge der Rechenliste, keine Lastfälle
 
     let groesste = 0.0          // in mm
     let knoten = 0

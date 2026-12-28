@@ -112,6 +112,8 @@ THEMEN = [
         ("t106", "Rubin-Stab: veränderliche Normalkraft ohne Elementteilung"),
         ("t107", "Rubin-Stab: Eigenfrequenzen ohne Elementteilung"),
         ("t108", "Rubin-Stab: veränderlicher Querschnitt (Voute)"),
+        ("t109", "Rubin-Stab: Eigenfrequenzen mit veränderlichem Querschnitt"),
+        ("t110", "Laststeigerung nach Th. II. O. mit linearem Material"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t84", "Überschrift der Zeitverlaufseingabe im PDF"),
         ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),

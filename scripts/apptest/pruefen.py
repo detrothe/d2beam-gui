@@ -5178,11 +5178,103 @@ for _text, _soll, _tol, _titel, _zeile, _sp in (('w am Kopf [mm]', 899.301, 0.2,
     PRUEFUNGEN.append(('t108e_turm_zwei_staebe', 'Rubin 1999: ' + _text, _soll, _tol, lambda z, t=_titel, k=_zeile, sp=_sp: wert(z, t, k, sp)))
 PRUEFUNGEN.append(('t108e_turm_zwei_staebe', 'Rubin 1999: Verzweigungslastfaktor', 6.5977, 0.0101, lambda z: alpha105(z, 1)))
 for _m, _t in (('t108f1_kein_rechteck', 'geht nur mit Rechtecken, E ist keins'), ('t108f2_anderer_e_modul', 'A und E brauchen gleiche Werte'),
-               ('t108f3_eigenfrequenz', 'Eigenfrequenzen gehen noch nicht'), ('t108f4_fehlt', 'den Querschnitt E am Stabende gibt es nicht'),
+               ('t108f4_fehlt', 'den Querschnitt E am Stabende gibt es nicht'),
                ('t108f5_faktor_20', 'höchstens um den Faktor 20 ändern'), ('t108f6_schubfaktor_hinweis', 'schubstarr, der Schubfaktor wirkt nicht')):
     PRUEFUNGEN.append((_m, 'Meldung „' + _t + '“', 1.0, 0.0, lambda z, t=_t: float(any(t in r for r in z))))
 PRUEFUNGEN.append(('t108f7_timoshenko_konstant', 'Querschnitt am Stabende wirkt nur beim Rubin-Stab: w = P·L³/3EI + P·L/GA_s [mm]',
                    10.0 * 216.0 / 3.0 / 48.0 + 10.0 * 6.0 / (3.0e7 / 2.6 * 0.12 * 0.833) * 1000.0, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
+
+
+# T109: Rubin-Stab mit Voute, Eigenfrequenzen (V4.1.0). Unabhängige Vergleichsrechnung: die Gleichungen des schubstarren Stabes nach
+# Runge-Kutta integriert, die Eigenfrequenzen sind die Nullstellen der Determinante der Randbedingungen am Stabende
+class Schwingung109:
+    def __init__(self, b, h, N=0.0, dreh=False, wichte=25.0, L=6.0, n=300):
+        self.dx = L / n; self.N = N; self.w = []
+        for i in range(2 * n + 1):
+            xi = i / (2.0 * n); bx = b[0] + (b[1] - b[0]) * xi; hx = h[0] + (h[1] - h[0]) * xi
+            A = bx * hx; I = A * hx * hx / 12.0
+            self.w.append((3.0e7 * I, wichte * A / 10.0, wichte * I / 10.0 if dreh else 0.0, 3.0e7 * A))
+    def integriere(self, z, ableitung):
+        h = self.dx
+        for i in range(0, len(self.w) - 1, 2):
+            w0, w1, w2 = self.w[i], self.w[i + 1], self.w[i + 2]
+            k1 = ableitung(w0, z)
+            k2 = ableitung(w1, [a + 0.5 * h * b for a, b in zip(z, k1)])
+            k3 = ableitung(w1, [a + 0.5 * h * b for a, b in zip(z, k2)])
+            k4 = ableitung(w2, [a + h * b for a, b in zip(z, k3)])
+            z = [a + h / 6.0 * (p + 2.0 * q + 2.0 * r + s) for a, p, q, r, s in zip(z, k1, k2, k3, k4)]
+        return z
+    def quer(self, f, lager):
+        o2 = (2.0 * math.pi * f) ** 2
+        frei = {'fest': (2, 3), 'gelenk': (1, 3), 'frei': (0, 1)}      # Unbekannte am Anfang in [w, β, M, T], am Ende dieselben Nullwerte
+        def abl(w, z): return [z[1], -z[2] / w[0], z[3] + (o2 * w[2] - self.N) * z[1], -o2 * w[1] * z[0]]
+        E = [self.integriere([1.0 if j == k else 0.0 for j in range(4)], abl) for k in frei[lager[0]]]
+        i, k = [j for j in range(4) if j not in frei[lager[1]]]
+        return E[0][i] * E[1][k] - E[0][k] * E[1][i]
+    def laengs(self, f):                                               # Anfang fest, Ende frei: N = 0
+        o2 = (2.0 * math.pi * f) ** 2
+        return self.integriere([0.0, 1.0], lambda w, z: [z[1] / w[3], -o2 * w[1] * z[0]])[1]
+    def frequenzen(self, lager, f_max, schritte=60):
+        erg = []
+        for g in (lambda f: self.quer(f, lager), self.laengs):
+            alt = g(1.0e-3); f_alt = 1.0e-3
+            for i in range(1, schritte + 1):
+                f = f_max * (i / schritte) ** 2; neu = g(f)
+                if alt * neu < 0.0:
+                    a, b, ga = f_alt, f, alt
+                    for _ in range(34):
+                        m = 0.5 * (a + b); gm = g(m)
+                        if ga * gm <= 0.0: b = m
+                        else: a, ga = m, gm
+                    erg.append(0.5 * (a + b))
+                f_alt, alt = f, neu
+        return sorted(erg)
+
+
+def masse109(z): return zahl(re.search(r'Gesamtmasse Mx = ([\d.,]+) t', '\n'.join(z)).group(1))
+
+
+for _m, _b, _h, _N, _dreh, _lager, _fmax, _anz in (('t109a1_kragarm', (0.3, 0.15), (0.4, 0.2), 0.0, False, ('fest', 'frei'), 500.0, 6),
+                                                   ('t109a2_gelenkig_druck_drehmasse', (0.2, 0.4), (0.6, 0.25), -3000.0, True, ('gelenk', 'gelenk'), 600.0, 6),
+                                                   ('t109a3_eingespannt_gelenkig_1_zu_10', (0.03, 0.3), (0.04, 0.4), 0.0, False, ('fest', 'gelenk'), 800.0, 8)):
+    _werte = Schwingung109(_b, _h, _N, _dreh).frequenzen(_lager, _fmax)
+    for _n in range(_anz):
+        PRUEFUNGEN.append((_m, f'Frequenz {_n + 1} [Hz] wie die Integration nach Runge-Kutta', _werte[_n], 0.0051, lambda z, n=_n: frequenzen(z)[n]))
+    PRUEFUNGEN.append((_m, 'Gesamtmasse aus ∫A dx [t]', 2.5 * (_b[0] * _h[0] + (_b[0] + _b[1]) * (_h[0] + _h[1]) + _b[1] * _h[1]), 0.00051, masse109))
+# längs, b und h im gleichen Verhältnis: u·z schwingt wie beim konstanten Stab (z = Abstand zur Spitze, hier 12 m am Fuß und 6 m am Kopf): tan y = −y
+_y109 = nullstelle105(lambda y: math.sin(y) + y * math.cos(y), 1.7, 3.0)
+PRUEFUNGEN.append(('t109a1_kragarm', 'Längsschwingung [Hz] aus tan y = −y', _y109 / 6.0 * math.sqrt(3.0e7 / 2.5) / (2.0 * math.pi), 0.0051,
+                   lambda z: min(frequenzen(z)[:6], key=lambda f: abs(f - _y109 / 6.0 * math.sqrt(1.2e7) / (2.0 * math.pi)))))
+for _spalte, _tol in (('Frequenz [Hz]', 0.0001), ('Γx', 0.0002), ('Γz', 0.0002), ('ΣM*x [%]', 0.0101)):
+    PRUEFUNGEN.append(('t109b_ref_32_teile', f'Rahmen, ungeteilt wie 32 Teile: größte Abweichung {_spalte}', 0.0, _tol, lambda z, s=_spalte: _gleich107(z, 't109b_rahmen', s, 8)))
+for _spalte, _tol in (('Frequenz [Hz]', 0.06), ('Γx', 0.002), ('Γz', 0.002), ('ΣM*x [%]', 0.03)):
+    PRUEFUNGEN.append(('t109c_ref_120_stufen', f'Stütze, ungeteilt wie 120 abgestufte Stäbe: größte Abweichung {_spalte}', 0.0, _tol, lambda z, s=_spalte: _gleich107(z, 't109c_stuetze', s, 5)))
+PRUEFUNGEN.append(('t109d_turm_zwei_staebe', 'Rubin 1999: Periode mit Th. II. O. [s]', 4.4813, 0.006, lambda z: eigenwert_spalte(z, 1, 'Periode [s]')))
+def _nachgiebigkeit109(f, n=4000):     # ∫ f(x) dx von 0 bis 6
+    return sum(f((i + 0.5) * 6.0 / n) for i in range(n)) * 6.0 / n
+_quer109 = _nachgiebigkeit109(lambda x: (6.0 - x) ** 2 / (48000.0 * (1.0 - x / 12.0) ** 4)); _lng109 = _nachgiebigkeit109(lambda x: 1.0 / (3.6e6 * (1.0 - x / 12.0) ** 2))
+for _n, _d in enumerate((_quer109, _lng109)):
+    PRUEFUNGEN.append(('t109e_masselos_kopfmasse', f'f{_n + 1} = 1/√(m·δ)/2π [Hz]', 1.0 / math.sqrt(10.0 * _d) / (2.0 * math.pi), 0.0051, lambda z, n=_n: frequenzen(z)[n]))
+PRUEFUNGEN.append(('t109e_masselos_kopfmasse', 'masselos: nur zwei Eigenwerte', 2.0, 0.0, anzahl_eigenwerte))
+PRUEFUNGEN.append(('t109f_instabil_im_stab', 'Druck über der Knicklast zwischen den Knoten: Meldung', 1.0, 0.0,
+                   lambda z: float(any('ist das System instabil' in r for r in z))))
+
+
+# T110: Ausgangszustand und Laststeigerung nach Th. II. O. mit linearen Materialeigenschaften (V4.1.0), Sollwerte wie t101a, t101c und t38c
+for _m, _lam, _kn, _u in (('t110a_weg_th2_linear', 0.78283, '4', 20.0), ('t110b_weg_th2_linear_nur_zug', 1.9993, '2', 15.0)):
+    PRUEFUNGEN.append((_m, 'Zielverschiebung erreicht: λ', _lam, 0.0001, lambda z: weg_ergebnis(z, _K2_101, _ZIEL)))
+    PRUEFUNGEN.append((_m, 'Kontrollverschiebung K2 [mm]', _u, 0.006, lambda z, k=_kn: wert(z, 'Knotenverformungen', k, 1, _K2_101)))
+    PRUEFUNGEN.append((_m, 'kraftgesteuert mit demselben λ [mm]', _u, 0.01, lambda z, k=_kn: wert(z, 'Knotenverformungen', k, 1, _K3_101)))
+def _ref110(titel, sp, zeile='2'): return wert(zwilling('t110c_ref_eine_kombination'), titel, zeile, sp)
+for _ue in (_K2_101, _K3_101):
+    PRUEFUNGEN.append(('t110c_rahmen_linear', f'{_ue[3:]}: u Knoten 2 minus Rechnung ohne Laststeigerung [mm]', 0.0, 0.006, lambda z, u=_ue: wert(z, 'Knotenverformungen', '2', 1, u) - _ref110('Knotenverformungen', 1)))
+    PRUEFUNGEN.append(('t110c_rahmen_linear', f'{_ue[3:]}: Einspannmoment minus Rechnung ohne Laststeigerung [kNm]', 0.0, 0.006, lambda z, u=_ue: wert(z, 'Lagerreaktionen', '1', 3, u) - _ref110('Lagerreaktionen', 3, '1')))
+PRUEFUNGEN.append(('t110c_rahmen_linear', 'λ im letzten Schritt', 5.0, 0.0001, lambda z: schritt_lambda(z, _K2_101, 11)))
+PRUEFUNGEN.append(('t110c_rahmen_linear', 'kein Fließgelenk', 0.0, 0.0, lambda z: float(any('fließt' in r for r in z))))
+_k110 = math.sqrt(10000.0 / 178200.0)
+PRUEFUNGEN.append(('t110d_schicht_schritte', 'Kragstütze: α_cr = π² EI/(4 L² P)', math.pi ** 2 * 178200.0 / 36 / 10000.0, 0.006, lambda z: alpha_cr_k(z, 1)))
+PRUEFUNGEN.append(('t110d_schicht_schritte', 'Kragstütze: M Fuß = −H tan(kL)/k [kNm]', -50 * math.tan(3 * _k110) / _k110, 0.01, lambda z: zeile_bei(schnittgroessen(z), 0.0)[3]))
+PRUEFUNGEN.append(('t110d_schicht_schritte', 'λ in Schritt 4', 0.5, 0.0001, lambda z: schritt_lambda(z, '## Kombination 1', 4)))
 
 
 def main():
