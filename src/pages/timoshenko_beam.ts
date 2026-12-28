@@ -1,5 +1,5 @@
 import { msg } from '@lit/localize';
-import { CElement, massen_konzentriert, traegheit_abweichung } from "./element"
+import { CElement, massen_konzentriert, traegheit_abweichung, type TNormalkraftKopplung } from "./element"
 import { einspannung_vordehnung, ideell_spannungen, spannglied_verlaengerung, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte } from "./ideell"
 
 import {
@@ -1444,6 +1444,18 @@ export class CTimoshenko_beam extends CElement {
             S.push(zeile)
         }
         return { G: G, S: S }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Wegsteuerung nach Th. II. O., siehe element.ts. N ist das Mittel der Normalkräfte an den Stabenden, nur Druck
+    normalkraft_kopplung(u0: number[], ikomb: number, faktoren: number[]): TNormalkraftKopplung | null {
+        let summe = 0.0
+        for (let j = 0; j < this.neqeG; j++) summe += Math.abs(this.F[j])
+        const N_frei = (this.FL[0] + this.FL[3]) / 2.0
+        if (N_frei > 1.0e-9 * summe) return null           // Zug; N = 0 (noch keine Längskraft) zählt zum Druck
+        const c: number[] = []
+        for (let j = 0; j < this.neqe; j++) c.push((this.TfG2L[3][j] - this.TfG2L[0][j]) / 2.0)
+        return this.normalkraft_kopplung_rechnen(c, u0, ikomb, faktoren)
     }
 
     //---------------------------------------------------------------------------------------------

@@ -3458,3 +3458,100 @@ m = kragarm100("t100c", [["K1", "1"]], [knl()]); m.d["matprop_flag"] = "1"; m.sa
 kragarm100("t100d", [["B1", "1"], ["K1", ""]], [bau(knl()), knl(ausgang=1)]).save("t100d_bauzustand.d2beam")
 m = kragarm100("t100e", [["K1", "1"]], [knl(aufbringen="steigern", dl=0.5, lmax=1.0, kk="2", r=1)]); m.d["matprop_flag"] = "1"
 m.save("t100e_laststeigerung_ohne_hinweis.d2beam")
+
+# t101: Wegsteuerung nach Th. II. O., bei der nur die Normalkraft die Kontrollverschiebung vergrößert (V3.24.0). K1 = waagerechte
+#       Last fest, K2 = λ-fache Last bis zur Zielverschiebung ab K1, K3 = dieselbe Last kraftgesteuert mit dem λ aus K2 ab K1
+#       a) Kragstütze des Nutzers: 3 Bernoulli-Stäbe Grad 3, H = 1 kN, P = λ · 1400 kN, u Kopf = 20 mm, Toleranzen und 10 Iterationen
+#          wie dort, Sollwerte aus nachrechnung/t101_nachrechnung.py, a2) dasselbe bis 200 mm (dicht unter der Knicklast)
+#       b) Timoshenko-Stäbe mit starrem Stabanfang, Schiefstellung und Stabvorverformung statt H, ohne Ausgangszustand
+#       c) Kragstütze mit angehängter Pendelstütze (Fachwerkstab), nur diese trägt P
+#       d) Einfeldträger mit festen Lagern, q fest, Erwärmung λ · 10 K: N kommt nur aus der Elementlast
+#       e) wie a, zyklisch: 20 mm, zurück auf 10 mm, dann 40 mm
+LAMBDA101 = {"a": 0.78283, "a2": 1.01834, "b": 2.4725, "c": 1.9993, "d": 18.1718}
+def weg101(name, u, kk, r=0, n=50, h=True, nr=None):
+    lam = str(LAMBDA101[nr or name[4:]])
+    if h: kombis = [["K1", "1", ""], ["K2", "", "1"], ["K3", "", lam]]; ausgang = 1
+    else: kombis = [["K1", "1", ""], ["K2", "1", "1"], ["K3", "1", lam]]; ausgang = 0
+    m = M(name, th2=True, nlf=2, kombis=kombis); m.d["matprop_flag"] = "1"; m.d["n_iter"] = 50
+    m.d["kombination_nl"] = [knl(), knl(ausgang=ausgang, aufbringen="weg", n=n, kk=kk, r=r, uz=u), knl(ausgang=ausgang, n=10, kk=kk, r=r)]
+    return m
+def stuetze101(name, u, **kw):
+    m = weg101(name, u, "4", **kw); m.d["version"] = 14
+    m.d["n_iter"] = 10; m.d["epsDisp_tol"] = "1e-5"; m.d["epsForce_tol"] = "1e-8"
+    m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 0, 0, 0.3, 20, 0.00001, 0, 0, 0, 0, 0, 1, None, []]]
+    kn = [m.knoten(0, -3 * i) for i in range(4)]
+    for i in range(3): m.stab(kn[i], kn[i + 1])["stabTyp"] = 6
+    m.lager(kn[0], (1, 1, 1)); m.knotenlast(kn[3], 1, 1.0, 0.0); m.knotenlast(kn[3], 2, 0.0, 1400.0)
+    return m
+stuetze101("t101a", 20.0).save("t101a_weg_th2_kragstuetze.d2beam")
+stuetze101("t101a2", 200.0).save("t101a2_weg_th2_nahe_knicklast.d2beam")
+m = stuetze101("t101e", 40.0, nr="a"); m.d["kombination_nl"][1].update({"aufbringen": "zyklisch", "n_schritte": 10, "zyklus": "20; 10; 40"})
+m.save("t101e_weg_th2_zyklisch.d2beam")
+m = weg101("t101b", 30.0, "3", n=20, h=False)
+a = m.knoten(0, 0); b = m.knoten(0, -3); c = m.knoten(0, -6); s1 = m.stab(a, b, aL=1, nTeil=2); s2 = m.stab(b, c, nTeil=2)
+m.vorverformung(s1, 1, 0.0, 3.0, 0.0); m.vorverformung(s2, 1, 0.0, 3.0, 0.0); m.lager(a, (1, 1, 1)); m.knotenlast(c, 2, 0.0, 1000.0)
+m.d["maxU_node_ID"] = "3"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "30"; m.save("t101b_weg_th2_vorverformung.d2beam")
+m = weg101("t101c", 15.0, "2", n=20)
+a = m.knoten(0, 0); b = m.knoten(0, -6); c = m.knoten(4, 0); d = m.knoten(4, -6); m.stab(a, b, nTeil=4)
+for i, j in ((c, d), (b, d)): m.stab(i, j)["stabTyp"] = 1
+m.lager(a, (1, 1, 1)); m.lager(c, (1, 1, 0)); m.knotenlast(b, 1, 5.0, 0.0); m.knotenlast(d, 2, 0.0, 1000.0)
+m.save("t101c_weg_th2_pendelstuetze.d2beam")
+m = weg101("t101d", 14.0, "2", r=1, n=20)
+a = m.knoten(0, 0); b = m.knoten(3, 0); c = m.knoten(6, 0)
+for i, j in ((a, b), (b, c)):
+    st = m.stab(i, j, nTeil=2); m.streckenlast(st, 1, 0, 20.0, 20.0)
+    st["elast"].append({"seq": m.s(), "className": "TCAD_Temperaturlast", "lastfall": 2, "isActive": True, "isSelected": False,
+                        "multiSelected": False, "typ": 2, "To": 10.0, "Tu": 10.0})
+m.lager(a, (1, 1, 0)); m.lager(c, (1, 1, 0)); m.save("t101d_weg_th2_temperatur.d2beam")
+
+# t102: Timoshenko-Stab nach Th. II. O. gegen die exakte Lösung nach Rubin (Handbuch 11.6), Sollwerte aus
+#       doku/theorie/sympy/rubin_kontrolle.py. a) Kragstütze L = 9 m, H = 1 kN, P = 1096 kN mit 1, 2 und 4 Elementen,
+#       b) Einfeldträger mit Schubverformung, k0, k1, N = -4000 kN und q = 20 kN/m mit 2, 4 und 8 Elementen
+for n in (1, 2, 4):
+    m = M("t102a", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50
+    a = m.knoten(0, 0); b = m.knoten(0, -9); m.stab(a, b, nTeil=n); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 1.0, 1096.0)
+    m.save(f"t102a{n}_rubin_kragstuetze.d2beam")
+for n in (2, 4, 8):
+    m = M("t102b", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50
+    m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 0, 5.0 / 6.0, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
+    a = m.knoten(0, 0); b = m.knoten(3, 0); c = m.knoten(6, 0)
+    for i, j in ((a, b), (b, c)): m.streckenlast(m.stab(i, j, nTeil=n // 2, k0=5000.0, k1=500.0), 1, 0, 20.0, 20.0)
+    m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.knotenlast(c, 1, -4000.0, 0.0)
+    m.save(f"t102b{n}_rubin_gebettet.d2beam")
+
+# t103: Turm aus Rubin, Bautechnik 76 (1999), H. 4, S. 316-327: L = 150 m, Kreisring t = 0,5 m, Radius 4 -> 2,5 m, schubstarr, Th. II. O.
+#       d2beam rechnet mit n Abschnitten von konstantem Querschnitt (Wert in Abschnittsmitte). Lf 2: Kopflast und Längslast n (daraus N),
+#       Lf 3: Wind, H, H*, Temperatur, Schiefstellung 1/1000. a) n = 30, a2) n = 15, b) Eigenfrequenz mit K - K_G, n = 30
+def turm103(name, n, schub=0.0, dyn=False):
+    """n Abschnitte je Stab mit dem Querschnitt in Abschnittsmitte; Kräfte in kN, Lf 1 bleibt für das Eigengewicht frei"""
+    L, t = 150.0, 0.5
+    r = lambda x: 4.0 - 0.01 * x
+    m = M(name, th2=not dyn, nlf=3, kombis=[["K1", "", "1", "1"]]); m.d["n_iter"] = 50; m.d["epsForce_tol"] = "1e-9"; m.d["eig_solver"] = "0"; m.d["drehmasse"] = "false"
+    m.d["qswerte"] = []; m.d["qsclassname"] = []
+    kn = [m.knoten(0, -L * i / n) for i in range(n + 1)]
+    m.lager(kn[0], (1, 1, 1))
+    for i in range(n):
+        xa, xb = L * i / n, L * (i + 1) / n
+        rm = r(0.5 * (xa + xb)); A = 2.0 * math.pi * rm * t; I = math.pi * rm * t * (rm * rm + t * t / 4.0)
+        # Wichte so, dass die Masse 9 t/m je m Radius ist (36 t/m unten, 22,5 t/m oben); d2beam rechnet mue = Wichte * A / 10
+        wichte = 90.0 / (2.0 * math.pi * t) if dyn else 0.0
+        m.d["qswerte"].append([f"r{i + 1}", "mat-1", 30000, I * 1e8, A * 1e4, 200.0 * rm, 100.0, 2, wichte, schub, 0.2, 100.0 * rm, 1e-05, 0, 0, 0, 0, 0, 1])
+        m.d["qsclassname"].append("QuerschnittRechteck")
+        st = m.stab(kn[i], kn[i + 1], qs=f"r{i + 1}")
+        nx = lambda x: 480.0 - 1.2 * x
+        q = lambda x: 17.0 - 0.04 * x
+        m.streckenlast(st, 2, 1, nx(xa), nx(xb))                         # Längslast n nach unten (z)
+        if not dyn:
+            m.streckenlast(st, 3, 0, q(xa), q(xb))
+            temperaturlast(m, st, 3, 0.0, -15.0)
+            m.vorverformung(st, 3, xa, 0.0, xb)                           # psi0 = 1/1000: 1 mm je m
+    m.d["nquerschnittsets"] = n
+    m.knotenlast(kn[n], 2, 0.0, 20000.0)
+    if dyn:
+        m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 1; m.d["dyn_N_art"] = "lastfall"; m.d["dyn_N_nr"] = 2
+    else:
+        m.knotenlast(kn[n], 3, 250.0, 0.0); m.knotenlast(kn[2 * n // 3], 3, 120.0, 0.0)
+    return m
+turm103("t103a", 30).save("t103a_rubin_turm.d2beam")
+turm103("t103a", 15).save("t103a2_rubin_turm_grob.d2beam")
+turm103("t103b", 30, dyn=True).save("t103b_rubin_turm_eigenfrequenz.d2beam")

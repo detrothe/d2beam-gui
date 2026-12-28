@@ -19,6 +19,7 @@
 //
 // Dynamik (Stufe 3b): Massen aus dem Bruttoquerschnitt Beton (Wichte des Schichtenquerschnitts).
 
+import type { TNormalkraftKopplung } from './element';
 import { CBernoulliStab, GAUSS_LAST } from './bernoullistab';
 import { kombiTabelle } from './rechnen_system';
 import { THIIO_flag, matprop_flag, P_delta, stadyn } from './rechnen_optionen';
@@ -693,6 +694,12 @@ export class CSchichtStab extends CBernoulliStab {
     }
 
     wirkt_linear(): boolean { return !this.nl && super.wirkt_linear() }
+
+    // Wegsteuerung nach Th. II. O.: bei nichtlinearem Material (Art B) steckt der Einfluss von N schon in der Tangente
+    normalkraft_kopplung(u0: number[], ikomb: number, faktoren: number[]): TNormalkraftKopplung | null {
+        if (this.nl) return null
+        return super.normalkraft_kopplung(u0, ikomb, faktoren)
+    }
 
     // größte Betonstauchung im letzten Zustand (Integrationspunkte) und ε_cu1 [‰] der Betonklasse, sonst null
     betonstauchung(): { eps: number, ecu: number } | null {

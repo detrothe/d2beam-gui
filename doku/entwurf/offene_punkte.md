@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 27. Dezember 2026, V3.23.3 (Branch `federgelenke`; main steht auf V3.23.3). Zusammengestellt aus den Entwürfen
+Stand 28. Dezember 2026, V3.24.0 (Branch `federgelenke`; main steht auf V3.23.3). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (27.12.2026):** V3.23.3: breitere Nummernspalte im Inhaltsverzeichnis aller PDFs (`doku/theorie/latex_inhalt.tex`). V3.23.2: Häkchen „Richtung umkehren“ beim künstlichen Beben (t96f, g), Anforderungen der
+- **Stand beim Sichern (28.12.2026):** V3.24.0: Wegsteuerung nach Th. II. O. auch dann, wenn nur die Normalkraft die
+  Kontrollverschiebung vergrößert (`normalkraft_kopplung` in den Elementen, `normalkraft_koppeln` in `rechnen.ts`, Handbuch 15.7,
+  t101). Kontrollrechnung mit der exakten Lösung nach Rubin (Handbuch 11.6, `rubin_kontrolle.py`, t102). Turm aus Rubin,
+  Bautechnik 1999, als Test (t103). **Entwurf für den Rubin-Stab** (`rubinstab_entwurf.md`, Stufe 1 und 2), nichts umgesetzt,
+  vier Entscheidungen offen (Name, Zug, Dynamik, N im Stab veränderlich).
+- **Davor (27.12.2026):** V3.23.3: breitere Nummernspalte im Inhaltsverzeichnis aller PDFs (`doku/theorie/latex_inhalt.tex`). V3.23.2: Häkchen „Richtung umkehren“ beim künstlichen Beben (t96f, g), Anforderungen der
   Norm an Zeitverläufe im Handbuch 16.6. V3.23.1: drei kleinere Punkte (N aus Elementlasten bei M-N im Zeitverlauf, Bauablauf bei den
   Massen, Hinweis auf große Verschiebungen in allen Berechnungsarten; t98–t100). V3.23.0: Energien auch beim modalen Zeitverlauf, linear und FNA (Handbuch 22.9, Tests t97),
   gebaut, getestet und auf `federgelenke` gepusht.
@@ -64,18 +69,18 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.23.1, 27.12.2026, t96 mit V3.23.2): 3197/3197 Prüfungen bestanden, 631 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V3.24.0, 28.12.2026, t102 und t103 danach einzeln): 3247/3247 Prüfungen bestanden, 646 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 168 Seiten, Stand 27.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 171 Seiten, Stand 28.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 27.12.2026, nicht bestätigt):** ganzes `dist/` von V3.23.3 (federgelenke) auf
+- **Hochladen ausstehend (Stand 28.12.2026, nicht bestätigt):** ganzes `dist/` von V3.24.0 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -90,7 +95,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  1. Nach dem Hochladen den Server-Abgleich (main ist auf V3.23.3 nachgezogen).
+  1. Rubin-Stab Stufe 1 nach `rubinstab_entwurf.md`, vorher die vier Entscheidungen. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Zurückgestellt: künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben, `spektrum_beben_entwurf.md`), d2beam soll ein

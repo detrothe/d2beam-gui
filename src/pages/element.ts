@@ -1,4 +1,9 @@
 import { TBeton } from "./kriechen_ec2"
+import { eload, neloads } from "./rechnen_zustand"
+
+// Wegsteuerung nach Th. II. O.: Änderung der Knotenkräfte g · dN (g = G · (u + u0), G = geometrische Steifigkeit für N = 1)
+// mit dN = dN_du · du + dN_dlam · dλ, alles an den Element-Freiheitsgraden
+export interface TNormalkraftKopplung { g: number[], dN_du: number[], dN_dlam: number }
 
 //------------------------------------------------------------------------------------------------
 export function massen_konzentriert(M: number[][], gruppe: number[], enden: number[][]): number[][] {
@@ -108,6 +113,49 @@ export class CElement {
     // Zeitintegration mit N(t): geometrische Steifigkeit G für N = 1 an den Element-Freiheitsgraden und die Stabendgrößen
     // [Na, Va, Ma, Ne, Ve, Me] daraus (S); null = Element ohne P-Δ
     pdelta_matrizen(): { G: number[][], S: number[][] } | null { return null }
+
+    // Wegsteuerung nach Th. II. O.: Einfluss der Normalkraft auf die Knotenkräfte im Zustand this.u (Tangentenanteil
+    // dN · G · (u + u0)); u0 = Schiefstellung, ikomb ab 0, faktoren = Lastfaktoren der gesteigerten Lasten.
+    // null = Element ohne diesen Anteil (z. B. Zugstab)
+    // @ts-ignore
+    normalkraft_kopplung(u0: number[], ikomb: number, faktoren: number[]): TNormalkraftKopplung | null { return null }
+
+    // dasselbe, wenn N = Summe c[j] · F[j] aus den Knotenkräften F folgt
+    protected normalkraft_kopplung_rechnen(c: number[], u0: number[], ikomb: number, faktoren: number[]): TNormalkraftKopplung {
+        const e = this as any
+        const n = e.neqeG as number
+        const N = e.normalkraft as number
+
+        // G · u0 aus den Ersatzlasten der Vorverformung für N = 1, danach wieder mit der vorhandenen Normalkraft
+        const g: number[] = new Array(n).fill(0.0)
+        const ersatzlast: number[] = new Array(n).fill(0.0)
+        e.normalkraft = 1.0
+        e.berechneElementlasten_Vorverformung(g, u0, ikomb)
+        e.normalkraft = N
+        e.berechneElementlasten_Vorverformung(ersatzlast, u0, ikomb)
+
+        // dazu G · u (K_σ enthält −N · G)
+        e.normalkraft = -1.0
+        e.berechneElementsteifigkeitsmatrix_Ksig()
+        e.normalkraft = N
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) g[i] += e.estiff_sig[i][j] * e.u[j]
+        }
+
+        // dN/du aus der Steifigkeit, dN/dλ aus den Elementlasten
+        const dN_du: number[] = new Array(n).fill(0.0)
+        for (let j = 0; j < n; j++) {
+            for (let i = 0; i < c.length; i++) dN_du[j] += c[i] * e.estiffG[i][j]
+        }
+        let dN_dlam = 0.0
+        for (let ieload = 0; ieload < neloads; ieload++) {
+            if (eload[ieload].element !== e.ielem) continue
+            const faktor = faktoren[eload[ieload].lf - 1]
+            if (faktor === 0.0) continue
+            for (let i = 0; i < c.length; i++) dN_dlam += faktor * c[i] * eload[ieload].el_r[i]
+        }
+        return { g: g, dN_du: dN_du, dN_dlam: dN_dlam }
+    }
 
     // dazu N, V, M an den Stellen xs als Abweichung von der Geraden zwischen den Stabenden
     // @ts-ignore

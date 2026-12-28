@@ -126,6 +126,9 @@ mit einer Meldung ab.
 | t98 | M-N-Interaktion im Zeitverlauf mit der Normalkraft aus der Kraftanregung (V3.23.1): a) Streckenlast längs, nur Biegeeigenform (N = −300 kN, M_y,N = 30 kNm), b) mit Längsschwingung gegen die Zeitintegration (b_ref), c) Kopflast statt Streckenlast |
 | t99 | Massen aus Lasten mit Bauablauf (V3.23.1): Frischbeton +1 und −1, Ausbau in B2, Nutzlast außerhalb: a) statisch + Erdbeben 9 t, b) Zeitverlauf ab Ende von B1 13 t, c) ohne Ausgangszustand 19 t |
 | t100 | Hinweis auf große Verschiebungen (V3.23.1): a) Zeitverlauf, b) Eigenwerte (sehr kleine Eigenfrequenz), c) nichtlinear, d) Bauzustand, e) Laststeigerung ohne Hinweis; a2, b2 ohne Hinweis |
+| t101 | Wegsteuerung nach Th. II. O., nur die Normalkraft vergrößert die Kontrollverschiebung (V3.24.0): a) Kragstütze H fest, P gesteigert, a2) nahe der Knicklast, b) Vorverformung, c) Pendelstütze, d) Temperatur, e) zyklisch; K3 kraftgesteuert mit demselben λ |
+| t102 | Timoshenko-Stab nach Th. II. O. gegen die exakte Lösung nach Rubin (Handbuch 11.6): a) Kragstütze mit 1, 2, 4 Elementen, b) gebetteter Druckstab mit Schub, 2, 4, 8 Elemente |
+| t103 | Turm 150 m mit veränderlichem Querschnitt, Zahlenbeispiel aus Rubin, Bautechnik 1999, abgestuft gerechnet: a) Th. II. O. und Knicklast mit 30, a2) mit 15 Abschnitten, b) Eigenfrequenz mit K − K_G |
 
 Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in `feste_modelle/` und werden von
 `modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den

@@ -6898,6 +6898,28 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     verlauf.n_iter_max = n_iter_max
     if (schicht_nl && n_iterationen < 50 && nur_komb === 0) write(msg('Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt'))
 
+    // Wegsteuerung nach Th. II. O.: gibt es Stäbe, bei denen der Einfluss der Normalkraft in der Tangente fehlt?
+    const normalkraft_koppelt = el.some((e: any, ie: number) => ie < nelem && e.isActive && !(e instanceof CSchichtStab && e.nl))
+
+    // Wegsteuerung nach Th. II. O.: Ändert sich λ, ändert sich die Normalkraft und mit ihr die Steifigkeit K + N·G. Der
+    // Anteil G·(u + u0)·dN mit dN = dN_du·du + dN_dλ·dλ kommt in die Tangente und in den Referenzlastvektor. Ohne ihn
+    // gibt es z. B. bei einer Stütze, deren Vertikallast gesteigert wird, kein dλ zur waagerechten Kontrollverschiebung.
+    const normalkraft_koppeln = (iKomb: number, weg: TWegsteuerung) => {
+        for (let ie = 0; ie < nelem; ie++) {
+            if (!el[ie].isActive) continue
+            const kopplung = el[ie].normalkraft_kopplung(pg, iKomb - 1, weg.f_eigen)
+            if (!kopplung) continue
+            const lm = el[ie].lm
+            for (let ii = 0; ii < el[ie].neqeG; ii++) {
+                if (lm[ii] < 0) continue
+                for (let jj = 0; jj < el[ie].neqeG; jj++) {
+                    if (lm[jj] >= 0) stiff[lm[ii]][lm[jj]] += kopplung.g[ii] * kopplung.dN_du[jj]
+                }
+                R_ref[lm[ii]] -= kopplung.g[ii] * kopplung.dN_dlam
+            }
+        }
+    }
+
     const iteriere = async (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): Promise<TIterErgebnis> => {
 
         let rest_alt = Infinity
@@ -6940,6 +6962,11 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 for (let jj = 0; jj < nlastfaelle; jj++) zeile_k[jj] = gesichert[jj]
             }
 
+            // Wegsteuerung nach Th. II. O.: die inneren Kräfte stammen noch von der Normalkraft der vorigen Iteration,
+            // darum mit der Steifigkeit dieser Iteration neu
+            const mit_kopplung = weg !== undefined && THIIO_flag === 1 && it_global > 0 && normalkraft_koppelt
+            if (mit_kopplung) innere_kraefte(iKomb)
+
             if (it_global > 0) {
 
                 let pel = new Array(10).fill(0.0)
@@ -6957,6 +6984,8 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                     }
                 }
             }
+
+            if (weg && mit_kopplung) normalkraft_koppeln(iKomb, weg)
 
             // wenn mindestens eine vorgegebenen Knotenverschiebung in der Kombination vorhanden ist,
             // dann für diese Freiheitsgrade Zeilen und Spalten bearbeiten
@@ -6979,6 +7008,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                                 stiff[ieq][ieq] = 1000.0
                                 R[ieq] = 0.0
                                 R_ref[ieq] = 0.0
+                                if (mit_kopplung) R_internal[ieq] = 0.0
                             }
                         }
                     }

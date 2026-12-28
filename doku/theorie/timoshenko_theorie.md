@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 27.12.2026"
+date: "Stand 28.12.2026"
 lang: de
 ---
 
@@ -169,6 +169,8 @@ gebraucht wird.
 | $w_G$, $\beta_G$ | Gesamtverformung und -drehung einschließlich Vorverformung | 11.5 |
 | $T$ | Transversalkraft senkrecht zur unverformten Achse | 11.5 |
 | $N_b$, $V_b$ | Bemessungsschnittgrößen bezogen auf die verformte Achse | 11.5 |
+| $a_j$, $b_j$ | Potenzen $x^j/j!$ und Reihen der exakten Lösung nach Rubin | 11.6 |
+| $D$, $g$, $K_1$, $K_2$ | Druckkraft $-N - k_1$ und Beiwerte dazu | 11.6 |
 | $\alpha_{cr}$ | Knickeigenwert (Laststeigerungsfaktor) | 12.1 |
 | $\mathbf{K}_G$ | geometrische Gesamtmatrix mit den Normalkräften der Kombination (Dynamik: des gewählten Zustands) | 12.1, 13.8 |
 
@@ -2569,6 +2571,126 @@ $$
 In den Voreinstellungen wählst du, ob $N$, $T$ (Gleichgewichtsschnittgrößen) oder $N_b$, $V_b$
 (Bemessungsschnittgrößen) ausgegeben werden. Das Moment ist in beiden Fällen gleich.
 
+## Kontrollrechnung mit der exakten Lösung nach Rubin
+
+Die geometrische Steifigkeitsmatrix und die Bettungsmatrix sind Näherungen, weil die Ansatzfunktionen aus
+Abschnitt 4.4 die Biegelinie eines gedrückten oder gebetteten Stabes nur annähern. Für einen Stab mit konstanten
+Werten lässt sich die Differentialgleichung auch exakt lösen. Rubin [32] verwendet dafür Potenzreihen. d2beam rechnet nicht
+damit, die Lösung eignet sich aber gut zur Kontrolle.
+
+**Differentialgleichung.** Für den schubstarren Stab mit Normalkraft $N$ (Zug positiv, konstant), Bettung $k_0$ und
+Schubbettung $k_1$ gilt mit $D = -N - k_1$
+
+$$
+EI_y\cdot w'''' + D\cdot w'' + k_0\cdot w = q(x) .
+$$
+
+$D$ ist die Druckkraft, vermindert um die Schubbettung, die wie eine Zugkraft wirkt (Abschnitt 10.5).
+
+**Die Funktionen $b_j$.** Ausgangspunkt sind die Potenzen $a_j(x) = x^j/j!$. Leitet man $a_j$ ab, entsteht
+$a_{j-1}$. Mit den Beiwerten $K_1$ und $K_2$ des Stabes setzt man
+
+$$
+b_j(x) = \sum_{t=0}^{\infty} \alpha_t\cdot a_{j+2t}(x), \qquad
+\alpha_0 = 1, \quad \alpha_1 = K_1, \quad \alpha_t = K_1\cdot\alpha_{t-1} + K_2\cdot\alpha_{t-2} .
+$$
+
+Daraus folgen zwei nützliche Eigenschaften:
+
+$$
+b_j' = b_{j-1} \quad (j \ge 1), \qquad b_j = a_j + K_1\cdot b_{j+2} + K_2\cdot b_{j+4} .
+$$
+
+Du musst also nur die vier höchsten $b_j$ aus der Reihe berechnen, die übrigen liefert die zweite Gleichung. Für den
+schubstarren Stab ist $K_1 = -D/EI_y$ und $K_2 = -k_0/EI_y$. Ohne Normalkraft und Bettung bleibt
+$b_j = a_j$, das ist die Biegelinie nach Theorie I. Ordnung. Bei Druck ohne Bettung wird $b_0 = \cos(k\cdot x)$, bei Zug
+$b_0 = \cosh(k\cdot x)$ mit $k^2 = |N|/EI_y$. Die Reihe gilt für alle Fälle, eine Fallunterscheidung ist
+nicht nötig, und auch bei sehr kleinem $N$ geht keine Genauigkeit verloren.
+
+**Übertragungsmatrix.** Sie rechnet die Zustandsgrößen vom Stabanfang auf die Stelle $x$ um. $T$ ist die
+Transversalkraft aus Abschnitt 11.5, hier mit dem Anteil $k_1\cdot w'$ der Schubbettung, $\beta$ die
+Querschnittsdrehung. Mit der Schubverformung und den Abkürzungen
+
+$$
+g = \frac{1}{1 - D/GA_s}, \qquad
+K_1 = g\cdot\left(\frac{k_0}{GA_s} - \frac{D}{EI_y}\right), \qquad
+K_2 = -\frac{g\cdot k_0}{EI_y}
+$$
+
+lautet sie
+
+$$
+\begin{bmatrix} w \\ \beta \\ M \\ T \end{bmatrix}_x =
+\begin{bmatrix}
+u_{11} & u_{12} & u_{13} & u_{14} \\
+u_{21} & u_{22} & u_{23} & u_{13} \\
+u_{31} & u_{32} & u_{22} & u_{12} \\
+u_{41} & u_{31} & u_{21} & u_{11}
+\end{bmatrix}\cdot
+\begin{bmatrix} w \\ \beta \\ M \\ T \end{bmatrix}_0
+$$
+
+mit
+
+$$
+\begin{aligned}
+u_{11} &= b_0 + \frac{g\cdot D}{EI_y}\cdot b_2 , & u_{12} &= g\cdot b_1 , \\
+u_{13} &= -\frac{g}{EI_y}\cdot b_2 , & u_{14} &= -g\cdot\left(\frac{b_3}{EI_y} - \frac{b_1}{GA_s}\right) , \\
+u_{21} &= -\frac{g\cdot k_0}{EI_y}\cdot b_3 , & u_{22} &= b_0 - \frac{g\cdot k_0}{GA_s}\cdot b_2 , \\
+u_{23} &= -\frac{1}{EI_y}\cdot\left(b_1 - \frac{g\cdot k_0}{GA_s}\cdot b_3\right) , & u_{31} &= g\cdot k_0\cdot b_2 , \\
+u_{32} &= g\cdot(D\cdot b_1 + k_0\cdot b_3) , & u_{41} &= k_0\cdot\left(b_1 + \frac{g\cdot D}{EI_y}\cdot b_3\right) .
+\end{aligned}
+$$
+
+Für den schubstarren Stab entfallen die Glieder mit $1/GA_s$, und es ist $g = 1$. Eine Gleichlast $q$ ab dem
+Stabanfang addiert zu $w$, $\beta$, $M$ und $T$
+
+$$
+q\cdot\begin{bmatrix}
+g\cdot\left(\dfrac{b_4}{EI_y} - \dfrac{b_2}{GA_s}\right) &
+\dfrac{g\cdot b_3}{EI_y} &
+-g\cdot b_2 &
+-\left(b_1 + \dfrac{g\cdot D}{EI_y}\cdot b_3\right)
+\end{bmatrix}^T .
+$$
+
+Zwei der vier Anfangswerte kennst du aus der Lagerung am Stabanfang, die beiden anderen folgen aus den zwei Bedingungen am
+Stabende. Die Formeln sind aus dem Excel-Programm Rubeam [33] übernommen.
+
+Rubin [34] leitet die Übertragungsmatrix auch für Stäbe her, bei denen sich Querschnitt, Normalkraft, Bettung und Masse
+längs der Stabachse nach Polynomen ändern. Mit konstanten Werten führt seine Differentialgleichung auf dieselben Beiwerte
+$g$, $K_1$ und $K_2$. Bei veränderlichem Querschnitt gilt sein Verfahren nur für den schubstarren Stab.
+
+**Beispiel 1: Kragstütze.** $L = 9$ m, $EI_y = 48000$ kNm², schubstarr, am Kopf $H = 1$ kN und $P = 1096$ kN Druck. Am Fuß sind
+$w$ und $\beta$ null, am Kopf ist $M = 0$ und $T = H$. Mit einem einzigen Stab ergibt sich genau der Wert der
+geschlossenen Lösung aus Abschnitt 15.7. Zum Vergleich die Näherung mit $n$ Timoshenko-Stäben:
+
+| Elemente | $w$ Kopf [mm] | Fehler | $M$ Fuß [kNm] | Fehler |
+|:-----|------:|------:|------:|------:|
+| 1 | 19,686 | −1,58 % | −30,576 | −1,12 % |
+| 2 | 19,979 | −0,11 % | −30,897 | −0,08 % |
+| 4 | 20,001 | −0,01 % | −30,921 | −0,01 % |
+| Rubin | 20,002 | | −30,922 | |
+
+**Beispiel 2: Gebetteter Druckstab mit Schubverformung.** Gelenkig gelagert, $L = 6$ m, $EI_y = 48000$ kNm²,
+$GA_s = 1{,}154\cdot 10^6$ kN, $k_0 = 5000$ kN/m², $k_1 = 500$ kN, $N = -4000$ kN, $q = 20$ kN/m. Werte in
+Feldmitte:
+
+| Elemente | $w$ [mm] | Fehler | $M$ [kNm] | Fehler |
+|:-----|------:|------:|------:|------:|
+| 2 | 3,341 | +0,71 % | 41,005 | +0,93 % |
+| 4 | 3,319 | +0,06 % | 40,661 | +0,09 % |
+| 8 | 3,318 | +0,01 % | 40,632 | +0,01 % |
+| Rubin | 3,317 | | 40,627 | |
+
+Schon mit vier Elementen liegt der Fehler in beiden Beispielen unter 0,1 %. Nahe der Knicklast wächst er, dann hilft eine
+feinere Teilung.
+
+**Grenzen.** Die exakte Lösung gilt für konstantes $EI_y$, $GA_s$, $N$, $k_0$ und $k_1$. Weil $N$ in den $b_j$ steckt, ist die Knicklast
+damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Determinante. Mit der geometrischen
+Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam mit der Näherung und
+Elementteilung. Nachgerechnet mit dem Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüft der App-Test t102.
+
 # Knickeigenwerte
 
 ## Eigenwertproblem
@@ -3362,6 +3484,31 @@ erweiterte System wird mit dem Gauß-Verfahren mit Pivotsuche gelöst. Es bleibt
 singulär ist, solange sich der Kontrollknoten im Mechanismus bewegt. Damit lassen sich Plateaus und fallende Äste
 verfolgen. Die Kontrollverschiebung geht in $n$ gleichen Schritten vom Wert am Ende des Ausgangszustands auf die
 Zielverschiebung.
+
+**Theorie II. Ordnung.** Bei einer Stütze mit fester Horizontallast und gesteigerter Vertikallast wächst die
+Kopfverschiebung nur, weil die Normalkraft $N$ die Steifigkeit verringert. Die Tangente muss diesen Einfluss kennen,
+sonst findet das erweiterte System kein $\delta\lambda$ zur Kontrollverschiebung und ist singulär. Mit der geometrischen
+Steifigkeit $\mathbf{G}$ für $N = 1$ (Zug positiv) und der Vorverformung $\mathbf{u}_0$ sind die Knotenkräfte eines Stabes
+$\mathbf{K}\cdot\mathbf{u} + N\cdot\mathbf{G}\cdot(\mathbf{u} + \mathbf{u}_0)$. Ändern sich $\mathbf{u}$ und $\lambda$, ändert
+sich auch $N$, und zur Tangente $\mathbf{K} + N\cdot\mathbf{G}$ kommt der Anteil
+
+$$
+\mathbf{G}\cdot(\mathbf{u} + \mathbf{u}_0)\cdot\delta N \quad\text{mit}\quad
+\delta N = \frac{\partial N}{\partial \mathbf{u}}\cdot\delta\mathbf{u} + \frac{\partial N}{\partial \lambda}\cdot\delta\lambda .
+$$
+
+Der zweite Teil von $\delta N$ kommt aus Elementlasten, z. B. einer Erwärmung zwischen festen Lagern. Wie sonst auch zählt nur
+Druck. Ganz ohne Horizontallast und ohne Vorverformung bleibt die Stütze gerade, dann gibt es auch mit diesem Anteil keine
+Lösung: Gib eine kleine Horizontallast oder eine Vorverformung ein.
+
+**Beispiel.** Kragstütze mit $L = 9$ m, $EI_y = 48000$ kNm², $H = 1$ kN fest und $P = \lambda\cdot 1400$ kN. Aus
+
+$$
+u = \frac{H}{P}\cdot\left(\frac{\tan(k\cdot L)}{k} - L\right), \qquad k = \sqrt{\frac{P}{EI_y}}
+$$
+
+folgt für $u = 20$ mm die Last $P = 1096$ kN, also $\lambda = 0{,}783$. d2beam findet mit der Wegsteuerung denselben Wert. Für
+große $u$ nähert sich $P$ der Knicklast $\pi^2\cdot EI_y/(4\cdot L^2) = 1462$ kN.
 
 ## Hysterese
 
@@ -6997,6 +7144,8 @@ Skripte liegen im Quellcode von d2beam auf GitHub im Ordner `doku/theorie/sympy`
   Endfreiheitsgraden, Lösungen mit einem Element gegen die exakte Lösung (Bild 20.4), Mindestzahl der
   Integrationspunkte nach Gauss und Lobatto.
 - `knicken_konvergenz.py`: Knicklast des gelenkig gelagerten Stabes in Abhängigkeit von der Elementteilung.
+- `rubin_kontrolle.py`: exakte Lösung nach Rubin mit Normalkraft, Bettung und Schubverformung gegen die
+  Elementmatrizen von d2beam (Abschnitt 11.6).
 - `vorverformung.py`: Ersatzlasten der parabelförmigen Stabvorverformung gegen die konsistente Herleitung.
 - `dynamik_konvergenz.py`: Eigenfrequenzen des Einfeldträgers in Abhängigkeit von der Elementteilung.
 - `drehmasse.py`: Drehträgheitsmatrix aus den Ansatzfunktionen.
@@ -7110,4 +7259,12 @@ MIT, Department of Civil Engineering, Report R76-4, Cambridge (Mass.) 1976.
 
 \[31\] Uang, C.-M.; Bertero, V. V.: Evaluation of Seismic Energy in Structures. Earthquake Engineering and Structural
 Dynamics 19 (1990), Nr. 1, S. 77–90.
+
+\[32\] Rubin, H.: Lösung linearer Differentialgleichungen beliebiger Ordnung mit Polynomkoeffizienten und Anwendung auf
+ein baustatisches Problem. Zeitschrift für Angewandte Mathematik und Mechanik (ZAMM) 76 (1996), Nr. 2, S. 105–117.
+
+\[33\] Rothe, D.; Schmidt, T.: Rubeam, Ebenes Stabwerk. Excel-Programm mit der Übertragungsmatrix nach Rubin, Version 2.11.
+
+\[34\] Rubin, H.: Analytische Berechnung von Stäben und Stabwerken mit stetig veränderlichen Systemgrößen nach Theorie I.
+und II. Ordnung. Bautechnik 76 (1999), Heft 4, S. 316–327.
 :::

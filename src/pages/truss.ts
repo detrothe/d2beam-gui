@@ -1,5 +1,5 @@
 import { msg } from '@lit/localize';
-import { CElement, massen_konzentriert, traegheit_abweichung } from "./element"
+import { CElement, massen_konzentriert, traegheit_abweichung, type TNormalkraftKopplung } from "./element"
 import { e_faktor, kriechzahl, schwindmass } from "./kriechen_ec2"
 
 import {
@@ -779,6 +779,18 @@ export class CTruss extends CElement {
             for (const zeile of verlauf) zeile[2] = 0.0
             return verlauf
         }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Wegsteuerung nach Th. II. O., siehe element.ts. N wie am Stabanfang, nur Druck
+    normalkraft_kopplung(u0: number[], ikomb: number, faktoren: number[]): TNormalkraftKopplung | null {
+        if (this.is_plastic) return null                   // ausgefallener Stab
+        let summe = 0.0
+        for (let j = 0; j < this.neqeG; j++) summe += Math.abs(this.F[j])
+        if (this.FL[0] > 1.0e-9 * summe) return null       // Zug; N = 0 (noch keine Längskraft) zählt zum Druck
+        const c: number[] = []
+        for (let j = 0; j < 4; j++) c.push(-this.transU[0][j])
+        return this.normalkraft_kopplung_rechnen(c, u0, ikomb, faktoren)
     }
 
     //---------------------------------------------------------------------------------------------

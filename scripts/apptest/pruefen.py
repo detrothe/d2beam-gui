@@ -4877,6 +4877,49 @@ for _m in ('t100c_nichtlinear', 't100d_bauzustand'):
     PRUEFUNGEN.append((_m, 'Verschiebung [m]', 0.41, 0.001, _weg90))
 PRUEFUNGEN.append(('t100d_bauzustand', 'Bauphase genannt', 1.0, 0.0, lambda z: float(any(r.startswith(_GROSS90) and '(Bauphase 1)' in r for r in z))))
 
+# T101: Wegsteuerung nach Th. II. O., nur die Normalkraft vergrößert die Kontrollverschiebung (V3.24.0), Sollwerte aus
+# nachrechnung/t101_nachrechnung.py (a, a2, e, d; bei d weicht der kubische Ansatz um 0,05 % ab), dazu K3 kraftgesteuert mit
+# dem λ aus K2: gleiche Verschiebung
+_K2_101, _K3_101 = '## Kombination 2', '## Kombination 3'
+for _m, _lam, _tol, _kn, _sp, _u, _tol_u in (('t101a_weg_th2_kragstuetze', 0.78283, 0.0001, '4', 1, 20.0, 0.01),
+                                            ('t101a2_weg_th2_nahe_knicklast', 1.01834, 0.0001, '4', 1, 200.0, 1.0),
+                                            ('t101b_weg_th2_vorverformung', 2.4725, 0.0001, '3', 1, 30.0, 0.01),
+                                            ('t101c_weg_th2_pendelstuetze', 1.9993, 0.0001, '2', 1, 15.0, 0.01),
+                                            ('t101d_weg_th2_temperatur', 18.16244, 0.01, '2', 2, 14.0, 0.01)):
+    PRUEFUNGEN.append((_m, 'Zielverschiebung erreicht: λ', _lam, _tol, lambda z: weg_ergebnis(z, _K2_101, _ZIEL)))
+    PRUEFUNGEN.append((_m, 'Kontrollverschiebung K2 [mm]', _u, 0.006, lambda z, k=_kn, sp=_sp: wert(z, 'Knotenverformungen', k, sp, _K2_101)))
+    PRUEFUNGEN.append((_m, 'kraftgesteuert mit demselben λ [mm]', _u, _tol_u, lambda z, k=_kn, sp=_sp: wert(z, 'Knotenverformungen', k, sp, _K3_101)))
+PRUEFUNGEN.append(('t101a_weg_th2_kragstuetze', 'Einspannmoment am Ziel [kNm]', -30.919, 0.006, lambda z: wert(z, 'Lagerreaktionen', '1', 3, _K2_101)))
+for _nr, _lam in ((11, 0.78283), (21, 0.51928), (31, 0.91387)):
+    PRUEFUNGEN.append(('t101e_weg_th2_zyklisch', f'λ in Schritt {_nr}', _lam, 0.0001, lambda z, n=_nr: schritt_lambda(z, _K2_101, n)))
+
+# T102: Timoshenko-Stab nach Th. II. O. mit n Elementen, Sollwerte aus doku/theorie/sympy/rubin_kontrolle.py (Handbuch 11.6)
+def moment102(zeilen):
+    t = tabelle(ab_ueberschrift(zeilen, '## Kombination 1'), 'Stabendkräfte')
+    return zahl([r for r in t if r[0].strip() in ('2', '2.1')][0][3])
+
+
+for _n, _w, _mom in ((1, 19.6860, -30.5759), (2, 19.9795, -30.8975), (4, 20.0008, -30.9209)):
+    PRUEFUNGEN.append((f't102a{_n}_rubin_kragstuetze', f'{_n} Elemente: u Kopf [mm]', _w, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 1)))
+    PRUEFUNGEN.append((f't102a{_n}_rubin_kragstuetze', f'{_n} Elemente: M Fuß [kNm]', _mom, 0.0051, lambda z: wert(z, 'Lagerreaktionen', '1', 3)))
+for _n, _w, _mom in ((2, 3.3407, 41.0051), (4, 3.3194, 40.6614), (8, 3.3176, 40.6321)):
+    PRUEFUNGEN.append((f't102b{_n}_rubin_gebettet', f'{_n} Elemente: w Feldmitte [mm]', _w, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 2)))
+    PRUEFUNGEN.append((f't102b{_n}_rubin_gebettet', f'{_n} Elemente: M Feldmitte [kNm]', _mom, 0.0051, moment102))
+
+# T103: Turm mit veränderlichem Querschnitt, Sollwerte aus Rubin, Bautechnik 76 (1999), H. 4, Tabelle 1, 7.2 und 7.3.
+# Die Abweichung durch die abgestuften Querschnitte fällt mit 1/n²: u am Kopf 0,39 mm bei n = 30, 1,54 mm bei n = 15
+for _m, _n, _tol_u, _tol_M in (('t103a_rubin_turm', 30, 0.45, 35.0), ('t103a2_rubin_turm_grob', 15, 1.6, 115.0)):
+    for _x, _u, _mom in ((50, 116.216, -123611.0), (100, 436.039, -41304.0), (150, 899.301, None)):
+        _nr = str(_n * _x // 150 + 1)
+        PRUEFUNGEN.append((_m, f'u bei x = {_x} m [mm]', _u, _tol_u, lambda z, k=_nr: wert(z, 'Knotenverformungen', k, 1)))
+        if _mom is not None:
+            PRUEFUNGEN.append((_m, f'M bei x = {_x} m [kNm]', _mom, _tol_M, lambda z, k=_nr: wert(z, 'Stabendkräfte', k, 3)))
+    PRUEFUNGEN.append((_m, 'M am Fuß [kNm]', -237406.0, _tol_M, lambda z: wert(z, 'Stabendkräfte', '1', 3)))
+    PRUEFUNGEN.append((_m, 'Längsverschiebung am Kopf [mm]', 33.558, 0.006, lambda z, k=str(_n + 1): wert(z, 'Knotenverformungen', k, 2)))
+    PRUEFUNGEN.append((_m, 'Verdrehung am Kopf [mrad]', -10.242, 0.02, lambda z, k=str(_n + 1): wert(z, 'Knotenverformungen', k, 3)))
+    PRUEFUNGEN.append((_m, 'Verzweigungslastfaktor', 6.5977, 0.02, lambda z: alpha_cr(z)[0]))
+PRUEFUNGEN.append(('t103b_rubin_turm_eigenfrequenz', 'Periode mit Th. II. O. [s]', 4.4813, 0.006, lambda z: eigenwert_spalte(z, 1, 'Periode [s]')))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
