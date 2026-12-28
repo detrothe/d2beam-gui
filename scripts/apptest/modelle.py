@@ -3895,3 +3895,17 @@ for name in ("t110c_rahmen_linear", "t110c_ref_eine_kombination"):
     m.save(name + ".d2beam")
 m, a, b, st = th2_schicht("t110d", 6, 3.0, kragarm=True); m.knotenlast(b, 1, 50.0, 10000.0)
 m.d["kombination_nl"] = [knl(n=8, kk="2", r=0)]; m.save("t110d_schicht_schritte.d2beam")
+# t111: Verformungen im Stab bei der Laststeigerung (V4.2.0). Beidseitig eingespannter Stab L = 6 m, q = 20 kN/m (LF 1, K1 fest), Druck P (LF 2) gesteigert
+#       a) Rubin-Stab mit einem Element gegen die geschlossene Lösung, b) dasselbe mit acht Timoshenko-Elementen, c) hundertfache Gleichlast:
+#       Biegelinie steiler als 0,1 rad, d) beide Enden auch längs fest, q gesteigert: kein freier Knoten, Durchbiegung im Stab von selbst, Seilwirkung
+def stab111(name, typ=8, nTeil=1, achse="stab", laengs_fest=False, q=20.0, P=1000.0, lmax=40.0, dl=4.0):
+    m = M(name, th2=True, nlf=2, kombis=[["K1", "1", ""], ["K2", "", "1"]]); m.d["matprop_flag"] = "0"
+    a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, nTeil=nTeil); st["stabTyp"] = typ
+    m.streckenlast(st, 1, 0, q, q); m.lager(a, (1, 1, 1)); m.lager(b, (1 if laengs_fest else 0, 1, 1)); m.knotenlast(b, 2, -P, 0.0)
+    m.d["kombination_nl"] = [knl(), {**knl(ausgang=1, aufbringen="steigern", dl=dl, lmax=lmax), "achse": achse}]
+    return m
+stab111("t111a").save("t111a_eingespannt_rubin.d2beam")
+stab111("t111b", typ=0, nTeil=8).save("t111b_eingespannt_timoshenko_8.d2beam")
+stab111("t111c", q=2000.0, dl=2.0).save("t111c_neigung_zu_gross.d2beam")
+m = stab111("t111d", laengs_fest=True, q=200.0, achse="knoten"); m.d["combination"] = [["K1", "", "1"], ["K2", "1", ""]]
+m.d["kombination_nl"] = [knl(), knl(aufbringen="steigern", dl=2.0, lmax=10.0)]; m.save("t111d_seilwirkung.d2beam")

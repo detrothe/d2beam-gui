@@ -8531,6 +8531,42 @@ The file is saved in the default download folder</target>
   <source>τ-Verlauf nicht bei veränderlichem Querschnitt</source>
   <target>No τ distribution for a variable cross-section</target>
 </trans-unit>
+<trans-unit id="s0401dcc507954f0d">
+  <source>Achse der Last-Verformungs-Kurve</source>
+  <target>Axis of the load-displacement curve</target>
+</trans-unit>
+<trans-unit id="s28875068b1ac0c6e">
+  <source>Verschiebung eines Knotens</source>
+  <target>Displacement of a node</target>
+</trans-unit>
+<trans-unit id="s106f17745c3524bd">
+  <source>größte Durchbiegung im Stab</source>
+  <target>largest deflection within the member</target>
+</trans-unit>
+<trans-unit id="sa6d391e4f10ee816">
+  <source>Größte Durchbiegung im Stab: gemessen quer zur Verbindungslinie der Stabenden, auch zwischen den Knoten. Nimm sie z. B. für einen beidseitig eingespannten Stab mit einem Element.</source>
+  <target>Largest deflection within the member: measured perpendicular to the line connecting the member ends, also between the nodes. Use it, for example, for a member fixed at both ends and modelled with one element.</target>
+</trans-unit>
+<trans-unit id="s06c8e420f65e005c">
+  <source>Größte Neigung der Biegelinie: <x id="0" equiv-text="${wert}"/> rad in Stab <x id="1" equiv-text="${el_name(stab)}"/>, kleine Verformungen bis <x id="2" equiv-text="${grenze}"/> rad</source>
+  <target>Largest slope of the deflection curve: <x id="0" equiv-text="${wert}"/> rad in member <x id="1" equiv-text="${el_name(stab)}"/>, small displacements up to <x id="2" equiv-text="${grenze}"/> rad</target>
+</trans-unit>
+<trans-unit id="s13afef0176f70cca">
+  <source>Ab λ = <x id="0" equiv-text="${myFormat(lambda_ab, 3, 4)}"/> ist die Biegelinie steiler als <x id="1" equiv-text="${grenze}"/> rad (größter Wert <x id="2" equiv-text="${wert}"/> rad in Stab <x id="3" equiv-text="${el_name(stab)}"/>). Die Annahme kleiner Verformungen gilt dort nicht mehr, die Kurve ist gestrichelt.</source>
+  <target>From λ = <x id="0" equiv-text="${myFormat(lambda_ab, 3, 4)}"/> the deflection curve is steeper than <x id="1" equiv-text="${grenze}"/> rad (largest value <x id="2" equiv-text="${wert}"/> rad in member <x id="3" equiv-text="${el_name(stab)}"/>). The assumption of small displacements no longer holds there, the curve is dashed.</target>
+</trans-unit>
+<trans-unit id="sb4062421108a9662">
+  <source>Stab <x id="0" equiv-text="${el_name(seil_stab)}"/> ist an beiden Enden längs gehalten. Durch die Durchbiegung entstünde eine Zugkraft von etwa <x id="1" equiv-text="${myFormat(seil_N * faktor_einheit_kraft, 0, 0)} ${einheit_kraft}"/> (Seilwirkung). d2beam rechnet sie hier nicht mit, der Stab ist in Wirklichkeit steifer.</source>
+  <target>Member <x id="0" equiv-text="${el_name(seil_stab)}"/> is restrained axially at both ends. The deflection would cause a tensile force of about <x id="1" equiv-text="${myFormat(seil_N * faktor_einheit_kraft, 0, 0)} ${einheit_kraft}"/> (cable effect). d2beam does not include it here, the member is stiffer in reality.</target>
+</trans-unit>
+<trans-unit id="s59357246d7c20663">
+  <source>größte Neigung</source>
+  <target>largest slope</target>
+</trans-unit>
+<trans-unit id="s39f6a722fe08f5f0">
+  <source>Durchbiegung im Stab</source>
+  <target>Deflection within the member</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

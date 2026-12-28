@@ -8531,6 +8531,42 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>τ-Verlauf nicht bei veränderlichem Querschnitt</source>
   <target>Pas de répartition de τ pour une section variable</target>
 </trans-unit>
+<trans-unit id="s0401dcc507954f0d">
+  <source>Achse der Last-Verformungs-Kurve</source>
+  <target>Axe de la courbe charge-déplacement</target>
+</trans-unit>
+<trans-unit id="s28875068b1ac0c6e">
+  <source>Verschiebung eines Knotens</source>
+  <target>Déplacement d’un nœud</target>
+</trans-unit>
+<trans-unit id="s106f17745c3524bd">
+  <source>größte Durchbiegung im Stab</source>
+  <target>flèche maximale dans la barre</target>
+</trans-unit>
+<trans-unit id="sa6d391e4f10ee816">
+  <source>Größte Durchbiegung im Stab: gemessen quer zur Verbindungslinie der Stabenden, auch zwischen den Knoten. Nimm sie z. B. für einen beidseitig eingespannten Stab mit einem Element.</source>
+  <target>Flèche maximale dans la barre : mesurée perpendiculairement à la ligne reliant les extrémités de la barre, également entre les nœuds. Utilise-la par exemple pour une barre bi-encastrée avec un seul élément.</target>
+</trans-unit>
+<trans-unit id="s06c8e420f65e005c">
+  <source>Größte Neigung der Biegelinie: <x id="0" equiv-text="${wert}"/> rad in Stab <x id="1" equiv-text="${el_name(stab)}"/>, kleine Verformungen bis <x id="2" equiv-text="${grenze}"/> rad</source>
+  <target>Pente maximale de la déformée : <x id="0" equiv-text="${wert}"/> rad dans la barre <x id="1" equiv-text="${el_name(stab)}"/>, petits déplacements jusqu’à <x id="2" equiv-text="${grenze}"/> rad</target>
+</trans-unit>
+<trans-unit id="s13afef0176f70cca">
+  <source>Ab λ = <x id="0" equiv-text="${myFormat(lambda_ab, 3, 4)}"/> ist die Biegelinie steiler als <x id="1" equiv-text="${grenze}"/> rad (größter Wert <x id="2" equiv-text="${wert}"/> rad in Stab <x id="3" equiv-text="${el_name(stab)}"/>). Die Annahme kleiner Verformungen gilt dort nicht mehr, die Kurve ist gestrichelt.</source>
+  <target>À partir de λ = <x id="0" equiv-text="${myFormat(lambda_ab, 3, 4)}"/>, la pente de la déformée dépasse <x id="1" equiv-text="${grenze}"/> rad (valeur maximale <x id="2" equiv-text="${wert}"/> rad dans la barre <x id="3" equiv-text="${el_name(stab)}"/>). L’hypothèse des petits déplacements n’y est plus valable, la courbe est en tirets.</target>
+</trans-unit>
+<trans-unit id="sb4062421108a9662">
+  <source>Stab <x id="0" equiv-text="${el_name(seil_stab)}"/> ist an beiden Enden längs gehalten. Durch die Durchbiegung entstünde eine Zugkraft von etwa <x id="1" equiv-text="${myFormat(seil_N * faktor_einheit_kraft, 0, 0)} ${einheit_kraft}"/> (Seilwirkung). d2beam rechnet sie hier nicht mit, der Stab ist in Wirklichkeit steifer.</source>
+  <target>La barre <x id="0" equiv-text="${el_name(seil_stab)}"/> est maintenue axialement aux deux extrémités. La flèche provoquerait un effort de traction d’environ <x id="1" equiv-text="${myFormat(seil_N * faktor_einheit_kraft, 0, 0)} ${einheit_kraft}"/> (effet de câble). d2beam n’en tient pas compte ici, la barre est en réalité plus rigide.</target>
+</trans-unit>
+<trans-unit id="s59357246d7c20663">
+  <source>größte Neigung</source>
+  <target>pente maximale</target>
+</trans-unit>
+<trans-unit id="s39f6a722fe08f5f0">
+  <source>Durchbiegung im Stab</source>
+  <target>Flèche dans la barre</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

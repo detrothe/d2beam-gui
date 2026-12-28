@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 28.12.2026"
+date: "Stand 29.12.2026"
 lang: de
 ---
 
@@ -392,7 +392,10 @@ kommen erst in Kapitel 5 über die Transformation hinzu.
 
 ## Welche Stabart kann was? {#stabarten-tabelle}
 
-Die Art des Stabes wählst du im Dialog Stab-Eigenschaften. Mit „Timoshenko, 2 Knoten“ rechnest du die meisten Aufgaben. „Bernoulli
+Die Art des Stabes wählst du im Dialog Stab-Eigenschaften. Mit „Timoshenko, 2 Knoten“ rechnest du die meisten Aufgaben. Dieser Stab löst
+die Differentialgleichung nach Theorie I. Ordnung exakt (Kapitel 4). Für Theorie II. Ordnung, Bettung und Elementmassen werden die
+Ansatzfunktionen aus der Lösung nach Theorie I. Ordnung verwendet (Abschnitt 4.4). Dort ist er ein Finites Element, das zu einer
+Näherungslösung führt. Sie wird genauer, wenn du den Stab in mehrere Elemente teilst (Kapitel 8). „Bernoulli
 Schichten“ ist der Bernoulli-Stab mit Schichtenquerschnitt, in diesem Handbuch heißt er **Schichtenstab** (Kapitel 20). Den Rubin-Stab
 beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende von Kapitel 20, den Fachwerkstab Kapitel 14.
 „ja“ heißt: geht. Steht eine Zahl dabei, gilt die Anmerkung unter der Tabelle.
@@ -2886,6 +2889,60 @@ Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum 
 Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
 Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106 und t108 (Rubin-Stab).
 
+## Grenze der kleinen Verformungen
+
+Theorie II. Ordnung setzt $\sin\varphi \approx \varphi$ und $\cos\varphi \approx 1$ (Abschnitt 11.1). Nahe der Knicklast wachsen
+die Verformungen in dieser Theorie über alle Grenzen, die Rechnung selbst merkt davon nichts. Bei der Laststeigerung (Abschnitt 15.6) sucht d2beam
+deshalb in jedem Schritt die größte Neigung der Biegelinie $\varphi$ in allen Stäben, auch zwischen den Knoten. Zum Vergleich die
+Fehler der beiden Näherungen:
+
+| $\varphi$ [rad] | 0,05 | 0,1 | 0,2 | 0,3 |
+|:------------------------|------:|------:|------:|------:|
+| $\varphi$ statt $\sin\varphi$ [%] | 0,04 | 0,17 | 0,67 | 1,5 |
+| 1 statt $\cos\varphi$ [%] | 0,13 | 0,50 | 2,0 | 4,7 |
+
+Ist die Neigung größer als **0,1 rad** (5,7°), rechnet d2beam weiter, zeichnet die Last-Verformungs-Kurve ab dort aber gestrichelt und
+schreibt einen Hinweis dazu. Die Grenze ist eine Vereinbarung, keine Norm. Beim Einfeldträger entspricht sie etwa der
+Durchbiegung $w = L/30$, bei der Kragstütze etwa der Kopfverschiebung $u = L/15$. Für die Gebrauchstauglichkeit ist das meist schon viel zu viel.
+
+**Durchbiegung im Stab.** Beim beidseitig eingespannten Stab mit einem einzigen Element bewegt sich quer zur Achse kein Knoten. Wähle dann als
+Achse der Kurve „größte Durchbiegung im Stab“. d2beam misst sie quer zur Verbindungslinie der beiden Stabenden. Hat das System gar keinen
+freien Freiheitsgrad, nimmt d2beam diese Achse von selbst.
+
+Achte dabei auf den Stabtyp: Der Rubin-Stab liefert die Durchbiegung mit einem Element exakt. Timoshenko-Stäbe und Bernoulli 1 musst du
+teilen, weil ein einzelnes Element den Einfluss der Normalkraft zwischen seinen Knoten nicht richtig erfasst. Beispiel: $L = 6$ m, $EI_y = 48000$ kNm², $q = 20$ kN/m, Druckkraft
+$P$ gesteigert. Mit $\kappa^2 = P/EI_y$ und $u = \kappa\cdot L/2$ ist die Durchbiegung in der Mitte
+
+$$
+w = \frac{q\cdot L}{2\cdot P\cdot\kappa}\cdot\frac{1 - \cos u}{\sin u} - \frac{q\cdot L^2}{8\cdot P} .
+$$
+
+| $P$ [kN] | 0 | 20000 | 40000 |
+|:------------------------------|------:|------:|------:|
+| geschlossene Lösung $w$ [mm] | 1,406 | 2,256 | 5,794 |
+| ein Rubin-Stab | 1,406 | 2,256 | 5,794 |
+| acht Timoshenko-Elemente | 1,406 | 2,256 | 5,787 |
+
+**Seilwirkung.** Sind beide Enden auch längs gehalten, wird der Stab beim Durchbiegen länger und bekommt eine Zugkraft, die ihn
+entlastet:
+
+$$
+N_{Seil} = \frac{EA}{2\cdot L}\cdot\int_0^L w'^2\,dx .
+$$
+
+Dieser Anteil ist von zweiter Ordnung in $w$ und fehlt in der linearisierten Theorie II. Ordnung. Für eine sinusförmige Biegelinie und
+einen Rechteckquerschnitt mit der Höhe $h$ ist
+
+$$
+\frac{N_{Seil}}{N_{ki}} = 3\cdot\left(\frac{w}{h}\right)^2 \ \text{(gelenkig)}, \qquad
+\frac{N_{Seil}}{N_{ki}} = 0{,}75\cdot\left(\frac{w}{h}\right)^2 \ \text{(eingespannt)} .
+$$
+
+Hier zählt also nicht die Neigung, sondern das Verhältnis der Durchbiegung zur Höhe. Schon bei $w = h/4$ sind es beim gelenkigen Stab 19 %.
+Erreicht die Zugkraft mehr als 5 % von $\pi^2\cdot EI_y/L^2$, nennt d2beam sie in einem Hinweis, rechnet sie aber nicht mit. Der Hinweis
+erscheint nur, wenn beide Enden desselben Stabes längs starr gelagert sind. Mitgerechnet wird die Seilwirkung beim Schichtenstab der
+Art B mit nichtlinearem Material (Kapitel 20). Die App-Tests dazu heißen t111.
+
 # Knickeigenwerte
 
 ## Eigenwertproblem
@@ -3798,7 +3855,9 @@ wird $\Delta\lambda$ halbiert, höchstens bis $\Delta\lambda/64$. Nach zwei konv
 Schrittweite wieder verdoppelt, höchstens bis zum Eingabewert. Konvergiert auch der kleinste Schritt nicht, endet
 die Rechnung; der letzte konvergierte Schritt liefert den **Traglastfaktor** $\lambda_u$ (genau bis auf die letzte
 Schrittweite). Die Ausgabe zeigt je Schritt $\lambda$, die Verschiebung eines Kontrollknotens und die
-**Ereignisse** (eine Feder fließt, fällt aus, versagt) und zeichnet die Last-Verformungs-Kurve.
+**Ereignisse** (eine Feder fließt, fällt aus, versagt) und zeichnet die Last-Verformungs-Kurve. Als waagerechte
+Achse kannst du beim Steigern statt der Knotenverschiebung die größte Durchbiegung im Stab wählen. Wo die Biegelinie steiler als 0,1 rad ist,
+wird die Kurve gestrichelt (Abschnitt 11.7).
 
 Bei Theorie II. Ordnung wird die Schiefstellung aus der Eigenform einmal am Anfang der Kette bestimmt, und zwar
 für die Gesamtlast $\mathbf{R}_{fest} + \mathbf{R}_{eigen}$. Sie bleibt über alle Schritte fest.

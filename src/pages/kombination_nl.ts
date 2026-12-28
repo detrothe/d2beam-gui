@@ -35,6 +35,7 @@ export class TKombinationNL {
     zyklus = '';                             // bei zyklisch: Zielverschiebungen (gesamt) in mm bzw. mrad, durch ; getrennt
     kontrollknoten = '';                     // Knoten-ID wie im Knotendialog, leer = größte Verschiebung
     richtung = 1;                            // 0 = x, 1 = z, 2 = phi
+    achse: 'knoten' | 'stab' = 'knoten';     // waagerechte Achse der Kurve: Kontrollknoten oder größte Durchbiegung im Stab
     ausgang_bau = 0;                         // Stufe 6c: Ausgangszustand Ende der Bauphase B(ausgang_bau), 0 = keine
     faktor_bau = 1.0;                        // Stufe 6c: Faktor auf alle Lasten des Bauablaufs (nur mit ausgang_bau)
     faktor_bau_q: number | null = null;      // Stufe 7: Faktor auf die veränderlichen Lastfälle (Kategorie) des Bauablaufs,
@@ -271,6 +272,7 @@ export function kombination_nl_text(k: TKombinationNL): string {
         t += ', ' + msg('steigern') + ' Δλ = ' + k.dlambda + ', λmax = ' + k.lambda_max;
     }
     if (k.kontrollknoten !== '' && ist_wegsteuerung(k)) t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten;
+    else if (k.achse === 'stab' && !ist_wegsteuerung(k)) t += ', ' + msg('Durchbiegung im Stab');
     else if (k.kontrollknoten !== '') t += ', ' + msg('Kontrollknoten') + ' ' + k.kontrollknoten + ' ' + ['u', 'w', 'φ'][k.richtung];
     if (bau_modus !== 2) { /* ohne Kriechen und Schwinden: Dauer wirkt nicht */ }
     else if (k.bis_unendlich) t += '; ' + msg('Kriechen und Schwinden bis t = ∞') + ' (Δφ ≤ ' + k.dphi + ')';
@@ -326,7 +328,7 @@ export function kombination_nl_fuer_datei(n: number): any[] | undefined {
         void bauphase; void stab_ein; void stab_aus; void einbau; void lager_ein; void lager_aus; void gelenk_zu; void gelenk_auf;
         return rest;
     });
-    return liste.some((k) => !ist_standard(k as TKombinationNL) || k.kontrollknoten !== '') ? liste : undefined;
+    return liste.some((k) => !ist_standard(k as TKombinationNL) || k.kontrollknoten !== '' || k.achse === 'stab') ? liste : undefined;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -338,6 +340,7 @@ export function kombination_nl_aus_datei(daten: any[] | undefined) {
         const k = new TKombinationNL();
         Object.assign(k, d);
         k.kontrollknoten = String(k.kontrollknoten ?? '');
+        k.achse = d.achse === 'stab' ? 'stab' : 'knoten';
         k.ausgang_bau = Number(k.ausgang_bau) > 0 ? Math.round(Number(k.ausgang_bau)) : 0;
         k.faktor_bau = Number.isFinite(Number(k.faktor_bau)) && Number(k.faktor_bau) > 0 ? Number(k.faktor_bau) : 1.0;
         k.faktor_bau_q = d.faktor_bau_q !== null && d.faktor_bau_q !== undefined && Number(d.faktor_bau_q) > 0 ? Number(d.faktor_bau_q) : null;

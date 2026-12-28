@@ -172,7 +172,8 @@
 				arbeitet. Für Berechnungen nach Theorie I.Ordnung entsprechen die
 				Elementmatrizen der Lösung, die man auch mit
 				der Differentialgleichung für den Timoshenkobalken erhält. Die Ergebnisse
-				sind in diesem Fall also exakt.
+				sind in diesem Fall also exakt. Für Theorie II. Ordnung, Bettung und Elementmassen werden die Ansatzfunktionen aus
+				dieser Lösung verwendet, das Ergebnis ist dort eine Näherung.
 			</p>
 			<p>
 				Wie d2beam rechnet, erklärt das
@@ -266,7 +267,10 @@
 				„Timoshenko, 2 Knoten“; damit rechnest du die meisten Aufgaben.
 			</p>
 			<ul>
-				<li><b>Timoshenko, 2 Knoten:</b> schubweich, wenn der Schubfaktor des Querschnitts größer als 0 ist. Er
+				<li><b>Timoshenko, 2 Knoten:</b> löst die Differentialgleichung nach Theorie I. Ordnung exakt. Für Theorie II. Ordnung,
+					Bettung und Elementmassen werden die Ansatzfunktionen aus der Lösung nach Theorie I. Ordnung verwendet. Dort ist er ein
+					Finites Element, das zu einer Näherungslösung führt. Sie wird genauer, wenn du den Stab in mehrere Elemente teilst.
+					Der Stab ist schubweich, wenn der Schubfaktor des Querschnitts größer als 0 ist. Er
 					arbeitet mit den normalen Querschnitten.</li>
 				<li><b>Rubin (exakt):</b> löst die Differentialgleichung nach Theorie II. Ordnung exakt, auch mit Bettung und
 					Schubverformung. Du musst den Stab nicht teilen, auch dann nicht, wenn sich die Normalkraft durch Eigengewicht oder
@@ -762,6 +766,16 @@
 				aus, versagt) und die Last-Verformungs-Kurve. Im Tab Ergebnisse steht die Kurve in einem
 				verschiebbaren Kasten; mit der Maus zeigen die Punkte ihre Werte, mit dem Finger verschiebst du einen
 				Cursor entlang der Kurve.
+			</p>
+			<p>
+				<b>Durchbiegung im Stab:</b> Als waagerechte Achse der Kurve kannst du statt der Verschiebung eines Knotens die
+				„größte Durchbiegung im Stab“ wählen (nicht bei Wegsteuerung). Das brauchst du z. B. beim beidseitig
+				eingespannten Stab mit einem Element. Nach Theorie II. Ordnung nimm dafür den Stabtyp „Rubin (exakt)“ oder teile den Stab.
+			</p>
+			<p>
+				<b>Kleine Verformungen:</b> Wird die Biegelinie steiler als 0,1 rad, ist die Kurve ab dort gestrichelt und es erscheint ein Hinweis.
+				d2beam rechnet weiter, die Annahme kleiner Verformungen gilt dann aber nicht mehr. Ist ein Stab an beiden Enden
+				längs gehalten, nennt d2beam auch die Zugkraft aus der Seilwirkung, wenn sie ins Gewicht fällt. Mehr dazu im Theorie-Handbuch, Abschnitt 11.7.
 			</p>
 			<h3 id="laststufen">Laststufen abspielen</h3>
 			<p>

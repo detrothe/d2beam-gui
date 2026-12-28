@@ -86,9 +86,27 @@
 		<br>
 		<a href="#stabarten">Member types and cross-sections</a>
 		<br>
+		<a href="#schichtenstab">Layered beam: reinforcement and cracked concrete</a>
+		<br>
 		<a href="#gui">Graphical input</a>
 		<br>
 		<a href="#vorzeichen">Coordinate system and sign definitions</a>
+		<br>
+		<a href="#federn">Spring characteristics, spring hinges and nodal springs</a>
+		<br>
+		<a href="#laststeigerung">Nonlinear analysis: initial state and load incrementation</a>
+		<br>
+		<a href="#bauzustaende">Construction stages, creep and shrinkage</a>
+		<br>
+		<a href="#extremwerte">Extreme values of the internal forces</a>
+		<br>
+		<a href="#umhuellende">Envelope</a>
+		<br>
+		<a href="#zeitverlauf">Time history</a>
+		<br>
+		<a href="#antwortspektrum">Response spectrum (earthquake according to EC 8)</a>
+		<br>
+		<a href="#kinematik">Mechanisms: when the system can move</a>
 		<br>
 		<a href="#vorspannung">Prestressing with tendons</a>
 		<br>
@@ -101,6 +119,8 @@
 		<a href="#hinweiseApp">Notes on using the app</a>
 		<br>
 		<a href="#darstellung_2D">2D representations</a>
+		<br>
+		<a href="#eigenformen">Animating mode shapes</a>
 		<br>
 		<a href="#svg">Save screenshot</a>
 		<br>
@@ -134,7 +154,10 @@
 		2-node element.
 		The starting point for this element is a 4-node straight
 		shear-flexible beam element [1], whose internal nodes are condensed so that
-		the user works with a 2-node element.
+		the user works with a 2-node element. For first-order theory, the element matrices correspond to the solution
+		of the differential equation of the Timoshenko beam, so the results are exact. For second-order theory, elastic
+		foundation and element masses, the shape functions from this solution are used; the result there is an
+		approximation.
 	</p>
 	<p>
 		After clicking the ‘Start new project’ button, you can choose
@@ -212,7 +235,7 @@
 		<a href="#">Member types and cross-sections</a>
 	</h2>
 	<p>
-		You choose the type of member in the Member properties dialog, for new members in the System tab. <b>Timoshenko, 2 nodes</b> is the default: flexible in shear if the shear factor of the cross-section is greater than 0.
+		You choose the type of member in the Member properties dialog, for new members in the System tab. <b>Timoshenko, 2 nodes</b> is the default: flexible in shear if the shear factor of the cross-section is greater than 0. It solves the differential equation of first-order theory exactly. For second-order theory, elastic foundation and element masses, the shape functions from the first-order solution are used. There it is a finite element that gives an approximate solution, which becomes more accurate if you divide the member into several elements.
 	</p>
 	<p>
 		<b>Bernoulli 1 to 4</b> are always rigid in shear. The deflection w has degree 3 (cubic), 4, 5 or 6 within the element. These members also have two nodes; the additional degrees of freedom are inside the element. With a normal cross-section they are linear elastic, without reinforcement and tendons. With a <b>layered cross-section</b> they are called <b>layered beam</b> in this documentation; reinforcement, tendons and nonlinear material are then possible.
@@ -276,7 +299,48 @@
 				At the push of a button, d2beam takes the <b>shear coefficient</b> from the polygon: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, which gives 5/6 for a rectangle. Without the button the current value remains, the default is 0 (rigid in shear). The shear stress τ = V S/(I b), also in the graphics, is the mean value over the width b. In wide flanges or at inclined edges the real distribution differs from it.
 			</p>
 
-			<h2 id="gui">
+			<h2 id="schichtenstab">
+		<a href="#">Layered beam: reinforcement and cracked concrete</a>
+	</h2>
+	<p>
+		The layered beam is a Bernoulli beam with a <b>layered cross-section</b>. You need it for reinforcement with cracked concrete, for nonlinear material and for tapered members. Proceed as follows:
+	</p>
+	<ol>
+		<li>
+			<b>Cross-section:</b> in the Cross-sections tab, “new layered cross-section”. Enter the cross-section row by row from top to bottom (width b, distance z̄ from the top edge) or let “Generate cross-section” create a rectangle, trapezoid or T-beam. Then choose the concrete strength class. With “varying along the member” the member gets different cross-sections at its start and end (taper).
+		</li>
+		<li>
+			<b>Reinforcement:</b> in the Cross-sections tab, “new reinforcement set”, one layer per row with n and Ø or with A<sub>s</sub>, and the distance from the top or bottom. Enter the bar diameter Ø if you calculate nonlinearly: only then does d2beam take into account that the concrete between the cracks contributes (tension chord model).
+		</li>
+		<li>
+			<b>Member:</b> in the dialog Member properties, choose a Bernoulli beam and the layered cross-section. Under “Reinforcement” you place the reinforcement sets on the member, much like partial distributed loads. Several rows add up, for example basic reinforcement over the whole length and additional bars over the support.
+		</li>
+	</ol>
+	<p>
+		The system line lies in the centroidal axis of the transformed section of concrete and continuous reinforcement if you leave the offset in the cross-section empty. With a fixed offset it lies at the given distance from the top edge.
+	</p>
+	<p>
+		<b>Linear analysis:</b> concrete and steel are elastic, and the concrete also carries tension. In the Results tab, the control panel offers these additional options for the layered beam:
+	</p>
+	<ul>
+		<li>
+			<b>Stresses σ</b> and <b>shear stresses τ:</b> move the mouse over the member to see the distribution over the depth of the cross-section.
+		</li>
+		<li>
+			<b>Principal stresses, cracks:</b> tension blue, compression red, cracks black where the principal tensile stress reaches f<sub>ctm</sub>.
+		</li>
+		<li>
+			<b>State II (cracked):</b> stresses and cracks for the cracked cross-section. The internal forces still come from the linear analysis.
+		</li>
+	</ul>
+	<p>
+		<b>Nonlinear analysis:</b> set the material properties in the Main tab to “nonlinear”. The concrete then follows the parabola of EC 2 and cracks at f<sub>ctm</sub>, the reinforcing steel yields, and the internal forces redistribute. Mean values are used for the concrete and characteristic values for the steel, without partial safety factors. Only combinations are calculated, preferably in load steps, see <a href="#laststeigerung">Initial state and load incrementation</a>. If the calculation takes longer, a dialog shows the progress. You can cancel there; the last state reached is then output.
+	</p>
+	<p>
+		<b>Limits:</b> the layered beam is rigid in shear. Construction stages, creep and shrinkage are not yet possible with it, and time integration handles it only with linear material. Tendons are described in the section <a href="#vorspannung">Prestressing</a>, the theory in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">theory manual, chapter 20</a> (in German).
+	</p>
+
+	<h2 id="gui">
 		<a href="#">Graphical input</a>
 	</h2>
 	<p>
@@ -462,6 +526,198 @@
 	<img src="/assets/definition_federn.png" name="definition_federn" title="Definition Federn"
 		class="bild" width="175">
 	<p style="text-align: center;">support spring rotated</p>
+	<h2 id="federn">
+		<a href="#">Spring characteristics, spring hinges and nodal springs</a>
+	</h2>
+	<p>
+		You define <b>characteristics</b> once, with a name, in the Cross-sections tab under “Springs”, much like cross-sections. For each characteristic you choose the kind (axial spring N, shear spring V or rotational spring M) and the type:
+	</p>
+	<ul>
+		<li>
+			<b>Linear elastic:</b> spring stiffness c.
+		</li>
+		<li>
+			<b>Elastic-plastic:</b> c and the yield limits F<sub>y+</sub> &gt; 0 and F<sub>y−</sub> &lt; 0, which may differ (e.g. reinforced concrete with different top and bottom reinforcement). Rotational springs optionally with M-N interaction (rectangle, I-section or polygon η(N)).
+		</li>
+		<li>
+			<b>Polygon:</b> points (s; F) without the origin, with a gap at the start, falling branches, and a mirrored or separate negative branch. After the last point the force stays constant, the last slope continues or the spring fails. On unloading, the spring goes back along the curve or follows the hysteresis rules of Masing or Takeda.
+		</li>
+	</ul>
+	<p>
+		The sign of the characteristic is that of the <b>internal force at the hinge</b> (the same at both member ends): F<sub>y+</sub> applies to a positive moment (tension at the bottom), F<sub>y−</sub> to a negative one.
+	</p>
+	<p>
+		<b>Spring hinges:</b> in the dialog Member properties, choose a characteristic instead of “no spring” for a hinge at the start or end of the member. A spring then connects the member end to the node. For several selected members, the side menu offers “hinges and springs only” and “Replace spring characteristic”, which is handy for comparing variants.
+	</p>
+	<p>
+		You enter <b>nodal springs</b> in the support dialog: a spring constant or a characteristic for each direction and, under “fails at”, the side on which the spring fails (e.g. uplift). A rigid support direction can fail too.
+	</p>
+	<p>
+		Nonlinear characteristics and failure only act with <b>material properties “nonlinear”</b> in the Main tab. With “linear”, and for the eigenvalues in dynamics, d2beam uses the initial stiffness c of each spring and displays a note. Hinges and springs exist only at the ends of an input member; a plastic hinge within the span needs a node there.
+	</p>
+	<p>
+		In the Results tab, the graphics show the state of the springs in the selected combination: red = plastic, orange = polygon beyond the first branch, white circle with a red cross = failed. The values (spring deformation s, spring force F<sub>F</sub>, plastic part, state) are in the tables “Spring hinges” and “Nonlinear nodal springs” in the Output tab.
+	</p>
+
+	<h2 id="laststeigerung">
+		<a href="#">Nonlinear analysis: initial state and load incrementation</a>
+	</h2>
+	<p>
+		Nonlinear (and second-order) analysis is carried out for combinations only. Below the table of combinations, each combination has a button “Initial state and load incrementation”.
+	</p>
+	<p>
+		With second-order theory this also works with linear material properties. d2beam considers plastic hinges, cracks and failing supports or members only if you choose “nonlinear” for the material properties in the Main tab.
+	</p>
+	<ul>
+		<li>
+			<b>Initial state:</b> unloaded or “End of combination k”. The loads, deformations and spring states of k then remain, e.g. K1 = permanent loads, K2 = horizontal load with initial state K1 (pushover).
+		</li>
+		<li>
+			<b>Apply loads:</b> full (in n steps), increase with Δλ up to λ<sub>max</sub> or until failure (ultimate load factor), displacement control up to a target displacement of a control node (also beyond the peak of the curve), or cyclic with several target displacements (hysteresis loops).
+		</li>
+	</ul>
+	<p>
+		The output shows the steps with λ, the control displacement and events (a spring yields, fails or drops out) and the load-deformation curve. In the Results tab, the curve is in a movable box; the points show their values when you hover over them, and on a touch screen you drag a cursor along the curve.
+	</p>
+	<p>
+		<b>Deflection within the member:</b> as the horizontal axis of the curve you can choose the “largest deflection within the member” instead of the displacement of a node (not with displacement control). You need this, for example, for a member fixed at both ends and modelled with one element. With second-order theory, use the member type “Rubin (exact)” for this or subdivide the member.
+	</p>
+	<p>
+		<b>Small displacements:</b> where the deflection curve becomes steeper than 0.1 rad, the load-deformation curve is dashed and a note appears. d2beam continues the calculation, but the assumption of small displacements no longer holds. If a member is restrained axially at both ends, d2beam also states the tensile force from the cable effect when it is significant. More on this in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#grenze-der-kleinen-verformungen" target="_blank">theory manual, section 11.7</a> (in German).
+	</p>
+	<h3 id="laststufen">Playing back the load steps</h3>
+	<p>
+		Below the header of the box there is a play button ▶, a slider and the duration (5 to 40 s). They replay the loading in the graphics: deformations, internal force diagrams, support reactions, spring states and, for the layered beam, stresses and cracks then belong to the load step shown. You select a step with the slider or directly on the curve, where a circle marks it. Load step, λ and control displacement are shown below the slider.
+	</p>
+	<p>
+		Step 0 is the initial state (λ = 0), the last step is the final state. Note: the PDF shows the step that is currently selected. For the final results, move the slider all the way to the right. The Output tab always shows the final state. For very large calculations d2beam does not store the steps; a note in the box then tells you so.
+	</p>
+
+	<h2 id="bauzustaende">
+		<a href="#">Construction stages, creep and shrinkage</a>
+	</h2>
+	<p>
+		With “Consider construction stages” in the Main tab, the block <b>Construction sequence</b> appears in the Combinations tab. Construction stages B1, B2, … are calculated one after the other, each continuing from the previous one. For each stage you enter the load factors of the newly added load cases and the change of the system (install or remove members, supports, hinges), and optionally a duration for creep and shrinkage according to EC 2 (concrete parameters in the cross-section dialog). Combinations can start from the end of a construction stage. Detailed instructions with four examples are given in the <a href="Tutorial_Bauzustaende_deutsch.html" target="_blank">tutorial on construction stages</a> (in German, also as <a href="Tutorial_Bauzustaende_deutsch.pdf" target="_blank">PDF</a>).
+	</p>
+	<p>
+		In the Results tab, “Increment of the construction stage” shows only the contribution of one stage instead of the total state.
+	</p>
+
+	<h2 id="extremwerte">
+		<a href="#">Extreme values of the internal forces</a>
+	</h2>
+	<p>
+		For every load case and every combination, d2beam finds the points in the member where N, V and M are largest and smallest, for example the largest span moment. The position x is determined exactly and not just read off at the output points.
+	</p>
+	<ul>
+		<li>
+			<b>Tables</b> (Output tab and PDF): the points are inserted as additional rows in the order of x. The last column says what is located there, for example “max M” or “min V”.
+		</li>
+		<li>
+			<b>Member ends:</b> for each member, the largest and the smallest moment are also marked, even if they are located at the member end, for example the support moment. You need both for the design. A moment of zero is not marked.
+		</li>
+		<li>
+			<b>Graphics:</b> with “labels”, the values are shown at the extreme points of the diagrams.
+		</li>
+	</ul>
+	<p>
+		These are local extreme values: a member can have several of them, and “max” means larger than in the vicinity, not necessarily the largest absolute value. The largest and smallest values from several combinations are shown by the <a href="#umhuellende">envelope</a>.
+	</p>
+
+	<h2 id="umhuellende">
+		<a href="#">Envelope</a>
+	</h2>
+	<p>
+		In the Results tab, the selection of combinations contains “All combinations”, and in the Combinations tab you can define your own envelopes under “Envelope”: one row each with a name and the combinations, e.g. “1-4; 7” or “B1-B6” for construction stages. The graphics draw the max and min lines for N, V, M, the deflection curve and the stresses σ, with the governing combination and the position x. The colour depends on the sign (blue positive, red negative). The support reactions appear with their largest and smallest values. With “Areas of all combinations” in the control panel you also see the diagrams or deflection curves of the individual combinations beneath the lines. The tables are in the Output tab and in the PDF.
+	</p>
+
+	<h2 id="zeitverlauf">
+		<a href="#">Time history</a>
+	</h2>
+	<p>
+		With the calculation method <i>dynamic (modal)</i>, switch on “Calculate time history” in the Dynamics tab and define the following in the dialog “Edit time history”:
+	</p>
+	<ul>
+		<li>
+			<b>Excitation:</b> ground acceleration in x and/or z from a record (text file with columns of numbers or PEER format), from a generator (sine, rectangular or half-sine pulse) or as an artificial earthquake from the response spectrum, force excitation (load case times time function f(t)) and free vibration from an initial deformation. All excitations may act at the same time.
+		</li>
+		<li>
+			<b>Artificial earthquake:</b> for the ground acceleration choose “artificial earthquake from response spectrum”, enter the code and the site values and press “Generate earthquake”. d2beam shows the record and compares its spectrum with the elastic spectrum of the code (5 % damping, without behaviour factor q). A different seed gives a different earthquake. A verification according to EN 1998-1 needs at least three earthquakes, so calculate with several seeds. The method is described in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#dynamik-zeitverlauf" target="_blank">theory manual, section 16.6</a> (in German).
+		</li>
+		<li>
+			<b>Time step, duration, damping</b> (uniform, per mode or Rayleigh) and the normalisation of the mode shapes.
+		</li>
+		<li>
+			<b>Initial state:</b> a load case, a combination or the end of a construction stage is calculated statically and added to all results (e.g. self-weight plus earthquake).
+		</li>
+	</ul>
+	<p>
+		The calculation is modal: each mode shape is solved exactly as a single-degree-of-freedom oscillator (Nigam-Jennings), and the responses are superposed. The table of eigenvalues also shows the participation factors and effective masses; if their sum is below 90 %, you should calculate more mode shapes. If there are nonlinear springs and “nonlinear” is selected for the material properties, d2beam calculates the time history as a <i>Fast Nonlinear Analysis</i> (FNA) with yielding, hysteresis and failure of the springs.
+	</p>
+	<p>
+		In the Results tab, the <b>time history curve</b> shows the ground acceleration and the displacement of the control node (or the sum of the support reactions, for nonlinear springs F(t), s(t), N(t) or the hysteresis curve). Above it, a separate diagram shows the <b>applied load</b>. You choose which force this is in the dialog “Edit time history” under “displayed force”: the sum of the loads in x or z, the load at a node, the factor f(t) or, for an impact, the contact force. With the time cursor or playback ▶ the graphics show deformations and internal forces at the selected time. “max/min lines” draws the envelopes over the whole time, “Absolute motion” moves the system by the ground displacement (if the record contains it). The extreme values with their times are in the Output tab and in the PDF.
+	</p>
+	<p>
+		<b>Output:</b> the Output tab and the PDF contain the largest and smallest values and, for u, ΣA<sub>x</sub> and ΣA<sub>z</sub>, the 10 largest local extrema. Save the complete time history in the Output tab with the buttons <b>CSV</b> (for Excel or LibreOffice Calc) and <b>JSON</b> (e.g. for Python). If you want all tables in the output, choose the detailed tables in the dialog “Edit time history”.
+	</p>
+	<p>
+		<b>Energies:</b> the table “Energy balance” shows kinetic and elastic energy, the work of damping and excitation and, for nonlinear springs, the dissipated energy. It covers the calculated mode shapes. Only with nonlinear springs is the difference a check: if more than 1 % is missing, check the result with a smaller time step.
+	</p>
+	<p>
+		If the force excitation also acts on the members (distributed and point loads), internal forces and support reactions contain the effect of these loads times f(t), also within the span. d2beam adds statically what the calculated mode shapes do not capture of the load.
+	</p>
+	<p>
+		The remaining dynamic part varies linearly between the nodes. For more accurate diagrams, divide the members into several elements.
+	</p>
+
+	<h2 id="antwortspektrum">
+		<a href="#">Response spectrum (earthquake according to EC 8)</a>
+	</h2>
+	<p>
+		With the calculation method <i>static + earthquake</i> in the Main tab, d2beam first calculates the eigenvalues, then the response spectrum and finally the statics of all load cases and combinations. In the Dynamics tab you set the number of eigenvalues and open the dialog “Edit response spectrum”:
+	</p>
+	<ul>
+		<li>
+			<b>Spectrum:</b> DIN EN 1998-1/NA:2011-01 (earthquake zone, ground), DIN EN 1998-1/NA:2023-11 (spectral values from the GFZ, by pasting), DIN 4149:2005, the recommendation of EN 1998-1 or a table of your own; in addition the importance factor γ<sub>I</sub> and the behaviour factor q.
+		</li>
+		<li>
+			<b>Lateral force method in x</b> (EN 1998-1, 4.3.3.2): the forces F<sub>i</sub> are placed in a separate load case E, which the program creates and refills in every calculation. You define the combinations for the seismic design situation (with +E and −E) yourself. If you wish, the vertical component is added as a second load case E (all masses with the same acceleration S<sub>dv</sub>); divide the beams into at least 4 elements for this.
+		</li>
+		<li>
+			<b>Modal analysis</b> (EN 1998-1, 4.3.3.3): all calculated mode shapes are combined with SRSS or CQC, if you wish with the vertical component. The output contains E for each quantity and max/min = basic state ± E; the basic state is a load case, a combination or the end of a construction stage.
+		</li>
+		<li>
+			<b>Displacements:</b> d<sub>s</sub> = q<sub>d</sub> · d<sub>e</sub>, the interstorey drift d<sub>r</sub> with the verification d<sub>r</sub> · ν ≤ α · h, and the coefficient θ per storey for second-order effects (for 0.1 &lt; θ ≤ 0.2 the seismic action effects are multiplied by 1/(1 − θ)).
+		</li>
+	</ul>
+	<p>
+		The masses come from the nodal masses, the unit weight of the cross-sections and the loads: in the table of load cases (Combinations tab) each load case gets a category according to EC 0, the ψ values, the checkbox “Mass” and φ; variable loads count with ψ<sub>E</sub> = φ · ψ<sub>2</sub>. With the preset DIN EN 1990/NA, snow counts with ψ<sub>2</sub> = 0.5 in the seismic situation (DIN EN 1998-1/NA), even if the table shows 0 or 0.2. In the Results tab, “Response spectrum (multimodal)” shows the envelopes; the tables are in the Output tab and in the PDF. A worked example with hand calculation is given in the <a href="Tutorial_Antwortspektrum_deutsch.html" target="_blank">tutorial on the response spectrum</a> (in German, also as <a href="Tutorial_Antwortspektrum_deutsch.pdf" target="_blank">PDF</a>).
+	</p>
+
+	<h2 id="kinematik">
+		<a href="#">Mechanisms: when the system can move</a>
+	</h2>
+	<p>
+		If a support or a member is missing, or if there is one hinge too many, the system can move without any member deforming. d2beam then reports “The system is a mechanism” after the calculation and opens a dialog by itself; you do not have to switch anything on.
+	</p>
+	<ul>
+		<li>
+			The first line tells you how many independent motions there are. If there are several, you choose one in a list.
+		</li>
+		<li>
+			The animation shows the <b>motion pattern</b>: grey is the initial position, blue are the members that move, black members stay at rest. This tells you what is holding too little.
+		</li>
+		<li>
+			You can stop the motion and change its amplitude. The amplitude has no meaning, only the shape does.
+		</li>
+		<li>
+			The log in the Main tab lists the displacements u, w and the rotation φ of the nodes for each motion pattern, scaled so that the largest displacement is 1.
+		</li>
+	</ul>
+	<p>
+		Four examples, checked by counting by hand and then repaired, are given in the <a href="Tutorial_Kinematik_deutsch.html" target="_blank">tutorial on mechanisms</a> (in German, also as <a href="Tutorial_Kinematik_deutsch.pdf" target="_blank">PDF</a>).
+	</p>
+
 	<h2 id="vorspannung">
 		<a href="#">Prestressing with tendons</a>
 	</h2>
@@ -940,10 +1196,40 @@
 			This option has no effect on the bending moment M<sub>y</sub> !
 		</li>
 		<li>
+			<b>Areas of all combinations:</b> For “All combinations” and for envelopes, additionally the diagrams or deflection curves of the individual combinations beneath the max/min lines.
+		</li>
+		<li>
+			<b>Increment of the construction stage:</b> Only with construction stages. Deformations, diagrams and support reactions of the selected stage only.
+		</li>
+		<li>
+			<b>Load-deformation curve:</b> Only for calculations with several load steps. Box with the curve λ over the control displacement.
+		</li>
+		<li>
+			<b>Time history curve, max/min lines, Absolute motion:</b> Only for the time history, see <a href="#zeitverlauf">Time history</a>.
+		</li>
+		<li>
 			<b>Reset:</b>
 			Settings will be reset.
 		</li>
 	</ul>
+	</p>
+	<h3 id="eigenformen">Animating mode shapes</h3>
+	<p>
+		After a dynamic calculation, the control panel offers these switches under “Dynamics”:
+	</p>
+	<ul>
+		<li>
+			<b>animate mode shapes:</b> the selected mode shape vibrates. A box with a slider for the speed appears: at the far left the shape stands still, at the far right it vibrates in real time with its natural frequency. In between, the frequency in Hz at which it is shown is given next to the slider; the default is at most 1 Hz. The setting is kept when you change the mode shape. You move the box by its handle ⠿, a double click on it resets the position.
+		</li>
+		<li>
+			<b>envelope:</b> draws both extreme positions of the animated mode shape as dashed lines. This shows you the nodes of the vibration, i.e. the points that remain at rest.
+		</li>
+		<li>
+			<b>show masses:</b> draws the nodal masses.
+		</li>
+	</ul>
+	<p>
+		The size of the amplitudes has no meaning, only the shape does. You change it with “scaling”.
 	</p>
 	<p>
 	<h2 id="svg">

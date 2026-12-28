@@ -8531,6 +8531,42 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>τ-Verlauf nicht bei veränderlichem Querschnitt</source>
   <target>Nessun andamento di τ con sezione variabile</target>
 </trans-unit>
+<trans-unit id="s0401dcc507954f0d">
+  <source>Achse der Last-Verformungs-Kurve</source>
+  <target>Asse della curva carico-spostamento</target>
+</trans-unit>
+<trans-unit id="s28875068b1ac0c6e">
+  <source>Verschiebung eines Knotens</source>
+  <target>Spostamento di un nodo</target>
+</trans-unit>
+<trans-unit id="s106f17745c3524bd">
+  <source>größte Durchbiegung im Stab</source>
+  <target>freccia massima nell’asta</target>
+</trans-unit>
+<trans-unit id="sa6d391e4f10ee816">
+  <source>Größte Durchbiegung im Stab: gemessen quer zur Verbindungslinie der Stabenden, auch zwischen den Knoten. Nimm sie z. B. für einen beidseitig eingespannten Stab mit einem Element.</source>
+  <target>Freccia massima nell’asta: misurata perpendicolarmente alla linea che congiunge gli estremi dell’asta, anche tra i nodi. Usala ad esempio per un’asta incastrata ai due estremi con un solo elemento.</target>
+</trans-unit>
+<trans-unit id="s06c8e420f65e005c">
+  <source>Größte Neigung der Biegelinie: <x id="0" equiv-text="${wert}"/> rad in Stab <x id="1" equiv-text="${el_name(stab)}"/>, kleine Verformungen bis <x id="2" equiv-text="${grenze}"/> rad</source>
+  <target>Pendenza massima della linea elastica: <x id="0" equiv-text="${wert}"/> rad nell’asta <x id="1" equiv-text="${el_name(stab)}"/>, piccoli spostamenti fino a <x id="2" equiv-text="${grenze}"/> rad</target>
+</trans-unit>
+<trans-unit id="s13afef0176f70cca">
+  <source>Ab λ = <x id="0" equiv-text="${myFormat(lambda_ab, 3, 4)}"/> ist die Biegelinie steiler als <x id="1" equiv-text="${grenze}"/> rad (größter Wert <x id="2" equiv-text="${wert}"/> rad in Stab <x id="3" equiv-text="${el_name(stab)}"/>). Die Annahme kleiner Verformungen gilt dort nicht mehr, die Kurve ist gestrichelt.</source>
+  <target>Da λ = <x id="0" equiv-text="${myFormat(lambda_ab, 3, 4)}"/> la pendenza della linea elastica supera <x id="1" equiv-text="${grenze}"/> rad (valore massimo <x id="2" equiv-text="${wert}"/> rad nell’asta <x id="3" equiv-text="${el_name(stab)}"/>). Lì l’ipotesi di piccoli spostamenti non vale più, la curva è tratteggiata.</target>
+</trans-unit>
+<trans-unit id="sb4062421108a9662">
+  <source>Stab <x id="0" equiv-text="${el_name(seil_stab)}"/> ist an beiden Enden längs gehalten. Durch die Durchbiegung entstünde eine Zugkraft von etwa <x id="1" equiv-text="${myFormat(seil_N * faktor_einheit_kraft, 0, 0)} ${einheit_kraft}"/> (Seilwirkung). d2beam rechnet sie hier nicht mit, der Stab ist in Wirklichkeit steifer.</source>
+  <target>L’asta <x id="0" equiv-text="${el_name(seil_stab)}"/> è vincolata assialmente a entrambi gli estremi. La freccia provocherebbe una forza di trazione di circa <x id="1" equiv-text="${myFormat(seil_N * faktor_einheit_kraft, 0, 0)} ${einheit_kraft}"/> (effetto fune). d2beam qui non ne tiene conto, in realtà l’asta è più rigida.</target>
+</trans-unit>
+<trans-unit id="s59357246d7c20663">
+  <source>größte Neigung</source>
+  <target>pendenza massima</target>
+</trans-unit>
+<trans-unit id="s39f6a722fe08f5f0">
+  <source>Durchbiegung im Stab</source>
+  <target>Freccia nell’asta</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

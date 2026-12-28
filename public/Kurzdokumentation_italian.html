@@ -85,13 +85,41 @@
 			<br>
 			<a href="#stabarten">Tipi di asta e sezioni</a>
 			<br>
+			<a href="#schichtenstab">Asta a strati: armatura e calcestruzzo fessurato</a>
+			<br>
 			<a href="#gui">Inserimento grafico</a>
 			<br>
 			<a href="#vorzeichen">Sistema di riferimento e convenzioni di segno</a>
 			<br>
+			<a href="#federn">Curve caratteristiche, cerniere con molla e molle nodali</a>
+			<br>
+			<a href="#laststeigerung">Calcolo non lineare: stato iniziale e incremento del carico</a>
+			<br>
+			<a href="#bauzustaende">Fasi costruttive, viscosità e ritiro</a>
+			<br>
+			<a href="#extremwerte">Valori estremi delle sollecitazioni</a>
+			<br>
+			<a href="#umhuellende">Inviluppo</a>
+			<br>
+			<a href="#zeitverlauf">Storia temporale</a>
+			<br>
+			<a href="#antwortspektrum">Spettro di risposta (sisma secondo l’EC 8)</a>
+			<br>
+			<a href="#vorspannung">Precompressione con cavi</a>
+			<br>
+			<a href="#bettung">Suolo elastico, suolo a taglio e pressione sul terreno</a>
+			<br>
+			<a href="#zeitintegration">Integrazione nel tempo del sistema completo</a>
+			<br>
+			<a href="#normalkraft_dynamik">Sforzo normale in dinamica: K − K<sub>G</sub> e P-Δ</a>
+			<br>
+			<a href="#kinematik">Sistemi labili: quando il sistema può muoversi</a>
+			<br>
 			<a href="#hinweiseApp">Note sull'uso dell'app</a>
 			<br>
 			<a href="#darstellung_2D">Rappresentazioni 2D</a>
+			<br>
+			<a href="#eigenformen">Animare i modi propri</a>
 			<br>
 			<a href="#svg">Salvare il grafico</a>
 			<br>
@@ -129,7 +157,8 @@
 				l'utente lavori con un elemento a 2 nodi. Per i calcoli secondo la teoria del
 				I ordine, le matrici dell'elemento corrispondono alla soluzione che si ottiene
 				anche con l'equazione differenziale della trave di Timoshenko. In questo caso i
-				risultati sono quindi esatti.
+				risultati sono quindi esatti. Per la teoria del II ordine, il suolo elastico e le masse degli elementi si usano
+				le funzioni di forma ricavate da questa soluzione; il risultato è allora un’approssimazione.
 			</p>
 			<p>
 				Dopo aver cliccato sul pulsante «Inizia un nuovo inserimento» si può scegliere
@@ -202,7 +231,7 @@
 				<a href="#">Tipi di asta e sezioni</a>
 			</h2>
 			<p>
-				Scegli il tipo di asta nel dialogo delle proprietà dell’asta e, per le nuove aste, nella scheda Sistema. <b>Timoshenko, 2 nodi</b> è il tipo predefinito: deformabile a taglio se il fattore di taglio della sezione è maggiore di 0.
+				Scegli il tipo di asta nel dialogo delle proprietà dell’asta e, per le nuove aste, nella scheda Sistema. <b>Timoshenko, 2 nodi</b> è il tipo predefinito: deformabile a taglio se il fattore di taglio della sezione è maggiore di 0. Risolve esattamente l’equazione differenziale secondo la teoria del I ordine. Per la teoria del II ordine, il suolo elastico e le masse degli elementi si usano le funzioni di forma ricavate dalla soluzione del I ordine. In questi casi è un elemento finito che fornisce una soluzione approssimata, più precisa se suddividi l’asta in più elementi.
 			</p>
 			<p>
 				<b>Bernoulli da 1 a 4</b> sono sempre rigide a taglio. La linea elastica w ha grado 3 (cubica), 4, 5 o 6 nell’elemento. Anche queste aste hanno due nodi, i gradi di libertà aggiuntivi sono all’interno. Con una sezione normale sono elastiche lineari, senza armatura né cavi. Con una <b>sezione a strati</b> sono possibili armatura, cavi e materiale non lineare.
@@ -264,6 +293,47 @@
 			</p>
 			<p>
 				Con un pulsante d2beam riprende il <b>fattore di taglio</b> dal poligono: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, che per il rettangolo dà 5/6. Senza il pulsante resta il valore attuale, quello predefinito è 0 (rigida a taglio). La tensione tangenziale τ = V S/(I b), anche nel grafico, è il valore medio sulla larghezza b. Nelle ali larghe o ai bordi inclinati l’andamento reale se ne discosta.
+			</p>
+
+			<h2 id="schichtenstab">
+				<a href="#">Asta a strati: armatura e calcestruzzo fessurato</a>
+			</h2>
+			<p>
+				L’asta a strati è un’asta di Bernoulli con una <b>sezione a strati</b>. Ti serve per l’armatura con calcestruzzo fessurato, per il materiale non lineare e per le aste a sezione variabile. Procedi così:
+			</p>
+			<ol>
+				<li>
+					<b>Sezione:</b> nella scheda Sezioni, «nuova sezione a strati». Inserisci la sezione riga per riga dall’alto verso il basso (larghezza b, distanza z̄ dal bordo superiore) oppure falla creare con «Genera sezione» come rettangolo, trapezio o trave a T. Scegli poi la classe di resistenza del calcestruzzo. Con «variabile lungo l’asta» l’asta riceve sezioni diverse all’inizio e alla fine.
+				</li>
+				<li>
+					<b>Armatura:</b> nella scheda Sezioni, «nuovo set di armatura», una riga per ogni strato con n e Ø oppure con A<sub>s</sub> e la distanza dall’alto o dal basso. Indica il diametro Ø se fai un calcolo non lineare: solo così d2beam considera che il calcestruzzo tra le fessure collabora (modello del tirante).
+				</li>
+				<li>
+					<b>Asta:</b> nel dialogo delle proprietà dell’asta scegli un’asta di Bernoulli e la sezione a strati. Sotto «Armatura» disponi i set di armatura sull’asta, come i carichi distribuiti parziali. Più righe si sommano, per esempio un’armatura di base su tutta la lunghezza e un’aggiunta sopra l’appoggio.
+				</li>
+			</ol>
+			<p>
+				La linea del sistema si trova sull’asse baricentrico della sezione omogeneizzata di calcestruzzo e armatura continua, se lasci vuoto l’offset nella sezione. Con un offset fisso si trova alla distanza indicata dal bordo superiore.
+			</p>
+			<p>
+				<b>Calcolo lineare:</b> calcestruzzo e acciaio sono elastici, il calcestruzzo resiste anche a trazione. Nella scheda Risultati il pannello di controllo offre in più per l’asta a strati:
+			</p>
+			<ul>
+				<li>
+					<b>Tensioni σ</b> e <b>tensioni tangenziali τ:</b> passa con il mouse sull’asta per vedere l’andamento sull’altezza della sezione.
+				</li>
+				<li>
+					<b>Tensioni principali, fessure:</b> trazione in blu, compressione in rosso, fessure in nero dove la tensione principale di trazione raggiunge f<sub>ctm</sub>.
+				</li>
+				<li>
+					<b>Stato II (fessurato):</b> tensioni e fessure per la sezione fessurata. Le sollecitazioni provengono comunque dal calcolo lineare.
+				</li>
+			</ul>
+			<p>
+				<b>Calcolo non lineare:</b> nella scheda Principale imposta le proprietà dei materiali su «non lineare». Il calcestruzzo segue allora la parabola dell’EC 2 e si fessura a f<sub>ctm</sub>, l’acciaio d’armatura si snerva e le sollecitazioni si ridistribuiscono. Si usano i valori medi del calcestruzzo e i valori caratteristici dell’acciaio, senza coefficienti parziali. Vengono calcolate solo le combinazioni, preferibilmente a passi di carico, vedi <a href="#laststeigerung">Stato iniziale e incremento del carico</a>. Se il calcolo dura più a lungo, un dialogo mostra l’avanzamento. Lì puoi interrompere; viene allora mostrato l’ultimo stato raggiunto.
+			</p>
+			<p>
+				<b>Limiti:</b> l’asta a strati è rigida a taglio. Fasi costruttive, viscosità e ritiro non sono ancora possibili con essa, e l’integrazione nel tempo la calcola solo con materiale lineare. I cavi sono descritti nella sezione <a href="#vorspannung">Precompressione</a>, la teoria nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">manuale teorico, capitolo 20</a> (in tedesco).
 			</p>
 
 			<h2 id="gui">
@@ -502,6 +572,361 @@
 				title="Definizione delle molle"
 				class="bild" width="175">
 			<p style="text-align: center;">Molle di vincolo ruotate</p>
+			<h2 id="federn">
+				<a href="#">Curve caratteristiche, cerniere con molla e molle nodali</a>
+			</h2>
+			<p>
+				Le <b>curve caratteristiche</b> si definiscono una volta sola, con un nome, nella scheda Sezioni sotto «Molle», come le sezioni. Per ogni curva scegli il genere (molla assiale N, a taglio V o rotazionale M) e il tipo:
+			</p>
+			<ul>
+				<li>
+					<b>Elastica lineare:</b> rigidezza c della molla.
+				</li>
+				<li>
+					<b>Elastoplastica:</b> c e i limiti di snervamento F<sub>y+</sub> &gt; 0 e F<sub>y−</sub> &lt; 0, anche diversi tra loro (per esempio calcestruzzo armato con armature diverse sopra e sotto). Per le molle rotazionali, a scelta, con interazione M-N (rettangolo, profilo a I o poligono η(N)).
+				</li>
+				<li>
+					<b>Poligono:</b> punti (s; F) senza l’origine, con gioco iniziale, rami discendenti e ramo negativo speculare o proprio. Dopo l’ultimo punto la forza resta costante, continua l’ultima pendenza oppure la molla cede. Allo scarico la molla torna lungo la curva o segue l’isteresi secondo Masing o Takeda.
+				</li>
+			</ul>
+			<p>
+				Il segno della curva è quello della <b>sollecitazione nella cerniera</b> (uguale ai due estremi dell’asta): F<sub>y+</sub> vale per un momento positivo (trazione in basso), F<sub>y−</sub> per uno negativo.
+			</p>
+			<p>
+				<b>Cerniere con molla:</b> nel dialogo delle proprietà dell’asta scegli, per una cerniera all’inizio o alla fine dell’asta, una curva caratteristica invece di «nessuna molla». Una molla collega allora l’estremo dell’asta al nodo. Per più aste selezionate il menu laterale offre «solo cerniere e molle» e «Sostituisci curva caratteristica della molla», utile per confrontare varianti.
+			</p>
+			<p>
+				Le <b>molle nodali</b> si inseriscono nel dialogo dei vincoli: per ogni direzione una rigidezza o una curva caratteristica e, sotto «fuori servizio con», il lato su cui la molla smette di agire (per esempio in caso di sollevamento). Anche una direzione di vincolo rigida può andare fuori servizio.
+			</p>
+			<p>
+				Le curve non lineari e la perdita di contatto agiscono solo con le <b>proprietà dei materiali «non lineare»</b> nella scheda Principale. Con «lineare» e per gli autovalori in dinamica, d2beam calcola ogni molla con la rigidezza iniziale c e mostra un avviso. Cerniere e molle esistono solo agli estremi di un’asta inserita; una cerniera plastica in campata richiede lì un nodo.
+			</p>
+			<p>
+				Nella scheda Risultati il grafico mostra lo stato delle molle nella combinazione scelta: rosso = plastica, arancione = poligono oltre il primo ramo, cerchio bianco con croce rossa = fuori servizio. I valori (deformazione s, forza F<sub>F</sub>, parte plastica, stato) si trovano nelle tabelle «Cerniere con molla» e «Molle nodali non lineari» nella scheda Stampa.
+			</p>
+
+			<h2 id="laststeigerung">
+				<a href="#">Calcolo non lineare: stato iniziale e incremento del carico</a>
+			</h2>
+			<p>
+				Il calcolo non lineare (e quello secondo la teoria del II ordine) riguarda solo le combinazioni. Sotto la tabella delle combinazioni, ognuna ha un pulsante «Stato iniziale e incremento del carico».
+			</p>
+			<p>
+				Con la teoria del II ordine questo funziona anche con proprietà dei materiali lineari. d2beam considera cerniere plastiche, fessure e vincoli o aste fuori servizio solo se nella scheda Principale scegli «non lineare» per le proprietà dei materiali.
+			</p>
+			<ul>
+				<li>
+					<b>Stato iniziale:</b> scarico oppure «Fine della combinazione k». Restano allora i carichi, le deformazioni e gli stati delle molle di k, per esempio K1 = carichi permanenti, K2 = carico orizzontale con stato iniziale K1 (pushover).
+				</li>
+				<li>
+					<b>Applica carichi:</b> per intero (in n passi), incrementa con Δλ fino a λ<sub>max</sub> o fino al collasso (moltiplicatore ultimo), controllo in spostamento fino allo spostamento obiettivo di un nodo di controllo (anche oltre il massimo della curva) oppure ciclico con più spostamenti obiettivo (cicli di isteresi).
+				</li>
+			</ul>
+			<p>
+				I risultati mostrano i passi con λ, lo spostamento di controllo e gli eventi (una molla si snerva, va fuori servizio o cede) e la curva carico-deformazione. Nella scheda Risultati la curva si trova in un riquadro spostabile; con il mouse i punti mostrano i loro valori, con il dito sposti un cursore lungo la curva.
+			</p>
+			<p>
+				<b>Freccia nell’asta:</b> come asse orizzontale della curva puoi scegliere la «freccia massima nell’asta» invece dello spostamento di un nodo (non con il controllo in spostamento). Serve per esempio per un’asta incastrata ai due estremi con un solo elemento. Con la teoria del II ordine usa per questo il tipo di asta «Rubin (esatta)» oppure suddividi l’asta.
+			</p>
+			<p>
+				<b>Piccoli spostamenti:</b> dove la pendenza della linea elastica supera 0,1 rad, la curva è tratteggiata e compare un avviso. d2beam continua il calcolo, ma l’ipotesi di piccoli spostamenti non vale più. Se un’asta è vincolata assialmente ai due estremi, d2beam indica anche la forza di trazione dovuta all’effetto fune, quando è significativa. Maggiori dettagli nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#grenze-der-kleinen-verformungen" target="_blank">manuale teorico, sezione 11.7</a> (in tedesco).
+			</p>
+			<h3 id="laststufen">Riprodurre i passi di carico</h3>
+			<p>
+				Sotto l’intestazione del riquadro ci sono un pulsante di riproduzione ▶, un cursore e la durata (da 5 a 40 s). Così il carico scorre di nuovo nel grafico: deformazioni, diagrammi, reazioni vincolari, stati delle molle e, per l’asta a strati, anche tensioni e fessure corrispondono al passo mostrato. Scegli un passo con il cursore o direttamente sulla curva, dove un cerchio lo contrassegna. Sotto il cursore sono indicati il passo, λ e lo spostamento di controllo.
+			</p>
+			<p>
+				Il passo 0 è lo stato iniziale (λ = 0), l’ultimo passo lo stato finale. Attenzione: il PDF mostra il passo scelto al momento. Per i risultati finali porta quindi il cursore tutto a destra. La scheda Stampa mostra sempre lo stato finale. Nei calcoli molto grandi d2beam non salva i passi; nel riquadro compare allora un avviso.
+			</p>
+
+			<h2 id="bauzustaende">
+				<a href="#">Fasi costruttive, viscosità e ritiro</a>
+			</h2>
+			<p>
+				Con «Considerare le fasi costruttive» nella scheda Principale compare nella scheda Combinazioni il blocco <b>Sequenza costruttiva</b>. Le fasi B1, B2, … vengono calcolate una dopo l’altra, ognuna a partire dalla precedente. Per ogni fase inserisci i fattori dei casi di carico che si aggiungono e la modifica del sistema (montare e smontare aste, vincoli, cerniere) e, a scelta, una durata per viscosità e ritiro secondo l’EC 2 (parametri del calcestruzzo nel dialogo della sezione). Le combinazioni possono partire dalla fine di una fase. Una guida dettagliata con quattro esempi si trova nel <a href="Tutorial_Bauzustaende_deutsch.html" target="_blank">tutorial sulle fasi costruttive</a> (in tedesco, anche come <a href="Tutorial_Bauzustaende_deutsch.pdf" target="_blank">PDF</a>).
+			</p>
+			<p>
+				Nella scheda Risultati, «Incremento della fase costruttiva» mostra solo il contributo di una fase invece dello stato totale.
+			</p>
+
+			<h2 id="extremwerte">
+				<a href="#">Valori estremi delle sollecitazioni</a>
+			</h2>
+			<p>
+				Per ogni caso di carico e ogni combinazione d2beam cerca i punti dell’asta in cui N, V e M sono massimi e minimi, per esempio il massimo momento in campata. La posizione x viene determinata esattamente e non solo letta nei punti di output.
+			</p>
+			<ul>
+				<li>
+					<b>Tabelle</b> (scheda Stampa e PDF): i punti sono inseriti come righe aggiuntive in ordine di x. L’ultima colonna indica che cosa si trova lì, per esempio «max M» o «min V».
+				</li>
+				<li>
+					<b>Estremi dell’asta:</b> per ogni asta sono contrassegnati anche il momento massimo e quello minimo, anche se si trovano all’estremo dell’asta, per esempio il momento sull’appoggio. Ti servono entrambi per il dimensionamento. Un momento nullo non viene contrassegnato.
+				</li>
+				<li>
+					<b>Grafico:</b> con «Etichette» i valori compaiono nei punti estremi dei diagrammi.
+				</li>
+			</ul>
+			<p>
+				Sono valori estremi locali: in un’asta possono essercene diversi, e «max» significa maggiore che nelle vicinanze, non necessariamente il massimo valore assoluto. I valori massimi e minimi di più combinazioni sono mostrati dall’<a href="#umhuellende">inviluppo</a>.
+			</p>
+
+			<h2 id="umhuellende">
+				<a href="#">Inviluppo</a>
+			</h2>
+			<p>
+				Nella scheda Risultati la scelta delle combinazioni contiene «tutte le combinazioni», e nella scheda Combinazioni puoi creare inviluppi propri sotto «Inviluppo»: per ogni riga un nome e le combinazioni, per esempio «1-4; 7» o «B1-B6» per le fasi costruttive. Il grafico disegna per N, V, M, la linea elastica e le tensioni σ le linee max e min, con la combinazione determinante e la posizione x. Il colore dipende dal segno (blu positivo, rosso negativo). Le reazioni vincolari compaiono con il valore massimo e minimo. Con «Aree di tutte le combinazioni» nel pannello di controllo vedi in più, sotto le linee, i diagrammi o le linee elastiche delle singole combinazioni. Le tabelle si trovano nella scheda Stampa e nel PDF.
+			</p>
+
+			<h2 id="zeitverlauf">
+				<a href="#">Storia temporale</a>
+			</h2>
+			<p>
+				Con il tipo di calcolo <i>dinamico (modale)</i> attiva «Calcolare la storia temporale» nella scheda Dinamica e definisci nel dialogo «Modificare la storia temporale»:
+			</p>
+			<ul>
+				<li>
+					<b>Eccitazione:</b> accelerazione del suolo in x e/o z da una registrazione (file di testo con colonne di numeri o formato PEER), da un generatore (seno, impulso rettangolare o a mezzo seno) o come sisma artificiale dallo spettro di risposta, eccitazione con forze (caso di carico per la funzione f(t)) e oscillazione libera da una deformazione iniziale. Tutte le eccitazioni possono agire insieme.
+				</li>
+				<li>
+					<b>Sisma artificiale:</b> per l’accelerazione del suolo scegli «sisma artificiale dallo spettro di risposta», inserisci la norma e i valori del sito e premi «Genera sisma». d2beam mostra l’accelerogramma e ne confronta lo spettro con lo spettro elastico della norma (smorzamento 5 %, senza fattore di comportamento q). Un altro seme casuale dà un altro sisma. Per una verifica secondo la EN 1998-1 servono almeno tre sismi, quindi calcola con più semi. Il metodo è descritto nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#dynamik-zeitverlauf" target="_blank">manuale teorico, sezione 16.6</a> (in tedesco).
+				</li>
+				<li>
+					<b>Passo temporale, durata, smorzamento</b> (uniforme, per modo o Rayleigh) e la normalizzazione dei modi propri.
+				</li>
+				<li>
+					<b>Stato iniziale:</b> un caso di carico, una combinazione o la fine di una fase costruttiva viene calcolato staticamente e sommato a tutti i risultati (per esempio peso proprio più sisma).
+				</li>
+			</ul>
+			<p>
+				Il calcolo è modale: ogni modo proprio viene risolto esattamente come oscillatore a un grado di libertà (Nigam-Jennings) e le risposte vengono sovrapposte. La tabella degli autovalori mostra anche i fattori di partecipazione e le masse efficaci; se la loro somma è inferiore al 90 %, calcola più modi. Se ci sono molle non lineari ed è scelto «non lineare» per le proprietà dei materiali, d2beam esegue una <i>Fast Nonlinear Analysis</i> (FNA) con snervamento, isteresi e perdita di contatto delle molle.
+			</p>
+			<p>
+				Nella scheda Risultati la <b>curva della storia temporale</b> mostra l’accelerazione del suolo e lo spostamento del nodo di controllo (a scelta la somma delle reazioni vincolari o, per molle non lineari, F(t), s(t), N(t) o la curva di isteresi). Sopra, un diagramma separato mostra il <b>carico applicato</b>. Quale forza sia lo scegli in «Modificare la storia temporale» sotto «forza mostrata»: la somma dei carichi in x o z, il carico in un nodo, il fattore f(t) o, per un urto, la forza di contatto. Con il cursore del tempo o la riproduzione ▶ il grafico mostra deformazioni e sollecitazioni nell’istante scelto. «linee max/min» disegna gli inviluppi su tutta la durata, «Moto assoluto» sposta il sistema dello spostamento del suolo (se la registrazione lo contiene). I valori estremi con il relativo istante si trovano nella scheda Stampa e nel PDF.
+			</p>
+			<p>
+				<b>Output:</b> la scheda Stampa e il PDF contengono i valori massimi e minimi e, per u, ΣA<sub>x</sub> e ΣA<sub>z</sub>, i 10 estremi locali più grandi. L’intero andamento si salva nella scheda Stampa con i pulsanti <b>CSV</b> (per Excel o LibreOffice Calc) e <b>JSON</b> (per esempio per Python). Se vuoi tutte le tabelle, scegli le tabelle dettagliate in «Modificare la storia temporale».
+			</p>
+			<p>
+				<b>Energie:</b> la tabella «Bilancio energetico» mostra l’energia cinetica ed elastica, il lavoro dello smorzamento e dell’eccitazione e, per molle non lineari, anche l’energia dissipata. Vale per i modi calcolati. Solo con molle non lineari la differenza è un controllo: se manca più dell’1 %, verifica il risultato con un passo temporale più piccolo.
+			</p>
+			<p>
+				Se l’eccitazione con forze agisce anche sulle aste (carichi distribuiti e concentrati), sollecitazioni e reazioni vincolari contengono il contributo di questi carichi per f(t), anche in campata. Ciò che i modi calcolati non colgono del carico viene aggiunto da d2beam staticamente.
+			</p>
+			<p>
+				La restante parte dinamica varia linearmente tra i nodi. Per andamenti più precisi suddividi le aste in più elementi.
+			</p>
+
+			<h2 id="antwortspektrum">
+				<a href="#">Spettro di risposta (sisma secondo l’EC 8)</a>
+			</h2>
+			<p>
+				Con il tipo di calcolo <i>statico + sisma</i> nella scheda Principale d2beam calcola prima gli autovalori, poi lo spettro di risposta e infine la statica di tutti i casi di carico e combinazioni. Nella scheda Dinamica imposti il numero di autovalori e apri il dialogo «Modifica spettro di risposta»:
+			</p>
+			<ul>
+				<li>
+					<b>Spettro:</b> DIN EN 1998-1/NA:2011-01 (zona sismica, sottosuolo), DIN EN 1998-1/NA:2023-11 (valori spettrali del GFZ, da incollare), DIN 4149:2005, la raccomandazione della EN 1998-1 o una tabella di valori libera; inoltre il fattore di importanza γ<sub>I</sub> e il fattore di comportamento q.
+				</li>
+				<li>
+					<b>Metodo delle forze laterali in x</b> (EN 1998-1, 4.3.3.2): le forze F<sub>i</sub> stanno in un caso di carico E separato, che il programma crea e riempie a ogni calcolo. Le combinazioni per la situazione sismica (con +E e −E) le definisci tu. A scelta si aggiunge la componente verticale come secondo caso di carico E (tutte le masse con la stessa accelerazione S<sub>dv</sub>); per questo suddividi le travi in almeno 4 elementi.
+				</li>
+				<li>
+					<b>Analisi modale</b> (EN 1998-1, 4.3.3.3): tutti i modi calcolati vengono combinati con SRSS o CQC, a scelta con la componente verticale. I risultati danno E per ogni grandezza e max/min = stato di base ± E; lo stato di base è un caso di carico, una combinazione o la fine di una fase costruttiva.
+				</li>
+				<li>
+					<b>Spostamenti:</b> d<sub>s</sub> = q<sub>d</sub> · d<sub>e</sub>, lo spostamento di interpiano d<sub>r</sub> con la verifica d<sub>r</sub> · ν ≤ α · h e il coefficiente θ per piano per gli effetti del II ordine (per 0,1 &lt; θ ≤ 0,2 gli effetti sismici vengono moltiplicati per 1/(1 − θ)).
+				</li>
+			</ul>
+			<p>
+				Le masse provengono dalle masse nodali, dal peso specifico delle sezioni e dai carichi: nella tabella dei casi di carico (scheda Combinazioni) ogni caso riceve una categoria secondo l’EC 0, i valori ψ, la casella «Massa» e φ; i carichi variabili contano con ψ<sub>E</sub> = φ · ψ<sub>2</sub>. Con la preimpostazione DIN EN 1990/NA la neve conta in caso di sisma con ψ<sub>2</sub> = 0,5 (DIN EN 1998-1/NA), anche se nella tabella c’è 0 o 0,2. Nella scheda Risultati «Spettro di risposta (multimodale)» mostra gli inviluppi; le tabelle si trovano nella scheda Stampa e nel PDF. Un esempio completo con calcolo a mano si trova nel <a href="Tutorial_Antwortspektrum_deutsch.html" target="_blank">tutorial sullo spettro di risposta</a> (in tedesco, anche come <a href="Tutorial_Antwortspektrum_deutsch.pdf" target="_blank">PDF</a>).
+			</p>
+
+			<h2 id="vorspannung">
+				<a href="#">Precompressione con cavi</a>
+			</h2>
+			<p>
+				d2beam calcola la precompressione con <b>aderenza immediata</b> (banco di pretensione) e <b>senza aderenza</b> (vedi sotto). Con l’aderenza immediata l’acciaio da precompressione aderisce al calcestruzzo dopo il rilascio e ne segue ogni deformazione. I cavi sono disponibili nell’<i>asta a strati</i> e nell’<i>asta di Timoshenko</i>; la sezione deve avere l’altezza h e il modulo di elasticità. L’inserimento richiede tre passaggi:
+			</p>
+			<ul>
+				<li>
+					<b>Set di acciaio da precompressione:</b> nella scheda Sezioni, sotto «Set di armatura», crea un nuovo set di tipo «Acciaio da precompressione (per un cavo)», scegli il tipo di acciaio e inserisci l’area A<sub>p</sub> (somma di tutte le righe). z̄ qui non conta, l’altezza viene dal cavo.
+				</li>
+				<li>
+					<b>Cavo:</b> seleziona le aste che stanno senza interruzioni su una retta e hanno lo stesso verso, poi «Modifica aste selezionate» → «Crea cavo (allineamento di aste)». Nel dialogo del cavo inserisci il set di acciaio e il tracciato come punti (s; z̄): s è la lunghezza dall’inizio del cavo, z̄ la distanza dal bordo superiore o inferiore. Ogni punto è un punto alto/basso (tangente parallela all’asse dell’asta) o libero (ancoraggio, piega); ne risultano parabole e rette con tangente continua su tutte le aste. Si aggiunge la lunghezza di trasmissione ℓ<sub>pt</sub> all’inizio e alla fine. In seguito puoi modificare o eliminare il cavo nell’elenco «Cavi» della scheda Sezioni.
+				</li>
+				<li>
+					<b>Precompressione:</b> carico d’elemento «Precompressione» sulle aste in un caso di carico proprio, con la tensione σ<sub>p0</sub> nel banco e la scelta del cavo. Combini questo caso di carico come ogni altro (per esempio con il fattore 0,9 per le perdite). Senza cavo nell’asta, nell’asta di Timoshenko la precompressione agisce centrata su tutta la sezione.
+				</li>
+			</ul>
+			<p>
+				La precompressione è una <b>forza interna</b>. N e M si riferiscono alla sezione totale di calcestruzzo e acciaio: nella trave isostatica sono nulli, la trave si accorcia e si inarca; nel sistema iperstatico nascono sollecitazioni di coazione. Ciò che sentono il calcestruzzo e l’acciaio si trova nella scheda Stampa e nel PDF nelle tabelle «Tensioni per strati» (calcestruzzo sopra e sotto, armatura, cavo) e «Cavi» (σ<sub>p0</sub> con lunghezza di trasmissione, perdita Δσ<sub>p</sub> per accorciamento elastico e carichi, σ<sub>p</sub> e P = σ<sub>p</sub> · A<sub>p</sub> lungo s). Nella scheda Risultati «Cavi σ<sub>p</sub>» nel pannello di controllo mostra l’andamento di σ<sub>p</sub>; con il mouse vedi i valori.
+			</p>
+			<p>
+				<b>Limiti per σ<sub>p</sub>:</b> sotto le tabelle «Cavi» d2beam confronta il massimo σ<sub>p</sub> di ogni cavo con i limiti della EN 1992-1-1 (valori raccomandati): nel caso di carico durante la tesatura (5.10.2.1) e subito dopo (5.10.3), nella combinazione in esercizio (7.2(5)). Il limite in esercizio vale solo per la combinazione caratteristica (rara); d2beam non sa quale delle tue combinazioni sia. Se già il σ<sub>p0</sub> inserito supera il suo limite, nel protocollo compare un avviso, ma il calcolo viene eseguito comunque. Gli allegati nazionali possono stabilire altri valori.
+			</p>
+			<p>
+				<b>Più cavi:</b> un cavo con aderenza immediata è sempre presente nella sezione, in ogni caso di carico e in ogni combinazione, anche se assegni la sua precompressione a un altro caso di carico o non lo tendi affatto. Appartiene alla sezione omogeneizzata o agli strati e si deforma insieme al calcestruzzo. Un cavo senza precompressione nel caso di carico agisce quindi come acciaio d’armatura e riceve un Δσ<sub>p</sub> dai carichi. Deve essere così: le combinazioni si ottengono sovrapponendo i casi di carico, e questo è possibile solo se tutti sono calcolati sullo stesso sistema. Il grafico e la tabella «Cavi» mostrano solo i cavi tesi nel caso di carico o nella combinazione scelti.
+			</p>
+			<p>
+				<b>Cavo senza aderenza:</b> nel dialogo del cavo imposta «Aderenza» su «senza aderenza». Il cavo è allora ancorato solo ai suoi estremi e scorre nella guaina. σ<sub>p0</sub> è la tensione dopo l’ancoraggio e deve essere uguale su tutte le aste del cavo. Altri carichi allungano l’intero cavo, perciò la sua forza cresce ovunque dello stesso ΔP (i valori sono nel protocollo e nella tabella «Cavi»). Il cavo non conta nella sezione, l’attrito è trascurato. Funziona per l’asta a strati e per l’asta di Timoshenko, per ora solo in statica. Con la teoria del II ordine funziona solo nell’asta a strati.
+			</p>
+			<p>
+				Con <b>proprietà dei materiali non lineari</b> il cavo senza aderenza funziona solo nell’asta a strati. Conta allora l’ordine: la prima combinazione con la precompressione è quella di tesatura, in cui σ<sub>p</sub> = σ<sub>p0</sub>. I carichi che si aggiungono solo dopo l’ancoraggio vanno in una combinazione propria, con quella di tesatura come stato iniziale (per esempio K1 = peso proprio + precompressione, K2 = carico variabile dalla fine di K1). Inserisci sempre anche acciaio d’armatura, altrimenti le fessure non si distribuiscono.
+			</p>
+			<p>
+				Con la <b>teoria del II ordine</b> il cavo nella guaina segue la linea elastica. La sua compressione sul calcestruzzo non provoca quindi instabilità dell’asta, conta solo lo sforzo normale esterno. Con materiale lineare tutti i carichi della combinazione, tranne la precompressione, danno un Δσ<sub>p</sub> e l’ordine non conta. Con materiale non lineare vale anche qui l’ordine descritto sopra.
+			</p>
+			<p>
+				Per l’<b>asta di Timoshenko</b> d2beam calcola linearmente con valori della sezione omogeneizzata (acciaio da precompressione e d’armatura con n = E<sub>s</sub>/E), solo secondo la teoria del I ordine. Per la teoria del II ordine, lo stato fessurato e il materiale non lineare usa l’<b>asta a strati</b>. Il carico d’elemento «Tenditore» accorcia un’asta senza tensioni di δ<sub>s</sub>. Non sono ancora possibili la post-tensione con aderenza successiva e attrito e le perdite nel tempo. Quattro esempi con calcolo a mano (cavo rettilineo con lunghezza di trasmissione, parabola con bilanciamento dei carichi, momento di coazione nella trave a due campate, cavo senza aderenza) si trovano nel <a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutorial sulla precompressione</a> (in tedesco, anche come <a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>), la teoria nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">manuale teorico, capitolo 20</a> (in tedesco).
+			</p>
+
+			<h2 id="bettung">
+				<a href="#">Suolo elastico, suolo a taglio e pressione sul terreno</a>
+			</h2>
+			<p>
+				Il suolo elastico si inserisce nel dialogo delle proprietà dell’asta sotto <b>Suolo elastico dell’asta</b>:
+			</p>
+			<ul>
+				<li>
+					<b>k<sub>0</sub></b> in kN/m²: suolo secondo Winkler, modulo di reazione per larghezza (k<sub>0</sub> = k<sub>s</sub> · b). Il terreno spinge contro l’asta con k<sub>0</sub> · w.
+				</li>
+				<li>
+					<b>k<sub>1</sub></b> in kN: suolo a taglio (modello a due parametri secondo Pasternak/Vlasov), parametro di taglio del terreno per larghezza. Le strisce di terreno vicine si trascinano a vicenda, la pressione sul terreno è p = k<sub>0</sub> · w − k<sub>1</sub> · w″. Con k<sub>1</sub> = 0 resta il modello di Winkler.
+				</li>
+			</ul>
+			<p>
+				Per più aste selezionate, sotto «Modifica aste selezionate» c’è la voce «solo il suolo elastico (k₀, k₁)». Nella scheda Sistema k<sub>0</sub> e k<sub>1</sub> sono indicati accanto all’asta; un valore 0 viene omesso.
+			</p>
+			<p>
+				<b>k₀, k₁ dai parametri del terreno:</b> sotto i due campi puoi aprire un calcolatore. Vale per uno strato di terreno di spessore H su base rigida. Inserisci:
+			</p>
+			<ul>
+				<li>
+					il modulo di elasticità E o il modulo edometrico E<sub>s</sub> del terreno in MN/m² (a scelta),
+				</li>
+				<li>
+					il coefficiente di Poisson ν (0 ≤ ν &lt; 0,5),
+				</li>
+				<li>
+					γ per l’andamento del cedimento con la profondità: 0 = lineare (Pasternak), altrimenti secondo Vlasov. Al crescere di γ aumenta k<sub>0</sub> e diminuisce k<sub>1</sub>,
+				</li>
+				<li>
+					la larghezza b e lo spessore dello strato H in m.
+				</li>
+			</ul>
+			<p>
+				Con E<sub>s</sub> = E (1 − ν)/((1 + ν)(1 − 2ν)) e G = E/(2 (1 + ν)), per l’andamento lineare si ha k<sub>0</sub> = b · E<sub>s</sub>/H e k<sub>1</sub> = b · G · H/3. Vedi subito il risultato; «Applica i valori» lo riporta (arrotondato a 0,1) nei campi k<sub>0</sub> e k<sub>1</sub>. Esempio: E = 20 MN/m², ν = 0,3, H = 5 m, b = 1 m, γ = 0 dà k<sub>0</sub> = 5385 kN/m² e k<sub>1</sub> = 12 821 kN.
+			</p>
+			<p>
+				<b>Terreno oltre gli estremi dell’asta:</b> con il suolo a taglio collabora anche il terreno accanto alla fondazione. Senza altri inserimenti esso termina all’estremo dell’asta. Ci sono due modi per tenerne conto:
+			</p>
+			<ul>
+				<li>
+					<b>Molla di estremità:</b> una molla nodale trasversale all’asse dell’asta (in z per un’asta orizzontale) con k<sub>E</sub> = √(k<sub>0</sub> · k<sub>1</sub>) in kN/m a ogni estremo a cui non si collega un’altra asta su suolo elastico. d2beam scrive k<sub>E</sub> e la lunghezza di smorzamento 1/λ = √(k<sub>1</sub>/k<sub>0</sub>) nel protocollo per ogni asta con suolo a taglio.
+				</li>
+				<li>
+					<b>Aste di terreno:</b> aste accanto alla fondazione con una sezione propria molto piccola (per esempio un rettangolo 1 × 1 cm), che portano solo k<sub>0</sub> e k<sub>1</sub>. Metti una cerniera nel punto di passaggio, fai la catena lunga almeno 4/λ con elementi lunghi al massimo 1/λ e blocca l’estremo esterno in x. Le sollecitazioni delle aste di terreno non hanno significato, contano solo cedimento e pressione sul terreno. In cambio vedi la conca dei cedimenti accanto alla fondazione.
+				</li>
+			</ul>
+			<p>
+				<b>Pressione sul terreno:</b> nella scheda Risultati il pannello di controllo ha l’opzione «Pressione sul terreno» appena un’asta è su suolo elastico. L’area è disegnata su tutti i punti di suddivisione, la compressione sta sul lato inferiore (lato della fibra tratteggiata). Per ogni asta inserita è indicato il valore massimo; con il mouse vedi i valori in ogni punto. Come nella colonna «press» delle tabelle nella scheda Stampa viene dato −p, quindi la compressione è negativa. Poiché w″ è lineare nell’elemento e salta ai confini tra gli elementi, la pressione diventa più regolare con più elementi (dialogo delle proprietà dell’asta, suddivisione EF).
+			</p>
+			<p>
+				<b>Due forze di taglio:</b> con il suolo a taglio la tabella delle forze di estremità contiene il taglio generalizzato V<sub>G</sub> = V + k<sub>1</sub> · w′, affinché l’equilibrio dei nodi torni. I diagrammi e le tabelle lungo l’asta mostrano il taglio V dell’asta. All’estremo libero di un’asta su suolo elastico è quindi V ≠ 0 anche senza carico: lo strato a taglio trasmette lì la sua forza all’asta come forza concentrata.
+			</p>
+			<p>
+				La teoria con la derivazione dei parametri, esempi e la precisione in funzione della suddivisione si trova nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#elastische-bettung-1" target="_blank">manuale teorico, capitolo 10</a> (in tedesco).
+			</p>
+
+			<h2 id="zeitintegration">
+				<a href="#">Integrazione nel tempo del sistema completo</a>
+			</h2>
+			<p>
+				Con il tipo di calcolo <i>dinamico (integrazione nel tempo)</i> d2beam calcola la storia temporale senza modi propri: l’equazione del moto viene risolta sul sistema completo, passo dopo passo. Eccitazione, deformazione iniziale e stato iniziale si inseriscono come sopra, la storia temporale viene sempre calcolata. Puoi calcolare lo stesso inserimento anche con <i>dinamico (modale)</i> e confrontare.
+			</p>
+			<ul>
+				<li>
+					<b>Metodo:</b> HHT-α (predefinito, α = −0,05) smorza le alte frequenze che il passo temporale non risolve più. Newmark con β = 1/4 e γ = 1/2 non smorza. Con β = 1/6 Newmark è stabile solo con un passo temporale piccolo; il limite è indicato nei risultati.
+				</li>
+				<li>
+					<b>Passo temporale:</b> al massimo 1/20 del periodo più piccolo che conta. Come controllo ripeti il calcolo con metà passo. Con il <b>passo di output</b> salvi meno istanti di quelli calcolati.
+				</li>
+				<li>
+					<b>Differenze centrali:</b> un metodo esplicito senza iterazione, adatto a fenomeni molto brevi come un urto e come controllo indipendente. d2beam usa qui masse concentrate, perciò suddividi una campata in almeno otto elementi. Il metodo è stabile solo fino al passo critico Δt<sub>cr</sub>, che diventa molto piccolo con elementi corti, molle rigide e piccole masse rotazionali. Con <b>«Δt automatico»</b> d2beam sceglie da solo il passo, altrimenti calcola solo se il tuo Δt è abbastanza piccolo. Ogni grado di libertà deve avere una massa; se manca, d2beam indica nodo e direzione. Aiuta allora il valore minimo sulla diagonale della matrice delle masse. Con lo smorzamento di Rayleigh è meglio β = 0.
+				</li>
+				<li>
+					<b>Smorzamento:</b> uniforme, per modo o Rayleigh, quest’ultimo anche tramite gli smorzamenti a due frequenze. Se con Rayleigh apri «Determinare α e β dal diagramma», vedi lo smorzamento in funzione della frequenza e, dopo il primo calcolo, anche quanto vengono smorzate le frequenze proprie. Il pulsante sotto riporta α e β nel dialogo. Lo smorzamento uniforme e quello per modo agiscono solo nei modi calcolati.
+				</li>
+				<li>
+					<b>Bilancio energetico:</b> la stampa mostra se l’energia torna. Se manca più del 5 %, riduci il passo temporale.
+				</li>
+				<li>
+					<b>Molle non lineari:</b> con le proprietà dei materiali su «non lineare» le cerniere con molla e le molle nodali agiscono con la loro curva, con isteresi, perdita di contatto e interazione M-N. Il bilancio mostra allora anche l’energia dissipata.
+				</li>
+				<li>
+					<b>Corpo d’urto:</b> una massa puntiforme colpisce un nodo in una direzione fissa, per esempio una sfera che cade o un veicolo. Nella scheda Dinamica attiva «Calcola il corpo d’urto» e inserisci nel dialogo massa, nodo, direzione, distanza, velocità iniziale e la curva caratteristica del contatto. Con scarico plastico resta una deformazione. La stampa mostra ogni contatto con durata, forza massima e impulso, il grafico mostra il corpo durante la riproduzione. Durante il contatto d2beam riduce da solo il passo. Sollecitazioni e reazioni vincolari esistono però solo negli istanti salvati; scegli per esse Δt al massimo pari a 1/10 della durata del contatto. I modelli auto e autocarro sono esempi didattici e non sostituiscono i carichi d’urto secondo la DIN EN 1991-1-7. Corpo d’urto e accelerazione del suolo insieme non sono ancora possibili. Due esempi si trovano nel <a href="Tutorial_Stoss_deutsch.html" target="_blank">tutorial sull’urto</a> (in tedesco, anche come <a href="Tutorial_Stoss_deutsch.pdf" target="_blank">PDF</a>).
+				</li>
+				<li>
+					<b>P-Δ con N(t):</b> con «Sforzo normale (K − K<sub>G</sub>)» nella scheda Dinamica la rigidezza geometrica segue in ogni passo lo sforzo normale attuale, per esempio durante il ribaltamento o con accelerazione verticale del suolo. Con «costante» resta uguale, come nel metodo modale.
+				</li>
+				<li>
+					<b>Vincoli che si sollevano:</b> i vincoli rigidi con perdita di contatto possono sollevarsi e riappoggiarsi con HHT-α e Newmark, se le proprietà dei materiali sono su «non lineare». Come stato iniziale prendi una combinazione con i carichi permanenti, altrimenti il vincolo si solleva già alla minima trazione. Il riappoggio è un urto senza rimbalzo, l’energia persa è indicata sotto E<sub>hyst</sub>.
+				</li>
+				<li>
+					<b>Limiti:</b> l’integrazione nel tempo calcola l’asta a strati solo con proprietà dei materiali lineari.
+				</li>
+			</ul>
+
+			<h2 id="normalkraft_dynamik">
+				<a href="#">Sforzo normale in dinamica: K − K<sub>G</sub> e P-Δ</a>
+			</h2>
+			<p>
+				Le forze di compressione rendono una struttura più deformabile, le sue frequenze proprie diminuiscono. Di norma la dinamica usa la rigidezza secondo la teoria del I ordine. Se nella scheda Principale scegli «Teoria del II ordine», nella scheda Dinamica compare la riga per lo sforzo normale. Sotto <b>«Sforzo normale (K − K<sub>G</sub>)»</b> scegli uno stato statico i cui sforzi normali vengono considerati: un caso di carico, una combinazione o la fine di una fase costruttiva, ognuno con il suo numero. d2beam calcola prima questo stato staticamente e poi gli autovalori con K − K<sub>G</sub>. Sotto la tabella degli autovalori è indicato da quale stato proviene lo sforzo normale.
+			</p>
+			<ul>
+				<li>
+					Conta <b>solo la compressione</b>, come nella teoria del II ordine: le forze di trazione non irrigidiscono.
+				</li>
+				<li>
+					Con «Matrice di rigidezza geom.: <b>Solo effetto P-Δ</b>» nella scheda Pro d2beam considera solo l’inclinazione della corda dell’asta, con «Approccio completo» anche la curvatura nell’asta. Suddividi le aste compresse in almeno 2, meglio 4 elementi.
+				</li>
+				<li>
+					<b>Storia temporale:</b> la stessa parte di rigidezza agisce nella storia temporale lineare e nella FNA (P-Δ). Se nella storia temporale è scelto uno stato iniziale, vale sempre il suo sforzo normale, affinché modi propri e storia temporale siano coerenti. Lo sforzo normale resta costante durante l’oscillazione, solo l’integrazione nel tempo può aggiornarlo. Senza stato iniziale lo stato scelto agisce solo tramite K<sub>G</sub> e non viene sommato ai risultati.
+				</li>
+				<li>
+					Se lo stato è <b>sopra il carico critico</b> (α<sub>cr</sub> ≤ 1), d2beam segnala che il sistema è instabile e non calcola autovalori.
+				</li>
+				<li>
+					Con <i>statico + sisma</i> la scelta non ha effetto: lì l’EC 8 coglie l’effetto P-Δ con il coefficiente θ (vedi Spettro di risposta), altrimenti sarebbe contato due volte.
+				</li>
+			</ul>
+			<p>
+				Esempio: una mensola verticale con L = 4 m, EI = 48000 kNm² e una massa in sommità di 10 t ha, senza sforzo normale, f = 2,39 Hz. Con P = 1000 kN di compressione in sommità e P-Δ la rigidezza è k = 3EI/L³ − P/L = 2250 − 250 = 2000 kN/m e f = 2,25 Hz. Se nella FNA si snerva una molla alla base, la rigidezza tangente diventa negativa per effetto P-Δ e la mensola deriva lateralmente o, con un carico grande, si ribalta. La derivazione si trova nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einfluss-der-normalkraft-mathbfk---mathbfk_g" target="_blank">manuale teorico, sezione 13.8</a> e nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#dynamik-zeitverlauf" target="_blank">capitolo 16</a> (in tedesco).
+			</p>
+
+			<h2 id="kinematik">
+				<a href="#">Sistemi labili: quando il sistema può muoversi</a>
+			</h2>
+			<p>
+				Se manca un vincolo o un’asta, o se c’è una cerniera di troppo, il sistema può muoversi senza che alcuna asta si deformi. Dopo il calcolo d2beam segnala allora «Il sistema è labile» e apre da solo un dialogo; non devi attivare nulla.
+			</p>
+			<ul>
+				<li>
+					La prima riga indica quanti moti indipendenti esistono. Se sono più di uno, ne scegli uno in un elenco.
+				</li>
+				<li>
+					L’animazione mostra la <b>figura di moto</b>: in grigio la posizione iniziale, in blu le aste che si muovono, in nero quelle che restano ferme. Così riconosci che cosa non è vincolato a sufficienza.
+				</li>
+				<li>
+					Puoi fermare il moto e cambiarne l’ampiezza. L’ampiezza non ha significato, conta solo la forma.
+				</li>
+				<li>
+					Il protocollo nella scheda Principale riporta per ogni figura di moto gli spostamenti u, w e la rotazione φ dei nodi, scalati in modo che lo spostamento massimo sia 1.
+				</li>
+			</ul>
+			<p>
+				Quattro esempi, controllati contando a mano e poi corretti, si trovano nel <a href="Tutorial_Kinematik_deutsch.html" target="_blank">tutorial sui sistemi labili</a> (in tedesco, anche come <a href="Tutorial_Kinematik_deutsch.pdf" target="_blank">PDF</a>).
+			</p>
+
 			<p>
 				<h1 id="hinweiseApp">
 					<a href="#">
@@ -673,9 +1098,39 @@
 						<sub>y</sub>!
 					</li>
 					<li>
+						<b>Aree di tutte le combinazioni:</b> per «tutte le combinazioni» e per gli inviluppi, in più i diagrammi o le linee elastiche delle singole combinazioni sotto le linee max/min.
+					</li>
+					<li>
+						<b>Incremento della fase costruttiva:</b> solo con fasi costruttive. Deformazioni, diagrammi e reazioni vincolari della sola fase scelta.
+					</li>
+					<li>
+						<b>Curva carico-deformazione:</b> solo per calcoli con più passi di carico. Riquadro con la curva λ in funzione dello spostamento di controllo.
+					</li>
+					<li>
+						<b>Curva della storia temporale, linee max/min, Moto assoluto:</b> solo per la storia temporale, vedi <a href="#zeitverlauf">Storia temporale</a>.
+					</li>
+					<li>
 						<b>Reset:</b> le impostazioni vengono reimpostate.
 					</li>
 				</ul>
+			</p>
+			<h3 id="eigenformen">Animare i modi propri</h3>
+			<p>
+				Dopo un calcolo dinamico trovi nel pannello di controllo sotto «Dinamica» le opzioni:
+			</p>
+			<ul>
+				<li>
+					<b>Anima modi propri:</b> il modo scelto oscilla. Compare un riquadro con il cursore per la velocità: tutto a sinistra la forma è ferma, tutto a destra oscilla in tempo reale con la sua frequenza propria. Nelle posizioni intermedie accanto al cursore è indicata la frequenza in Hz con cui viene mostrata; il valore predefinito è al massimo 1 Hz. L’impostazione resta quando cambi modo. Sposti il riquadro con la maniglia ⠿, un doppio clic su di essa lo riporta a posto.
+				</li>
+				<li>
+					<b>inviluppo:</b> disegna le due posizioni estreme del modo animato come linee tratteggiate. Così riconosci i nodi dell’oscillazione, cioè i punti che restano fermi.
+				</li>
+				<li>
+					<b>Mostra masse:</b> disegna le masse nodali.
+				</li>
+			</ul>
+			<p>
+				La grandezza delle ampiezze non ha significato, conta solo la forma. La cambi con «Scala».
 			</p>
 			<p>
 				<h2 id="svg">

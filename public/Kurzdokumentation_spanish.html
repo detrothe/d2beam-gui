@@ -86,13 +86,41 @@
 		<br>
 		<a href="#stabarten">Tipos de barra y secciones</a>
 		<br>
+		<a href="#schichtenstab">Barra por capas: armadura y hormigón fisurado</a>
+		<br>
 		<a href="#gui">Entrada gráfica</a>
 		<br>
 		<a href="#vorzeichen">Sistema de coordenadas y signos</a>
 		<br>
+		<a href="#federn">Curvas características, articulaciones con resorte y resortes nodales</a>
+		<br>
+		<a href="#laststeigerung">Cálculo no lineal: estado inicial e incremento de carga</a>
+		<br>
+		<a href="#bauzustaende">Fases constructivas, fluencia y retracción</a>
+		<br>
+		<a href="#extremwerte">Valores extremos de los esfuerzos internos</a>
+		<br>
+		<a href="#umhuellende">Envolvente</a>
+		<br>
+		<a href="#zeitverlauf">Historia temporal</a>
+		<br>
+		<a href="#antwortspektrum">Espectro de respuesta (sismo según el EC 8)</a>
+		<br>
+		<a href="#vorspannung">Pretensado con tendones</a>
+		<br>
+		<a href="#bettung">Lecho elástico, lecho a cortante y presión del suelo</a>
+		<br>
+		<a href="#zeitintegration">Integración temporal del sistema completo</a>
+		<br>
+		<a href="#normalkraft_dynamik">Fuerza axial en dinámica: K − K<sub>G</sub> y P-Δ</a>
+		<br>
+		<a href="#kinematik">Mecanismos: cuando el sistema puede moverse</a>
+		<br>
 		<a href="#hinweiseApp">Instrucciones para usar la aplicación</a>
 		<br>
 		<a href="#darstellung_2D">Representación en 2D </a>
+		<br>
+		<a href="#eigenformen">Animar las formas propias</a>
 		<br>
 		<a href="#svg">Guardar captura de pantalla</a>
 		<br>
@@ -132,7 +160,8 @@
 		el usuario trabaje con un elemento de 2 nudos. Para los cálculos según la
 		teoría de primer orden, las matrices de elementos corresponden a la solución
 		obtenida utilizando la ecuación diferencial para la viga de Timoshenko. En
-		este caso, los resultados son, por lo tanto, exactos.
+		este caso, los resultados son, por lo tanto, exactos. Para la teoría de segundo orden, el lecho elástico y las masas
+		de los elementos se usan las funciones de forma de esta solución; el resultado es entonces una aproximación.
 	</p>
 	<p>
 		Después de hacer clic en el botón «Iniciar nuevo proyecto», puedes elegir entre calcular una estructura de
@@ -207,7 +236,7 @@
 		<a href="#">Tipos de barra y secciones</a>
 	</h2>
 	<p>
-		Eliges el tipo de barra en el diálogo de propiedades de la barra y, para las barras nuevas, en la pestaña Sistema. <b>Timoshenko, 2 nudos</b> es el tipo predeterminado: flexible a cortante si el factor de cortante de la sección es mayor que 0.
+		Eliges el tipo de barra en el diálogo de propiedades de la barra y, para las barras nuevas, en la pestaña Sistema. <b>Timoshenko, 2 nudos</b> es el tipo predeterminado: flexible a cortante si el factor de cortante de la sección es mayor que 0. Resuelve exactamente la ecuación diferencial según la teoría de primer orden. Para la teoría de segundo orden, el lecho elástico y las masas de los elementos se usan las funciones de forma obtenidas de la solución de primer orden. En esos casos es un elemento finito que da una solución aproximada, más precisa si divides la barra en varios elementos.
 	</p>
 	<p>
 		<b>Bernoulli 1 a 4</b> son siempre rígidas a cortante. La flecha w tiene grado 3 (cúbica), 4, 5 o 6 dentro del elemento. Estas barras también tienen dos nudos, los grados de libertad adicionales están en su interior. Con una sección normal son elásticas lineales, sin armadura ni tendones. Con una <b>sección por capas</b> son posibles la armadura, los tendones y el material no lineal.
@@ -271,7 +300,48 @@
 				Con un botón, d2beam toma el <b>coeficiente de forma</b> del polígono: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, que en el rectángulo da 5/6. Sin el botón se mantiene el valor actual, por defecto es 0 (rígida a cortante). La tensión tangencial τ = V S/(I b), también en el gráfico, es el valor medio en el ancho b. En alas anchas o en bordes inclinados la distribución real se desvía de ella.
 			</p>
 
-			<h2 id="gui">
+			<h2 id="schichtenstab">
+		<a href="#">Barra por capas: armadura y hormigón fisurado</a>
+	</h2>
+	<p>
+		La barra por capas es una barra de Bernoulli con una <b>sección por capas</b>. La necesitas para armadura con hormigón fisurado, para material no lineal y para barras de sección variable. Procede así:
+	</p>
+	<ol>
+		<li>
+			<b>Sección:</b> en la pestaña Secciones, «nueva sección por capas». Introduces la sección fila por fila de arriba abajo (ancho b, distancia z̄ desde el borde superior) o la creas con «Generar sección» como rectángulo, trapecio o viga en T. Después eliges la clase de resistencia del hormigón. Con «variable a lo largo de la barra», la barra recibe secciones distintas al principio y al final.
+		</li>
+		<li>
+			<b>Armadura:</b> en la pestaña Secciones, «nuevo conjunto de armadura», una fila por capa con n y Ø o con A<sub>s</sub>, y la distancia desde arriba o desde abajo. Indica el diámetro Ø si calculas de forma no lineal: solo entonces d2beam tiene en cuenta que el hormigón entre fisuras colabora (modelo del tirante).
+		</li>
+		<li>
+			<b>Barra:</b> en el diálogo de propiedades de la barra, elige una barra de Bernoulli y la sección por capas. En «Armadura» colocas los conjuntos de armadura sobre la barra, de forma parecida a las cargas repartidas parciales. Varias filas se superponen, por ejemplo una armadura base en toda la longitud y un refuerzo sobre el apoyo.
+		</li>
+	</ol>
+	<p>
+		La línea del sistema está en el eje baricéntrico de la sección homogeneizada de hormigón y armadura continua si dejas vacío el offset en la sección. Con un offset fijo está a la distancia indicada del borde superior.
+	</p>
+	<p>
+		<b>Cálculo lineal:</b> el hormigón y el acero son elásticos, y el hormigón también resiste tracción. En la pestaña Resultados, el panel de control ofrece además para la barra por capas:
+	</p>
+	<ul>
+		<li>
+			<b>Tensiones σ</b> y <b>tensiones tangenciales τ:</b> pasa el ratón sobre la barra para ver la distribución en el canto de la sección.
+		</li>
+		<li>
+			<b>Tensiones principales, fisuras:</b> tracción en azul, compresión en rojo, fisuras en negro donde la tensión principal de tracción alcanza f<sub>ctm</sub>.
+		</li>
+		<li>
+			<b>Estado II (fisurado):</b> tensiones y fisuras para la sección fisurada. Los esfuerzos internos siguen procediendo del cálculo lineal.
+		</li>
+	</ul>
+	<p>
+		<b>Cálculo no lineal:</b> en la pestaña Principal, pon las propiedades del material en «no lineal». Entonces el hormigón sigue la parábola del EC 2 y se fisura en f<sub>ctm</sub>, el acero de armadura plastifica y los esfuerzos internos se redistribuyen. Se usan valores medios del hormigón y valores característicos del acero, sin coeficientes parciales. Solo se calculan las combinaciones, preferiblemente por escalones de carga, véase <a href="#laststeigerung">Estado inicial e incremento de carga</a>. Si el cálculo tarda más, un diálogo muestra el avance. Allí puedes cancelar; entonces se muestra el último estado alcanzado.
+	</p>
+	<p>
+		<b>Límites:</b> la barra por capas es rígida a cortante. Las fases constructivas, la fluencia y la retracción aún no son posibles con ella, y la integración temporal solo la calcula con material lineal. Los tendones se describen en el apartado <a href="#vorspannung">Pretensado</a>, la teoría en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">manual de teoría, capítulo 20</a> (en alemán).
+	</p>
+
+	<h2 id="gui">
 		<a href="#">Entrada gráfica</a>
 	</h2>
 	<p>
@@ -463,6 +533,361 @@
 	<img src="/assets/definition_federn.png" name="definition_federn" title="Definition Federn"
 		class="bild" width="175">
 	<p style="text-align: center;">Resorte de soporte girado</p>
+	<h2 id="federn">
+		<a href="#">Curvas características, articulaciones con resorte y resortes nodales</a>
+	</h2>
+	<p>
+		Las <b>curvas características</b> se definen una sola vez, con un nombre, en la pestaña Secciones en «Resortes», igual que las secciones. Para cada curva eliges la clase (resorte axial N, de cortante V o de giro M) y el tipo:
+	</p>
+	<ul>
+		<li>
+			<b>Elástico lineal:</b> rigidez c del resorte.
+		</li>
+		<li>
+			<b>Elastoplástico:</b> c y los límites de plastificación F<sub>y+</sub> &gt; 0 y F<sub>y−</sub> &lt; 0, también distintos entre sí (por ejemplo, hormigón armado con distinta armadura arriba y abajo). En los resortes de giro, opcionalmente con interacción M-N (rectángulo, perfil en I o polígono η(N)).
+		</li>
+		<li>
+			<b>Polígono:</b> puntos (s; F) sin el origen, con holgura al principio, ramas descendentes y rama negativa simétrica o propia. Después del último punto la fuerza permanece constante, continúa la última pendiente o el resorte falla. En la descarga, el resorte vuelve por la curva o sigue la histéresis según Masing o Takeda.
+		</li>
+	</ul>
+	<p>
+		El signo de la curva es el del <b>esfuerzo interno en la articulación</b> (igual en ambos extremos de la barra): F<sub>y+</sub> vale para un momento positivo (tracción abajo), F<sub>y−</sub> para uno negativo.
+	</p>
+	<p>
+		<b>Articulaciones con resorte:</b> en el diálogo de propiedades de la barra, elige para una articulación al principio o al final de la barra una curva característica en lugar de «sin resorte». Un resorte une entonces el extremo de la barra con el nudo. Para varias barras seleccionadas, el menú lateral ofrece «solo articulaciones y resortes» y «Sustituir curva característica del resorte», práctico para comparar variantes.
+	</p>
+	<p>
+		Los <b>resortes nodales</b> se introducen en el diálogo de apoyos: para cada dirección, una rigidez o una curva característica y, en «deja de actuar con», el lado en el que el resorte deja de actuar (por ejemplo, al levantarse). También una dirección de apoyo rígida puede dejar de actuar.
+	</p>
+	<p>
+		Las curvas no lineales y el fallo solo actúan con las <b>propiedades del material en «no lineal»</b> en la pestaña Principal. Con «lineal» y en los valores propios de la dinámica, d2beam calcula cada resorte con su rigidez inicial c y muestra un aviso. Solo hay articulaciones y resortes en los extremos de una barra introducida; una rótula plástica en el vano necesita allí un nudo.
+	</p>
+	<p>
+		En la pestaña Resultados, el gráfico muestra el estado de los resortes en la combinación elegida: rojo = plástico, naranja = polígono más allá de la primera rama, círculo blanco con cruz roja = fuera de servicio. Los valores (deformación s, fuerza F<sub>F</sub>, parte plástica, estado) están en las tablas «Articulaciones con resorte» y «Resortes nodales no lineales» de la pestaña Salida.
+	</p>
+
+	<h2 id="laststeigerung">
+		<a href="#">Cálculo no lineal: estado inicial e incremento de carga</a>
+	</h2>
+	<p>
+		El cálculo no lineal (y según la teoría de segundo orden) solo se realiza para combinaciones. Debajo de la tabla de combinaciones, cada una tiene un botón «Estado inicial e incremento de carga».
+	</p>
+	<p>
+		Con la teoría de segundo orden esto funciona también con propiedades del material lineales. d2beam solo tiene en cuenta rótulas plásticas, fisuras y apoyos o barras que dejan de actuar si eliges «no lineal» para las propiedades del material en la pestaña Principal.
+	</p>
+	<ul>
+		<li>
+			<b>Estado inicial:</b> sin carga o «Final de la combinación k». Entonces se conservan las cargas, las deformaciones y los estados de los resortes de k, por ejemplo K1 = cargas permanentes, K2 = carga horizontal con estado inicial K1 (pushover).
+		</li>
+		<li>
+			<b>Aplicar cargas:</b> completa (en n pasos), incrementar con Δλ hasta λ<sub>max</sub> o hasta el fallo (factor de carga última), control por desplazamiento hasta un desplazamiento objetivo de un nudo de control (también más allá del máximo de la curva) o cíclico con varios desplazamientos objetivo (ciclos de histéresis).
+		</li>
+	</ul>
+	<p>
+		Los resultados muestran los pasos con λ, el desplazamiento de control y los sucesos (un resorte plastifica, deja de actuar o falla) y la curva carga-deformación. En la pestaña Resultados, la curva está en un recuadro que se puede mover; con el ratón los puntos muestran sus valores, con el dedo desplazas un cursor a lo largo de la curva.
+	</p>
+	<p>
+		<b>Flecha en la barra:</b> como eje horizontal de la curva puedes elegir la «flecha máxima en la barra» en lugar del desplazamiento de un nudo (no con control por desplazamiento). Lo necesitas, por ejemplo, para una barra biempotrada con un solo elemento. Con la teoría de segundo orden, usa para ello el tipo de barra «Rubin (exacta)» o subdivide la barra.
+	</p>
+	<p>
+		<b>Pequeños desplazamientos:</b> donde la pendiente de la elástica supera 0,1 rad, la curva se dibuja a trazos y aparece un aviso. d2beam sigue calculando, pero la hipótesis de pequeños desplazamientos ya no es válida. Si una barra está sujeta axialmente en ambos extremos, d2beam indica también la fuerza de tracción debida al efecto cable cuando es significativa. Más información en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#grenze-der-kleinen-verformungen" target="_blank">manual de teoría, apartado 11.7</a> (en alemán).
+	</p>
+	<h3 id="laststufen">Reproducir los escalones de carga</h3>
+	<p>
+		Debajo del encabezado del recuadro hay un botón de reproducción ▶, un control deslizante y la duración (de 5 a 40 s). Con ellos la carga se repite en el gráfico: deformaciones, diagramas, reacciones, estados de los resortes y, en la barra por capas, también tensiones y fisuras corresponden al escalón mostrado. Eliges un escalón con el control deslizante o directamente en la curva, donde un círculo lo marca. Debajo del control se indican el escalón, λ y el desplazamiento de control.
+	</p>
+	<p>
+		El escalón 0 es el estado inicial (λ = 0), el último es el estado final. Atención: el PDF muestra el escalón elegido en ese momento. Para los resultados finales, lleva el control deslizante totalmente a la derecha. La pestaña Salida muestra siempre el estado final. En cálculos muy grandes, d2beam no guarda los escalones; entonces aparece un aviso en el recuadro.
+	</p>
+
+	<h2 id="bauzustaende">
+		<a href="#">Fases constructivas, fluencia y retracción</a>
+	</h2>
+	<p>
+		Con «Considerar fases constructivas» en la pestaña Principal aparece en la pestaña Combinaciones el bloque <b>Secuencia constructiva</b>. Las fases B1, B2, … se calculan una tras otra, cada una a partir de la anterior. Para cada fase introduces los factores de los casos de carga que se añaden y la modificación del sistema (montar y desmontar barras, apoyos, articulaciones) y, opcionalmente, una duración para la fluencia y la retracción según el EC 2 (parámetros del hormigón en el diálogo de la sección). Las combinaciones pueden partir del final de una fase. Una guía detallada con cuatro ejemplos se encuentra en el <a href="Tutorial_Bauzustaende_deutsch.html" target="_blank">tutorial sobre fases constructivas</a> (en alemán, también en <a href="Tutorial_Bauzustaende_deutsch.pdf" target="_blank">PDF</a>).
+	</p>
+	<p>
+		En la pestaña Resultados, «Incremento de la fase constructiva» muestra solo la contribución de una fase en lugar del estado total.
+	</p>
+
+	<h2 id="extremwerte">
+		<a href="#">Valores extremos de los esfuerzos internos</a>
+	</h2>
+	<p>
+		Para cada caso de carga y cada combinación, d2beam busca los puntos de la barra en los que N, V y M son máximos y mínimos, por ejemplo el mayor momento en el vano. La posición x se determina con exactitud y no solo se lee en los puntos de salida.
+	</p>
+	<ul>
+		<li>
+			<b>Tablas</b> (pestaña Salida y PDF): los puntos se insertan como filas adicionales en el orden de x. La última columna indica qué hay allí, por ejemplo «max M» o «min V».
+		</li>
+		<li>
+			<b>Extremos de la barra:</b> en cada barra se marcan además el mayor y el menor momento, aunque estén en el extremo de la barra, por ejemplo el momento sobre el apoyo. Necesitas ambos para el dimensionamiento. Un momento nulo no se marca.
+		</li>
+		<li>
+			<b>Gráfico:</b> con «rotulación», los valores aparecen en los puntos extremos de los diagramas.
+		</li>
+	</ul>
+	<p>
+		Son valores extremos locales: en una barra puede haber varios, y «max» significa mayor que en su entorno, no necesariamente el mayor valor absoluto. Los valores máximos y mínimos de varias combinaciones los muestra la <a href="#umhuellende">envolvente</a>.
+	</p>
+
+	<h2 id="umhuellende">
+		<a href="#">Envolvente</a>
+	</h2>
+	<p>
+		En la pestaña Resultados, la selección de combinaciones contiene «Todas las combinaciones», y en la pestaña Combinaciones puedes crear envolventes propias en «Envolvente»: en cada fila un nombre y las combinaciones, por ejemplo «1-4; 7» o «B1-B6» para fases constructivas. El gráfico dibuja para N, V, M, la elástica y las tensiones σ las líneas máx y mín, con la combinación determinante y la posición x. El color depende del signo (azul positivo, rojo negativo). Las reacciones aparecen con su valor máximo y mínimo. Con «Áreas de todas las combinaciones» en el panel de control ves además, debajo de las líneas, los diagramas o las elásticas de cada combinación. Las tablas están en la pestaña Salida y en el PDF.
+	</p>
+
+	<h2 id="zeitverlauf">
+		<a href="#">Historia temporal</a>
+	</h2>
+	<p>
+		Con el tipo de cálculo <i>dinámico (modal)</i>, activa «Calcular historia temporal» en la pestaña Dinámica y define en el diálogo «Editar historia temporal»:
+	</p>
+	<ul>
+		<li>
+			<b>Excitación:</b> aceleración del suelo en x y/o z a partir de un registro (archivo de texto con columnas de números o formato PEER), de un generador (seno, impulso rectangular o de medio seno) o como sismo artificial a partir del espectro de respuesta, excitación por fuerzas (caso de carga por la función f(t)) y oscilación libre desde una deformación inicial. Todas las excitaciones pueden actuar a la vez.
+		</li>
+		<li>
+			<b>Sismo artificial:</b> para la aceleración del suelo elige «sismo artificial a partir del espectro de respuesta», introduce la norma y los valores del emplazamiento y pulsa «Generar sismo». d2beam muestra el acelerograma y compara su espectro con el espectro elástico de la norma (amortiguamiento del 5 %, sin coeficiente de comportamiento q). Otra semilla da otro sismo. Para una comprobación según la EN 1998-1 necesitas al menos tres sismos, así que calcula con varias semillas. El método se describe en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#dynamik-zeitverlauf" target="_blank">manual de teoría, apartado 16.6</a> (en alemán).
+		</li>
+		<li>
+			<b>Paso de tiempo, duración, amortiguamiento</b> (uniforme, por modo o Rayleigh) y la normalización de las formas propias.
+		</li>
+		<li>
+			<b>Estado inicial:</b> un caso de carga, una combinación o el final de una fase constructiva se calcula estáticamente y se suma a todos los resultados (por ejemplo, peso propio más sismo).
+		</li>
+	</ul>
+	<p>
+		El cálculo es modal: cada forma propia se resuelve exactamente como un oscilador de un grado de libertad (Nigam-Jennings) y las respuestas se superponen. La tabla de valores propios muestra además los factores de participación y las masas efectivas; si su suma es inferior al 90 %, deberías calcular más formas propias. Si hay resortes no lineales y las propiedades del material están en «no lineal», d2beam calcula la historia temporal como <i>Fast Nonlinear Analysis</i> (FNA) con plastificación, histéresis y fallo de los resortes.
+	</p>
+	<p>
+		En la pestaña Resultados, la <b>curva de historia temporal</b> muestra la aceleración del suelo y el desplazamiento del nudo de control (opcionalmente la suma de las reacciones o, con resortes no lineales, F(t), s(t), N(t) o la curva de histéresis). Encima, un diagrama propio muestra la <b>carga aplicada</b>. Eliges qué fuerza es en «Editar historia temporal», en «fuerza mostrada»: la suma de las cargas en x o z, la carga en un nudo, el factor f(t) o, en un impacto, la fuerza de contacto. Con el cursor de tiempo o la reproducción ▶, el gráfico muestra deformaciones y esfuerzos internos en el instante elegido. «líneas máx/mín» dibuja las envolventes de toda la duración, «Movimiento absoluto» desplaza el sistema según el desplazamiento del suelo (si el registro lo contiene). Los valores extremos con su instante están en la pestaña Salida y en el PDF.
+	</p>
+	<p>
+		<b>Salida:</b> la pestaña Salida y el PDF contienen los valores máximos y mínimos y, para u, ΣA<sub>x</sub> y ΣA<sub>z</sub>, los 10 mayores extremos locales. La historia completa se guarda en la pestaña Salida con los botones <b>CSV</b> (para Excel o LibreOffice Calc) y <b>JSON</b> (por ejemplo, para Python). Si quieres todas las tablas, elige las tablas detalladas en «Editar historia temporal».
+	</p>
+	<p>
+		<b>Energías:</b> la tabla «Balance de energía» muestra la energía cinética y elástica, el trabajo del amortiguamiento y de la excitación y, con resortes no lineales, también la energía disipada. Es válida para las formas propias calculadas. Solo con resortes no lineales la diferencia es un control: si falta más del 1 %, comprueba el resultado con un paso de tiempo más pequeño.
+	</p>
+	<p>
+		Si la excitación por fuerzas actúa también sobre las barras (cargas repartidas y puntuales), los esfuerzos internos y las reacciones contienen la contribución de estas cargas por f(t), también en el vano. d2beam añade estáticamente lo que las formas propias calculadas no captan de la carga.
+	</p>
+	<p>
+		El resto de la parte dinámica varía linealmente entre los nudos. Para diagramas más precisos, divide las barras en varios elementos.
+	</p>
+
+	<h2 id="antwortspektrum">
+		<a href="#">Espectro de respuesta (sismo según el EC 8)</a>
+	</h2>
+	<p>
+		Con el tipo de cálculo <i>estático + sismo</i> en la pestaña Principal, d2beam calcula primero los valores propios, después el espectro de respuesta y por último la estática de todos los casos de carga y combinaciones. En la pestaña Dinámica ajustas el número de valores propios y abres el diálogo «Editar espectro de respuesta»:
+	</p>
+	<ul>
+		<li>
+			<b>Espectro:</b> DIN EN 1998-1/NA:2011-01 (zona sísmica, terreno), DIN EN 1998-1/NA:2023-11 (valores espectrales del GFZ, pegándolos), DIN 4149:2005, la recomendación de la EN 1998-1 o una tabla de valores libre; además, el coeficiente de importancia γ<sub>I</sub> y el coeficiente de comportamiento q.
+		</li>
+		<li>
+			<b>Método de fuerzas laterales en x</b> (EN 1998-1, 4.3.3.2): las fuerzas F<sub>i</sub> están en un caso de carga E propio, que el programa crea y rellena en cada cálculo. Las combinaciones para la situación sísmica (con +E y −E) las defines tú. Si quieres, se añade la componente vertical como segundo caso de carga E (todas las masas con la misma aceleración S<sub>dv</sub>); divide para ello las vigas en al menos 4 elementos.
+		</li>
+		<li>
+			<b>Análisis modal</b> (EN 1998-1, 4.3.3.3): todas las formas propias calculadas se combinan con SRSS o CQC, si quieres con la componente vertical. Se obtienen E para cada magnitud y máx/mín = estado base ± E; el estado base es un caso de carga, una combinación o el final de una fase constructiva.
+		</li>
+		<li>
+			<b>Desplazamientos:</b> d<sub>s</sub> = q<sub>d</sub> · d<sub>e</sub>, el desplazamiento relativo entre plantas d<sub>r</sub> con la comprobación d<sub>r</sub> · ν ≤ α · h y el coeficiente θ por planta para los efectos de segundo orden (con 0,1 &lt; θ ≤ 0,2 los efectos sísmicos se multiplican por 1/(1 − θ)).
+		</li>
+	</ul>
+	<p>
+		Las masas proceden de las masas nodales, del peso específico de las secciones y de las cargas: en la tabla de casos de carga (pestaña Combinaciones), cada caso recibe una categoría según el EC 0, los valores ψ, la casilla «Masa» y φ; las cargas variables cuentan con ψ<sub>E</sub> = φ · ψ<sub>2</sub>. Con el valor predeterminado DIN EN 1990/NA, la nieve cuenta en situación sísmica con ψ<sub>2</sub> = 0,5 (DIN EN 1998-1/NA), aunque en la tabla ponga 0 o 0,2. En la pestaña Resultados, «Espectro de respuesta (multimodal)» muestra las envolventes; las tablas están en la pestaña Salida y en el PDF. Un ejemplo completo con cálculo a mano se encuentra en el <a href="Tutorial_Antwortspektrum_deutsch.html" target="_blank">tutorial sobre el espectro de respuesta</a> (en alemán, también en <a href="Tutorial_Antwortspektrum_deutsch.pdf" target="_blank">PDF</a>).
+	</p>
+
+	<h2 id="vorspannung">
+		<a href="#">Pretensado con tendones</a>
+	</h2>
+	<p>
+		d2beam calcula el pretensado con <b>adherencia inmediata</b> (banco de pretensado) y <b>sin adherencia</b> (véase más abajo). Con adherencia inmediata, el acero de pretensado queda adherido al hormigón después de soltarlo y sigue todas sus deformaciones. Hay tendones en la <i>barra por capas</i> y en la <i>barra de Timoshenko</i>; la sección necesita para ello el canto h y el módulo de elasticidad. La entrada tiene tres pasos:
+	</p>
+	<ul>
+		<li>
+			<b>Conjunto de acero de pretensado:</b> en la pestaña Secciones, en «Conjuntos de armadura», crea un nuevo conjunto del tipo «Acero de pretensado (para un tendón)», elige el tipo de acero e introduce el área A<sub>p</sub> (suma de todas las filas). z̄ no cuenta aquí, la altura viene del tendón.
+		</li>
+		<li>
+			<b>Tendón:</b> selecciona las barras que están sin huecos sobre una recta y tienen el mismo sentido, después «Editar barras seleccionadas» → «Crear tendón (línea de barras)». En el diálogo del tendón introduces el conjunto de acero y el trazado como puntos (s; z̄): s es la longitud desde el principio del tendón, z̄ la distancia al borde superior o inferior. Cada punto es un punto alto/bajo (tangente paralela al eje de la barra) o libre (anclaje, quiebro); de ahí resultan parábolas y rectas con tangente continua en todas las barras. Se añade la longitud de transmisión ℓ<sub>pt</sub> al principio y al final. Más tarde puedes editar o borrar el tendón en la lista «Tendones» de la pestaña Secciones.
+		</li>
+		<li>
+			<b>Pretensado:</b> carga de elemento «pretensado» sobre las barras en un caso de carga propio, con la tensión σ<sub>p0</sub> en el banco y la elección del tendón. Combinas este caso de carga como cualquier otro (por ejemplo, con el factor 0,9 para las pérdidas). Sin tendón en la barra, en la barra de Timoshenko el pretensado actúa centrado sobre toda la sección.
+		</li>
+	</ul>
+	<p>
+		El pretensado es una <b>fuerza interna</b>. N y M corresponden a la sección total de hormigón y acero: en la viga isostática son nulos, la viga se acorta y se eleva; en el sistema hiperestático aparecen esfuerzos de coacción. Lo que sienten el hormigón y el acero está en la pestaña Salida y en el PDF en las tablas «Tensiones por capas» (hormigón arriba y abajo, armadura, tendón) y «Tendones» (σ<sub>p0</sub> con longitud de transmisión, pérdida Δσ<sub>p</sub> por acortamiento elástico y cargas, σ<sub>p</sub> y P = σ<sub>p</sub> · A<sub>p</sub> a lo largo de s). En la pestaña Resultados, «Tendones σ<sub>p</sub>» en el panel de control muestra la distribución de σ<sub>p</sub>; con el ratón ves los valores.
+	</p>
+	<p>
+		<b>Límites de σ<sub>p</sub>:</b> debajo de las tablas «Tendones», d2beam compara el mayor σ<sub>p</sub> de cada tendón con los límites de la EN 1992-1-1 (valores recomendados): en el caso de carga durante el tesado (5.10.2.1) e inmediatamente después (5.10.3), en la combinación en servicio (7.2(5)). El límite en servicio solo vale para la combinación característica (rara); d2beam no sabe cuál de tus combinaciones es. Si ya el σ<sub>p0</sub> introducido supera su límite, aparece un aviso en el protocolo, pero el cálculo se realiza igualmente. Los anejos nacionales pueden fijar otros valores.
+	</p>
+	<p>
+		<b>Varios tendones:</b> un tendón con adherencia inmediata está siempre presente en la sección, en cada caso de carga y en cada combinación, aunque asignes su pretensado a otro caso de carga o no lo teses. Pertenece a la sección homogeneizada o a las capas y se deforma junto con el hormigón. Un tendón sin pretensado en el caso de carga actúa por tanto como acero de armadura y recibe un Δσ<sub>p</sub> de las cargas. Tiene que ser así: las combinaciones se superponen a partir de los casos de carga, y eso solo es posible si todos se calculan con el mismo sistema. En el gráfico y en la tabla «Tendones» solo aparecen los tendones tesados en el caso de carga o la combinación elegidos.
+	</p>
+	<p>
+		<b>Tendón sin adherencia:</b> en el diálogo del tendón, pon «Adherencia» en «sin adherencia». El tendón está entonces anclado solo en sus extremos y desliza entre ellos en la vaina. σ<sub>p0</sub> es la tensión después del anclaje y debe ser igual en todas las barras del tendón. Otras cargas alargan todo el tendón, por lo que su fuerza aumenta en todas partes en el mismo ΔP (los valores están en el protocolo y en la tabla «Tendones»). El tendón no cuenta para la sección y se desprecia el rozamiento. Funciona en la barra por capas y en la de Timoshenko, por ahora solo en estática. Con la teoría de segundo orden solo funciona en la barra por capas.
+	</p>
+	<p>
+		Con <b>propiedades del material no lineales</b>, el tendón sin adherencia solo funciona en la barra por capas. Entonces importa el orden: la primera combinación con el pretensado es la de tesado, en ella σ<sub>p</sub> = σ<sub>p0</sub>. Las cargas que se añaden después del anclaje van en una combinación propia, con la de tesado como estado inicial (por ejemplo, K1 = peso propio + pretensado, K2 = sobrecarga desde el final de K1). Pon siempre también acero de armadura, de lo contrario las fisuras no se reparten.
+	</p>
+	<p>
+		Con la <b>teoría de segundo orden</b>, el tendón en la vaina sigue la elástica. Su fuerza de compresión sobre el hormigón no hace por ello pandear la barra, solo cuenta la fuerza axial exterior. Con material lineal, todas las cargas de la combinación excepto el pretensado dan un Δσ<sub>p</sub> y el orden no importa. Con material no lineal vale también aquí el orden descrito arriba.
+	</p>
+	<p>
+		En la <b>barra de Timoshenko</b>, d2beam calcula linealmente con valores de la sección homogeneizada (acero de pretensado y de armadura con n = E<sub>s</sub>/E), solo según la teoría de primer orden. Para la teoría de segundo orden, el estado fisurado y el material no lineal, usa la <b>barra por capas</b>. La carga de elemento «tensor» acorta una barra sin tensiones en δ<sub>s</sub>. Aún no son posibles el postesado con adherencia posterior y rozamiento ni las pérdidas diferidas. Cuatro ejemplos con cálculo a mano (tendón recto con longitud de transmisión, parábola con compensación de cargas, momento de coacción en la viga de dos vanos, tendón sin adherencia) están en el <a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutorial sobre pretensado</a> (en alemán, también en <a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>), la teoría en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">manual de teoría, capítulo 20</a> (en alemán).
+	</p>
+
+	<h2 id="bettung">
+		<a href="#">Lecho elástico, lecho a cortante y presión del suelo</a>
+	</h2>
+	<p>
+		El lecho elástico se introduce en el diálogo de propiedades de la barra, en <b>Alineación de Winkler</b>:
+	</p>
+	<ul>
+		<li>
+			<b>k<sub>0</sub></b> en kN/m²: lecho según Winkler, módulo de balasto por ancho (k<sub>0</sub> = k<sub>s</sub> · b). El suelo empuja contra la barra con k<sub>0</sub> · w.
+		</li>
+		<li>
+			<b>k<sub>1</sub></b> en kN: lecho a cortante (modelo de dos parámetros según Pasternak/Vlasov), parámetro de cortante del suelo por ancho. Las franjas vecinas de suelo se arrastran entre sí, la presión del suelo es p = k<sub>0</sub> · w − k<sub>1</sub> · w″. Con k<sub>1</sub> = 0 queda el modelo de Winkler.
+		</li>
+	</ul>
+	<p>
+		Para varias barras seleccionadas, «Editar barras seleccionadas» ofrece la entrada «solo el lecho elástico (k₀, k₁)». En la pestaña Sistema, k<sub>0</sub> y k<sub>1</sub> aparecen junto a la barra; un valor 0 se omite.
+	</p>
+	<p>
+		<b>k₀, k₁ a partir de las propiedades del suelo:</b> debajo de los dos campos puedes desplegar una calculadora. Es válida para un estrato de suelo de espesor H sobre base rígida. Introduces:
+	</p>
+	<ul>
+		<li>
+			el módulo de elasticidad E o el módulo edométrico E<sub>s</sub> del suelo en MN/m² (a elegir),
+		</li>
+		<li>
+			el coeficiente de Poisson ν (0 ≤ ν &lt; 0,5),
+		</li>
+		<li>
+			γ para la variación del asiento con la profundidad: 0 = lineal (Pasternak), si no, según Vlasov. Al crecer γ, k<sub>0</sub> aumenta y k<sub>1</sub> disminuye,
+		</li>
+		<li>
+			el ancho b y el espesor del estrato H en m.
+		</li>
+	</ul>
+	<p>
+		Con E<sub>s</sub> = E (1 − ν)/((1 + ν)(1 − 2ν)) y G = E/(2 (1 + ν)), la variación lineal da k<sub>0</sub> = b · E<sub>s</sub>/H y k<sub>1</sub> = b · G · H/3. Ves el resultado de inmediato; «Aplicar valores» lo pasa (redondeado a 0,1) a los campos k<sub>0</sub> y k<sub>1</sub>. Ejemplo: E = 20 MN/m², ν = 0,3, H = 5 m, b = 1 m, γ = 0 da k<sub>0</sub> = 5385 kN/m² y k<sub>1</sub> = 12 821 kN.
+	</p>
+	<p>
+		<b>Suelo más allá de los extremos de la barra:</b> con lecho a cortante colabora también el suelo junto a la cimentación. Sin más datos termina en el extremo de la barra. Hay dos maneras de tenerlo en cuenta:
+	</p>
+	<ul>
+		<li>
+			<b>Resorte de extremo:</b> un resorte nodal transversal al eje de la barra (en z si es horizontal) con k<sub>E</sub> = √(k<sub>0</sub> · k<sub>1</sub>) en kN/m en cada extremo al que no se une otra barra sobre lecho elástico. d2beam escribe k<sub>E</sub> y la longitud de amortiguación 1/λ = √(k<sub>1</sub>/k<sub>0</sub>) en el protocolo para cada barra con lecho a cortante.
+		</li>
+		<li>
+			<b>Barras de suelo:</b> barras junto a la cimentación con una sección propia muy pequeña (por ejemplo, un rectángulo de 1 × 1 cm) que solo llevan k<sub>0</sub> y k<sub>1</sub>. Pon una articulación en la transición, haz la cadena de al menos 4/λ de longitud con elementos de como máximo 1/λ y sujeta el extremo exterior en x. Los esfuerzos internos de las barras de suelo no tienen significado, solo el asiento y la presión del suelo. A cambio ves la cubeta de asientos junto a la cimentación.
+		</li>
+	</ul>
+	<p>
+		<b>Presión del suelo:</b> en la pestaña Resultados, el panel de control tiene la opción «Presión del suelo» en cuanto una barra está sobre lecho elástico. El área se dibuja sobre todos los puntos de división, la compresión queda en el lado inferior (lado de la fibra a trazos). En cada barra introducida se indica el valor máximo; con el ratón ves los valores en cualquier punto. Como en la columna «press» de las tablas de la pestaña Salida, se da −p, así que la compresión es negativa. Como w″ es lineal en el elemento y salta en los límites entre elementos, la presión se vuelve más suave con más elementos (diálogo de propiedades de la barra, división en EF).
+	</p>
+	<p>
+		<b>Dos esfuerzos cortantes:</b> con lecho a cortante, la tabla de fuerzas en los extremos contiene el cortante generalizado V<sub>G</sub> = V + k<sub>1</sub> · w′, para que se cumpla el equilibrio de los nudos. Los diagramas y las tablas a lo largo de la barra muestran el cortante V de la barra. En el extremo libre de una barra sobre lecho elástico es por ello V ≠ 0, aunque no haya carga: la capa a cortante transmite allí su fuerza a la barra como carga puntual.
+	</p>
+	<p>
+		La teoría con la deducción de los parámetros, ejemplos y la precisión según la división en elementos está en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#elastische-bettung-1" target="_blank">manual de teoría, capítulo 10</a> (en alemán).
+	</p>
+
+	<h2 id="zeitintegration">
+		<a href="#">Integración temporal del sistema completo</a>
+	</h2>
+	<p>
+		Con el tipo de cálculo <i>dinámico (integración temporal)</i>, d2beam calcula la historia temporal sin formas propias: la ecuación del movimiento se resuelve en el sistema completo, paso a paso. La excitación, la deformación inicial y el estado inicial se introducen como arriba, y la historia temporal se calcula siempre. Puedes calcular la misma entrada también con <i>dinámico (modal)</i> y comparar.
+	</p>
+	<ul>
+		<li>
+			<b>Método:</b> HHT-α (predeterminado, α = −0,05) amortigua las altas frecuencias que el paso de tiempo ya no resuelve. Newmark con β = 1/4 y γ = 1/2 no amortigua. Con β = 1/6, Newmark solo es estable con un paso de tiempo pequeño; el límite figura en la salida.
+		</li>
+		<li>
+			<b>Paso de tiempo:</b> como máximo 1/20 del menor periodo que interesa. Como control, calcula una vez con la mitad del paso. Con el <b>paso de salida</b> guardas menos instantes de los calculados.
+		</li>
+		<li>
+			<b>Diferencias centrales:</b> un método explícito sin iteración, adecuado para procesos muy cortos como un impacto y como control independiente. d2beam usa aquí masas concentradas, así que divide un vano en al menos ocho elementos. El método solo es estable hasta el paso crítico Δt<sub>cr</sub>, que resulta muy pequeño con elementos cortos, resortes rígidos y masas de giro pequeñas. Con <b>«Δt automático»</b>, d2beam elige el paso; si no, solo calcula si tu Δt es suficientemente pequeño. Cada grado de libertad necesita una masa; si falta, d2beam indica el nudo y la dirección. Entonces ayuda el valor mínimo en la diagonal de la matriz de masas. Con amortiguamiento de Rayleigh, lo mejor es β = 0.
+		</li>
+		<li>
+			<b>Amortiguamiento:</b> uniforme, por modo o Rayleigh, este último también mediante los amortiguamientos a dos frecuencias. Si con Rayleigh despliegas «Determinar α y β con el diagrama», ves el amortiguamiento en función de la frecuencia y, tras el primer cálculo, también cuánto se amortiguan las frecuencias propias. El botón de debajo pasa α y β al diálogo. El uniforme y el de cada modo solo actúan en las formas propias calculadas.
+		</li>
+		<li>
+			<b>Balance de energía:</b> la salida muestra si la energía cuadra. Si falta más del 5 %, reduce el paso de tiempo.
+		</li>
+		<li>
+			<b>Resortes no lineales:</b> con las propiedades del material en «no lineal», las articulaciones con resorte y los resortes nodales actúan con su curva, con histéresis, fallo e interacción M-N. El balance muestra entonces también la energía disipada.
+		</li>
+		<li>
+			<b>Cuerpo de impacto:</b> una masa puntual golpea un nudo en una dirección fija, por ejemplo una bola que cae o un vehículo. En la pestaña Dinámica activas «Calcular el cuerpo de impacto» e introduces en el diálogo masa, nudo, dirección, distancia, velocidad inicial y la curva característica del contacto. Con descarga plástica queda una deformación. La salida muestra cada contacto con duración, fuerza máxima e impulso; el gráfico muestra el cuerpo durante la reproducción. Durante el contacto, d2beam reduce el paso por sí mismo. Sin embargo, solo hay esfuerzos internos y reacciones en los instantes guardados; elige para ello Δt de como máximo 1/10 de la duración del contacto. Las plantillas de turismo y camión son ejemplos didácticos y no sustituyen las cargas de impacto según la DIN EN 1991-1-7. El cuerpo de impacto y la aceleración del suelo juntos aún no son posibles. Hay dos ejemplos en el <a href="Tutorial_Stoss_deutsch.html" target="_blank">tutorial sobre impacto</a> (en alemán, también en <a href="Tutorial_Stoss_deutsch.pdf" target="_blank">PDF</a>).
+		</li>
+		<li>
+			<b>P-Δ con N(t):</b> con «Esfuerzo normal (K − K<sub>G</sub>)» en la pestaña Dinámica, la rigidez geométrica sigue en cada paso la fuerza axial actual, por ejemplo al volcar o con aceleración vertical del suelo. Con «constante» permanece igual, como en el método modal.
+		</li>
+		<li>
+			<b>Apoyos que se levantan:</b> los apoyos rígidos con fallo pueden levantarse y volver a apoyarse con HHT-α y Newmark si las propiedades del material están en «no lineal». Como estado inicial, toma una combinación con las cargas permanentes; si no, el apoyo se levanta con la mínima tracción. El nuevo contacto es un impacto sin rebote; la energía perdida figura en E<sub>hyst</sub>.
+		</li>
+		<li>
+			<b>Límites:</b> la integración temporal solo calcula la barra por capas con propiedades del material lineales.
+		</li>
+	</ul>
+
+	<h2 id="normalkraft_dynamik">
+		<a href="#">Fuerza axial en dinámica: K − K<sub>G</sub> y P-Δ</a>
+	</h2>
+	<p>
+		Las fuerzas de compresión hacen más flexible una estructura y sus frecuencias propias bajan. Normalmente la dinámica usa la rigidez según la teoría de primer orden. Si eliges «Teoría de segundo orden (P-Δ)» en la pestaña Principal, aparece en la pestaña Dinámica la línea para la fuerza axial. En <b>«Esfuerzo normal (K − K<sub>G</sub>)»</b> eliges un estado estático cuyas fuerzas axiales se tienen en cuenta: un caso de carga, una combinación o el final de una fase constructiva, cada uno con su número. d2beam calcula primero este estado estáticamente y después los valores propios con K − K<sub>G</sub>. Debajo de la tabla de valores propios se indica de qué estado procede la fuerza axial.
+	</p>
+	<ul>
+		<li>
+			<b>Solo cuenta la compresión</b>, como en la teoría de segundo orden: las fuerzas de tracción no rigidizan.
+		</li>
+		<li>
+			Con «matriz de rigidez geométrica: <b>solo efecto P-Δ</b>» en la pestaña Pro, d2beam solo toma la inclinación de la cuerda de la barra, con «enfoque integral» también la curvatura en la barra. Divide las barras comprimidas en al menos 2, mejor 4 elementos.
+		</li>
+		<li>
+			<b>Historia temporal:</b> la misma parte de la rigidez actúa en la historia temporal lineal y en la FNA (P-Δ). Si en la historia temporal hay elegido un estado inicial, vale siempre su fuerza axial, para que las formas propias y la historia temporal sean coherentes. La fuerza axial permanece constante durante la oscilación, solo la integración temporal puede actualizarla. Sin estado inicial, el estado elegido solo actúa a través de K<sub>G</sub> y no se suma a los resultados.
+		</li>
+		<li>
+			Si el estado está <b>por encima de la carga crítica de pandeo</b> (α<sub>cr</sub> ≤ 1), d2beam avisa de que el sistema es inestable y no calcula valores propios.
+		</li>
+		<li>
+			Con <i>estático + sismo</i> la elección no tiene efecto: allí el EC 8 recoge el efecto P-Δ con el coeficiente θ (véase Espectro de respuesta); si no, se contaría dos veces.
+		</li>
+	</ul>
+	<p>
+		Ejemplo: un soporte en ménsula con L = 4 m, EI = 48000 kNm² y una masa en cabeza de 10 t tiene, sin fuerza axial, f = 2,39 Hz. Con P = 1000 kN de compresión en cabeza y P-Δ, la rigidez es k = 3EI/L³ − P/L = 2250 − 250 = 2000 kN/m y f = 2,25 Hz. Si en la FNA plastifica un resorte en la base, la rigidez tangente se vuelve negativa por el efecto P-Δ y el soporte deriva hacia un lado o, con una carga grande, vuelca. La deducción está en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einfluss-der-normalkraft-mathbfk---mathbfk_g" target="_blank">manual de teoría, apartado 13.8</a> y en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#dynamik-zeitverlauf" target="_blank">capítulo 16</a> (en alemán).
+	</p>
+
+	<h2 id="kinematik">
+		<a href="#">Mecanismos: cuando el sistema puede moverse</a>
+	</h2>
+	<p>
+		Si falta un apoyo o una barra, o si hay una articulación de más, el sistema puede moverse sin que se deforme ninguna barra. Después del cálculo, d2beam avisa entonces «El sistema es un mecanismo» y abre por sí solo un diálogo; no tienes que activar nada.
+	</p>
+	<ul>
+		<li>
+			La primera línea indica cuántos movimientos independientes hay. Si son varios, eliges uno en una lista.
+		</li>
+		<li>
+			La animación muestra la <b>figura de movimiento</b>: en gris la posición inicial, en azul las barras que se mueven, en negro las que quedan en reposo. Así ves qué está insuficientemente sujeto.
+		</li>
+		<li>
+			Puedes detener el movimiento y cambiar su amplitud. La amplitud no tiene significado, solo cuenta la forma.
+		</li>
+		<li>
+			El protocolo de la pestaña Principal da para cada figura de movimiento los desplazamientos u, w y el giro φ de los nudos, escalados de modo que el mayor desplazamiento sea 1.
+		</li>
+	</ul>
+	<p>
+		Cuatro ejemplos, comprobados contando a mano y después reparados, están en el <a href="Tutorial_Kinematik_deutsch.html" target="_blank">tutorial sobre mecanismos</a> (en alemán, también en <a href="Tutorial_Kinematik_deutsch.pdf" target="_blank">PDF</a>).
+	</p>
+
 	<p>
 	<h1 id="hinweiseApp">
 		<a href="#">
@@ -640,9 +1065,39 @@
 			Esta opción no tiene ningún efecto sobre el momento M<sub>y</sub>!
 		</li>
 		<li>
+			<b>Áreas de todas las combinaciones:</b> con «Todas las combinaciones» y con envolventes, además los diagramas o las elásticas de cada combinación debajo de las líneas máx/mín.
+		</li>
+		<li>
+			<b>Incremento de la fase constructiva:</b> solo con fases constructivas. Deformaciones, diagramas y reacciones solo de la fase elegida.
+		</li>
+		<li>
+			<b>Curva carga-deformación:</b> solo en cálculos con varios escalones de carga. Recuadro con la curva λ en función del desplazamiento de control.
+		</li>
+		<li>
+			<b>Curva de historia temporal, líneas máx/mín, Movimiento absoluto:</b> solo en la historia temporal, véase <a href="#zeitverlauf">Historia temporal</a>.
+		</li>
+		<li>
 			<b>Reset:</b> Se restablecerán los ajustes.
 		</li>
 	</ul>
+	</p>
+	<h3 id="eigenformen">Animar las formas propias</h3>
+	<p>
+		Después de un cálculo dinámico, el panel de control ofrece en «Dinámica» las opciones:
+	</p>
+	<ul>
+		<li>
+			<b>animar forma propia:</b> la forma propia elegida oscila. Aparece un recuadro con un control para la velocidad: totalmente a la izquierda la forma está quieta, totalmente a la derecha oscila en tiempo real con su frecuencia propia. En las posiciones intermedias se indica junto al control con cuántos Hz se muestra; el valor predeterminado es como máximo 1 Hz. El ajuste se conserva al cambiar de forma propia. Mueves el recuadro con el asa ⠿, un doble clic en ella lo devuelve a su sitio.
+		</li>
+		<li>
+			<b>envolvente:</b> dibuja las dos posiciones extremas de la forma propia animada con líneas a trazos. Así reconoces los nodos de la oscilación, es decir, los puntos que quedan en reposo.
+		</li>
+		<li>
+			<b>Mostrar masas:</b> dibuja las masas nodales.
+		</li>
+	</ul>
+	<p>
+		El tamaño de las amplitudes no tiene significado, solo cuenta la forma. Lo cambias con «escalado».
 	</p>
 	<p>
 	<h2 id="svg">

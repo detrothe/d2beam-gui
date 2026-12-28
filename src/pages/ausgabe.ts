@@ -11,6 +11,7 @@ import { nelem_Federn, nelem_koppelfedern } from "./rechnen_system";
 import { neigv, ausgabe_gleichgewichtSG, dyn_neigv } from "./rechnen_optionen";
 import { type TLaststeigerung, type TBauZustand } from "./rechnen_typen";
 import { el, lagerkraft } from "./rechnen_system";
+import { NEIGUNG_GRENZE } from "./verformung_im_stab";
 import { THIIO_flag, matprop_flag, einheit_kraft, faktor_einheit_kraft, zeitintegration } from "./rechnen_optionen";
 import { node, nelem, nnodes, nodeDisp0, nelem_Balken, nNodeDisps, nkombinationen, nlastfaelle, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System } from "./globals";
@@ -953,8 +954,55 @@ export function kurve_laststeigerung(ls: TLaststeigerung): { u: number, lambda: 
 //-----------------------------------------------------------------------------------------------------------
 export function kontroll_text(ls: TLaststeigerung): string {
     //-------------------------------------------------------------------------------------------------------
+    if (ls.achse_stab) return msg('Durchbiegung im Stab')
     if (ls.kontroll_knoten < 0) return '-'
     return ['u', 'w', 'φ'][ls.kontroll_richtung] + ' ' + msg(str`Knoten ${ls.kontroll_knoten + 1}`)
+}
+
+//-----------------------------------------------------------------------------------------------------------
+// Kriterium für kleine Verformungen: Punkte der Kurve, an denen die Biegelinie irgendwo steiler als 0,1 rad ist
+export function kurve_neigung_zu_gross(ls: TLaststeigerung): boolean[] {
+    //-------------------------------------------------------------------------------------------------------
+    const punkte = [false]                  // Ausgangszustand
+    const letzte = ls.schritte.length > 0 ? ls.schritte[ls.schritte.length - 1].kombi : 0
+    let vorher = false
+    for (const s of ls.schritte) {
+        const zu_gross = s.stab !== undefined && s.stab.neigung > NEIGUNG_GRENZE
+        if (s.kombi === letzte) punkte.push(zu_gross)
+        else vorher = zu_gross
+    }
+    punkte[0] = vorher
+    return punkte
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function neigung_text(ls: TLaststeigerung): string[] {
+    //-------------------------------------------------------------------------------------------------------
+    // Ergebniszeilen zum Kriterium für kleine Verformungen und zur Seilwirkung
+    if (ls.schritte.length === 0) return []
+    const letzte = ls.schritte[ls.schritte.length - 1].kombi
+    let groesste = 0.0, stab = -1
+    let seil_N = 0.0, seil_stab = -1
+    let lambda_ab: number | null = null
+    for (const s of ls.schritte) {
+        if (s.kombi !== letzte || !s.stab) continue
+        if (s.stab.neigung > groesste) { groesste = s.stab.neigung; stab = s.stab.neigung_el }
+        if (s.stab.seil_N > seil_N) { seil_N = s.stab.seil_N; seil_stab = s.stab.seil_el }
+        if (lambda_ab === null && s.stab.neigung > NEIGUNG_GRENZE) lambda_ab = s.lambda
+    }
+    if (stab < 0) return []
+    const texte: string[] = []
+    const wert = myFormat(groesste, 3, 4)
+    const grenze = myFormat(NEIGUNG_GRENZE, 1, 2)
+    if (lambda_ab === null) {
+        texte.push(msg(str`Größte Neigung der Biegelinie: ${wert} rad in Stab ${el_name(stab)}, kleine Verformungen bis ${grenze} rad`))
+    } else {
+        texte.push(msg(str`Ab λ = ${myFormat(lambda_ab, 3, 4)} ist die Biegelinie steiler als ${grenze} rad (größter Wert ${wert} rad in Stab ${el_name(stab)}). Die Annahme kleiner Verformungen gilt dort nicht mehr, die Kurve ist gestrichelt.`))
+    }
+    if (seil_stab >= 0) {
+        texte.push(msg(str`Stab ${el_name(seil_stab)} ist an beiden Enden längs gehalten. Durch die Durchbiegung entstünde eine Zugkraft von etwa ${myFormat(seil_N * faktor_einheit_kraft, 0, 0)} ${einheit_kraft} (Seilwirkung). d2beam rechnet sie hier nicht mit, der Stab ist in Wirklichkeit steifer.`))
+    }
+    return texte
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -962,6 +1010,49 @@ export function kurve_zeigen(ls: TLaststeigerung | null | undefined): ls is TLas
     //-------------------------------------------------------------------------------------------------------
     // Kurve nur, wenn die letzte Kombination der Kette mehr als einen Schritt hat
     return !!ls && kurve_laststeigerung(ls).length > 2
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function achs_marken(lo: number, hi: number, abstand_max: number, frei: number[], platz: number, POS: (w: number) => number): { pos: number, text: string }[] {
+    //-------------------------------------------------------------------------------------------------------
+    // Teilstriche mit runden Zahlen für eine Achse. abstand_max: höchste Anzahl der Teilstriche. Der Text bleibt leer, wo er
+    // näher als platz an einer schon beschrifteten Stelle (frei: Anfang, Ende, Höchstwert) stünde.
+    const teilung = achsteilung(lo, hi, abstand_max, false)
+    const marken: { pos: number, text: string }[] = []
+    for (const w of teilung.werte) {
+        const pos = POS(w)
+        let text = teilung.text(w)
+        if (w === 0.0) text = '0'
+        for (const f of frei) if (Math.abs(f - pos) < platz) text = ''
+        marken.push({ pos, text })
+    }
+    return marken
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function marken_waagerecht(marken: { pos: number, text: string }[], y: number, y_text: number): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Teilstriche einer waagerechten Achse in der Höhe y, Zahlen in der Höhe y_text (y_text < 0: ohne Zahlen)
+    let s = ''
+    for (const m of marken) {
+        const x = m.pos.toFixed(1)
+        s += `<line class="achsmarke" x1="${x}" y1="${(y - 2).toFixed(1)}" x2="${x}" y2="${(y + 4).toFixed(1)}" stroke="#666"/>`
+        if (m.text !== '' && y_text >= 0) s += `<text x="${x}" y="${y_text}" text-anchor="middle" font-size="12">${m.text}</text>`
+    }
+    return s
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function marken_senkrecht(marken: { pos: number, text: string }[], x: number, x_text: number): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Teilstriche einer senkrechten Achse an der Stelle x, Zahlen rechtsbündig an der Stelle x_text
+    let s = ''
+    for (const m of marken) {
+        const y = m.pos.toFixed(1)
+        s += `<line class="achsmarke" x1="${(x - 4).toFixed(1)}" y1="${y}" x2="${(x + 2).toFixed(1)}" y2="${y}" stroke="#666"/>`
+        if (m.text !== '') s += `<text x="${x_text}" y="${(m.pos + 4).toFixed(1)}" text-anchor="end" font-size="12">${m.text}</text>`
+    }
+    return s
 }
 
 //-----------------------------------------------------------------------------------------------------------
@@ -980,6 +1071,23 @@ export function kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribu
     const X = (u: number) => rl + (u - umin) / du * (B - rl - rr)
     const Y = (l: number) => H - ru - (l - lmin) / dl * (H - ro - ru)
     const pts = kurve.map((k) => X(k.u).toFixed(1) + ',' + Y(k.lambda).toFixed(1)).join(' ')
+    // gestrichelt, wo die Annahme kleiner Verformungen nicht mehr gilt
+    const zu_gross = kurve_neigung_zu_gross(ls)
+    let linie = `<polyline points="${pts}" fill="none" stroke="#1f5fbf" stroke-width="2"/>`
+    if (zu_gross.includes(true)) {
+        let voll = '', gestrichelt = ''
+        for (let i = 1; i < kurve.length; i++) {
+            const stueck = `M${X(kurve[i - 1].u).toFixed(1)},${Y(kurve[i - 1].lambda).toFixed(1)}L${X(kurve[i].u).toFixed(1)},${Y(kurve[i].lambda).toFixed(1)}`
+            // zusammenhängende Stücke fortsetzen, damit die Striche gleichmäßig bleiben
+            const weiter = `L${X(kurve[i].u).toFixed(1)},${Y(kurve[i].lambda).toFixed(1)}`
+            const jetzt = zu_gross[i - 1] || zu_gross[i]
+            const davor = i > 1 && (zu_gross[i - 2] || zu_gross[i - 1])
+            if (jetzt) gestrichelt += i > 1 && davor ? weiter : stueck
+            else voll += i > 1 && !davor ? weiter : stueck
+        }
+        linie = `<path class="kurve_voll" d="${voll}" fill="none" stroke="#1f5fbf" stroke-width="2"/>`
+            + `<path class="kurve_gestrichelt" d="${gestrichelt}" fill="none" stroke="#808080" stroke-width="2" stroke-dasharray="6 4"/>`
+    }
     // Schritte der letzten Kombination (der erste Kurvenpunkt ist der Ausgangszustand mit λ = 0)
     const letzte = ls.schritte.length > 0 ? ls.schritte[ls.schritte.length - 1].kombi : 0
     const nr0 = ls.schritte.findIndex((s) => s.kombi === letzte)
@@ -989,18 +1097,41 @@ export function kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribu
         const sch = ls.schritte[nr0 + i - 1]
         let t = msg('Schritt') + ' ' + (nr0 + i) + ': λ = ' + myFormat(sch.lambda, 3, 4) + ', ' + kontroll_text(ls) + ' = '
             + myFormat(sch.u * 1000.0, 3, 3) + ' ' + einheit
+        if (sch.stab && sch.stab.neigung_el >= 0) t += '\n' + msg('größte Neigung') + ' ' + myFormat(sch.stab.neigung, 3, 4) + ' rad (' + msg('Stab') + ' ' + el_name(sch.stab.neigung_el) + ')'
         if (sch.ereignisse.length > 0) t += '\n' + sch.ereignisse.join('\n')
         return esc(t)
     }
     const ende = kurve[kurve.length - 1]
     const ihoechst = kurve.reduce((im, k, i) => k.lambda > kurve[im].lambda + 1e-9 * Math.abs(k.lambda) ? i : im, 0)
     const hoechst = kurve[ihoechst]
+    const text_umax = myFormat(umax, 2, 2)
+    const x_umax = Math.min(X(umax), B - 1 - 3.5 * text_umax.length)      // lange Zahlen nach links rücken, sonst abgeschnitten
+    // Teilstriche an beiden Achsen
+    const frei_u = [X(umin), x_umax]
+    if (ihoechst > 0) frei_u.push(X(hoechst.u))
+    const frei_l = [Y(0), Y(lmax), Y(ende.lambda)]
+    let marken = ''
+    marken += marken_waagerecht(achs_marken(umin, umax, Math.max(2, Math.floor((B - rl - rr) / 65)), frei_u, 48, X), Y(0), H - ru + 16)
+    marken += marken_senkrecht(achs_marken(lmin, lmax, Math.max(2, Math.floor((H - ro - ru) / 32)), frei_l, 14, Y), X(0), rl - 6)
+    // Punkte dunkelgrau. Liegen sie dicht, wird nur ein Teil gezeichnet, damit die Linie sichtbar bleibt; die übrigen sind
+    // unsichtbar, zeigen ihre Werte aber weiter mit Maus und Finger. Schritte mit Ereignissen sind immer zu sehen.
+    const sichtbar: boolean[] = []
+    let x_alt = -1.0e9, y_alt = -1.0e9
+    for (let i = 0; i < kurve.length; i++) {
+        const x = X(kurve[i].u), y = Y(kurve[i].lambda)
+        let zeigen = Math.hypot(x - x_alt, y - y_alt) >= 9.0
+        if (i === kurve.length - 1 || i === ihoechst) zeigen = true
+        if (i > 0 && (ls.schritte[nr0 + i - 1]?.ereignisse.length ?? 0) > 0) zeigen = true
+        if (zeigen) { x_alt = x; y_alt = y }
+        sichtbar.push(zeigen)
+    }
     return `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">
         <line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
         <line x1="${X(0)}" y1="${ro}" x2="${X(0)}" y2="${H - ru}" stroke="#888"/>
-        <polyline points="${pts}" fill="none" stroke="#1f5fbf" stroke-width="2"/>
+        ${marken}
+        ${linie}
         ${kurve.map((k, i) => `<circle class="kurvenpunkt" data-tip="${tooltip(i)}" cx="${X(k.u).toFixed(1)}" cy="${Y(k.lambda).toFixed(1)}" r="${i === kurve.length - 1 ? 4 : 2.5}"
-            fill="${i === kurve.length - 1 ? '#d02020' : '#1f5fbf'}">${mit_title ? `<title>${tooltip(i)}</title>` : ''}</circle>
+            fill="${i === kurve.length - 1 ? '#d02020' : '#404040'}"${sichtbar[i] ? '' : ' fill-opacity="0"'}>${mit_title ? `<title>${tooltip(i)}</title>` : ''}</circle>
             ${mit_title ? `<circle cx="${X(k.u).toFixed(1)}" cy="${Y(k.lambda).toFixed(1)}" r="8" fill="transparent"><title>${tooltip(i)}</title></circle>` : ''}`).join('')}
         ${ihoechst !== kurve.length - 1 && ihoechst > 0 ? `<line x1="${rl}" y1="${Y(hoechst.lambda)}" x2="${X(hoechst.u)}" y2="${Y(hoechst.lambda)}" stroke="#888" stroke-dasharray="4 3"/>` : ''}
         ${ihoechst > 0 ? `<line x1="${X(hoechst.u)}" y1="${Y(hoechst.lambda)}" x2="${X(hoechst.u)}" y2="${Y(0) + 4}" stroke="#888" stroke-dasharray="4 3"/>` : ''}
@@ -1011,7 +1142,7 @@ export function kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribu
         <text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>
         <text x="${rl}" y="16" text-anchor="middle" font-size="13">λ</text>
         <text x="${X(umin)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(umin, 2, 2)}</text>
-        <text x="${X(umax)}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${myFormat(umax, 2, 2)}</text>
+        <text x="${x_umax}" y="${H - ru + 16}" text-anchor="middle" font-size="12">${text_umax}</text>
         <text x="${(B + rl) / 2}" y="${H - 6}" text-anchor="middle" font-size="13">${kontroll_text(ls)} [${einheit}]</text>
     </svg>`
 }
@@ -1069,6 +1200,7 @@ function zeit_kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribute
         marken += `<line x1="${X(m.t).toFixed(1)}" y1="${H - ru}" x2="${X(m.t).toFixed(1)}" y2="${H - ru + 4}" stroke="#888"/>`
             + `<text x="${X(m.t).toFixed(1)}" y="${H - ru + 16}" text-anchor="middle" font-size="11">${m.text}</text>`
     }
+    marken += marken_senkrecht(achs_marken(umin, umax, Math.max(2, Math.floor((H - ro - ru) / 32)), [Y(umin), Y(umax), Y(0)], 14, Y), rl, rl - 6)
     return `<svg ${svg_attribute} viewBox="0 0 ${B} ${H}" xmlns="http://www.w3.org/2000/svg">
         <line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>
         <line x1="${rl}" y1="${ro}" x2="${rl}" y2="${H - ru}" stroke="#888"/>
@@ -1085,6 +1217,12 @@ function zeit_kurve_svg(ls: TLaststeigerung, B: number, H: number, svg_attribute
 
 //-----------------------------------------------------------------------------------------------------------
 export function laststeigerung_ergebnistext(ls: TLaststeigerung): string[] {
+    //-------------------------------------------------------------------------------------------------------
+    return [...laststeigerung_ende_text(ls), ...neigung_text(ls)]
+}
+
+//-----------------------------------------------------------------------------------------------------------
+function laststeigerung_ende_text(ls: TLaststeigerung): string[] {
     //-------------------------------------------------------------------------------------------------------
     // Ergebniszeilen unter der Schritttabelle (Ausgabe und PDF)
     const f = (x: number) => myFormat(x, 3, 4)
@@ -2473,6 +2611,12 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
         <text x="${rl - 6}" y="${Y(hi) + 4}" text-anchor="end" font-size="12">${myFormat(hi, 2, 3)}</text>`
         if (Math.abs(Y(lo) - Y(0)) > 14) s += `<text x="${rl - 6}" y="${Y(lo) + 4}" text-anchor="end" font-size="12">${myFormat(lo, 2, 3)}</text>`
         if (Math.abs(Y(hi) - Y(0)) > 14 && Math.abs(Y(lo) - Y(0)) > 14) s += `<text x="${rl - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12">0</text>`
+        // Teilstriche mit runden Zahlen, Zeitachse hier ohne Zahlen (die stehen unter dem untersten Diagramm)
+        const frei = [Y(hi)]
+        if (Math.abs(Y(lo) - Y(0)) > 14) frei.push(Y(lo))
+        if (Math.abs(Y(hi) - Y(0)) > 14 && Math.abs(Y(lo) - Y(0)) > 14) frei.push(Y(0))
+        s += marken_senkrecht(achs_marken(lo, hi, Math.max(2, Math.floor((y1 - y0) / 32)), frei, 14, Y), rl, rl - 6)
+        s += marken_waagerecht(achs_marken(0.0, tend, Math.max(2, Math.floor(breite / 65)), [], 0, X), Y(0), -1)
         s += achs_pfeil(B - rr, Y(0), 'rechts')
         if (abwaerts) s += achs_pfeil(rl, y1, 'unten')
         else s += achs_pfeil(rl, y0, 'oben')
@@ -2592,8 +2736,11 @@ export function zeitverlauf_diagramme(B: number, H: number, svg_attribute: strin
     if (nach_unten) x_null += 10          // neben der Pfeilspitze der Achse
     svg += `<text x="${x_null}" y="${H - ru + 15}" text-anchor="middle" font-size="12">0</text>
         <text x="${X(tend)}" y="${H - ru + 15}" text-anchor="middle" font-size="12">${myFormat(tend, 0, 3)}</text>
-        <text x="${(B + rl) / 2}" y="${H - 5}" text-anchor="middle" font-size="13">t [s]</text>
-    </svg>`
+        <text x="${(B + rl) / 2}" y="${H - 5}" text-anchor="middle" font-size="13">t [s]</text>`
+    for (const m of achs_marken(0.0, tend, Math.max(2, Math.floor(breite / 65)), [x_null, X(tend)], 34, X)) {
+        if (m.text !== '') svg += `<text x="${m.pos.toFixed(1)}" y="${H - ru + 15}" text-anchor="middle" font-size="12">${m.text}</text>`
+    }
+    svg += `</svg>`
     return { svg: svg, X: X, T: T, y_oben: kopf, y_unten: y1_u, sek_pro_px: tend / breite, reihen: reihen }
 }
 
@@ -2693,6 +2840,10 @@ export function zeitverlauf_hysterese(B: number, H: number, svg_attribute: strin
     svg += `<line x1="${rl}" y1="${Y(0)}" x2="${B - rr}" y2="${Y(0)}" stroke="#888"/>`
     svg += `<line x1="${X(0)}" y1="${ro}" x2="${X(0)}" y2="${H - ru}" stroke="#888"/>`
     svg += achs_pfeil(B - rr, Y(0), 'rechts') + achs_pfeil(X(0), ro, 'oben')
+    const frei_F = [Y(Fhi)]
+    if (Math.abs(Y(Flo) - Y(0)) > 14) frei_F.push(Y(Flo))
+    svg += marken_senkrecht(achs_marken(Flo, Fhi, Math.max(2, Math.floor((H - ro - ru) / 32)), frei_F, 14, Y), X(0), rl - 6)
+    svg += marken_waagerecht(achs_marken(slo, shi, Math.max(2, Math.floor((B - rl - rr) / 65)), [X(slo) + 20, X(shi) - 20], 48, X), Y(0), H - ru + 15)
     svg += `<text x="${rl - 6}" y="${Y(Fhi) + 4}" text-anchor="end" font-size="12">${myFormat(Fhi, 2, 3)}</text>`
     if (Math.abs(Y(Flo) - Y(0)) > 14) svg += `<text x="${rl - 6}" y="${Y(Flo) + 4}" text-anchor="end" font-size="12">${myFormat(Flo, 2, 3)}</text>`
     svg += `<text x="${X(slo)}" y="${H - ru + 15}" text-anchor="start" font-size="12">${myFormat(slo, 2, 3)}</text>`

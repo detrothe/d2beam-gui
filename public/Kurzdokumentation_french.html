@@ -85,9 +85,27 @@
 			<br>
 			<a href="#stabarten">Types de barres et sections</a>
 			<br>
+			<a href="#schichtenstab">Barre multicouche : armatures et béton fissuré</a>
+			<br>
 			<a href="#gui">Saisie graphique</a>
 			<br>
 			<a href="#vorzeichen">Repère et conventions de signe</a>
+			<br>
+			<a href="#federn">Courbes caractéristiques, articulations à ressort et ressorts nodaux</a>
+			<br>
+			<a href="#laststeigerung">Calcul non linéaire : état initial et augmentation de la charge</a>
+			<br>
+			<a href="#bauzustaende">Phases de construction, fluage et retrait</a>
+			<br>
+			<a href="#extremwerte">Valeurs extrêmes des efforts internes</a>
+			<br>
+			<a href="#umhuellende">Enveloppe</a>
+			<br>
+			<a href="#zeitverlauf">Analyse temporelle</a>
+			<br>
+			<a href="#antwortspektrum">Spectre de réponse (séisme selon l’EC 8)</a>
+			<br>
+			<a href="#kinematik">Mécanismes : quand le système peut bouger</a>
 			<br>
 			<a href="#vorspannung">Précontrainte par câbles</a>
 			<br>
@@ -100,6 +118,8 @@
 			<a href="#hinweiseApp">Remarques sur l'utilisation de l'application</a>
 			<br>
 			<a href="#darstellung_2D">Représentations 2D</a>
+			<br>
+			<a href="#eigenformen">Animer les modes propres</a>
 			<br>
 			<a href="#svg">Enregistrer le graphique</a>
 			<br>
@@ -138,7 +158,8 @@
 				l'utilisateur travaille avec un élément à 2 nœuds. Pour les calculs selon la théorie du
 				1er ordre, les matrices élémentaires correspondent à la solution que l'on obtient
 				également avec l'équation différentielle de la poutre de Timoshenko. Les résultats
-				sont donc exacts dans ce cas.
+				sont donc exacts dans ce cas. Pour la théorie du 2nd ordre, l’appui élastique et les masses des éléments, on
+				utilise les fonctions de forme issues de cette solution ; le résultat est alors une approximation.
 			</p>
 			<p>
 				Après avoir cliqué sur le bouton « Commencer une nouvelle saisie », on peut choisir
@@ -210,7 +231,7 @@
 				<a href="#">Types de barres et sections</a>
 			</h2>
 			<p>
-				Tu choisis le type de barre dans le dialogue des propriétés de la barre, pour les nouvelles barres dans l’onglet Système. <b>Timoshenko, 2 nœuds</b> est le type par défaut : déformable à l’effort tranchant si le facteur de cisaillement de la section est supérieur à 0.
+				Tu choisis le type de barre dans le dialogue des propriétés de la barre, pour les nouvelles barres dans l’onglet Système. <b>Timoshenko, 2 nœuds</b> est le type par défaut : déformable à l’effort tranchant si le facteur de cisaillement de la section est supérieur à 0. Il résout exactement l’équation différentielle selon la théorie du 1er ordre. Pour la théorie du 2nd ordre, l’appui élastique et les masses des éléments, on utilise les fonctions de forme issues de la solution du 1er ordre. C’est alors un élément fini qui donne une solution approchée, plus précise si tu divises la barre en plusieurs éléments.
 			</p>
 			<p>
 				<b>Bernoulli 1 à 4</b> sont toujours rigides au cisaillement. La flèche w est de degré 3 (cubique), 4, 5 ou 6 dans l’élément. Ces barres ont elles aussi deux nœuds, les degrés de liberté supplémentaires se trouvent à l’intérieur. Avec une section normale, elles sont élastiques linéaires, sans armature ni câbles. Avec une <b>section multicouche</b>, elles s’appellent <b>barre multicouche</b> dans cette documentation ; l’armature, les câbles et le matériau non linéaire sont alors possibles.
@@ -272,6 +293,47 @@
 			</p>
 			<p>
 				Avec un bouton, d2beam reprend le <b>coefficient de cisaillement</b> du polygone : 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, ce qui donne 5/6 pour un rectangle. Sans ce bouton, la valeur actuelle reste, la valeur par défaut est 0 (rigide au cisaillement). La contrainte de cisaillement τ = V S/(I b), aussi dans le graphique, est la valeur moyenne sur la largeur b. Dans les semelles larges ou aux bords inclinés, la répartition réelle s’en écarte.
+			</p>
+
+			<h2 id="schichtenstab">
+				<a href="#">Barre multicouche : armatures et béton fissuré</a>
+			</h2>
+			<p>
+				La barre multicouche est une barre de Bernoulli avec une <b>section multicouche</b>. Elle sert pour les armatures avec béton fissuré, le matériau non linéaire et les barres à section variable. Procède ainsi :
+			</p>
+			<ol>
+				<li>
+					<b>Section :</b> dans l’onglet Sections, « nouvelle section multicouche ». Tu saisis la section ligne par ligne de haut en bas (largeur b, distance z̄ depuis le bord supérieur) ou tu la fais créer avec « Générer la section » : rectangle, trapèze ou poutre en T. Choisis ensuite la classe de résistance du béton. Avec « variable le long de la barre », la barre reçoit des sections différentes au début et à la fin.
+				</li>
+				<li>
+					<b>Armatures :</b> dans l’onglet Sections, « nouveau jeu d’armatures », une ligne par lit avec n et Ø ou avec A<sub>s</sub>, et la distance depuis le haut ou le bas. Indique le diamètre Ø si tu fais un calcul non linéaire : ce n’est qu’alors que d2beam tient compte de la participation du béton entre les fissures (modèle du tirant).
+				</li>
+				<li>
+					<b>Barre :</b> dans le dialogue des propriétés de barre, choisis une barre de Bernoulli et la section multicouche. Sous « Armature », tu places les jeux d’armatures sur la barre, comme des charges réparties partielles. Plusieurs lignes se superposent, par exemple une armature de base sur toute la longueur et un renfort sur l’appui.
+				</li>
+			</ol>
+			<p>
+				La ligne du système se trouve sur l’axe de gravité de la section homogénéisée (béton et armatures continues) si tu laisses l’offset vide dans la section. Avec un offset fixe, elle se trouve à la distance indiquée du bord supérieur.
+			</p>
+			<p>
+				<b>Calcul linéaire :</b> le béton et l’acier sont élastiques, le béton reprend aussi la traction. Dans l’onglet Résultats, le panneau de commande propose en plus pour la barre multicouche :
+			</p>
+			<ul>
+				<li>
+					<b>Contraintes σ</b> et <b>contraintes de cisaillement τ :</b> passe la souris sur la barre pour voir la répartition sur la hauteur de la section.
+				</li>
+				<li>
+					<b>Contraintes principales, fissures :</b> traction en bleu, compression en rouge, fissures en noir là où la contrainte principale de traction atteint f<sub>ctm</sub>.
+				</li>
+				<li>
+					<b>État II (fissuré) :</b> contraintes et fissures pour la section fissurée. Les efforts internes proviennent toujours du calcul linéaire.
+				</li>
+			</ul>
+			<p>
+				<b>Calcul non linéaire :</b> dans l’onglet Principal, règle les propriétés des matériaux sur « non linéaire ». Le béton suit alors la parabole de l’EC 2 et se fissure à f<sub>ctm</sub>, l’acier d’armature se plastifie et les efforts internes se redistribuent. Le calcul utilise les valeurs moyennes du béton et les valeurs caractéristiques de l’acier, sans coefficients partiels. Seules les combinaisons sont calculées, de préférence par paliers de charge, voir <a href="#laststeigerung">État initial et augmentation de la charge</a>. Si le calcul dure plus longtemps, un dialogue montre l’avancement. Tu peux y interrompre le calcul ; le dernier état atteint est alors affiché.
+			</p>
+			<p>
+				<b>Limites :</b> la barre multicouche est infiniment rigide au cisaillement. Les phases de construction, le fluage et le retrait ne sont pas encore possibles avec elle, et l’intégration temporelle ne la calcule qu’avec un matériau linéaire. Les câbles sont décrits dans la section <a href="#vorspannung">Précontrainte</a>, la théorie dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">manuel théorique, chapitre 20</a> (en allemand).
 			</p>
 
 			<h2 id="gui">
@@ -511,6 +573,198 @@
 				title="Définition des ressorts"
 				class="bild" width="175">
 			<p style="text-align: center;">Ressorts d'appui inclinés</p>
+			<h2 id="federn">
+				<a href="#">Courbes caractéristiques, articulations à ressort et ressorts nodaux</a>
+			</h2>
+			<p>
+				Tu définis les <b>courbes caractéristiques</b> une seule fois, avec un nom, dans l’onglet Sections sous « Ressorts », comme les sections. Pour chaque courbe, tu choisis la nature (ressort d’effort normal N, d’effort tranchant V ou de rotation M) et le type :
+			</p>
+			<ul>
+				<li>
+					<b>Élastique linéaire :</b> raideur c du ressort.
+				</li>
+				<li>
+					<b>Élasto-plastique :</b> c et les limites de plastification F<sub>y+</sub> &gt; 0 et F<sub>y−</sub> &lt; 0, éventuellement différentes (par exemple béton armé avec des armatures différentes en haut et en bas). Pour les ressorts de rotation, interaction M-N en option (rectangle, profilé en I ou polygone η(N)).
+				</li>
+				<li>
+					<b>Polygone :</b> points (s ; F) sans l’origine, avec un jeu au début, des branches descendantes et une branche négative symétrique ou propre. Après le dernier point, la force reste constante, la dernière pente se poursuit ou le ressort se rompt. Au déchargement, le ressort revient sur la courbe ou suit l’hystérésis selon Masing ou Takeda.
+				</li>
+			</ul>
+			<p>
+				Le signe de la courbe est celui de l’<b>effort interne dans l’articulation</b> (le même aux deux extrémités de la barre) : F<sub>y+</sub> vaut pour un moment positif (traction en bas), F<sub>y−</sub> pour un moment négatif.
+			</p>
+			<p>
+				<b>Articulations à ressort :</b> dans le dialogue des propriétés de barre, choisis pour une articulation au début ou à la fin de la barre une courbe caractéristique au lieu de « pas de ressort ». Un ressort relie alors l’extrémité de la barre au nœud. Pour plusieurs barres sélectionnées, le menu latéral propose « articulations et ressorts uniquement » et « Remplacer la courbe caractéristique du ressort », pratique pour comparer des variantes.
+			</p>
+			<p>
+				Tu saisis les <b>ressorts nodaux</b> dans le dialogue des appuis : pour chaque direction, une raideur ou une courbe caractéristique et, sous « défaillant si », le côté où le ressort n’agit plus (par exemple en cas de soulèvement). Une direction d’appui rigide peut aussi devenir inactive.
+			</p>
+			<p>
+				Les courbes non linéaires et la défaillance n’agissent qu’avec les <b>propriétés des matériaux « non linéaire »</b> dans l’onglet Principal. Avec « linéaire » et pour les valeurs propres en dynamique, d2beam calcule chaque ressort avec sa raideur initiale c et affiche une remarque. Les articulations et ressorts n’existent qu’aux extrémités d’une barre saisie ; une rotule plastique en travée nécessite un nœud à cet endroit.
+			</p>
+			<p>
+				Dans l’onglet Résultats, le graphique montre l’état des ressorts dans la combinaison choisie : rouge = plastifié, orange = polygone au-delà de la première branche, cercle blanc avec croix rouge = défaillant. Les valeurs (déformation s, force F<sub>F</sub>, part plastique, état) se trouvent dans les tableaux « Articulations à ressort » et « Ressorts nodaux non linéaires » de l’onglet Impression.
+			</p>
+
+			<h2 id="laststeigerung">
+				<a href="#">Calcul non linéaire : état initial et augmentation de la charge</a>
+			</h2>
+			<p>
+				Le calcul non linéaire (et selon la théorie du 2nd ordre) ne porte que sur les combinaisons. Sous le tableau des combinaisons, chacune possède un bouton « État initial et augmentation de la charge ».
+			</p>
+			<p>
+				En théorie du 2nd ordre, cela fonctionne aussi avec des propriétés de matériaux linéaires. d2beam ne tient compte des rotules plastiques, des fissures et des appuis ou barres défaillants que si tu choisis « non linéaire » pour les propriétés des matériaux dans l’onglet Principal.
+			</p>
+			<ul>
+				<li>
+					<b>État initial :</b> non chargé ou « Fin de la combinaison k ». Les charges, déformations et états des ressorts de k sont alors conservés, par exemple K1 = charges permanentes, K2 = charge horizontale avec l’état initial K1 (pushover).
+				</li>
+				<li>
+					<b>Appliquer les charges :</b> en totalité (en n pas), augmenter par Δλ jusqu’à λ<sub>max</sub> ou jusqu’à la ruine (facteur de charge ultime), pilotage en déplacement jusqu’au déplacement visé d’un nœud de contrôle (aussi au-delà du maximum de la courbe) ou cyclique avec plusieurs déplacements visés (boucles d’hystérésis).
+				</li>
+			</ul>
+			<p>
+				Les résultats montrent les pas avec λ, le déplacement de contrôle et les événements (un ressort se plastifie, devient inactif ou se rompt) ainsi que la courbe charge-déformation. Dans l’onglet Résultats, la courbe se trouve dans un cadre déplaçable ; les points affichent leurs valeurs au passage de la souris, et avec le doigt tu déplaces un curseur le long de la courbe.
+			</p>
+			<p>
+				<b>Flèche dans la barre :</b> comme axe horizontal de la courbe, tu peux choisir la « flèche maximale dans la barre » au lieu du déplacement d’un nœud (sauf en pilotage en déplacement). C’est utile par exemple pour une barre bi-encastrée avec un seul élément. En théorie du 2nd ordre, prends pour cela le type de barre « Rubin (exacte) » ou subdivise la barre.
+			</p>
+			<p>
+				<b>Petits déplacements :</b> là où la pente de la déformée dépasse 0,1 rad, la courbe est en tirets et une remarque apparaît. d2beam poursuit le calcul, mais l’hypothèse des petits déplacements n’est plus valable. Si une barre est maintenue axialement aux deux extrémités, d2beam indique aussi l’effort de traction dû à l’effet de câble lorsqu’il est significatif. Plus de détails dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#grenze-der-kleinen-verformungen" target="_blank">manuel théorique, section 11.7</a> (en allemand).
+			</p>
+			<h3 id="laststufen">Rejouer les paliers de charge</h3>
+			<p>
+				Sous l’en-tête du cadre se trouvent un bouton de lecture ▶, un curseur et la durée (5 à 40 s). Le chargement se déroule alors à nouveau dans le graphique : déformations, diagrammes, réactions d’appui, états des ressorts et, pour la barre multicouche, contraintes et fissures correspondent au palier affiché. Tu choisis un palier avec le curseur ou directement sur la courbe, où un cercle le marque. Sous le curseur s’affichent le palier, λ et le déplacement de contrôle.
+			</p>
+			<p>
+				Le palier 0 est l’état initial (λ = 0), le dernier palier l’état final. Attention : le PDF montre le palier actuellement choisi. Pour les résultats finaux, place donc le curseur tout à droite. L’onglet Impression montre toujours l’état final. Pour les très gros calculs, d2beam n’enregistre pas les paliers ; une remarque l’indique alors dans le cadre.
+			</p>
+
+			<h2 id="bauzustaende">
+				<a href="#">Phases de construction, fluage et retrait</a>
+			</h2>
+			<p>
+				Avec « Prendre en compte les phases de construction » dans l’onglet Principal, le bloc <b>Séquence de construction</b> apparaît dans l’onglet Combinaisons. Les phases B1, B2, … sont calculées l’une après l’autre, chacune à partir de la précédente. Pour chaque phase, tu saisis les facteurs des cas de charge qui s’ajoutent et la modification du système (monter ou démonter des barres, appuis, articulations), et au choix une durée pour le fluage et le retrait selon l’EC 2 (paramètres du béton dans le dialogue de la section). Les combinaisons peuvent partir de la fin d’une phase. Un guide détaillé avec quatre exemples se trouve dans le <a href="Tutorial_Bauzustaende_deutsch.html" target="_blank">tutoriel sur les phases de construction</a> (en allemand, aussi en <a href="Tutorial_Bauzustaende_deutsch.pdf" target="_blank">PDF</a>).
+			</p>
+			<p>
+				Dans l’onglet Résultats, « Incrément de la phase de construction » ne montre que la part d’une phase au lieu de l’état total.
+			</p>
+
+			<h2 id="extremwerte">
+				<a href="#">Valeurs extrêmes des efforts internes</a>
+			</h2>
+			<p>
+				Pour chaque cas de charge et chaque combinaison, d2beam cherche les endroits de la barre où N, V et M sont maximaux et minimaux, par exemple le plus grand moment en travée. La position x est déterminée exactement et pas seulement lue aux points de sortie.
+			</p>
+			<ul>
+				<li>
+					<b>Tableaux</b> (onglet Impression et PDF) : les endroits sont insérés comme lignes supplémentaires dans l’ordre des x. La dernière colonne indique ce qui s’y trouve, par exemple « max M » ou « min V ».
+				</li>
+				<li>
+					<b>Extrémités :</b> pour chaque barre, le plus grand et le plus petit moment sont aussi marqués, même s’ils se trouvent à l’extrémité de la barre, par exemple le moment sur appui. Tu as besoin des deux pour le dimensionnement. Un moment nul n’est pas marqué.
+				</li>
+				<li>
+					<b>Graphique :</b> avec « Étiquettes », les valeurs s’affichent aux points extrêmes des diagrammes.
+				</li>
+			</ul>
+			<p>
+				Ce sont des extrêmes locaux : une barre peut en avoir plusieurs, et « max » signifie plus grand qu’au voisinage, pas forcément la plus grande valeur absolue. Les valeurs maximales et minimales sur plusieurs combinaisons sont données par l’<a href="#umhuellende">enveloppe</a>.
+			</p>
+
+			<h2 id="umhuellende">
+				<a href="#">Enveloppe</a>
+			</h2>
+			<p>
+				Dans l’onglet Résultats, la liste des combinaisons propose « toutes les combinaisons », et dans l’onglet Combinaisons, tu peux créer tes propres enveloppes sous « Enveloppe » : par ligne un nom et les combinaisons, par exemple « 1-4; 7 » ou « B1-B6 » pour des phases de construction. Le graphique trace pour N, V, M, la déformée et les contraintes σ les lignes max et min, avec la combinaison déterminante et la position x. La couleur dépend du signe (bleu positif, rouge négatif). Les réactions d’appui apparaissent avec leurs valeurs maximale et minimale. Avec « Surfaces de toutes les combinaisons » dans le panneau de commande, tu vois en plus sous les lignes les diagrammes ou déformées de chaque combinaison. Les tableaux se trouvent dans l’onglet Impression et dans le PDF.
+			</p>
+
+			<h2 id="zeitverlauf">
+				<a href="#">Analyse temporelle</a>
+			</h2>
+			<p>
+				Avec le type de calcul <i>dynamique (modal)</i>, active « Calculer l’analyse temporelle » dans l’onglet Dynamique et définis dans le dialogue « Modifier l’analyse temporelle » :
+			</p>
+			<ul>
+				<li>
+					<b>Excitation :</b> accélération du sol en x et/ou z à partir d’un enregistrement (fichier texte avec colonnes de nombres ou format PEER), d’un générateur (sinus, impulsion rectangulaire ou demi-sinus) ou sous forme de séisme artificiel à partir du spectre de réponse, excitation par une force (cas de charge multiplié par la fonction f(t)) et oscillation libre à partir d’une déformation initiale. Toutes les excitations peuvent agir en même temps.
+				</li>
+				<li>
+					<b>Séisme artificiel :</b> pour l’accélération du sol, choisis « séisme artificiel à partir du spectre de réponse », saisis la norme et les valeurs du site et appuie sur « Générer le séisme ». d2beam affiche l’accélérogramme et compare son spectre avec le spectre élastique de la norme (amortissement 5 %, sans coefficient de comportement q). Une autre graine aléatoire donne un autre séisme. Une vérification selon l’EN 1998-1 demande au moins trois séismes, calcule donc avec plusieurs graines. La méthode est décrite dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#dynamik-zeitverlauf" target="_blank">manuel théorique, section 16.6</a> (en allemand).
+				</li>
+				<li>
+					<b>Pas de temps, durée, amortissement</b> (uniforme, par mode ou Rayleigh) et la normalisation des modes propres.
+				</li>
+				<li>
+					<b>État initial :</b> un cas de charge, une combinaison ou la fin d’une phase de construction est calculé en statique et ajouté à tous les résultats (par exemple poids propre plus séisme).
+				</li>
+			</ul>
+			<p>
+				Le calcul est modal : chaque mode propre est résolu exactement comme un oscillateur à un degré de liberté (Nigam-Jennings), puis les réponses sont superposées. Le tableau des valeurs propres montre aussi les facteurs de participation et les masses effectives ; si leur somme est inférieure à 90 %, calcule davantage de modes. S’il y a des ressorts non linéaires et que « non linéaire » est choisi pour les propriétés des matériaux, d2beam effectue une <i>Fast Nonlinear Analysis</i> (FNA) avec plastification, hystérésis et défaillance des ressorts.
+			</p>
+			<p>
+				Dans l’onglet Résultats, la <b>courbe temporelle</b> montre l’accélération du sol et le déplacement du nœud de contrôle (au choix la somme des réactions d’appui, ou pour les ressorts non linéaires F(t), s(t), N(t) ou la courbe d’hystérésis). Au-dessus, un diagramme séparé montre la <b>charge appliquée</b>. Tu choisis cette force dans « Modifier l’analyse temporelle » sous « force affichée » : la somme des charges en x ou z, la charge sur un nœud, le facteur f(t) ou, pour un choc, la force de contact. Avec le curseur temporel ou la lecture ▶, le graphique montre les déformations et efforts internes à l’instant choisi. « lignes max/min » trace les enveloppes sur toute la durée, « Mouvement absolu » décale le système du déplacement du sol (si l’enregistrement le contient). Les valeurs extrêmes avec leur instant se trouvent dans l’onglet Impression et dans le PDF.
+			</p>
+			<p>
+				<b>Sortie :</b> l’onglet Impression et le PDF contiennent les valeurs maximales et minimales et, pour u, ΣA<sub>x</sub> et ΣA<sub>z</sub>, les 10 plus grands extrêmes locaux. Tu enregistres l’évolution complète dans l’onglet Impression avec les boutons <b>CSV</b> (pour Excel ou LibreOffice Calc) et <b>JSON</b> (par exemple pour Python). Si tu veux tous les tableaux, choisis les tableaux détaillés dans « Modifier l’analyse temporelle ».
+			</p>
+			<p>
+				<b>Énergies :</b> le tableau « Bilan d’énergie » montre l’énergie cinétique et élastique, le travail de l’amortissement et de l’excitation et, pour les ressorts non linéaires, l’énergie dissipée. Il porte sur les modes calculés. La différence n’est un contrôle que pour les ressorts non linéaires : s’il manque plus de 1 %, vérifie le résultat avec un pas de temps plus petit.
+			</p>
+			<p>
+				Si l’excitation par une force agit aussi sur les barres (charges réparties et ponctuelles), les efforts internes et réactions d’appui contiennent la part de ces charges multipliée par f(t), aussi en travée. d2beam ajoute en statique ce que les modes calculés ne saisissent pas de la charge.
+			</p>
+			<p>
+				Le reste de la part dynamique varie linéairement entre les nœuds. Pour des diagrammes plus précis, divise les barres en plusieurs éléments.
+			</p>
+
+			<h2 id="antwortspektrum">
+				<a href="#">Spectre de réponse (séisme selon l’EC 8)</a>
+			</h2>
+			<p>
+				Avec le type de calcul <i>statique + séisme</i> dans l’onglet Principal, d2beam calcule d’abord les valeurs propres, puis le spectre de réponse et enfin la statique de tous les cas de charge et combinaisons. Dans l’onglet Dynamique, tu règles le nombre de valeurs propres et tu ouvres le dialogue « Modifier le spectre de réponse » :
+			</p>
+			<ul>
+				<li>
+					<b>Spectre :</b> DIN EN 1998-1/NA:2011-01 (zone sismique, sol), DIN EN 1998-1/NA:2023-11 (valeurs spectrales du GFZ, par collage), DIN 4149:2005, la recommandation de l’EN 1998-1 ou un tableau de valeurs libre ; en plus le coefficient d’importance γ<sub>I</sub> et le coefficient de comportement q.
+				</li>
+				<li>
+					<b>Méthode des forces latérales en x</b> (EN 1998-1, 4.3.3.2) : les forces F<sub>i</sub> se trouvent dans un cas de charge E séparé, que le programme crée et remplit à chaque calcul. Tu définis toi-même les combinaisons pour la situation sismique (avec +E et −E). Au choix, la composante verticale s’ajoute comme deuxième cas de charge E (toutes les masses avec la même accélération S<sub>dv</sub>) ; divise pour cela les poutres en au moins 4 éléments.
+				</li>
+				<li>
+					<b>Analyse modale</b> (EN 1998-1, 4.3.3.3) : tous les modes calculés sont combinés par SRSS ou CQC, au choix avec la composante verticale. Les résultats donnent E pour chaque grandeur et max/min = état de base ± E ; l’état de base est un cas de charge, une combinaison ou la fin d’une phase de construction.
+				</li>
+				<li>
+					<b>Déplacements :</b> d<sub>s</sub> = q<sub>d</sub> · d<sub>e</sub>, le déplacement entre étages d<sub>r</sub> avec la vérification d<sub>r</sub> · ν ≤ α · h et le coefficient θ par étage pour les effets du 2nd ordre (pour 0,1 &lt; θ ≤ 0,2, les effets sismiques sont multipliés par 1/(1 − θ)).
+				</li>
+			</ul>
+			<p>
+				Les masses proviennent des masses nodales, du poids volumique des sections et des charges : dans le tableau des cas de charge (onglet Combinaisons), chaque cas reçoit une catégorie selon l’EC 0, les valeurs ψ, la case « Masse » et φ ; les charges variables comptent avec ψ<sub>E</sub> = φ · ψ<sub>2</sub>. Avec le préréglage DIN EN 1990/NA, la neige compte en situation sismique avec ψ<sub>2</sub> = 0,5 (DIN EN 1998-1/NA), même si le tableau indique 0 ou 0,2. Dans l’onglet Résultats, « Spectre de réponse (multimodal) » montre les enveloppes ; les tableaux se trouvent dans l’onglet Impression et dans le PDF. Un exemple complet avec calcul à la main se trouve dans le <a href="Tutorial_Antwortspektrum_deutsch.html" target="_blank">tutoriel sur le spectre de réponse</a> (en allemand, aussi en <a href="Tutorial_Antwortspektrum_deutsch.pdf" target="_blank">PDF</a>).
+			</p>
+
+			<h2 id="kinematik">
+				<a href="#">Mécanismes : quand le système peut bouger</a>
+			</h2>
+			<p>
+				S’il manque un appui ou une barre, ou s’il y a une articulation de trop, le système peut bouger sans qu’aucune barre ne se déforme. d2beam affiche alors après le calcul « Le système est un mécanisme » et ouvre de lui-même un dialogue ; tu n’as rien à activer.
+			</p>
+			<ul>
+				<li>
+					La première ligne indique combien de mouvements indépendants existent. S’il y en a plusieurs, tu en choisis un dans une liste.
+				</li>
+				<li>
+					L’animation montre la <b>figure de mouvement</b> : en gris la position initiale, en bleu les barres qui bougent, en noir celles qui restent au repos. Tu vois ainsi ce qui n’est pas assez maintenu.
+				</li>
+				<li>
+					Tu peux arrêter le mouvement et modifier son amplitude. L’amplitude n’a pas de signification, seule la forme compte.
+				</li>
+				<li>
+					Le journal dans l’onglet Principal donne pour chaque figure de mouvement les déplacements u, w et la rotation φ des nœuds, mis à l’échelle pour que le plus grand déplacement soit égal à 1.
+				</li>
+			</ul>
+			<p>
+				Quatre exemples, contrôlés par un décompte à la main puis réparés, se trouvent dans le <a href="Tutorial_Kinematik_deutsch.html" target="_blank">tutoriel sur les mécanismes</a> (en allemand, aussi en <a href="Tutorial_Kinematik_deutsch.pdf" target="_blank">PDF</a>).
+			</p>
+
 			<h2 id="vorspannung">
 				<a href="#">Précontrainte par câbles</a>
 			</h2>
@@ -1012,9 +1266,39 @@
 						<sub>y</sub> !
 					</li>
 					<li>
+						<b>Surfaces de toutes les combinaisons :</b> pour « toutes les combinaisons » et pour les enveloppes, en plus les diagrammes ou déformées de chaque combinaison sous les lignes max/min.
+					</li>
+					<li>
+						<b>Incrément de la phase de construction :</b> uniquement avec des phases de construction. Déformations, diagrammes et réactions d’appui de la phase choisie seulement.
+					</li>
+					<li>
+						<b>Courbe charge-déformation :</b> uniquement pour les calculs avec plusieurs pas de charge. Cadre avec la courbe λ en fonction du déplacement de contrôle.
+					</li>
+					<li>
+						<b>Courbe temporelle, lignes max/min, Mouvement absolu :</b> uniquement pour l’analyse temporelle, voir <a href="#zeitverlauf">Analyse temporelle</a>.
+					</li>
+					<li>
 						<b>Reset :</b> les réglages sont réinitialisés.
 					</li>
 				</ul>
+			</p>
+			<h3 id="eigenformen">Animer les modes propres</h3>
+			<p>
+				Après un calcul dynamique, tu trouves dans le panneau de commande sous « Dynamique » les options :
+			</p>
+			<ul>
+				<li>
+					<b>Animer les modes propres :</b> le mode choisi oscille. Un cadre avec un curseur de vitesse apparaît : tout à gauche la forme est immobile, tout à droite elle oscille en temps réel avec sa fréquence propre. Entre les deux, la fréquence d’affichage en Hz est indiquée à côté du curseur ; le préréglage est de 1 Hz au maximum. Le réglage est conservé quand tu changes de mode. Tu déplaces le cadre par la poignée ⠿, un double-clic dessus le remet en place.
+				</li>
+				<li>
+					<b>enveloppe :</b> trace les deux positions extrêmes du mode animé en tirets. Tu reconnais ainsi les nœuds de vibration, c’est-à-dire les points qui restent au repos.
+				</li>
+				<li>
+					<b>Afficher les masses :</b> dessine les masses nodales.
+				</li>
+			</ul>
+			<p>
+				La grandeur des amplitudes n’a pas de signification, seule la forme compte. Tu la modifies avec « Échelle ».
 			</p>
 			<p>
 				<h2 id="svg">

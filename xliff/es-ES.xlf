@@ -8532,6 +8532,42 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>τ-Verlauf nicht bei veränderlichem Querschnitt</source>
   <target>Sin distribución de τ con sección variable</target>
 </trans-unit>
+<trans-unit id="s0401dcc507954f0d">
+  <source>Achse der Last-Verformungs-Kurve</source>
+  <target>Eje de la curva carga-desplazamiento</target>
+</trans-unit>
+<trans-unit id="s28875068b1ac0c6e">
+  <source>Verschiebung eines Knotens</source>
+  <target>Desplazamiento de un nudo</target>
+</trans-unit>
+<trans-unit id="s106f17745c3524bd">
+  <source>größte Durchbiegung im Stab</source>
+  <target>flecha máxima en la barra</target>
+</trans-unit>
+<trans-unit id="sa6d391e4f10ee816">
+  <source>Größte Durchbiegung im Stab: gemessen quer zur Verbindungslinie der Stabenden, auch zwischen den Knoten. Nimm sie z. B. für einen beidseitig eingespannten Stab mit einem Element.</source>
+  <target>Flecha máxima en la barra: medida perpendicularmente a la línea que une los extremos de la barra, también entre los nudos. Úsala, por ejemplo, para una barra biempotrada con un solo elemento.</target>
+</trans-unit>
+<trans-unit id="s06c8e420f65e005c">
+  <source>Größte Neigung der Biegelinie: <x id="0" equiv-text="${wert}"/> rad in Stab <x id="1" equiv-text="${el_name(stab)}"/>, kleine Verformungen bis <x id="2" equiv-text="${grenze}"/> rad</source>
+  <target>Pendiente máxima de la elástica: <x id="0" equiv-text="${wert}"/> rad en la barra <x id="1" equiv-text="${el_name(stab)}"/>, pequeños desplazamientos hasta <x id="2" equiv-text="${grenze}"/> rad</target>
+</trans-unit>
+<trans-unit id="s13afef0176f70cca">
+  <source>Ab λ = <x id="0" equiv-text="${myFormat(lambda_ab, 3, 4)}"/> ist die Biegelinie steiler als <x id="1" equiv-text="${grenze}"/> rad (größter Wert <x id="2" equiv-text="${wert}"/> rad in Stab <x id="3" equiv-text="${el_name(stab)}"/>). Die Annahme kleiner Verformungen gilt dort nicht mehr, die Kurve ist gestrichelt.</source>
+  <target>A partir de λ = <x id="0" equiv-text="${myFormat(lambda_ab, 3, 4)}"/> la pendiente de la elástica supera <x id="1" equiv-text="${grenze}"/> rad (valor máximo <x id="2" equiv-text="${wert}"/> rad en la barra <x id="3" equiv-text="${el_name(stab)}"/>). Allí la hipótesis de pequeños desplazamientos ya no es válida, la curva se dibuja a trazos.</target>
+</trans-unit>
+<trans-unit id="sb4062421108a9662">
+  <source>Stab <x id="0" equiv-text="${el_name(seil_stab)}"/> ist an beiden Enden längs gehalten. Durch die Durchbiegung entstünde eine Zugkraft von etwa <x id="1" equiv-text="${myFormat(seil_N * faktor_einheit_kraft, 0, 0)} ${einheit_kraft}"/> (Seilwirkung). d2beam rechnet sie hier nicht mit, der Stab ist in Wirklichkeit steifer.</source>
+  <target>La barra <x id="0" equiv-text="${el_name(seil_stab)}"/> está sujeta axialmente en ambos extremos. La flecha produciría una fuerza de tracción de aproximadamente <x id="1" equiv-text="${myFormat(seil_N * faktor_einheit_kraft, 0, 0)} ${einheit_kraft}"/> (efecto cable). d2beam no la tiene en cuenta aquí, en realidad la barra es más rígida.</target>
+</trans-unit>
+<trans-unit id="s59357246d7c20663">
+  <source>größte Neigung</source>
+  <target>pendiente máxima</target>
+</trans-unit>
+<trans-unit id="s39f6a722fe08f5f0">
+  <source>Durchbiegung im Stab</source>
+  <target>Flecha en la barra</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

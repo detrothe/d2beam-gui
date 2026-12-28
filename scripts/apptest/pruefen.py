@@ -5277,6 +5277,26 @@ PRUEFUNGEN.append(('t110d_schicht_schritte', 'Kragstütze: M Fuß = −H tan(kL)
 PRUEFUNGEN.append(('t110d_schicht_schritte', 'λ in Schritt 4', 0.5, 0.0001, lambda z: schritt_lambda(z, '## Kombination 1', 4)))
 
 
+# T111: Neigung und Durchbiegung im Stab bei der Laststeigerung (V4.2.0). Beidseitig eingespannter Druckstab mit Gleichlast,
+# von der Mitte aus w = A cos κξ + q ξ²/(2P) + C mit w(L/2) = w'(L/2) = 0
+def stab111(q, P):
+    EI, L = 48000.0, 6.0; k = math.sqrt(P / EI); u = k * L / 2.0; A = q * L / (2.0 * P * k * math.sin(u))
+    neigung = max(abs(-A * k * math.sin(k * x) + q * x / P) for x in (i * L / 4000.0 for i in range(2001)))
+    return (A * (1.0 - math.cos(u)) - q * L * L / (8.0 * P)) * 1000.0, neigung
+def durchbiegung111(z, nr, ue=_K2_101): return zahl([r for r in tabelle(ab_ueberschrift(z, ue), 'Laststeigerung') if r[0].strip() == str(nr)][0][3])
+def neigung111(z): return zahl(re.search(r'([\d,]+) rad in Stab', '\n'.join(ab_ueberschrift(z, _K2_101))).group(1))
+for _m, _tol in (('t111a_eingespannt_rubin', 0.0006), ('t111b_eingespannt_timoshenko_8', 0.01)):
+    for _nr in (2, 6, 11):
+        PRUEFUNGEN.append((_m, f'größte Durchbiegung im Stab, λ = {4 * (_nr - 1)} [mm]', stab111(20.0, 4000.0 * (_nr - 1))[0], _tol, lambda z, n=_nr: durchbiegung111(z, n)))
+PRUEFUNGEN.append(('t111c_neigung_zu_gross', 'größte Neigung [rad]', stab111(2000.0, 40000.0)[1], 0.001, neigung111))
+_ab111 = next(2.0 * i for i in range(1, 21) if stab111(2000.0, 2000.0 * i)[1] > 0.1)
+PRUEFUNGEN.append(('t111c_neigung_zu_gross', 'steiler als 0,1 rad ab λ', _ab111, 0.0, lambda z: zahl(re.search(r'Ab λ = ([\d,]+) ist die Biegelinie steiler', '\n'.join(z)).group(1))))
+PRUEFUNGEN.append(('t111d_seilwirkung', 'ohne freien Knoten: w = q·L⁴/(384·EI) [mm]', 2000.0 * 1296.0 / 384.0 / 48.0, 0.001, lambda z: durchbiegung111(z, 5)))
+_w111 = 2000.0 * 1296.0 / 384.0 / 48000.0      # w = 16 w0 ξ²(1-ξ)²: ∫ w'² dx = 512/105 · w0²/L
+PRUEFUNGEN.append(('t111d_seilwirkung', 'Seilkraft EA/(2L)·∫w\'² dx, Verhältnis', 1.0, 0.04, lambda z: float(re.search(r'Zugkraft von etwa ([\d.]+)', '\n'.join(z)).group(1).replace('.', '')) / (3.6e6 * 512.0 / 105.0 * _w111 ** 2 / 36.0 / 2.0)))
+PRUEFUNGEN.append(('t111a_eingespannt_rubin', 'keine Meldung zur Seilwirkung', 0.0, 0.0, lambda z: float(any('Seilwirkung' in r for r in z))))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

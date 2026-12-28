@@ -187,12 +187,23 @@ export class TMaxU0 {
     u0 = 0.0
 }
 
+// Verformungen im Stab je Lastschritt (verformung_im_stab.ts)
+export interface TStabVerformung {
+    neigung: number          // größte Neigung der Biegelinie [rad]
+    neigung_el: number       // FE-Element dazu, -1: keins
+    w: number                // größte Durchbiegung quer zur Verbindungslinie der Stabenden [m], Betrag
+    w_el: number
+    seil_N: number           // Zugkraft aus der Durchbiegung [kN] in einem längs gehaltenen Stab, 0 = ohne Bedeutung
+    seil_el: number
+}
+
 interface TLastschritt {
     kombi: number                // Nummer der Kombination der Kette, deren Lasten gesteigert werden (1-basiert)
     lambda: number               // Faktor auf deren Lasten
     u: number                    // Kontrollverschiebung in m bzw. rad
     ereignisse: string[]
     t?: number                   // Kriechen und Schwinden: Zeit in Tagen ab Beginn der Kette (nur mit Betonstäben)
+    stab?: TStabVerformung       // größte Neigung und Durchbiegung im Stab, Seilwirkung (verformung_im_stab.ts)
 }
 
 export interface TLaststeigerung {
@@ -203,6 +214,7 @@ export interface TLaststeigerung {
     abbruch: string              // '' = λmax bzw. volle Last erreicht, sonst Grund
     kontroll_knoten: number      // FE-Knotenindex (-1: keiner)
     kontroll_richtung: number
+    achse_stab?: boolean         // u = größte Durchbiegung im Stab statt der Verschiebung des Kontrollknotens
     weg: boolean                 // letzte Kombination mit Wegsteuerung (auch zyklisch)
     zyklisch: boolean            // letzte Kombination zyklisch (Stufe 5b)
     u_ziel: number               // Zielverschiebung in m bzw. rad (nur weg; zyklisch: letzte)

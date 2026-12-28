@@ -55,7 +55,8 @@ import { msg, str } from '@lit/localize';
 import { TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
 
 import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich, System, set_System, STABWERK } from './globals'
-import { TElLoads, TStabvorverformung_komb, TMaxValues, TMaxU0, TLaststeigerung, TBauZustand } from './rechnen_typen'
+import { TElLoads, TStabvorverformung_komb, TMaxValues, TMaxU0, TLaststeigerung, TBauZustand, type TStabVerformung } from './rechnen_typen'
+import { verformung_im_stab } from './verformung_im_stab'
 import {
     nnodes,
     nelem,
@@ -6484,7 +6485,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
     iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => Promise<TIterErgebnis>,
     innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[],
     bauphase_anwenden?: (k: number, faktoren: number[]) => boolean, sicherung?: TBauSicherung, stufen_auto = false,
-    weiter_ohne_konvergenz = false, merken?: (lam: number, neu: boolean) => void): Promise<{ ergebnis: TLaststeigerung, abbruch_text: string }> {
+    weiter_ohne_konvergenz = false, merken?: (lam: number, neu: boolean, speichern: boolean) => TStabVerformung): Promise<{ ergebnis: TLaststeigerung, abbruch_text: string }> {
     //-----------------------------------------------------------------------------------------------------------
     // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
     // aktuellen Glieds mit λ (voll: λ = 1/n, 2/n, …, 1; steigern: Δλ, 2Δλ, … bis λmax). Nach jedem konvergierten
@@ -6501,7 +6502,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
     // (singulär, NaN, kein ε0 zu N) oder die Verformungen aus dem Ruder laufen: Zuwachs je Δλ über das 1000-Fache des
     // ersten Schritts.
     // merken (Laststufen zum Abspielen, nl_stufen.ts): in der letzten Kombination der Kette zu Beginn (λ = 0, neu) und
-    // nach jedem übernommenen Schritt.
+    // nach jedem übernommenen Schritt. Gibt die Verformungen im Stab zurück; bei den Kombinationen davor nur dafür (speichern = false).
 
     const f_fest = new Array(nlastfaelle).fill(0.0)
     const faktoren = (k: number, lam: number) => f_fest.map((f, j) => f + lam * kombi_eingabe[k][j])
@@ -6521,6 +6522,8 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
         u_ziel: (p_letzt.aufbringen === 'zyklisch' ? (zyklus_ziele(p_letzt.zyklus).at(-1) ?? 0.0) : p_letzt.u_ziel) / 1000.0, ziel_erreicht: false,
         lambda_hoechst: 0.0, u_hoechst: 0.0
     }
+    // waagerechte Achse: größte Durchbiegung im Stab (nicht bei Wegsteuerung, dort bestimmt der Kontrollknoten λ)
+    if (p_letzt.achse === 'stab' && !erg.weg && merken) erg.achse_stab = true
     let abbruch_text = ''
 
     // Stufe 6c, Schritt 2: am Ende der letzten gesicherten Bauphase der Kette weiterrechnen
@@ -6597,10 +6600,17 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             for (let ie = 0; ie < nelemTotal; ie++) if (el[ie].isActive) el[ie].bestaetigen_schritt()
             for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
             if (ieq_k < 0) {
-                // ohne Kontrollknoten: Freiheitsgrad mit der größten Verschiebung im ersten Schritt
+                // ohne Kontrollknoten: Freiheitsgrad eines Knotens mit der größten Verschiebung im ersten Schritt
+                // (Gleichungen ohne Knoten, z. B. an Gelenken, zählen nicht)
                 let umax = -1.0
-                for (let i = 0; i < neq; i++) if (Math.abs(U_total[i]) > umax) { umax = Math.abs(U_total[i]); ieq_k = i }
-                for (let n = 0; n < nnodes && kn < 0; n++) for (let j = 0; j < 3; j++) if (node[n].L[j] === ieq_k) { kn = n; kr = j }
+                for (let n = 0; n < nnodes; n++) {
+                    for (let j = 0; j < 3; j++) {
+                        const ieq = node[n].L[j]
+                        if (ieq < 0) continue
+                        const betrag = Math.abs(U_total[ieq])
+                        if (betrag > umax || (betrag === umax && ieq < ieq_k)) { umax = betrag; ieq_k = ieq; kn = n; kr = j }
+                    }
+                }
                 erg.kontroll_knoten = kn; erg.kontroll_richtung = kr
             }
             const neu = feder_zustaende_alle()
@@ -6610,9 +6620,11 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                 if (z !== alt && !(neutraler_zustand(z) && neutraler_zustand(alt))) ereignisse.push(stelle + ': ' + z)
             }
             zustaende = neu
-            const uk = ieq_k >= 0 ? U_total[ieq_k] : 0.0
-            erg.schritte.push({ kombi: k + 1, lambda: lam, u: uk, ereignisse: ereignisse, t: kr_el.length > 0 ? kr_zeit : undefined })
-            if (letztes) { verlauf_punkt(uk * 1000.0, lam, konvergiert, kontroll_text(erg)); merken?.(lam, false) }
+            const im_stab = merken?.(lam, false, letztes)
+            let uk = ieq_k >= 0 ? U_total[ieq_k] : 0.0
+            if (erg.achse_stab && im_stab) uk = im_stab.w
+            erg.schritte.push({ kombi: k + 1, lambda: lam, u: uk, ereignisse: ereignisse, t: kr_el.length > 0 ? kr_zeit : undefined, stab: im_stab })
+            if (letztes) verlauf_punkt(uk * 1000.0, lam, konvergiert, kontroll_text(erg))
             if (letztes && (!hoechst_gesetzt || lam > erg.lambda_hoechst + 1e-6 * Math.abs(lam))) { erg.lambda_hoechst = lam; erg.u_hoechst = uk; hoechst_gesetzt = true }
         }
 
@@ -6624,7 +6636,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             innere_kraefte(iKomb)
         }
 
-        if (letztes && merken) { setze(faktoren(k, 0.0)); merken(0.0, true) }
+        if (letztes && merken) { setze(faktoren(k, 0.0)); merken(0.0, true, true) }
 
         if (weg) {
             set_wegsteuerung(true); set_wahre_tangente(true)
@@ -6753,6 +6765,18 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             keineKonvergenzErreicht = true
             break
         }
+    }
+    // kein Knoten kann sich verschieben (z. B. ein beidseitig eingespannter Stab): Durchbiegung im Stab zeigen
+    if (!erg.weg && erg.kontroll_knoten < 0 && merken) erg.achse_stab = true
+    if (erg.achse_stab) {
+        // auch Schritte aus einer gesicherten Bauphase, die ihren eigenen Kontrollknoten hatte
+        let hoechst_gesetzt = false
+        for (const sch of erg.schritte) {
+            sch.u = sch.stab ? sch.stab.w : 0.0
+            if (sch.kombi !== glieder[glieder.length - 1] + 1) continue
+            if (!hoechst_gesetzt || sch.lambda > erg.lambda_hoechst + 1e-6 * Math.abs(sch.lambda)) { erg.lambda_hoechst = sch.lambda; erg.u_hoechst = sch.u; hoechst_gesetzt = true }
+        }
+        erg.kontroll_richtung = 1           // Einheit mm
     }
     setze(f_fest)
     return { ergebnis: erg, abbruch_text: abbruch_text }
@@ -7663,14 +7687,16 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         }
     }
     // Laststufe merken: Nachlauf in den Ergebnisplatz, dort speichern; Größtwerte und lagerkraft bleiben wie vorher
-    const stufe_merken_nl = (iKomb: number) => (lam: number, neu: boolean) => {
+    const stufe_merken_nl = (iKomb: number) => (lam: number, neu: boolean, speichern: boolean): TStabVerformung => {
         const K = iKomb - 1
         const mv = { ...maxValue_komb[K] }
         const lk = lagerkraft.map((r) => [...r])
         komb_nachlauf(iKomb)
-        stufe_merken(K, lam, neu)
+        if (speichern) stufe_merken(K, lam, neu)
+        const im_stab = verformung_im_stab(K)
         Object.assign(maxValue_komb[K], mv)
         for (let n = 0; n < lk.length; n++) for (let j = 0; j < lk[n].length; j++) lagerkraft[n][j] = lk[n][j]
+        return im_stab
     }
 
     nl_ausgang_text = ''

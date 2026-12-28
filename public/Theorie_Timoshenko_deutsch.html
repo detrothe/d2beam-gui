@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 28.12.2026</p>
+<p class="date">Stand 29.12.2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -306,6 +306,8 @@ Steifigkeitsmatrix</a></li>
 Ordnung</a></li>
 <li><a href="#kontrollrechnung-mit-der-exakten-lösung-nach-rubin" id="toc-kontrollrechnung-mit-der-exakten-lösung-nach-rubin"><span class="toc-section-number">11.6</span> Kontrollrechnung mit der exakten
 Lösung nach Rubin</a></li>
+<li><a href="#grenze-der-kleinen-verformungen" id="toc-grenze-der-kleinen-verformungen"><span class="toc-section-number">11.7</span> Grenze der kleinen
+Verformungen</a></li>
 </ul></li>
 <li><a href="#knickeigenwerte" id="toc-knickeigenwerte"><span class="toc-section-number">12</span> Knickeigenwerte</a>
 <ul>
@@ -2297,13 +2299,18 @@ Die starren Enden und Gelenke kommen erst in Kapitel 5 über die
 Transformation hinzu.</p>
 <h2 data-number="1.4" id="stabarten-tabelle"><span class="header-section-number">1.4</span> Welche Stabart kann was?</h2>
 <p>Die Art des Stabes wählst du im Dialog Stab-Eigenschaften. Mit
-„Timoshenko, 2 Knoten“ rechnest du die meisten Aufgaben. „Bernoulli
-Schichten“ ist der Bernoulli-Stab mit Schichtenquerschnitt, in diesem
-Handbuch heißt er <strong>Schichtenstab</strong> (Kapitel 20). Den
-Rubin-Stab beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem
-Querschnitt das Ende von Kapitel 20, den Fachwerkstab Kapitel 14. „ja“
-heißt: geht. Steht eine Zahl dabei, gilt die Anmerkung unter der
-Tabelle.</p>
+„Timoshenko, 2 Knoten“ rechnest du die meisten Aufgaben. Dieser Stab
+löst die Differentialgleichung nach Theorie I. Ordnung exakt (Kapitel
+4). Für Theorie II. Ordnung, Bettung und Elementmassen werden die
+Ansatzfunktionen aus der Lösung nach Theorie I. Ordnung verwendet
+(Abschnitt 4.4). Dort ist er ein Finites Element, das zu einer
+Näherungslösung führt. Sie wird genauer, wenn du den Stab in mehrere
+Elemente teilst (Kapitel 8). „Bernoulli Schichten“ ist der
+Bernoulli-Stab mit Schichtenquerschnitt, in diesem Handbuch heißt er
+<strong>Schichtenstab</strong> (Kapitel 20). Den Rubin-Stab beschreibt
+Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende von
+Kapitel 20, den Fachwerkstab Kapitel 14. „ja“ heißt: geht. Steht eine
+Zahl dabei, gilt die Anmerkung unter der Tabelle.</p>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 34%" />
@@ -7038,6 +7045,146 @@ Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3).
 Nachgerechnet mit dem Skript <code>rubin_kontrolle.py</code> (Anhang A),
 die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106
 und t108 (Rubin-Stab).</p>
+<h2 data-number="11.7" id="grenze-der-kleinen-verformungen"><span class="header-section-number">11.7</span> Grenze der kleinen
+Verformungen</h2>
+<p>Theorie II. Ordnung setzt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>sin</mi><mo>⁡</mo><mi>φ</mi><mo>≈</mo><mi>φ</mi></mrow><annotation encoding="application/x-tex">\sin\varphi \approx \varphi</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mi>φ</mi><mo>≈</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\cos\varphi \approx 1</annotation></semantics></math>
+(Abschnitt 11.1). Nahe der Knicklast wachsen die Verformungen in dieser
+Theorie über alle Grenzen, die Rechnung selbst merkt davon nichts. Bei
+der Laststeigerung (Abschnitt 15.6) sucht d2beam deshalb in jedem
+Schritt die größte Neigung der Biegelinie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+in allen Stäben, auch zwischen den Knoten. Zum Vergleich die Fehler der
+beiden Näherungen:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+[rad]</th>
+<th style="text-align: right;">0,05</th>
+<th style="text-align: right;">0,1</th>
+<th style="text-align: right;">0,2</th>
+<th style="text-align: right;">0,3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>sin</mi><mo>⁡</mo><mi>φ</mi></mrow><annotation encoding="application/x-tex">\sin\varphi</annotation></semantics></math>
+[%]</td>
+<td style="text-align: right;">0,04</td>
+<td style="text-align: right;">0,17</td>
+<td style="text-align: right;">0,67</td>
+<td style="text-align: right;">1,5</td>
+</tr>
+<tr>
+<td style="text-align: left;">1 statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mi>φ</mi></mrow><annotation encoding="application/x-tex">\cos\varphi</annotation></semantics></math>
+[%]</td>
+<td style="text-align: right;">0,13</td>
+<td style="text-align: right;">0,50</td>
+<td style="text-align: right;">2,0</td>
+<td style="text-align: right;">4,7</td>
+</tr>
+</tbody>
+</table>
+<p>Ist die Neigung größer als <strong>0,1 rad</strong> (5,7°), rechnet
+d2beam weiter, zeichnet die Last-Verformungs-Kurve ab dort aber
+gestrichelt und schreibt einen Hinweis dazu. Die Grenze ist eine
+Vereinbarung, keine Norm. Beim Einfeldträger entspricht sie etwa der
+Durchbiegung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>L</mi><mi>/</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">w = L/30</annotation></semantics></math>,
+bei der Kragstütze etwa der Kopfverschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>L</mi><mi>/</mi><mn>15</mn></mrow><annotation encoding="application/x-tex">u = L/15</annotation></semantics></math>.
+Für die Gebrauchstauglichkeit ist das meist schon viel zu viel.</p>
+<p><strong>Durchbiegung im Stab.</strong> Beim beidseitig eingespannten
+Stab mit einem einzigen Element bewegt sich quer zur Achse kein Knoten.
+Wähle dann als Achse der Kurve „größte Durchbiegung im Stab“. d2beam
+misst sie quer zur Verbindungslinie der beiden Stabenden. Hat das System
+gar keinen freien Freiheitsgrad, nimmt d2beam diese Achse von
+selbst.</p>
+<p>Achte dabei auf den Stabtyp: Der Rubin-Stab liefert die Durchbiegung
+mit einem Element exakt. Timoshenko-Stäbe und Bernoulli 1 musst du
+teilen, weil ein einzelnes Element den Einfluss der Normalkraft zwischen
+seinen Knoten nicht richtig erfasst. Beispiel:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>48000</mn></mrow><annotation encoding="application/x-tex">EI_y = 48000</annotation></semantics></math>
+kNm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">q = 20</annotation></semantics></math>
+kN/m, Druckkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+gesteigert. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>κ</mi><mn>2</mn></msup><mo>=</mo><mi>P</mi><mi>/</mi><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">\kappa^2 = P/EI_y</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>κ</mi><mo>⋅</mo><mi>L</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">u = \kappa\cdot L/2</annotation></semantics></math>
+ist die Durchbiegung in der Mitte</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><mi>q</mi><mo>⋅</mo><mi>L</mi></mrow><mrow><mn>2</mn><mo>⋅</mo><mi>P</mi><mo>⋅</mo><mi>κ</mi></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>u</mi></mrow><mrow><mi>sin</mi><mo>⁡</mo><mi>u</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi>q</mi><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup></mrow><mrow><mn>8</mn><mo>⋅</mo><mi>P</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w = \frac{q\cdot L}{2\cdot P\cdot\kappa}\cdot\frac{1 - \cos u}{\sin u} - \frac{q\cdot L^2}{8\cdot P} .
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+[kN]</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">20000</th>
+<th style="text-align: right;">40000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">geschlossene Lösung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+[mm]</td>
+<td style="text-align: right;">1,406</td>
+<td style="text-align: right;">2,256</td>
+<td style="text-align: right;">5,794</td>
+</tr>
+<tr>
+<td style="text-align: left;">ein Rubin-Stab</td>
+<td style="text-align: right;">1,406</td>
+<td style="text-align: right;">2,256</td>
+<td style="text-align: right;">5,794</td>
+</tr>
+<tr>
+<td style="text-align: left;">acht Timoshenko-Elemente</td>
+<td style="text-align: right;">1,406</td>
+<td style="text-align: right;">2,256</td>
+<td style="text-align: right;">5,787</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seilwirkung.</strong> Sind beide Enden auch längs gehalten,
+wird der Stab beim Durchbiegen länger und bekommt eine Zugkraft, die ihn
+entlastet:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>S</mi><mi>e</mi><mi>i</mi><mi>l</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>E</mi><mi>A</mi></mrow><mrow><mn>2</mn><mo>⋅</mo><mi>L</mi></mrow></mfrac><mo>⋅</mo><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mi>w</mi><msup><mtext mathvariant="normal">'</mtext><mn>2</mn></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+N_{Seil} = \frac{EA}{2\cdot L}\cdot\int_0^L w\text{&#39;}^2\,dx .
+</annotation></semantics></math></p>
+<p>Dieser Anteil ist von zweiter Ordnung in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+und fehlt in der linearisierten Theorie II. Ordnung. Für eine
+sinusförmige Biegelinie und einen Rechteckquerschnitt mit der Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msub><mi>N</mi><mrow><mi>S</mi><mi>e</mi><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>N</mi><mrow><mi>k</mi><mi>i</mi></mrow></msub></mfrac><mo>=</mo><mn>3</mn><mo>⋅</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>w</mi><mi>h</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mspace width="0.222em"></mspace><mtext mathvariant="normal">(gelenkig)</mtext><mo>,</mo><mspace width="2.0em"></mspace><mfrac><msub><mi>N</mi><mrow><mi>S</mi><mi>e</mi><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>N</mi><mrow><mi>k</mi><mi>i</mi></mrow></msub></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>75</mn><mo>⋅</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>w</mi><mi>h</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mspace width="0.222em"></mspace><mtext mathvariant="normal">(eingespannt)</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{N_{Seil}}{N_{ki}} = 3\cdot\left(\frac{w}{h}\right)^2 \ \text{(gelenkig)}, \qquad
+\frac{N_{Seil}}{N_{ki}} = 0{,}75\cdot\left(\frac{w}{h}\right)^2 \ \text{(eingespannt)} .
+</annotation></semantics></math></p>
+<p>Hier zählt also nicht die Neigung, sondern das Verhältnis der
+Durchbiegung zur Höhe. Schon bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>h</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">w = h/4</annotation></semantics></math>
+sind es beim gelenkigen Stab 19 %. Erreicht die Zugkraft mehr als 5 %
+von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>π</mi><mn>2</mn></msup><mo>⋅</mo><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mi>/</mi><msup><mi>L</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\pi^2\cdot EI_y/L^2</annotation></semantics></math>,
+nennt d2beam sie in einem Hinweis, rechnet sie aber nicht mit. Der
+Hinweis erscheint nur, wenn beide Enden desselben Stabes längs starr
+gelagert sind. Mitgerechnet wird die Seilwirkung beim Schichtenstab der
+Art B mit nichtlinearem Material (Kapitel 20). Die App-Tests dazu heißen
+t111.</p>
 <h1 data-number="12" id="knickeigenwerte"><span class="header-section-number">12</span> Knickeigenwerte</h1>
 <h2 data-number="12.1" id="eigenwertproblem"><span class="header-section-number">12.1</span> Eigenwertproblem</h2>
 <p>Der Faktor
@@ -8907,7 +9054,10 @@ liefert den <strong>Traglastfaktor</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>,
 die Verschiebung eines Kontrollknotens und die
 <strong>Ereignisse</strong> (eine Feder fließt, fällt aus, versagt) und
-zeichnet die Last-Verformungs-Kurve.</p>
+zeichnet die Last-Verformungs-Kurve. Als waagerechte Achse kannst du
+beim Steigern statt der Knotenverschiebung die größte Durchbiegung im
+Stab wählen. Wo die Biegelinie steiler als 0,1 rad ist, wird die Kurve
+gestrichelt (Abschnitt 11.7).</p>
 <p>Bei Theorie II. Ordnung wird die Schiefstellung aus der Eigenform
 einmal am Anfang der Kette bestimmt, und zwar für die Gesamtlast
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐑</mi><mrow><mi>f</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>𝐑</mi><mrow><mi>e</mi><mi>i</mi><mi>g</mi><mi>e</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{R}_{fest} + \mathbf{R}_{eigen}</annotation></semantics></math>.

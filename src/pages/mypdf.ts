@@ -3,7 +3,7 @@ import { ersatzkraft_tabelle, vertikal_tabelle, vertikal_texte, ersatzkraft_text
 import { multimodal_bericht } from './multimodal';
 import { verschiebung_bericht } from './stockwerk';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
-import { bau_zustand_text, dyn_N_text, keine_masse_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hoehe, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { achs_marken, bau_zustand_text, dyn_N_text, keine_masse_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_neigung_zu_gross, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hoehe, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
 import { zv_erg } from "./zeitverlauf";
 import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
@@ -1938,8 +1938,11 @@ function pdf_laststeigerung(index: number, yy: number, links: number, fs: number
   });
 
   for (const text of laststeigerung_ergebnistext(ls)) {
-    doc.text(text, links, yy);
-    yy = neueZeile(yy, fs, 1);
+    for (const zeile of doc.splitTextToSize(text, 175)) {
+      yy = testSeite(yy, fs, 1, 1);
+      doc.text(zeile, links, yy);
+      yy = neueZeile(yy, fs, 1);
+    }
   }
 
   // Last-Verformungs-Kurve
@@ -1956,8 +1959,27 @@ function pdf_laststeigerung(index: number, yy: number, links: number, fs: number
     doc.setDrawColor(140);
     doc.line(x0, Y(0), x0 + B, Y(0), "S");
     doc.line(X(0), y0, X(0), y0 - H, "S");
+    for (const m of achs_marken(umin, umax, 5, [X(umin), X(umax)], 16, X)) {
+      doc.line(m.pos, y0, m.pos, y0 + 1.5, "S");
+      if (m.text !== '') doc.text(m.text, m.pos, y0 + 5, { align: 'center' });
+    }
+    for (const m of achs_marken(0, lmax, 5, [Y(lmax)], 5, Y)) {
+      doc.line(x0 - 1.5, m.pos, x0, m.pos, "S");
+      if (m.text !== '') doc.text(m.text, x0 - 2, m.pos + 1, { align: 'right' });
+    }
     doc.setDrawColor(31, 95, 191);
-    for (let i = 1; i < kurve.length; i++) doc.line(X(kurve[i - 1].u), Y(kurve[i - 1].lambda), X(kurve[i].u), Y(kurve[i].lambda), "S");
+    const zu_gross = kurve_neigung_zu_gross(ls);        // gestrichelt, wo die Verformungen nicht mehr klein sind
+    for (let i = 1; i < kurve.length; i++) {
+      if (zu_gross[i - 1] || zu_gross[i]) {
+        doc.setLineDashPattern([1.5, 1], 0);
+        doc.setDrawColor(128);
+      } else {
+        doc.setLineDashPattern([], 0);
+        doc.setDrawColor(31, 95, 191);
+      }
+      doc.line(X(kurve[i - 1].u), Y(kurve[i - 1].lambda), X(kurve[i].u), Y(kurve[i].lambda), "S");
+    }
+    doc.setLineDashPattern([], 0);
     doc.setDrawColor(0);
     doc.text(myFormat(lmax, 2, 3), x0 - 2, Y(lmax) + 1, { align: 'right' });
     doc.text('λ', X(0), y0 - H - 2, { align: 'center' });
@@ -1985,6 +2007,10 @@ function pdf_laststeigerung(index: number, yy: number, links: number, fs: number
     for (const m of ax.marken) {
       doc.line(X(m.t), y0, X(m.t), y0 + 1.5, "S");
       doc.text(m.text, X(m.t), y0 + 5, { align: 'center' });
+    }
+    for (const m of achs_marken(umin, umax, 5, [Y(umin), Y(umax)], 5, Y)) {
+      doc.line(x0 - 1.5, m.pos, x0, m.pos, "S");
+      if (m.text !== '') doc.text(m.text, x0 - 2, m.pos + 1, { align: 'right' });
     }
     doc.setDrawColor(31, 95, 191);
     for (let i = 1; i < zk.length; i++) doc.line(X(zk[i - 1].t), Y(zk[i - 1].u), X(zk[i].t), Y(zk[i].u), "S");

@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 28. Dezember 2026, V4.1.0 (Branch `federgelenke`; main steht auf V4.0.0). Zusammengestellt aus den Entwürfen
+Stand 29. Dezember 2026, V4.2.0 (Branch `federgelenke`; main steht auf V4.2.0). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (28.12.2026):** V4.1.0: **Rubin-Stab: Eigenfrequenzen mit Voute** ohne Elementteilung exakt, längs und quer
+- **Stand beim Sichern (29.12.2026):** V4.2.0: Laststeigerung mit **Kriterium für kleine Verformungen** (größte Neigung der Biegelinie
+  > 0,1 rad: Kurve gestrichelt, Hinweis) und **größter Durchbiegung im Stab** als Achse der Kurve, Hinweis auf die Seilwirkung
+  (`verformung_im_stab.ts`, Handbuch 11.7, Tests t111). Alle Diagramme im Kurvenkasten und im PDF haben Teilstriche mit runden Zahlen
+  (`achs_marken` in `ausgabe.ts`), Punkte dunkelgrau und bei kleinem Δλ ausgedünnt. Kurzdokus en, fr, it, es haben jetzt alle Abschnitte der deutschen.
+- **Davor (28.12.2026):** V4.1.0: **Rubin-Stab: Eigenfrequenzen mit Voute** ohne Elementteilung exakt, längs und quer
   (Handbuch 13.10, Tests t109). Dazu die Tabelle „Welche Stabart kann was?“ im Handbuch (1.4) und in allen fünf Kurzdokus. Wer eine Sperre
   in `cad_rechnen.ts` ändert, passt auch diese Tabelle an. Hinweis des Nutzers behoben: Ausgangszustand und Laststeigerung wirken nach
   Th. II. O. jetzt auch mit linearen Materialeigenschaften (`kette_th2_linear` in `rechnen.ts`, Tests t110), vorher wurden sie übergangen.
@@ -89,7 +93,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V4.1.0, 28.12.2026): 3545/3545 Prüfungen bestanden, 742 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V4.2.0, 29.12.2026): 3556/3556 Prüfungen bestanden, 746 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
@@ -428,12 +432,8 @@ Offen und erledigt (chronologisch):
 
 - Theorie-Handbuch (155 Seiten, Kap. 1–22) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
-- V3.9.23: Kurzdoku englisch und französisch, Abschnitt Vorspannung auf dem deutschen Stand (ohne Verbund P3a–c, Grenzen
-  für σ_p, vier Beispiele im Tutorial).
-- Kurzdoku englisch, französisch, italienisch, spanisch: Kinematik-Dialog und Link auf das Tutorial „Kinematische Systeme“ fehlen.
-- Kurzdoku italienisch und spanisch: Abschnitt Vorspannung fehlt ganz.
-- Kurzdoku deutsch: Schichtenstab, Extremwerte, Laststufen abspielen und Eigenformen animieren fertig (V3.20.2). In den anderen
-  Sprachen fehlen diese Abschnitte.
+- Kurzdokus en, fr, it, es: seit V4.2.0 mit allen Abschnitten der deutschen, dazu ein Abschnitt zum Kinematik-Dialog. Neue Abschnitte in der
+  deutschen Kurzdoku gleich mit übersetzen. Von Muttersprachlern noch nicht gelesen.
 
 ## 7. Langfristige Ausbauziele
 

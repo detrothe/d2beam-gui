@@ -27,6 +27,7 @@ import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
 export class drKombinationNL extends LitElement {
    @state() private version = 0;
    @state() private aufbringen: Aufbringen = 'voll';
+   @state() private achse: 'knoten' | 'stab' = 'knoten';
    @state() private index = 0;                   // Kombination im Dialog (0-basiert)
    @state() private nbau = 0;                    // Anzahl Bauphasen (Zeilen der Tabelle „Bauablauf“) beim Öffnen
    @state() private ausgang_bau = false;
@@ -247,7 +248,7 @@ export class drKombinationNL extends LitElement {
                return html`<div class="zeile">
                   <sl-button title=${msg('Ausgangszustand und Laststeigerung ändern')}
                      @click=${() => this._aendern(i)}>K${i + 1}</sl-button>
-                  <span class="info">${name} ${ist_standard(k) && k.kontrollknoten === '' ? msg('unbelastet, voll') : kombination_nl_text(k)}</span>
+                  <span class="info">${name} ${ist_standard(k) && k.kontrollknoten === '' && k.achse === 'knoten' ? msg('unbelastet, voll') : kombination_nl_text(k)}</span>
                   ${(this.doppelt[i]?.length ?? 0) > 0 ? html`<span class="info warnung">${msg('Lf')} ${this.doppelt[i].join(', ')}: ${msg('steht schon im Bauablauf und kommt hier ein zweites Mal dazu')}</span>` : ''}
                </div>`;
             })}
@@ -308,11 +309,20 @@ export class drKombinationNL extends LitElement {
                   <td>${msg('Zielverschiebungen [mm bzw. mrad]')}</td>
                   <td><input type="text" id="id_zyklus" autocapitalize="off" autocomplete="off" @input=${filter_zahlenliste} style="width: 12rem" placeholder="10; -10; 20; -20" /></td>
                </tr>
-               <tr>
+               <tr ?hidden=${this.aufbringen === 'weg' || this.aufbringen === 'zyklisch'}>
+                  <td>${msg('Achse der Last-Verformungs-Kurve')}</td>
+                  <td>
+                     <select id="id_achse" @change=${this._achse_geaendert}>
+                        <option value="knoten">${msg('Verschiebung eines Knotens')}</option>
+                        <option value="stab">${msg('größte Durchbiegung im Stab')}</option>
+                     </select>
+                  </td>
+               </tr>
+               <tr ?hidden=${this.achse_stab()}>
                   <td>${msg('Kontrollknoten (ID)')}</td>
                   <td><input type="number" step="1" min="1" id="id_kontrollknoten" /></td>
                </tr>
-               <tr>
+               <tr ?hidden=${this.achse_stab()}>
                   <td>${msg('Richtung')}</td>
                   <td>
                      <select id="id_richtung">
@@ -344,6 +354,7 @@ export class drKombinationNL extends LitElement {
             </p>
             <p class="hinweis" ?hidden=${this.aufbringen === 'weg' || this.aufbringen === 'zyklisch'}>
                ${msg('Beim Steigern werden die Lasten dieser Kombination mit λ = Δλ, 2Δλ, … multipliziert, die Lasten des Ausgangszustands bleiben fest. Konvergiert ein Schritt nicht, wird Δλ halbiert. Kontrollknoten: Verschiebung für die Last-Verformungs-Kurve (Knoten-ID aus dem Knotendialog); leer = größte Verschiebung.')}
+               ${msg('Größte Durchbiegung im Stab: gemessen quer zur Verbindungslinie der Stabenden, auch zwischen den Knoten. Nimm sie z. B. für einen beidseitig eingespannten Stab mit einem Element.')}
             </p>
             <p class="hinweis" ?hidden=${this.aufbringen !== 'weg'}>
                ${msg('Wegsteuerung: die Verschiebung des Kontrollknotens in der gewählten Richtung wird in gleichen Schritten auf die Zielverschiebung (Gesamtwert) gebracht, der Lastfaktor λ ergibt sich dabei. So lässt sich die Kurve auch über den Höchstwert hinaus auf fallenden Ästen verfolgen. Der Kontrollknoten muss angegeben werden.')}
@@ -371,6 +382,7 @@ export class drKombinationNL extends LitElement {
       this.index = i;
       const k = get_kombination_nl(i);
       this.aufbringen = k.aufbringen;
+      this.achse = k.achse;
       this.nbau = bau_modus === 0 ? 0 : this.bauzeilen();     // Bauzustände „nein“: kein Ausgang im Bauablauf
       this.kriechen = bau_modus === 2;
       await this.updateComplete;
@@ -385,6 +397,7 @@ export class drKombinationNL extends LitElement {
       this._el<HTMLInputElement>('id_lambda_max').value = String(k.lambda_max);
       this._el<HTMLInputElement>('id_u_ziel').value = String(k.u_ziel);
       this._el<HTMLInputElement>('id_zyklus').value = k.zyklus;
+      this._el<HTMLSelectElement>('id_achse').value = k.achse;
       this._el<HTMLInputElement>('id_kontrollknoten').value = k.kontrollknoten;
       this._el<HTMLSelectElement>('id_richtung').value = String(k.richtung);
       this._el<HTMLInputElement>('id_dauer').value = String(k.dauer);
@@ -412,6 +425,15 @@ export class drKombinationNL extends LitElement {
       this.aufbringen = this._el<HTMLSelectElement>('id_aufbringen').value as Aufbringen;
    }
 
+   private _achse_geaendert() {
+      this.achse = this._el<HTMLSelectElement>('id_achse').value as 'knoten' | 'stab';
+   }
+
+   /** Kurve über der Durchbiegung im Stab: Kontrollknoten und Richtung ausblenden (Wegsteuerung braucht sie immer) */
+   private achse_stab(): boolean {
+      return this.achse === 'stab' && this.aufbringen !== 'weg' && this.aufbringen !== 'zyklisch';
+   }
+
    private _ok() {
       const zahl = (id: string) => Number(this._el<HTMLInputElement>(id).value.replace(/,/g, '.').trim());
       const neu = new TKombinationNL();
@@ -435,6 +457,7 @@ export class drKombinationNL extends LitElement {
       neu.lambda_max = zahl('id_lambda_max');
       neu.u_ziel = zahl('id_u_ziel');
       neu.zyklus = this._el<HTMLInputElement>('id_zyklus').value.trim();
+      neu.achse = this._el<HTMLSelectElement>('id_achse').value as 'knoten' | 'stab';
       neu.kontrollknoten = this._el<HTMLInputElement>('id_kontrollknoten').value.trim();
       neu.richtung = Number(this._el<HTMLSelectElement>('id_richtung').value);
       neu.bis_unendlich = this._el<HTMLInputElement>('id_bis_unendlich').checked;
