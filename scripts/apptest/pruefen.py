@@ -4975,7 +4975,7 @@ PRUEFUNGEN.append(('t104h_rubin_turm', 'M am Fuß [kNm]', -237406.0, 35.0, lambd
 _KNICKT104, _SCHUB104 = 'Die Druckkraft ist größer als die Knicklast des Stabes', 'Die Druckkraft erreicht fast die Schubsteifigkeit GA_s'
 for _m, _t, _da in (('t104i_rubin_bewehrung_meldung', 'Rubin-Stab nur ohne Bewehrung', 1), ('t104i_rubin_bewehrung_meldung', 'Rubin-Stab nur ohne Spannglied', 1),
                     ('t104j_rubin_kriechen_meldung', 'Kriechen und Schwinden gehen nicht beim Rubin-Stab', 1), ('t104k_rubin_bauphase_meldung', 'Rubin-Stab: nicht mit Bauphasen', 1),
-                    ('t104l_rubin_dynamik_meldung', 'Rubin-Stab: nur für die statische Berechnung', 1), ('t104m_rubin_schubknicken_meldung', _SCHUB104, 1),
+                    ('t104l_rubin_dynamik_meldung', 'Rubin-Stab: In der Dynamik nur Eigenfrequenzen und Eigenformen', 1), ('t104m_rubin_schubknicken_meldung', _SCHUB104, 1),
                     ('t104m2_rubin_knickt_im_stab', _KNICKT104, 1), ('t104m3_rubin_kein_knicken', _KNICKT104, 0),
                     ('t104n_rubin_normalkraft_hinweis', 'Die Normalkraft ist im Stab nicht konstant', 0)):         # seit V3.26.0 exakt
     PRUEFUNGEN.append((_m, f'Meldung „{_t}“', float(_da), 0.0, lambda z, t=_t: float(any(t in r for r in z))))
@@ -5054,6 +5054,62 @@ for _m, _v in (('t106b_ref_30_teile', 't106b_druck_und_zug'), ('t106c_ref_32_tei
 PRUEFUNGEN.append(('t106e_ref_26_teile', 'α_cr[1] ungeteilt und geteilt gleich', 0.0, 0.0101, lambda z: gleich106(z, 't106e_eigengewicht', 1)))
 PRUEFUNGEN.append(('t106d_wegsteuerung_laengslast', 'Zielverschiebung erreicht: λ', 0.96886, 0.0001, lambda z: weg_ergebnis(z, _K2_101, _ZIEL)))
 PRUEFUNGEN.append(('t106d_wegsteuerung_laengslast', 'kraftgesteuert mit demselben λ [mm]', 20.0, 0.01, lambda z: wert(z, 'Knotenverformungen', '2', 1, _K3_101)))
+
+# T107: Rubin-Stab, Eigenfrequenzen ohne Elementteilung (V3.27.0), EI = 48000, EA = 3,6e6, μ = 0,3 t/m, L = 6 m. Geschlossene Lösungen,
+# dazwischen immer die Längsschwingung (ein Ende frei): f = (2n − 1)/(4L)·√(EA/μ)
+_EI107, _MU107, _J107, _S107 = 48000.0, 0.3, 25.0 * 1.6e-3 / 10.0, 1.0 / 5.0e4
+_laengs107 = [(2 * n - 1) / 24.0 * math.sqrt(3.6e6 / _MU107) for n in (1, 2)]
+def _biegung107(kL): return [(x / 6.0) ** 2 * math.sqrt(_EI107 / _MU107) / (2.0 * math.pi) for x in kL]
+def _gelenkig107(P=0.0, k0=0.0):
+    k = [n * math.pi / 6.0 for n in range(1, 6)]
+    return [math.sqrt((_EI107 * x ** 4 - P * x * x + k0) / _MU107) / (2.0 * math.pi) for x in k]
+def _timoshenko107(n):      # k⁴ − ω²(μ/GA_s + J/EI)k² − ω²·μ/EI·(1 − ω²·J/GA_s) = 0, kleinere Wurzel
+    k = n * math.pi / 6.0
+    a = _MU107 * _J107 * _S107 / _EI107; b = (_MU107 * _S107 + _J107 / _EI107) * k * k + _MU107 / _EI107
+    return math.sqrt((b - math.sqrt(b * b - 4.0 * a * k ** 4)) / (2.0 * a)) / (2.0 * math.pi)
+_kr107 = [nullstelle105(lambda x: math.cos(x) + 1.0 / math.cosh(x), a, a + 2.0) for a in (1.0, 4.0, 7.0, 10.0)]        # Kragarm
+_fest107 = [nullstelle105(lambda x: math.cos(x) - 1.0 / math.cosh(x), a, a + 2.0) for a in (4.0, 7.0, 10.0, 13.5)]    # beidseitig eingespannt
+for _m, _werte in (('t107a1_gelenkig', _gelenkig107()), ('t107a2_kragarm', _biegung107(_kr107)), ('t107a3_eingespannt', _biegung107(_fest107)),
+                   ('t107a4_gelenkig_schub_drehmasse', [_timoshenko107(n) for n in range(1, 6)]), ('t107a5_gelenkig_druck', _gelenkig107(P=8000.0)),
+                   ('t107a6_gelenkig_zug_bettung', _gelenkig107(P=-8000.0, k0=5000.0))):
+    for _n, _w in enumerate(sorted(_werte + _laengs107)[:5]):
+        PRUEFUNGEN.append((_m, f'Frequenz {_n + 1} [Hz], ein Element', _w, 0.0051, lambda z, n=_n: frequenzen(z)[n]))
+    PRUEFUNGEN.append((_m, 'Längsschwingung: M*x = 8/π² [%]', 800.0 / math.pi ** 2, 0.0051,
+                       lambda z, n=sorted(_werte + _laengs107).index(_laengs107[0]) + 1: eigenwert_spalte(z, n, 'M*x [%]')))
+PRUEFUNGEN.append(('t107a1_gelenkig', 'M*z = 8/π² [%]', 800.0 / math.pi ** 2, 0.0051, lambda z: eigenwert_spalte(z, 1, 'M*z [%]')))
+PRUEFUNGEN.append(('t107a1_gelenkig', 'Normierung auf 1 zwischen den Knoten: m = μL/2 [t]', 0.9, 0.0001, lambda z: eigenwert_spalte(z, 1, 'mn')))
+PRUEFUNGEN.append(('t107a1_gelenkig', 'Normierung auf 1 zwischen den Knoten: Γz = 4/π', 4.0 / math.pi, 0.0001, lambda z: eigenwert_spalte(z, 1, 'Γz')))
+PRUEFUNGEN.append(('t107a2_kragarm', 'M*z der ersten Eigenform [%]', 61.31, 0.0051, lambda z: eigenwert_spalte(z, 1, 'M*z [%]')))
+PRUEFUNGEN.append(('t107a3_eingespannt', 'M*z der ersten Eigenform [%]', 69.03, 0.0051, lambda z: eigenwert_spalte(z, 1, 'M*z [%]')))
+PRUEFUNGEN.append(('t107a3_eingespannt', 'Biegeform ohne Längsanteil: Γx', 0.0, 0.0, lambda z: eigenwert_spalte(z, 1, 'Γx')))
+def _figur107(z, n, f):     # gezeichnete Eigenform gegen f(x), beide auf den Größtwert 1 bezogen (Vorzeichen frei)
+    p = _efg(z, n)
+    m = max((q[2] for q in p), key=abs)
+    return max(abs(q[2] / m - f(q[0])) for q in p)
+PRUEFUNGEN.append(('t107a1_gelenkig', 'gezeichnete Eigenform 1: sin πx/L, Abweichung', 0.0, 1e-6, lambda z: _figur107(z, 1, lambda x: math.sin(math.pi * x / 6.0))))
+def _form107(x):            # beidseitig eingespannt, erste Eigenform, Größtwert in der Mitte
+    b = _fest107[0]; s = (math.cosh(b) - math.cos(b)) / (math.sinh(b) - math.sin(b))
+    phi = lambda t: math.cosh(b * t) - math.cos(b * t) - s * (math.sinh(b * t) - math.sin(b * t))
+    return phi(x / 6.0) / phi(0.5)
+PRUEFUNGEN.append(('t107a3_eingespannt', 'gezeichnete Eigenform 1 zwischen festen Knoten, Abweichung', 0.0, 1e-6, lambda z: _figur107(z, 1, _form107)))
+def _gleich107(z, vergleich, spalte, anzahl):
+    """größte Abweichung der Beträge in einer Spalte der Eigenwerttabelle vom Vergleichsmodell"""
+    v = lies(vergleich, ORDNER[0]) or []
+    return max(abs(abs(eigenwert_spalte(z, n, spalte)) - abs(eigenwert_spalte(v, n, spalte))) for n in range(1, anzahl + 1))
+for _m, _v, _nr, _text, _tole in (('t107b_ref_32_teile', 't107b_rahmen', 8, 'Rahmen, ungeteilt wie 32 Teile', (0.0001, 0.0002, 0.0002, 0.0101)),
+                                  ('t107b_ref_64_timoshenko', 't107b_rahmen', 8, 'Rahmen, ungeteilt wie 64 Timoshenko-Elemente', (0.0351, 0.02, 0.02, 0.15)),
+                                  ('t107c_ref_64_timoshenko', 't107c_laengslast', 4, 'Längslast, ungeteilt wie 64 Timoshenko-Elemente', (0.0101, 0.0002, 0.0002, 0.0101))):
+    for _spalte, _tol in zip(('Frequenz [Hz]', 'Γx', 'Γz', 'ΣM*x [%]'), _tole):
+        PRUEFUNGEN.append((_m, f'{_text}: größte Abweichung {_spalte}', 0.0, _tol, lambda z, v=_v, s=_spalte, n=_nr: _gleich107(z, v, s, n)))
+for _n, _w in enumerate((_kr107[0], _kr107[0], _kr107[1], _kr107[1])):
+    PRUEFUNGEN.append(('t107d_doppelter_eigenwert', f'Frequenz {_n + 1} [Hz]', _biegung107([_w])[0], 0.0051, lambda z, n=_n: frequenzen(z)[n]))
+for _n, _w in ((2, 61.31), (4, 80.14)):
+    PRUEFUNGEN.append(('t107d_doppelter_eigenwert', f'ΣM*x bis zur Eigenform {_n} wie eine Stütze [%]', _w, 0.0051, lambda z, n=_n: eigenwert_spalte(z, n, 'ΣM*x [%]')))
+PRUEFUNGEN.append(('t107e_masselos_kopfmasse', 'f = √(3EI/(L³·m))/2π [Hz]', math.sqrt(3.0 * _EI107 / 216.0 / 10.0) / (2.0 * math.pi), 0.0051, lambda z: frequenzen(z)[0]))
+PRUEFUNGEN.append(('t107e_masselos_kopfmasse', 'f = √(EA/(L·m))/2π [Hz]', math.sqrt(3.6e6 / 6.0 / 10.0) / (2.0 * math.pi), 0.0051, lambda z: frequenzen(z)[1]))
+PRUEFUNGEN.append(('t107e_masselos_kopfmasse', 'masselos: nur zwei Eigenwerte', 2.0, 0.0, anzahl_eigenwerte))
+PRUEFUNGEN.append(('t107f_instabil_im_stab', 'Druck über der Knicklast zwischen den Knoten: Meldung', 1.0, 0.0,
+                   lambda z: float(any('ist das System instabil' in r for r in z))))
 
 
 def main():

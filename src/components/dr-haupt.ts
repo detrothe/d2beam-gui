@@ -118,7 +118,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v3.26.0, 28-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v3.27.0, 28-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -1364,7 +1364,7 @@ export class drHaupt extends LitElement {
 
           <dr-button-pm id="id_button_dyn_neigv" nel="${dyn_neigv_init}" inputid="dyn_neigv" @change=${() => berechnungErforderlich()}></dr-button-pm>
         </p>
-        <p id="id_block_dyn_N" title=${msg('Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nicht). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.')}>
+        <p id="id_block_dyn_N" title=${msg('Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nur bei Rubin-Stäben). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.')}>
            ${msg('Normalkraft (K − K_G):')}
            <select id="id_dyn_N_art" @change=${() => { tabs_sichtbarkeit(); berechnungErforderlich(); }}>
               <option value='keiner' selected >${msg('keine (Th. I. O.)')}</option>

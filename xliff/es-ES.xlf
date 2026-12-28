@@ -6916,10 +6916,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
   <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: lecho de cortante, longitud de amortiguamiento √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, resorte de extremo √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
 </trans-unit>
-<trans-unit id="s5a4dbb8ada8be8fe">
-  <source>Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nicht). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.</source>
-  <target>Valores propios e historia temporal con K − K_G: las compresiones hacen el sistema más flexible (la tracción no cuenta). En una historia temporal con estado inicial se usa su esfuerzo axil.</target>
-</trans-unit>
 <trans-unit id="sf374f09e7af9589b">
   <source>Normalkraft (K − K_G):</source>
   <target>Esfuerzo axil (K − K_G):</target>
@@ -8156,10 +8152,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt <x id="1" equiv-text="${ql_name.name}"/> lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la fluencia y la retracción necesitan el espesor ficticio h0. En la sección <x id="1" equiv-text="${ql_name.name}"/> no se puede calcular, introdúcelo en el diálogo de la sección.</target>
 </trans-unit>
-<trans-unit id="s931d75a1f7c1716b">
-  <source>Druckkräfte in den Stäben machen das System weicher: Die Eigenfrequenzen sinken, bei der Knicklast wird die erste null. d2beam rechnet dafür mit K − K_G statt mit K. K_G ist die geometrische Steifigkeitsmatrix aus den Normalkräften. Zugkräfte werden nicht angesetzt.</source>
-  <target>Las fuerzas de compresión en las barras hacen el sistema más flexible: las frecuencias propias disminuyen y, con la carga de pandeo, la primera se anula. Para ello d2beam calcula con K − K_G en lugar de K. K_G es la matriz de rigidez geométrica debida a los esfuerzos axiles. Las fuerzas de tracción no se tienen en cuenta.</target>
-</trans-unit>
 <trans-unit id="se60d54d8d38bd828">
   <source>Du wählst, aus welchem Zustand die Normalkräfte kommen, und gibst seine Nummer an: ein Lastfall, eine Kombination oder das Ende einer Bauphase. Beispiel: Steht das Eigengewicht in Lastfall 1, wähle „aus Lastfall“ und die Nummer 1.</source>
   <target>Eliges el estado del que se toman los esfuerzos axiles e indicas su número: una hipótesis de carga, una combinación o el final de una fase constructiva. Ejemplo: si el peso propio está en la hipótesis de carga 1, elige «de la hipótesis de carga» y el número 1.</target>
@@ -8448,10 +8440,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Rubin-Stab. Nimm den Timoshenko-Stab.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la fluencia y la retracción no son posibles con la barra de Rubin. Usa la barra de Timoshenko.</target>
 </trans-unit>
-<trans-unit id="s24106b9260f0dd2b">
-  <source>Rubin-Stab: nur für die statische Berechnung, nicht für die Dynamik. Nimm den Timoshenko- oder einen Bernoulli-Stab.</source>
-  <target>Barra de Rubin: solo para el cálculo estático, no para la dinámica. Usa la barra de Timoshenko o una de Bernoulli.</target>
-</trans-unit>
 <trans-unit id="sca2387dd451adf27">
   <source>Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.</source>
   <target>Barra de Rubin: no con fases constructivas. Usa la barra de Timoshenko.</target>
@@ -8479,6 +8467,26 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s9399dbe3fbde06a8">
   <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, auch wenn sich die Normalkraft durch Längslasten (z. B. Eigengewicht) im Stab ändert. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
   <target>Solución exacta según la teoría de segundo orden; no hace falta dividir la barra en elementos, aunque el esfuerzo normal varíe en la barra por cargas longitudinales (p. ej. el peso propio). También se consideran las fuerzas de tracción. El factor de cortante de la sección actúa: ponlo igual para comparar con otros programas (0 = rígida a cortante).</target>
+</trans-unit>
+<trans-unit id="s5459480c6662457e">
+  <source>beim Rubin-Stab auch Zug</source>
+  <target>en barras de Rubin también tracción</target>
+</trans-unit>
+<trans-unit id="s5a100dc93c1bca78">
+  <source>Rubin-Stab: In der Dynamik nur Eigenfrequenzen und Eigenformen, kein Zeitverlauf und kein Antwortspektrum. Nimm dafür den Timoshenko- oder einen Bernoulli-Stab.</source>
+  <target>Barra de Rubin: en dinámica solo frecuencias propias y formas modales, sin historia temporal ni espectro de respuesta. Para ello usa la barra de Timoshenko o una de Bernoulli.</target>
+</trans-unit>
+<trans-unit id="sa411ad22e5647979">
+  <source>Mit Rubin-Stäben rechnet d2beam nicht mit diesen beiden Matrizen: Ihre dynamische Steifigkeit hängt von der Frequenz ab. Zum Vergleich stehen hier die statische Steifigkeit und die konsistenten Massen.</source>
+  <target>Con barras de Rubin, d2beam no calcula con estas dos matrices: su rigidez dinámica depende de la frecuencia. Aquí se muestran, para comparar, la rigidez estática y las masas consistentes.</target>
+</trans-unit>
+<trans-unit id="s16c08d0708459006">
+  <source>Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nur bei Rubin-Stäben). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.</source>
+  <target>Valores propios e historia temporal con K − K_G: las compresiones hacen el sistema más flexible (la tracción solo cuenta en las barras de Rubin). En una historia temporal con estado inicial se usa su esfuerzo axil.</target>
+</trans-unit>
+<trans-unit id="s12974c35c54d479d">
+  <source>Druckkräfte in den Stäben machen das System weicher: Die Eigenfrequenzen sinken, bei der Knicklast wird die erste null. d2beam rechnet dafür mit K − K_G statt mit K. K_G ist die geometrische Steifigkeitsmatrix aus den Normalkräften. Zugkräfte werden nur bei Rubin-Stäben angesetzt.</source>
+  <target>Las fuerzas de compresión en las barras hacen el sistema más flexible: las frecuencias propias disminuyen y, con la carga de pandeo, la primera se anula. Para ello d2beam calcula con K − K_G en lugar de K. K_G es la matriz de rigidez geométrica debida a los esfuerzos axiles. Las fuerzas de tracción solo se tienen en cuenta en las barras de Rubin.</target>
 </trans-unit>
 </body>
 </file>

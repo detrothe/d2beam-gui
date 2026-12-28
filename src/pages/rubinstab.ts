@@ -8,12 +8,14 @@
 // - auch eine Zugkraft N zählt (Zugversteifung), beim Timoshenko-Stab nicht
 // - w, φ, M, V im Stab kommen aus der Übertragungsmatrix statt aus den Ansatzfunktionen
 // - Knicklasten und Knickfiguren rechnet rubin_knicken.ts mit K(α·N), auch die Schiefstellung benutzt die exakte Knickfigur
+// - Eigenfrequenzen ebenso mit der dynamischen Steifigkeit K(ω²), längs und quer exakt. Die Massenmatrix des Timoshenko-Stabes
+//   dient nur der Ausgabe der Matrizen und der Gesamtmasse
 
 import { type TNormalkraftKopplung } from './element';
 import { CTimoshenko_beam } from './timoshenko_beam';
-import { kombiTabelle, stabvorverformung_komb } from './rechnen_system';
+import { eigenform_dyn, kombiTabelle, stabvorverformung_komb } from './rechnen_system';
 import { type TKnickStab } from './rubin_knicken';
-import { THIIO_flag, matprop_flag } from './rechnen_optionen';
+import { THIIO_flag, drehmasse, matprop_flag, nelTeilungen } from './rechnen_optionen';
 import { eload, neloads } from './rechnen_zustand';
 import {
     rubin_ab, rubin_anzahl_teile, rubin_knickt_im_stab, rubin_lastvektor, rubin_leere_last, rubin_loesung, rubin_N, rubin_N_grenzen,
@@ -21,6 +23,10 @@ import {
 } from './rubin_funktionen';
 
 const IDX = [1, 2, 4, 5];                      // Biegeanteile w_a, φ_a, w_e, φ_e in den lokalen Freiheitsgraden
+
+// Gauß-Punkte und Gewichte im Bereich −1 … 1 (Massenintegrale der Eigenformen)
+const GAUSS_X = [-0.932469514203152, -0.661209386466265, -0.238619186083197, 0.238619186083197, 0.661209386466265, 0.932469514203152];
+const GAUSS_W = [0.171324492379170, 0.360761573048139, 0.467913934572691, 0.467913934572691, 0.360761573048139, 0.171324492379170];
 
 // Abweichung der Normalkraft vom Mittelwert: ΔN(x) = a + b·x + c·x²/2, null = konstante Normalkraft
 type TVerlaufN = [number, number, number] | null
@@ -31,6 +37,13 @@ interface TRubinFigur {
     lsg: TRubinLoesung;
     d: number[];                               // Wege [w_a, φ_a, w_e, φ_e] der Stabenden
     F: number[];                               // Kräfte [−T_a, −M_a, T_e, M_e] dazu
+}
+
+// Eigenform der Schwingung im Stab, geteilt wie lsg: quer lsg, längs aus den Verschiebungen u der Teilungspunkte
+interface TRubinEigenform {
+    lsg: TRubinLoesung;
+    u: number[];
+    s: number;                                 // Längsschwingung: s² = ω²·μ/EA
 }
 
 export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
@@ -49,6 +62,9 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     knickfiguren: TRubinFigur[][] = []         // [Kombination][Eigenwert], beide ab 0
     form0: TRubinFigur | null = null           // erste Knickfigur im ersten Iterationsschritt, daraus wird die Schiefstellung
     schief: (TRubinFigur | null)[] = []        // Schiefstellung je Kombination
+    readonly innere_fg = 2                     // Knickfigur: w und φ je Zwischenpunkt
+    dyn_basis: number[][] = []                 // Schwingung: Federgelenke und starre Enden, hängen nicht von ω ab
+    eigenformen: TRubinEigenform[] = []        // Schwingung, je Eigenwert ab 0
 
     //---------------------------------------------------------------------------------------------
     protected zug_zaehlt(): boolean { return true }
@@ -64,7 +80,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
             N_a = N + dN[0]
             verlauf = [dN[1], dN[2]]
         }
-        return { EI: EI, S: this.eta / EI, N: N_a, dN: verlauf, k0: this.k_0 > 0.0 ? this.k_0 : 0.0, k1: this.k_1 }
+        return { EI: EI, S: this.eta / EI, N: N_a, dN: verlauf, k0: this.k_0 > 0.0 ? this.k_0 : 0.0, k1: this.k_1, r: 0.0 }
     }
 
     // Druckkraft (mit der Schubbettung) erreicht fast GA_s
@@ -565,32 +581,42 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         }
         if (teile === 1) return A
 
+        this.teile_addieren(A, teile, [[IDX[0], IDX[1]], [IDX[2], IDX[3]]], (t) => {
+            return rubin_steifigkeit(rubin_ab(w, t * this.sl / teile), this.sl / teile)
+        }, w.dN !== null)
+        return A
+    }
+
+    // Steifigkeiten der Teile auf A addieren (Element-FG, dahinter die Zwischenpunkte). enden: lokale Freiheitsgrade am Anfang und
+    // am Ende des Stabes, K_teil(t): Steifigkeit des Teils t, verschieden = false: alle Teile sind gleich
+    private teile_addieren(A: number[][], teile: number, enden: number[][], K_teil: (t: number) => number[][], verschieden: boolean) {
         // Wege der Teilungspunkte als Vielfache der Freiheitsgrade: [Nummer, Faktor]
+        const m = enden[0].length                              // Freiheitsgrade je Punkt
         const wege: [number, number][][] = []
-        for (let i = 0; i < 2 * teile + 2; i++) {
+        for (let i = 0; i < m * (teile + 1); i++) {
             const zeile: [number, number][] = []
-            if (i < 2 || i >= 2 * teile) {
-                const lokal = i < 2 ? IDX[i] : IDX[i - 2 * teile + 2]
+            if (i < m || i >= m * teile) {
+                const lokal = i < m ? enden[0][i] : enden[1][i - m * teile]
                 for (let j = 0; j < this.neqeG; j++) {
                     if (this.transU[lokal][j] !== 0.0) zeile.push([j, this.transU[lokal][j]])
                 }
             } else {
-                zeile.push([this.neqeG + i - 2, 1.0])
+                zeile.push([this.neqeG + i - m, 1.0])
             }
             wege.push(zeile)
         }
-        let K = rubin_steifigkeit(w, this.sl / teile)
+        let K = K_teil(0)
         for (let t = 0; t < teile; t++) {
-            if (w.dN && t > 0) K = rubin_steifigkeit(rubin_ab(w, t * this.sl / teile), this.sl / teile)
-            for (let i = 0; i < 4; i++) {
-                for (let k = 0; k < 4; k++) {
-                    for (const [zi, fi] of wege[2 * t + i]) {
-                        for (const [zk, fk] of wege[2 * t + k]) A[zi][zk] += fi * K[i][k] * fk
+            if (verschieden && t > 0) K = K_teil(t)
+            for (let i = 0; i < 2 * m; i++) {
+                for (let k = 0; k < 2 * m; k++) {
+                    if (K[i][k] === 0.0) continue
+                    for (const [zi, fi] of wege[m * t + i]) {
+                        for (const [zk, fk] of wege[m * t + k]) A[zi][zk] += fi * K[i][k] * fk
                     }
                 }
             }
         }
-        return A
     }
 
     // Knickfigur aus rubin_knicken.ts übernehmen: v = Element-FG, dahinter w und φ der Zwischenpunkte
@@ -617,6 +643,232 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         let summe = 0.0
         for (let j = 0; j < this.neqeG; j++) summe += this.transU[zeile][j] * v[j]
         return summe
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Eigenfrequenzen (rechnen.ts, rubin_knicken.ts mit α = ω²)
+
+    // Masse je Länge aus Wichte und Lasten in t/m, Drehträgheit je Länge in tm
+    private massen(): { mue: number, J: number } {
+        let J = 0.0
+        if (drehmasse) J = this.wichte * this.Iy / 10
+        return { mue: this.mue + this.mue_last, J: J }
+    }
+
+    hat_masse(): boolean { return this.mue + this.mue_last > 0.0 }
+
+    // Normalkraft für K − K_G setzen: N = Mittelwert (Zug positiv), faktoren = Lastfaktoren des Zustands, null = Th. I. O.
+    dyn_vorbereiten(N: number, faktoren: number[] | null) {
+        this.normalkraft = N
+        this.dN = null
+        if (faktoren) this.dN = this.verlauf_N(faktoren)
+
+        // Federgelenke und starre Enden ohne den Stab selbst
+        const estm = this.estm
+        this.estm = Array.from(Array(6), () => new Array(6).fill(0.0))
+        this.ohne_biegung = true
+        this.berechneElementsteifigkeitsmatrix(faktoren ? 1 : 0)
+        this.ohne_biegung = false
+        this.estm = estm
+        this.dyn_basis = this.estiffG.map((zeile) => zeile.slice())
+        this.eigenformen = []
+    }
+
+    private dyn_werte(omega2: number): TRubinWerte {
+        const w = this.werte(this.normalkraft, this.dN)
+        const m = this.massen()
+        w.k0 -= m.mue * omega2
+        w.r = m.J * omega2
+        return w
+    }
+
+    // Längsschwingung: s = ω·√(μ/EA)
+    private dyn_s(omega2: number): number { return Math.sqrt(omega2 * this.massen().mue / (this.estm[0][0] * this.sl)) }
+
+    // Eigenfrequenzen unter ω bei festgehaltenen Enden, längs und quer
+    dyn_fest(omega2: number): number {
+        const laengs = Math.max(0, Math.ceil(this.dyn_s(omega2) * this.sl / Math.PI) - 1)
+        return laengs + rubin_knickt_im_stab(this.dyn_werte(omega2), this.sl)
+    }
+
+    // so viele Teile, dass kein Teil für sich allein schwingen kann, längs höchstens eine viertel Welle
+    private dyn_teile(omega2: number): number {
+        const w = this.dyn_werte(omega2)
+        let n = Math.max(rubin_anzahl_teile(w, this.sl), Math.ceil(this.dyn_s(omega2) * this.sl / (0.5 * Math.PI)))
+        const D = -rubin_N_grenzen(w, this.sl).min - w.k1
+        while (n < 256) {
+            const l2 = (this.sl / n) ** 2 / (Math.PI * Math.PI)
+            const last = D - Math.min(w.k0, 0.0) * l2
+            if (Math.max(last, 0.0) * (l2 / (4.0 * w.EI) + w.S) + w.r * l2 / w.EI <= 0.5) break
+            n++
+        }
+        return n
+    }
+
+    // K(ω²) an den Element-FG, dahinter u, w und φ der Zwischenpunkte
+    private dyn_matrix(omega2: number, teile: number): number[][] {
+        const n = this.neqeG + 3 * (teile - 1)
+        const A: number[][] = Array.from(Array(n), () => new Array(n).fill(0.0))
+        for (let i = 0; i < this.neqeG; i++) {
+            for (let k = 0; k < this.neqeG; k++) A[i][k] = this.dyn_basis[i][k]
+        }
+
+        const l = this.sl / teile
+        const w = this.dyn_werte(omega2)
+        const s = this.dyn_s(omega2)
+        let k_aa = this.estm[0][0] * teile                      // längs: EA·s/sin(s·l)·[cos(s·l), −1; −1, cos(s·l)]
+        let k_ae = -k_aa
+        if (s * l > 1.0e-6) {
+            let sinus = Math.sin(s * l)
+            if (Math.abs(sinus) < 1.0e-14) sinus = 1.0e-14
+            const f = this.estm[0][0] * this.sl * s / sinus
+            k_aa = f * Math.cos(s * l)
+            k_ae = -f
+        }
+        this.teile_addieren(A, teile, [[0, 1, 2], [3, 4, 5]], (t) => {
+            const K: number[][] = Array.from(Array(6), () => new Array(6).fill(0.0))
+            const KB = rubin_steifigkeit(rubin_ab(w, t * l), l)
+            for (let i = 0; i < 4; i++) {
+                for (let k = 0; k < 4; k++) K[IDX[i]][IDX[k]] = KB[i][k]
+            }
+            K[0][0] = K[3][3] = k_aa
+            K[0][3] = K[3][0] = k_ae
+            return K
+        }, w.dN !== null)
+        return A
+    }
+
+    // der Stab, wie ihn rubin_knicken.ts für die Eigenfrequenzen braucht
+    dyn_stab(): TKnickStab {
+        return {
+            lm: this.lm,
+            neqeG: this.neqeG,
+            innere_fg: 3,
+            knick_fest: (omega2: number) => this.dyn_fest(omega2),
+            knick_schub: () => false,
+            knick_teile: (omega2: number) => this.dyn_teile(omega2),
+            knick_matrix: (omega2: number, teile: number) => this.dyn_matrix(omega2, teile),
+        }
+    }
+
+    // Eigenform aus rubin_knicken.ts: v = Element-FG, dahinter u, w und φ der Zwischenpunkte
+    dyn_eigenform(omega2: number, teile: number, v: number[]): TRubinEigenform {
+        const w = this.dyn_werte(omega2)
+        const wege: number[] = []
+        for (let i = 0; i < 3; i++) wege.push(this.transU_mal(i, v))
+        for (let i = 0; i < 3 * (teile - 1); i++) wege.push(v[this.neqeG + i])
+        for (let i = 3; i < 6; i++) wege.push(this.transU_mal(i, v))
+
+        const l = this.sl / teile
+        const lsg: TRubinLoesung = { werte: w, laenge: l, anfang: [], lasten: [] }
+        const u: number[] = [wege[0]]
+        for (let t = 0; t < teile; t++) {
+            const d = [wege[3 * t + 1], wege[3 * t + 2], wege[3 * t + 4], wege[3 * t + 5]]
+            const teil = rubin_loesung(rubin_ab(w, t * l), l, d, rubin_leere_last())
+            lsg.anfang.push(teil.anfang[0])
+            lsg.lasten.push(rubin_leere_last())
+            u.push(wege[3 * t + 3])
+        }
+        return { lsg, u, s: this.dyn_s(omega2) }
+    }
+
+    // Eigenform an der Stelle x: [u, w, φ] lokal
+    private dyn_weg(form: TRubinEigenform, x: number): [number, number, number] {
+        const l = form.lsg.laenge
+        let t = Math.floor(x / l)
+        if (t > form.u.length - 2) t = form.u.length - 2
+        if (t < 0) t = 0
+        const xt = x - t * l
+        const ua = form.u[t], ue = form.u[t + 1]
+        let u = ua + (ue - ua) * xt / l
+        if (form.s * l > 1.0e-6) u = (ua * Math.sin(form.s * (l - xt)) + ue * Math.sin(form.s * xt)) / Math.sin(form.s * l)
+        const z = rubin_zustand(form.lsg, x, true)
+        return [u, z[0], -z[1]]
+    }
+
+    // ∫ f(x) dx über den Stab, je Teil der Eigenform vier Abschnitte mit sechs Gauß-Punkten
+    private dyn_integral(form: TRubinEigenform, f: (x: number) => number): number {
+        const abschnitte = 4 * (form.u.length - 1)
+        const h = this.sl / abschnitte
+        let summe = 0.0
+        for (let i = 0; i < abschnitte; i++) {
+            for (let g = 0; g < GAUSS_X.length; g++) summe += 0.5 * h * GAUSS_W[g] * f((i + 0.5 + 0.5 * GAUSS_X[g]) * h)
+        }
+        return summe
+    }
+
+    // ∫ (μ·u1·u2 + μ·w1·w2 + J·φ1·φ2) dx, für form1 = form2 der Anteil an der generalisierten Masse
+    dyn_masse(form1: TRubinEigenform, form2: TRubinEigenform): number {
+        const m = this.massen()
+        return this.dyn_integral(form1, (x) => {
+            const a = this.dyn_weg(form1, x)
+            let b = a
+            if (form2 !== form1) b = this.dyn_weg(form2, x)
+            return m.mue * (a[0] * b[0] + a[1] * b[1]) + m.J * a[2] * b[2]
+        })
+    }
+
+    // ∫ μ·(Eigenform in der globalen Richtung (rx, rz)) dx, Anteil am Beteiligungsfaktor
+    dyn_anteil(form: TRubinEigenform, rx: number, rz: number): number {
+        const ru = this.cosinus * rx + this.sinus * rz
+        const rw = -this.sinus * rx + this.cosinus * rz
+        const mue = this.massen().mue
+        return this.dyn_integral(form, (x) => {
+            const d = this.dyn_weg(form, x)
+            return mue * (d[0] * ru + d[1] * rw)
+        })
+    }
+
+    // betragsgrößte globale Verschiebung (x oder z) im Stab, mit Vorzeichen
+    dyn_groesste(form: TRubinEigenform): number {
+        const wert = (x: number): number => {
+            const [u, w] = this.dyn_weg(form, x)
+            const ux = this.cosinus * u - this.sinus * w
+            const uz = this.sinus * u + this.cosinus * w
+            if (Math.abs(ux) > Math.abs(uz)) return ux
+            return uz
+        }
+        const n = 20 * (form.u.length - 1)
+        const h = this.sl / n
+        let i_max = 0
+        for (let i = 1; i <= n; i++) {
+            if (Math.abs(wert(i * h)) > Math.abs(wert(i_max * h)) * (1.0 + 1.0e-9)) i_max = i
+        }
+        // Scheitel zwischen den Nachbarstellen eingrenzen
+        let a = Math.max(0.0, (i_max - 1) * h)
+        let b = Math.min(this.sl, (i_max + 1) * h)
+        for (let k = 0; k < 30; k++) {
+            const x1 = a + (b - a) / 3.0
+            const x2 = b - (b - a) / 3.0
+            if (Math.abs(wert(x1)) < Math.abs(wert(x2))) a = x1
+            else b = x2
+        }
+        const innen = wert(0.5 * (a + b))
+        const stelle = wert(i_max * h)
+        if (Math.abs(innen) > Math.abs(stelle)) return innen
+        return stelle
+    }
+
+    dyn_skalieren(ieigv: number, faktor: number) {
+        const form = this.eigenformen[ieigv]
+        if (!form) return
+        for (let i = 0; i < form.u.length; i++) form.u[i] *= faktor
+        for (const z of form.lsg.anfang) {
+            for (let i = 0; i < 4; i++) z[i] *= faktor
+        }
+    }
+
+    // Grafik: hinter den 6 lokalen Endwerten steht nur die Nummer der Eigenform (für uw_lokal)
+    get_edispL_dyn_eigenform(edispL: number[], ieigv: number, form?: number[]) {
+        super.get_edispL_dyn_eigenform(edispL, ieigv, form)
+        if (this.eigenformen[ieigv] && (!form || form === eigenform_dyn[ieigv])) edispL.push(ieigv)
+    }
+
+    // Intervalle zum Zeichnen der Eigenform, genug auch für mehrere Wellen im Stab
+    teilungen_eigenform(ieigv: number): number {
+        const form = this.eigenformen[ieigv]
+        if (!form) return nelTeilungen
+        return Math.max(nelTeilungen, 12 * (form.u.length - 1))
     }
 
     // größter Betrag von w im Stab in der ersten Knickfigur, seine Stelle und der Wert dort
@@ -665,6 +917,10 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     }
 
     uw_lokal(d: number[], x: number): [number, number] | null {
+        if (d.length === 7) {                                   // Eigenform der Schwingung
+            const weg = this.dyn_weg(this.eigenformen[d[6]], x)
+            return [weg[0], weg[1]]
+        }
         if (d.length < 14) return null
         const w = this.werte(d[6], null)
         if (d[7] !== 0.0 || d[8] !== 0.0) w.dN = [d[7], d[8]]
@@ -679,6 +935,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
     max_uw_innen(d: number[], n = 40): number {
         let m = 0.0
+        if (d.length === 7) n = Math.max(n, this.teilungen_eigenform(d[6]))
         for (let i = 0; i <= n; i++) {
             const uw = this.uw_lokal(d, i * this.sl / n)
             if (uw) m = Math.max(m, Math.hypot(uw[0], uw[1]))

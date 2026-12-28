@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Rubin-Stab (exakte Lösung ohne Elementteilung)"
-subtitle: "Stand 28. Dezember 2026 (V3.26.0) – Stufe 1, 2 und 3a umgesetzt, 3b und 3c mit offenen Entscheidungen"
+subtitle: "Stand 28. Dezember 2026 (V3.27.0) – Stufe 1, 2, 3a und 3c umgesetzt, 3b mit offenen Entscheidungen"
 lang: de
 ---
 
@@ -257,9 +257,17 @@ $EI(x)$ ein Polynom ist. Die Arbeit liegt in Eingabe, Längsanteil mit $EA(x)$, 
 | **Stabachse** | gerade Verbindung der Schwerpunkte, die Höhe ändert sich symmetrisch zur Achse |
 | **Eigengewicht** | trapezförmig aus den Flächen an den Enden; der quadratische Anteil bei veränderlichem $b$ und $h$ wird vernachlässigt |
 
+Die Hilfe zu IQ 100 (`vorlagen/IQ100-Hilfe.pdf`, nur lokal) zeigt Rubins eigene Eingabe: Höhe als Polynom dritten Grades, Breite zweiten Grades,
+Querverformung nur bei konstantem Querschnitt.
+
 Dateiversion 16. Prüfung an Rubins Turm (dort Kreisring, daher über Vergleichsrechtecke) und gegen 60 abgestufte Stäbe.
 
-# Stufe 3c: Eigenfrequenzen (Entwurf)
+# Stufe 3c: Eigenfrequenzen (umgesetzt, V3.27.0)
+
+Alle Vorschläge unten sind vom Nutzer bestätigt. Umsetzung: `dyn_…`-Methoden in `rubinstab.ts`, `rubin_dyn_eigenformen` in
+`rechnen.ts`, gezählt und eingeschachtelt wird in `rubin_knicken.ts` mit $\alpha = \omega^2$. Die Drehträgheit steht als $r = \omega^2\cdot J$ in
+`TRubinWerte`. Zug zählt wie in der Statik. Modale Massen und Beteiligungsfaktoren sind Integrale über die genaue Eigenform.
+Handbuch 13.10, Tests t107.
 
 Mit der Massenbelegung $\mu$ wird aus $k_0$ der Wert $k_0 - \mu\cdot\omega^2$, der Längsanteil bekommt $\cos$ und $\sin$. Gezählt wird wie bei der
 Knicklast, jetzt über $\omega$ (Wittrick und Williams haben ihr Verfahren dafür entwickelt).

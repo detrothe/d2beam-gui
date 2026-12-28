@@ -3620,7 +3620,7 @@ st["name_querschnitt"] = "c20"; _k = knl(); _k.update({"dauer": 18250, "dphi": 0
 rubin104(m).save("t104j_rubin_kriechen_meldung.d2beam")
 m, st, b = meldung104("t104k", kombis=[["B1", "1"], ["K1", "1"]]); m.d["kombination_nl"] = [bau(knl()), knl(ausgang=1)]
 rubin104(m).save("t104k_rubin_bauphase_meldung.d2beam")
-m, st, b = meldung104("t104l", "1"); knotenmasse(m, b, 5.0, 1.0e-6); rubin104(m).save("t104l_rubin_dynamik_meldung.d2beam")
+m, st, b = meldung104("t104l", "2"); knotenmasse(m, b, 5.0, 1.0e-6); rubin104(m).save("t104l_rubin_dynamik_meldung.d2beam")
 # beidseits eingespannt, L = 6 m, P_cr = 4 pi^2 EI/L^2 = 52638 kN (m2: darüber, m3: darunter); m) GA_s = 0,001 · 11,54e6 · 0,12 = 1385 kN
 def eingespannt104(name, P, schub=0.0):
     m = kragstuetze104(name, P, schub); m.d["cadNodes"][1]["z"] = -6; m.d["elements"] = m.d["elements"][:1]
@@ -3702,3 +3702,44 @@ for _t, _n in ((1, "t106e_eigengewicht"), (26, "t106e_ref_26_teile")):
     m = M("t106e", th2=True, nlf=2, kombis=[["K1", "1", "1"]]); m.d["n_iter"] = 50; m.d["neigv"] = 1; m.d["maxU_schief"] = "0"; m.d["nelteilungen"] = 13; m.d["epsForce_tol"] = "1e-9"
     m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 1500.0, 0.0, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
     a = m.knoten(0, 0); b = m.knoten(2.5, -6); m.stab(a, b, nTeil=_t); m.lager(a, (1, 1, 1)); m.knotenlast(b, 2, 3.0, 0.0); rubin104(m).save(_n + ".d2beam")
+
+# t107: Rubin-Stab, Eigenfrequenzen ohne Elementteilung (V3.27.0), ein Element je Stab. EI = 48000, EA = 3,6e6, μ = 0,3 t/m, L = 6 m
+#       a) geschlossene Lösungen: gelenkig, Kragstütze, eingespannt, mit Schub und Drehträgheit, mit Druck, Zug und Bettung, b) Rahmen
+#       mit Federgelenk, starren Enden, Knotenmasse, Einzel- und Längslasten (Normalkraft aus Kombination) gegen 32 Rubin-Teile und
+#       gegen 64 Timoshenko-Elemente (ohne Zug, der zählt dort nicht), c) Stütze mit Eigengewicht in N(x), Druckkraft fast bis zum
+#       Knicken, d) zwei gleiche Stützen (doppelter Eigenwert), e) masseloser Stab mit Kopfmasse, f) über der Knicklast, die der Stab
+#       nur zwischen seinen Knoten hat
+def dyn107(name, a, b, neigv=5, schub=0.0, k0=0.0, P=0.0, wichte=25.0, drehm="false", nTeil=1, rubin=True, senkrecht=False, nl=None, norm="masse"):
+    m = M(name, nlf=1); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = neigv; m.d["eig_solver"] = "0"; m.d["drehmasse"] = drehm
+    m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, wichte, schub, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
+    A = m.knoten(0, 0); B = m.knoten(0, -6) if senkrecht else m.knoten(6, 0); st = m.stab(A, B, k0=k0, nTeil=nTeil); m.lager(A, a)
+    if b: m.lager(B, b)
+    if P: m.knotenlast(B, 1, 0.0 if senkrecht else -P, P if senkrecht else 0.0)
+    if nl: m.streckenlast(st, 1, 1, nl, nl)
+    if P or nl: m.d["dyn_N_art"] = "lastfall"; m.d["dyn_N_nr"] = 1
+    m.d["zeitverlauf"] = dict(zv(), aktiv=False, normierung=norm)
+    m.d["apptest"] = {"eigenform_grafik": [1, 2]}
+    return rubin104(m) if rubin else m
+for _n, _a, _b, _kw in (("a1_gelenkig", (1, 1, 0), (0, 1, 0), {"norm": "max"}), ("a2_kragarm", (1, 1, 1), None, {}), ("a3_eingespannt", (1, 1, 1), (0, 1, 1), {}),
+                        ("a4_gelenkig_schub_drehmasse", (1, 1, 0), (0, 1, 0), {"schub": _GS5, "drehm": "true"}), ("a5_gelenkig_druck", (1, 1, 0), (0, 1, 0), {"P": 8000.0}),
+                        ("a6_gelenkig_zug_bettung", (1, 1, 0), (0, 1, 0), {"P": -8000.0, "k0": 5000.0})):
+    dyn107("t107" + _n[:2], _a, _b, **_kw).save(f"t107{_n}.d2beam")
+def rahmen107(nTeil, rubin=True, faktor=1.0):
+    m = M("t107b", nlf=2, kombis=[["K1", str(faktor), str(faktor)]]); m.d["stadyn"] = "1"; m.d["dyn_neigv"] = 8; m.d["eig_solver"] = "0"; m.d["drehmasse"] = "true"
+    m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 25.0, 5.0 / 6.0, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
+    a = m.knoten(0, 0); b = m.knoten(1, -8); c = m.knoten(9, -8); d = m.knoten(8, 0)
+    m.federkennlinie("Dreh", "M", 20000.0)
+    s1 = m.stab(a, b, aR=0.4, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Dreh", None, None, None), nTeil=nTeil)
+    s2 = m.stab(b, c, aL=0.2, aR=0.2, gelenk=(0, 0, 0, 0, 0, 1), nTeil=nTeil); s3 = m.stab(c, d, nTeil=nTeil)
+    m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 0), kphi=5000.0); knotenmasse(m, b, 2.0, 0.1)
+    m.streckenlast(s1, 1, 1, -60.0, -30.0); m.streckenlast(s3, 1, 1, 20.0, 80.0); m.knotenlast(b, 2, -300.0, 900.0); m.knotenlast(c, 2, 0.0, 700.0)
+    m.d["dyn_N_art"] = "kombination"; m.d["dyn_N_nr"] = 1; m.d["zeitverlauf"] = dict(zv(), aktiv=False)
+    return rubin104(m) if rubin else m
+rahmen107(1).save("t107b_rahmen.d2beam"); rahmen107(32).save("t107b_ref_32_teile.d2beam"); rahmen107(64, rubin=False).save("t107b_ref_64_timoshenko.d2beam")
+_kw107 = dict(neigv=4, senkrecht=True, nl=300.0, schub=5.0 / 6.0)
+dyn107("t107c", (1, 1, 1), None, **_kw107).save("t107c_laengslast.d2beam")
+dyn107("t107c", (1, 1, 1), None, nTeil=64, rubin=False, **_kw107).save("t107c_ref_64_timoshenko.d2beam")
+m = dyn107("t107d", (1, 1, 1), None, neigv=4, senkrecht=True); a = m.knoten(3, 0); b = m.knoten(3, -6); m.stab(a, b); m.lager(a, (1, 1, 1))
+rubin104(m).save("t107d_doppelter_eigenwert.d2beam")
+m = dyn107("t107e", (1, 1, 1), None, neigv=5, wichte=0.0); knotenmasse(m, 1, 10.0, 0.0); m.save("t107e_masselos_kopfmasse.d2beam")
+dyn107("t107f", (1, 1, 1), (0, 1, 1), P=53000.0).save("t107f_instabil_im_stab.d2beam")

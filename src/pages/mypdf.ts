@@ -3,7 +3,7 @@ import { ersatzkraft_tabelle, vertikal_tabelle, vertikal_texte, ersatzkraft_text
 import { multimodal_bericht } from './multimodal';
 import { verschiebung_bericht } from './stockwerk';
 import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuellende';
-import { bau_zustand_text, keine_masse_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hoehe, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
+import { bau_zustand_text, dyn_N_text, keine_masse_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hoehe, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
 import { zv_erg } from "./zeitverlauf";
 import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
@@ -1669,7 +1669,7 @@ export async function my_jspdf() {
           zeilen.push([String(+i + 1), myFormat(dyn_omega[i] / 2 / Math.PI, 2, 2), myFormat(2 * Math.PI / dyn_omega[i], 2, 2), ...(mb ? mb.zeilen[i] : [])]);
         }
         yy = pdf_tabelle('<b>' + msg('Eigenwerte') + '</b>', kopf, zeilen, yy, links, fs);
-        if (dyn_N_name !== '') yy = pdf_absatz(msg('Eigenwerte mit K − K_G, Normalkraft aus') + ' ' + dyn_N_name + ' (' + msg('nur Druck') + ')', yy, links, fs);
+        if (dyn_N_name !== '') yy = pdf_absatz(dyn_N_text(), yy, links, fs);
         if (mb) for (const t of mb.texte) yy = pdf_absatz(t, yy, links, fs);
         yy = neueZeile(yy, fs, 1);
       }

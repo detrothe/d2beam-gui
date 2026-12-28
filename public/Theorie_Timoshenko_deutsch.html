@@ -331,6 +331,8 @@ Erweiterungen</a></li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math></a></li>
 <li><a href="#stabendgrößen-die-elementmassen-gehören-dazu" id="toc-stabendgrößen-die-elementmassen-gehören-dazu"><span class="toc-section-number">13.9</span> Stabendgrößen: Die Elementmassen
 gehören dazu</a></li>
+<li><a href="#eigenfrequenzen-mit-rubin-stäben" id="toc-eigenfrequenzen-mit-rubin-stäben"><span class="toc-section-number">13.10</span> Eigenfrequenzen mit
+Rubin-Stäben</a></li>
 </ul></li>
 <li><a href="#nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck" id="toc-nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="toc-section-number">14</span> Nichtlineare Berechnung: Stäbe nur
 für Zug oder nur für Druck</a>
@@ -6503,8 +6505,11 @@ Wittrick und Williams [35] und meldet einen Fehler. Dasselbe gilt für
 (Schubknicken).</li>
 <li><strong>Knicklast und Knickfigur</strong> sind ebenfalls exakt, das
 Verfahren steht in Abschnitt 12.3.</li>
-<li><strong>Nur statisch</strong>, ohne Bewehrung, Spannglieder,
-Kriechen und Bauphasen.</li>
+<li><strong>Eigenfrequenzen und Eigenformen</strong> sind exakt, auch
+bei mehreren Wellen in einem Stab (Abschnitt 13.10). Zeitverlauf und
+Antwortspektrum gibt es mit Rubin-Stäben nicht.</li>
+<li><strong>Ohne</strong> Bewehrung, Spannglieder, Kriechen und
+Bauphasen.</li>
 </ul>
 <p><strong>Veränderliche Normalkraft.</strong> Eine Längslast
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>x</mi></msub><annotation encoding="application/x-tex">p_x</annotation></semantics></math>,
@@ -7339,7 +7344,10 @@ setzt d2beam
 Zug versteift also nicht. Ist ein Zeitverlauf mit Ausgangszustand
 gewählt (Kapitel 16), nimmt d2beam die Normalkraft dieses
 Ausgangszustands, damit Eigenformen und Zeitverlauf zum selben System
-gehören; die Auswahl muss dafür nur von „keine“ verschieden sein.</p>
+gehören; die Auswahl muss dafür nur von „keine“ verschieden sein. Bei
+Rubin-Stäben zählt auch der Zug, und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+darf sich im Stab ändern (Abschnitt 13.10).</p>
 <p>Ist
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{K} - \mathbf{K}_G</annotation></semantics></math>
 nicht positiv definit, liegt der Zustand über der Knicklast
@@ -7576,6 +7584,182 @@ Moments brauchst du mehr: Mit zwei Elementen ist der Fehler kleiner als
 <code>traegheit_verlauf</code> in <code>timoshenko_beam.ts</code>,
 <code>schichtenstab.ts</code> und <code>truss.ts</code>, aufgerufen von
 <code>traegheit_addieren</code> in <code>rechnen.ts</code>.</p>
+<h2 data-number="13.10" id="eigenfrequenzen-mit-rubin-stäben"><span class="header-section-number">13.10</span> Eigenfrequenzen mit
+Rubin-Stäben</h2>
+<p>Die Massenmatrix aus Abschnitt 13.2 ist eine Näherung, weil die
+Ansatzfunktionen aus der Statik stammen. Beim Rubin-Stab (Abschnitt
+11.6) geht es ohne diese Näherung. Schwingt der Stab mit der
+Kreisfrequenz
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>,
+wirken auf ihn die Trägheitskräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>⋅</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>⋅</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">\mu\cdot\omega^2\cdot w</annotation></semantics></math>
+quer,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>⋅</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>⋅</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">\mu\cdot\omega^2\cdot u</annotation></semantics></math>
+längs und, mit der Option Drehträgheit, das Streckenmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>⋅</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>⋅</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">J\cdot\omega^2\cdot\beta</annotation></semantics></math>.
+Die Gleichungen für die Biegung lauten dann</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>β</mi><mo>+</mo><mfrac><mi>Q</mi><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>β</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>−</mi><mfrac><mi>M</mi><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>M</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>Q</mi><mo>+</mo><mi>J</mi><mo>⋅</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>⋅</mo><mi>β</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>T</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mn>0</mn></msub><mo>−</mo><mi>μ</mi><mo>⋅</mo><msup><mi>ω</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>w</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w\text{&#39;} = \beta + \frac{Q}{GA_s}, \qquad \beta\text{&#39;} = -\frac{M}{EI_y}, \qquad
+M\text{&#39;} = Q + J\cdot\omega^2\cdot\beta, \qquad T\text{&#39;} = (k_0 - \mu\cdot\omega^2)\cdot w .
+</annotation></semantics></math></p>
+<p>Die Trägheitskraft wirkt also wie eine negative Bettung: In den
+Formeln der Statik wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>0</mn></msub><annotation encoding="application/x-tex">k_0</annotation></semantics></math>
+durch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mn>0</mn></msub><mo>−</mo><mi>μ</mi><mo>⋅</mo><msup><mi>ω</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">k_0 - \mu\cdot\omega^2</annotation></semantics></math>
+ersetzt. Längs ist die Lösung von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><mo>⋅</mo><mi>u</mi><mtext mathvariant="normal">'</mtext><mtext mathvariant="normal">'</mtext><mo>+</mo><mi>μ</mi><mo>⋅</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>⋅</mo><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">EA\cdot u\text{&#39;}\text{&#39;} + \mu\cdot\omega^2\cdot u = 0</annotation></semantics></math>
+aus Sinus und Kosinus zusammengesetzt. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>ω</mi><mo>⋅</mo><msqrt><mrow><mi>μ</mi><mi>/</mi><mi>E</mi><mi>A</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">s = \omega\cdot\sqrt{\mu/EA}</annotation></semantics></math>
+folgt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐤</mi><mi>u</mi></msub><mo>=</mo><mfrac><mrow><mi>E</mi><mi>A</mi><mo>⋅</mo><mi>s</mi></mrow><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>⋅</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>cos</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>⋅</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>cos</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>⋅</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf k_u = \frac{EA\cdot s}{\sin(s\cdot L)}\cdot\begin{bmatrix} \cos(s\cdot L) &amp; -1 \\ -1 &amp; \cos(s\cdot L) \end{bmatrix} .
+</annotation></semantics></math></p>
+<p>Zusammen ergibt das die <strong>dynamische
+Steifigkeitsmatrix</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>ω</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf K(\omega^2)</annotation></semantics></math>.
+Sie enthält Steifigkeit und Masse. Die Eigenfrequenzen sind die Werte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>,
+für die
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>ω</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>𝛟</mi><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf K(\omega^2)\cdot\boldsymbol\phi = \mathbf 0</annotation></semantics></math>
+eine Lösung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛟</mi><mo>≠</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\boldsymbol\phi \ne \mathbf 0</annotation></semantics></math>
+hat.</p>
+<p><strong>Zählen und einschachteln.</strong> d2beam benutzt das
+Verfahren von Wittrick und Williams [35] aus Abschnitt 12.3, mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ω</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\omega^2</annotation></semantics></math>
+statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mn>0</mn></msub><annotation encoding="application/x-tex">J_0</annotation></semantics></math>
+ist jetzt die Anzahl der Eigenfrequenzen des Stabes unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>,
+wenn seine beiden Enden festgehalten sind, längs und quer zusammen.
+Timoshenko- und Bernoulli-Stäbe im selben System gehen mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>⋅</mo><mi>𝐌</mi></mrow><annotation encoding="application/x-tex">\mathbf K - \omega^2\cdot\mathbf M</annotation></semantics></math>
+ein und bleiben eine Näherung. Für die Eigenform teilt d2beam den Stab
+wieder intern.</p>
+<p><strong>Ein Stab hat unendlich viele Eigenfrequenzen.</strong> Mit
+der Massenmatrix gibt es höchstens so viele, wie es Freiheitsgrade mit
+Masse gibt. Ein Rubin-Stab mit Masse kennt diese Grenze nicht. Zwischen
+den Biegeformen tauchen auch die Längsschwingungen auf. Beispiel: ein
+Rubin-Stab mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>48000</mn></mrow><annotation encoding="application/x-tex">EI_y = 48000</annotation></semantics></math>
+kNm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">EA = 3{,}6\cdot 10^6</annotation></semantics></math>
+kN und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\mu = 0{,}3</annotation></semantics></math>
+t/m, alle Werte in Hz:</p>
+<table>
+<colgroup>
+<col style="width: 53%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Lagerung</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>1</mn></msub><annotation encoding="application/x-tex">f_1</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>2</mn></msub><annotation encoding="application/x-tex">f_2</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>3</mn></msub><annotation encoding="application/x-tex">f_3</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>4</mn></msub><annotation encoding="application/x-tex">f_4</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>5</mn></msub><annotation encoding="application/x-tex">f_5</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">gelenkig – gelenkig</td>
+<td style="text-align: right;">17,45</td>
+<td style="text-align: right;">69,81</td>
+<td style="text-align: right;"><strong>144,34</strong></td>
+<td style="text-align: right;">157,08</td>
+<td style="text-align: right;">279,25</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kragarm</td>
+<td style="text-align: right;">6,22</td>
+<td style="text-align: right;">38,97</td>
+<td style="text-align: right;">109,10</td>
+<td style="text-align: right;"><strong>144,34</strong></td>
+<td style="text-align: right;">213,80</td>
+</tr>
+<tr>
+<td style="text-align: left;">eingespannt – eingespannt, längs
+verschieblich</td>
+<td style="text-align: right;">39,56</td>
+<td style="text-align: right;">109,06</td>
+<td style="text-align: right;"><strong>144,34</strong></td>
+<td style="text-align: right;">213,80</td>
+<td style="text-align: right;">353,43</td>
+</tr>
+<tr>
+<td style="text-align: left;">gelenkig – gelenkig,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>50000</mn></mrow><annotation encoding="application/x-tex">GA_s = 50000</annotation></semantics></math>
+kN, mit Drehträgheit</td>
+<td style="text-align: right;">15,51</td>
+<td style="text-align: right;">48,64</td>
+<td style="text-align: right;">85,46</td>
+<td style="text-align: right;">122,20</td>
+<td style="text-align: right;"><strong>144,34</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">gelenkig – gelenkig, Druck 8000 kN</td>
+<td style="text-align: right;">10,93</td>
+<td style="text-align: right;">64,29</td>
+<td style="text-align: right;"><strong>144,34</strong></td>
+<td style="text-align: right;">151,68</td>
+<td style="text-align: right;">273,90</td>
+</tr>
+</tbody>
+</table>
+<p>Fett gedruckt ist die Längsschwingung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>4</mn><mo>⋅</mo><mi>L</mi></mrow></mfrac><mo>⋅</mo><msqrt><mrow><mi>E</mi><mi>A</mi><mi>/</mi><mi>μ</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">f = \frac{1}{4\cdot L}\cdot\sqrt{EA/\mu}</annotation></semantics></math>,
+ein Ende ist längs frei. Alle Werte stimmen mit den geschlossenen
+Lösungen überein. In der letzten Zeile ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>⋅</mo><msup><mi>k</mi><mn>4</mn></msup><mo>−</mo><mi>P</mi><mo>⋅</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">\omega^2 = (EI_y\cdot k^4 - P\cdot k^2)/\mu</annotation></semantics></math>
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>n</mi><mo>⋅</mo><mi>π</mi><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">k = n\cdot\pi/L</annotation></semantics></math>.</p>
+<p><strong>Normalkraft.</strong> Du wählst den Zustand wie in Abschnitt
+13.8. Beim Rubin-Stab zählt auch der Zug, er erhöht die Eigenfrequenzen
+wie bei einer Saite. Längslasten machen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N(x)</annotation></semantics></math>
+veränderlich, das ist ebenfalls exakt enthalten. Vor der Rechnung prüft
+d2beam, ob der Zustand unter der Knicklast liegt, auch für das Knicken
+zwischen den Knoten.</p>
+<p><strong>Modale Größen.</strong> Generalisierte Masse und
+Beteiligungsfaktoren (Abschnitt 13.7) sind Integrale über die genaue
+Eigenform:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>j</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mrow><mo stretchy="true" form="prefix">[</mo><mi>μ</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msubsup><mi>u</mi><mi>j</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>w</mi><mi>j</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>J</mi><mo>⋅</mo><msubsup><mi>φ</mi><mi>j</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">]</mo></mrow><mi>d</mi><mi>x</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="normal">Γ</mi><mi>j</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>m</mi><mi>j</mi></msub></mfrac><mo>⋅</mo><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mi>μ</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>r</mi><mi>u</mi></msub><mo>+</mo><msub><mi>w</mi><mi>j</mi></msub><mo>⋅</mo><msub><mi>r</mi><mi>w</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m_j = \int_0^L \left[\mu\cdot(u_j^2 + w_j^2) + J\cdot\varphi_j^2\right] dx , \qquad
+\Gamma_j = \frac{1}{m_j}\cdot\int_0^L \mu\cdot(u_j\cdot r_u + w_j\cdot r_w)\, dx .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>u</mi></msub><annotation encoding="application/x-tex">r_u</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>w</mi></msub><annotation encoding="application/x-tex">r_w</annotation></semantics></math>
+sind die Anteile der Einheitsverschiebung längs und quer zum Stab, dazu
+kommen die Knotenmassen. Bei der Normierung „größte Verschiebung = 1“
+zählt auch die Verschiebung zwischen den Knoten. Beim gelenkigen Stab
+ist deshalb
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><mi>μ</mi><mo>⋅</mo><mi>L</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">m_1 = \mu\cdot L/2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Γ</mi><mn>1</mn></msub><mo>=</mo><mn>4</mn><mi>/</mi><mi>π</mi></mrow><annotation encoding="application/x-tex">\Gamma_1 = 4/\pi</annotation></semantics></math>,
+und die erste Eigenform erfasst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><msup><mi>π</mi><mn>2</mn></msup><mo>=</mo><mn>81</mn><mo>,</mo><mn>06</mn></mrow><annotation encoding="application/x-tex">8/\pi^2 = 81{,}06</annotation></semantics></math>
+% der Masse.</p>
+<p><strong>Grenzen.</strong> Zeitverlauf und Antwortspektrum brauchen
+eine Massenmatrix, die nicht von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
+abhängt. Dafür nimmst du Timoshenko- oder Bernoulli-Stäbe. Mit dem
+Rubin-Stab kannst du vorher prüfen, wie fein du sie teilen musst. Die
+Matrizen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐊</mi><annotation encoding="application/x-tex">\mathbf K</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐌</mi><annotation encoding="application/x-tex">\mathbf M</annotation></semantics></math>,
+die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element
+und dienen nur zum Vergleich. Die App-Tests dazu heißen t107.</p>
 <h1 data-number="14" id="nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="header-section-number">14</span> Nichtlineare Berechnung: Stäbe
 nur für Zug oder nur für Druck</h1>
 <h2 data-number="14.1" id="anwendungsbereich"><span class="header-section-number">14.1</span> Anwendungsbereich</h2>

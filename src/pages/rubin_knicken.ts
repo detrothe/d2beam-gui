@@ -6,6 +6,9 @@
 // Knicklasten. Der n-te Eigenwert liegt dort, wo J von n − 1 auf n springt, er wird eingeschachtelt. So geht keiner verloren,
 // auch kein doppelter und keiner, bei dem sich nur ein Stab zwischen seinen Knoten bewegt.
 // Die anderen Stabtypen gehen mit K − α·K_σ ein.
+//
+// Genauso findet das Verfahren die Eigenfrequenzen: α ist dann ω², statt K_σ steht die Massenmatrix der anderen Stabtypen, und die
+// Rubin-Stäbe liefern ihre dynamische Steifigkeit K(ω²) (dyn_stab in rubinstab.ts).
 
 import { anzahl_eigenwerte_unter } from './eigen_kontrolle';
 import { gauss } from './gauss';
@@ -14,10 +17,11 @@ import { gauss } from './gauss';
 export interface TKnickStab {
     lm: number[];
     neqeG: number;
+    innere_fg: number;                                              // Freiheitsgrade je Zwischenpunkt: 2 = w und φ, 3 = u, w und φ
     knick_fest(alpha: number): number;                              // Knicklasten unter α bei festgehaltenen Enden
     knick_schub(alpha: number): boolean;                            // Druckkraft an der Grenze 0,99·GA_s
     knick_teile(alpha: number): number;                             // Teile für die Knickfigur
-    knick_matrix(alpha: number, teile: number): number[][];         // Element-FG, danach w und φ der Zwischenpunkte
+    knick_matrix(alpha: number, teile: number): number[][];         // Element-FG, danach die Zwischenpunkte
 }
 
 export interface TKnickform {
@@ -25,7 +29,7 @@ export interface TKnickform {
     schub: boolean;                 // der Wert ist die Grenze 0,99·GA_s eines Stabes
     u: number[];                    // Knickfigur an den Freiheitsgraden des Systems
     teile: number[];                // je Rubin-Stab
-    stab: number[][];               // je Rubin-Stab: Element-FG, danach w und φ der Zwischenpunkte
+    stab: number[][];               // je Rubin-Stab: Element-FG, danach die Zwischenpunkte
 }
 
 const ALPHA_MAX = 1.0e12;           // darüber gilt: keine Knicklast
@@ -36,7 +40,7 @@ const GLEICH = 1.0e-7;              // Eigenwerte gelten als gleich, die Knickfi
 //---------------------------------------------------------------------------------------------------------------
 // K, S: Steifigkeit und K_σ aller anderen Elemente (mit den festgehaltenen Freiheitsgraden fest), druck: gibt es Druckkräfte?
 export function rubin_knicklasten(staebe: TKnickStab[], K: number[][], S: number[][], fest: Set<number>, neq: number, anzahl: number,
-    druck: boolean): TKnickform[] {
+    druck: boolean, alpha_max = ALPHA_MAX): TKnickform[] {
     //-----------------------------------------------------------------------------------------------------------
 
     const unten: number[] = new Array(anzahl).fill(0.0);
@@ -64,7 +68,7 @@ export function rubin_knicklasten(staebe: TKnickStab[], K: number[][], S: number
 
     if (druck) {
         let alpha = 1.0;
-        while (alpha < ALPHA_MAX && pruefen(alpha) < anzahl) alpha *= 4.0;
+        while (alpha < alpha_max && pruefen(alpha) < anzahl) alpha *= 4.0;
         for (let n = 0; n < anzahl; n++) {
             while (oben[n] < Infinity && oben[n] > ALPHA_MIN && oben[n] - unten[n] > GENAU * oben[n]) {
                 let mitte = 0.5 * (unten[n] + oben[n]);
@@ -95,13 +99,19 @@ export function rubin_knicklasten(staebe: TKnickStab[], K: number[][], S: number
 }
 
 //---------------------------------------------------------------------------------------------------------------
-// K(α) des Systems, hinter den neq Freiheitsgraden die Zwischenpunkte der geteilten Rubin-Stäbe
-function system_matrix(staebe: TKnickStab[], K: number[][], S: number[][], fest: Set<number>, neq: number, alpha: number, teile: number[]): number[][] {
+// K(α) des Systems, hinter den neq Freiheitsgraden die Zwischenpunkte der geteilten Rubin-Stäbe.
+// groesse: je Zeile der größte Betrag der einzelnen Beiträge
+function system_matrix(staebe: TKnickStab[], K: number[][], S: number[][], fest: Set<number>, neq: number, alpha: number, teile: number[],
+    groesse: number[] = []): number[][] {
     let gesamt = neq;
-    for (const p of teile) gesamt += 2 * (p - 1);
+    for (let s = 0; s < staebe.length; s++) gesamt += staebe[s].innere_fg * (teile[s] - 1);
     const A: number[][] = Array.from(Array(gesamt), () => new Array(gesamt).fill(0.0));
+    for (let i = 0; i < gesamt; i++) groesse.push(0.0);
     for (let i = 0; i < neq; i++) {
-        for (let j = 0; j < neq; j++) A[i][j] = K[i][j] - alpha * S[i][j];
+        for (let j = 0; j < neq; j++) {
+            A[i][j] = K[i][j] - alpha * S[i][j];
+            groesse[i] = Math.max(groesse[i], Math.abs(K[i][j]), Math.abs(alpha * S[i][j]));
+        }
     }
     let innen = neq;
     for (let s = 0; s < staebe.length; s++) {
@@ -110,10 +120,11 @@ function system_matrix(staebe: TKnickStab[], K: number[][], S: number[][], fest:
         for (let i = 0; i < platz.length; i++) {
             if (platz[i] < 0) continue;
             for (let j = 0; j < platz.length; j++) {
+                groesse[platz[i]] = Math.max(groesse[platz[i]], Math.abs(Ke[i][j]));     // auch die festgehaltenen Spalten
                 if (platz[j] >= 0) A[platz[i]][platz[j]] += Ke[i][j];
             }
         }
-        innen += 2 * (teile[s] - 1);
+        innen += staebe[s].innere_fg * (teile[s] - 1);
     }
     return A;
 }
@@ -126,7 +137,7 @@ function plaetze(st: TKnickStab, fest: Set<number>, innen: number, teile: number
         if (ieq < 0 || fest.has(ieq)) platz.push(-1);
         else platz.push(ieq);
     }
-    for (let i = 0; i < 2 * (teile - 1); i++) platz.push(innen + i);
+    for (let i = 0; i < st.innere_fg * (teile - 1); i++) platz.push(innen + i);
     return platz;
 }
 
@@ -138,15 +149,16 @@ function knickform(staebe: TKnickStab[], K: number[][], S: number[][], fest: Set
     //-----------------------------------------------------------------------------------------------------------
 
     const teile = staebe.map((st) => st.knick_teile(alpha));
-    const A = system_matrix(staebe, K, S, fest, neq, alpha, teile);
+    const groesse: number[] = [];
+    const A = system_matrix(staebe, K, S, fest, neq, alpha, teile, groesse);
     const n = A.length;
 
-    // auf die Diagonale ±1 bezogen, damit Verschiebungen und Verdrehungen vergleichbar sind
+    // Verschiebungen und Verdrehungen vergleichbar machen. Maßstab ist der größte Betrag der einzelnen Beiträge zu einer Zeile, nicht
+    // die Diagonale von A: sie kann beim Eigenwert gerade null sein (z. B. Mitte eines beidseitig eingespannten Stabes)
     const skal: number[] = [];
     for (let i = 0; i < n; i++) {
-        const d = Math.abs(A[i][i]);
         if (gruppe.length > 0) skal.push(gruppe[0].skal[i]);
-        else if (d > 0.0) skal.push(1.0 / Math.sqrt(d));
+        else if (groesse[i] > 0.0) skal.push(1.0 / Math.sqrt(groesse[i]));
         else skal.push(1.0);
     }
     for (let i = 0; i < n; i++) {
@@ -194,7 +206,7 @@ function knickform(staebe: TKnickStab[], K: number[][], S: number[][], fest: Set
             else werte.push(v[p]);
         }
         stab.push(werte);
-        innen += 2 * (teile[s] - 1);
+        innen += staebe[s].innere_fg * (teile[s] - 1);
         if (staebe[s].knick_schub(alpha * (1.0 + 1.0e-6))) schub = true;
     }
     return { alpha, schub, u: v.slice(0, neq), teile, stab };

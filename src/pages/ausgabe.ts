@@ -5,7 +5,7 @@ import { myFormat } from './utility'
 
 import { zv_ausgang_intern } from "./zeitverlauf";
 import {
-    nodeDisp0Force, laststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, disp_print, stabendkraefte, alpha_cr, dyn_omega, dyn_N_name, dyn_keine_masse, dyn_neigv_verlangt, eigenform_print, disp_print_kombi, lagerkraefte_kombi, mm_erg
+    nodeDisp0Force, laststeigerung, bau_zustand_komb, kr_zeit_komb, zv_bau_zustand, disp_print, stabendkraefte, alpha_cr, dyn_omega, dyn_N_name, dyn_N_rubin, dyn_keine_masse, dyn_neigv_verlangt, eigenform_print, disp_print_kombi, lagerkraefte_kombi, mm_erg
 } from "./rechnen_ergebnisse";
 import { nelem_Federn, nelem_koppelfedern } from "./rechnen_system";
 import { neigv, ausgabe_gleichgewichtSG, dyn_neigv } from "./rechnen_optionen";
@@ -1877,7 +1877,7 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
 
     if (dyn_N_name !== '') {
         tag = document.createElement("p");
-        tag.innerHTML = msg('Eigenwerte mit K − K_G, Normalkraft aus') + ' ' + dyn_N_name + ' (' + msg('nur Druck') + ')'
+        tag.innerHTML = dyn_N_text()
         newDiv?.appendChild(tag);
     }
 
@@ -1970,6 +1970,15 @@ export function dyn_ausgabe(newDiv: HTMLDivElement) {
 
 
     ausgabe_zeitverlauf(newDiv)
+}
+
+//-----------------------------------------------------------------------------------------------------------
+export function dyn_N_text(): string {
+    //-------------------------------------------------------------------------------------------------------
+    // Eigenwerte mit K − K_G: Zustand, aus dem die Normalkraft stammt
+    let zusatz = msg('nur Druck')
+    if (dyn_N_rubin) zusatz += ', ' + msg('beim Rubin-Stab auch Zug')
+    return msg('Eigenwerte mit K − K_G, Normalkraft aus') + ' ' + dyn_N_name + ' (' + zusatz + ')'
 }
 
 //-----------------------------------------------------------------------------------------------------------

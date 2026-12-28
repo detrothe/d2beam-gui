@@ -152,6 +152,7 @@ import {
     dyn_omega,
     set_dyn_omega,
     set_dyn_N_name,
+    set_dyn_N_rubin,
     dyn_keine_masse,
     set_dyn_keine_masse,
     dyn_neigv_verlangt,
@@ -253,7 +254,7 @@ import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
 import { init_grafik, drawsystem, init_two, init_panel, set_unit_grafik, reset_dyn_eigenformen, ergebnisse_grafik_loeschen } from "./grafik";
 import { show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss } from "../components/dr-control-panel"
-import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, keine_masse_text, zu_viele_eigenformen_text, kontroll_text, kurve_laststeigerung } from "./ausgabe"
+import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, dyn_N_text, keine_masse_text, zu_viele_eigenformen_text, kontroll_text, kurve_laststeigerung } from "./ausgabe"
 import { verlauf, verlauf_start, verlauf_kombination, verlauf_schritt, verlauf_iteration, verlauf_punkt, verlauf_pause, verlauf_ende, abbruch_grund } from "./nl_verlauf"
 import { stufen_loeschen, stufe_merken, stufen_ende } from "./nl_stufen"
 import { ausgabe_umhuellende } from "./umhuellende"
@@ -1921,6 +1922,7 @@ async function calculate() {
             // Überlagerung im Zeitverlauf
             let statik_N: TZVStatik | null = null
             set_dyn_N_name('')
+            set_dyn_N_rubin(el.some((e: any) => e.isActive && e instanceof CRubinStab))
             if (dyn_N_art !== 'keiner') {
                 if (zeitverlauf_rechnen() && zeitverlauf.ausgang_art !== 'keiner') {
                     statik_N = statik
@@ -1940,7 +1942,7 @@ async function calculate() {
             const N_el = statik_N ? dyn_normalkraefte(statik_N) : null
             if (statik_N) {
                 set_dyn_N_name(statik_N.name)
-                write(msg('Eigenwerte mit K − K_G, Normalkraft aus') + ' ' + statik_N.name + ' (' + msg('nur Druck') + ')')
+                write(dyn_N_text())
             }
             const mass_matrix = Array.from(Array(neq), () => new Array(neq).fill(0.0));
             dyn_eigenwert(stiff, mass_matrix, N_el);
@@ -2043,7 +2045,7 @@ async function calculate() {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function knotenmassen_addieren(mass_matrix: number[][]) {
+function knotenmassen_addieren(mass_matrix: number[][], mit_mindestmasse = true) {
     //-----------------------------------------------------------------------------------------------------------
     // Knotenmassen, Knotenmassen aus Lasten und Mindestmasse
     let lmj: number
@@ -2066,7 +2068,7 @@ function knotenmassen_addieren(mass_matrix: number[][]) {
         }
     }
 
-    if (min_mass > 0.0) {
+    if (mit_mindestmasse && min_mass > 0.0) {
         for (let i = 0; i < neq; i++) {  // Diagonalelemente ohne Masse mit min_mass belegen
             if (mass_matrix[i][i] === 0.0) mass_matrix[i][i] = min_mass;
         }
@@ -2130,6 +2132,77 @@ function masse_rang(mass_matrix: number[][], n_max: number): number {
     return spalten.length
 }
 
+// Eigenwerte mit Rubin-Stäben: die Stäbe und die Massenmatrix aller anderen Elemente mit den Knotenmassen, sonst null
+let dyn_rubin: { staebe: CRubinStab[], M_rest: number[][] } | null = null
+
+//---------------------------------------------------------------------------------------------------------------
+function dyn_lastfaktoren(): number[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // Lastfaktoren des Zustands für die Normalkraft (K − K_G), Rubin-Stäbe brauchen daraus den Verlauf N(x) im Stab
+    const quelle = dyn_statik_quelle()
+    const faktoren: number[] = new Array(nlastfaelle).fill(0.0)
+    if (quelle.art === 'lastfall') {
+        faktoren[quelle.nr - 1] = 1.0
+        return faktoren
+    }
+    const k = zv_ausgang_intern(quelle.art, quelle.nr)
+    for (let lf = 0; lf < nlastfaelle; lf++) faktoren[lf] = kombiTabelle[k - 1][lf]
+    return faktoren
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function rubin_dyn_eigenformen(rubin_nr: number[], K_rest: number[][], M_rest: number[][], omega_ptr: number, eigenform_ptr: number) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Eigenfrequenzen und Eigenformen von Systemen mit Rubin-Stäben (rubin_knicken.ts mit α = ω²), Ergebnis wie bei den
+    // Eigenwertlösern im Speicher. K_rest, M_rest ohne die Rubin-Stäbe
+    const staebe = rubin_nr.map((ie) => el[ie] as CRubinStab)
+    dyn_rubin = { staebe: staebe, M_rest: M_rest }
+    const formen = rubin_knicklasten(staebe.map((st) => st.dyn_stab()), K_rest, M_rest, new Set<number>(), neq, dyn_neigv, true, 1.0e20)
+
+    const omega = new Float64Array(Module.HEAPF64.buffer, omega_ptr, dyn_neigv)
+    const figuren = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * dyn_neigv)
+    const masse: number[] = []
+    for (let n = 0; n < dyn_neigv; n++) {
+        const form = formen[n]
+        const staebe_n: number[][] = form.stab
+
+        // mehrfache Eigenwerte: Eigenformen bezüglich der Masse orthogonal machen, sonst stimmen die modalen Massen nicht
+        const stabformen = (): void => {
+            for (let s = 0; s < staebe.length; s++) staebe[s].eigenformen[n] = staebe[s].dyn_eigenform(form.alpha, form.teile[s], staebe_n[s])
+        }
+        if (staebe_n.length > 0) stabformen()
+        for (let m = 0; m < n; m++) {
+            if (staebe_n.length === 0 || !(masse[m] > 0.0)) continue
+            if (Math.abs(form.alpha - formen[m].alpha) > 2.0e-7 * form.alpha) continue
+            const f = rubin_dyn_produkt(formen[m].u, form.u, m, n) / masse[m]
+            for (let i = 0; i < neq; i++) form.u[i] -= f * formen[m].u[i]
+            for (let s = 0; s < staebe.length; s++) {
+                for (let i = 0; i < staebe_n[s].length; i++) staebe_n[s][i] -= f * formen[m].stab[s][i]
+            }
+            stabformen()
+        }
+        let m_n = 0.0
+        if (staebe_n.length > 0) m_n = rubin_dyn_produkt(form.u, form.u, n, n)
+        masse.push(m_n)
+
+        omega[n] = Math.sqrt(form.alpha)
+        for (let i = 0; i < neq; i++) figuren[n * neq + i] = form.u[i]
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function rubin_dyn_produkt(phi_m: number[], phi_n: number[], m: number, n: number): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // φ_mᵀ·M·φ_n mit Rubin-Stäben: ihre Masse exakt über die Eigenform integriert, die übrige aus der Massenmatrix
+    let summe = 0.0
+    if (!dyn_rubin) return summe
+    for (let i = 0; i < neq; i++) {
+        for (let j = 0; j < neq; j++) summe += phi_m[i] * dyn_rubin.M_rest[i][j] * phi_n[j]
+    }
+    for (const st of dyn_rubin.staebe) summe += st.dyn_masse(st.eigenformen[m], st.eigenformen[n])
+    return summe
+}
+
 /**
  *
  * @param stiff
@@ -2140,8 +2213,23 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
     //---------------------------------------------------------------------------------------------------------------
     // N_el: Normalkraft je Stab (nur Druck) für K − K_G, sonst K nach Th. I. O.; K bleibt in stiff für den Zeitverlauf
     // (P-Δ mit der Normalkraft des Ausgangszustands)
+    // Rubin-Stäbe: K hängt von der Frequenz ab, die Eigenwerte kommen aus rubin_dyn_eigenformen. Ihre Anteile in stiff und
+    // mass_matrix (statische Steifigkeit, konsistente Massen) dienen nur der Ausgabe und der Prüfung auf Massen.
 
     let i: number, j: number, ielem: number
+    const rubin_nr: number[] = []
+    const K_rest: number[][] = []               // Steifigkeit und Masse ohne die Rubin-Stäbe
+    const M_rest: number[][] = []
+    dyn_rubin = null
+    for (ielem = 0; ielem < nelemTotal; ielem++) {
+        if (el[ielem].isActive && el[ielem] instanceof CRubinStab) rubin_nr.push(ielem)
+    }
+    if (rubin_nr.length > 0) {
+        for (i = 0; i < neq; i++) {
+            K_rest.push(new Array(neq).fill(0.0))
+            M_rest.push(new Array(neq).fill(0.0))
+        }
+    }
 
     set_dyn_omega(new Array(dyn_neigv));
     set_eigenform_print(new TFArray3D_0(nnodesTotal, 3, dyn_neigv));
@@ -2150,6 +2238,11 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
 
     for (ielem = 0; ielem < nelemTotal; ielem++) {
         if (el[ielem].isActive) {
+            const e = el[ielem]
+            if (e instanceof CRubinStab) {
+                if (N_el) e.dyn_vorbereiten(N_el[ielem], dyn_lastfaktoren())
+                else e.dyn_vorbereiten(0.0, null)
+            }
             if (N_el && ielem < nelem_Balken) {
                 el[ielem].normalkraft = N_el[ielem]
                 el[ielem].berechneElementsteifigkeitsmatrix(1);
@@ -2160,10 +2253,21 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
 
             el[ielem].berechneElementmassenmatrix();
             el[ielem].addiereElementmassmatrix(mass_matrix)
+
+            if (rubin_nr.length > 0 && !(e instanceof CRubinStab)) {
+                e.addiereElementsteifigkeitmatrix(K_rest)
+                e.addiereElementmassmatrix(M_rest)
+            }
         }
     }
 
     knotenmassen_addieren(mass_matrix)
+    if (rubin_nr.length > 0) {
+        knotenmassen_addieren(M_rest, false)
+        for (i = 0; i < neq; i++) {             // Mindestmasse nur, wo auch die Rubin-Stäbe keine Masse haben
+            if (min_mass > 0.0 && M_rest[i][i] === 0.0 && mass_matrix[i][i] === min_mass) M_rest[i][i] = min_mass
+        }
+    }
 
     for (i = 0; i < neq; i++) {  // merken für Ausdruck in Tab Pro
         for (j = 0; j < neq; j++) {
@@ -2176,7 +2280,11 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
     // die Eigenwertlöser setzen das voraus
     if (N_el) {
         const kopie = stiff.map((zeile) => zeile.slice())
-        if (cholesky(kopie, [], neq, 1) !== 0) {
+        let instabil = cholesky(kopie, [], neq, 1) !== 0
+        for (const ie of rubin_nr) {            // ein Rubin-Stab kann auch zwischen seinen Knoten ausknicken
+            if ((el[ie] as CRubinStab).dyn_fest(0.0) > 0) instabil = true
+        }
+        if (instabil) {
             write(msg('Ꚛ FEHLER - Mit dieser Normalkraft ist das System instabil (K − K_G nicht positiv definit, über der Knicklast)'))
             keineKonvergenzErreicht_eigv = true
             for (i = 0; i < dyn_neigv; i++) dyn_omega[i] = NaN
@@ -2201,7 +2309,10 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
     }
 
     // nur so viele Eigenformen wie Freiheitsgrade mit Masse, die übrigen hätten unendliche Frequenz und keine Masse
-    const n_masse = masse_rang(mass_matrix, dyn_neigv_verlangt + 1)      // + 1: gibt es noch weitere?
+    let n_masse = masse_rang(mass_matrix, dyn_neigv_verlangt + 1)        // + 1: gibt es noch weitere?
+    for (const ie of rubin_nr) {                // ein Rubin-Stab mit Masse hat beliebig viele Eigenformen
+        if ((el[ie] as CRubinStab).hat_masse()) n_masse = dyn_neigv_verlangt + 1
+    }
     if (n_masse < dyn_neigv_verlangt) {
         set_dyn_neigv(n_masse)
         set_dyn_omega(new Array(dyn_neigv));
@@ -2210,7 +2321,9 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
     }
     // ARPACK findet höchstens einen Eigenwert weniger, als es Freiheitsgrade mit Masse gibt (sonst alle Werte 0)
     let loeser = eig_solver
-    if (eig_solver === 2 && dyn_neigv >= n_masse) {
+    if (rubin_nr.length > 0) {
+        loeser = 3
+    } else if (eig_solver === 2 && dyn_neigv >= n_masse) {
         loeser = 0
         write(msg('Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht; gerechnet mit dem Löser GSL'))
     }
@@ -2248,6 +2361,8 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
         status = c_simvektoriteration(kstiff_ptr, mass_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv, niter_neigv);
     } else if (loeser === 2) {
         status = arpack_iteration(kstiff_ptr, mass_ptr, omega_ptr, eigenform_ptr, neq, dyn_neigv, niter_neigv);
+    } else {
+        rubin_dyn_eigenformen(rubin_nr, K_rest, M_rest, omega_ptr, eigenform_ptr)
     }
     loeser_zeit_ausgeben(loeser, performance.now() - zeit_beginn)
     if (loeser === 1 || loeser === 2) {
@@ -3072,13 +3187,13 @@ async function dyn_N_zustand(R: number[], u: number[], newDiv: HTMLDivElement): 
 function dyn_normalkraefte(statik: TZVStatik): number[] {
     //-----------------------------------------------------------------------------------------------------------
     // Normalkraft je Stab aus den Stabendgrößen des Zustands, Mittel aus Anfang und Ende wie bei Th. II. O.;
-    // Zug zählt nicht (keine Zugversteifung)
+    // Zug zählt nicht (keine Zugversteifung), nur beim Rubin-Stab
     const N: number[] = []
     for (let e = 0; e < nelem_Balken; e++) {
         const F = statik.stab[e]
         let n = 0.0
         if (F) n = (F[0] + F[3]) / 2.0
-        if (!(n < 0.0)) n = 0.0
+        if (!(n < 0.0) && !(el[e] instanceof CRubinStab)) n = 0.0
         N.push(n)
     }
     return N
@@ -3354,6 +3469,11 @@ function einfluss_Mr() {
     }
     for (let ielem = 0; ielem < nelemTotal; ielem++) {
         if (!el[ielem].isActive) continue
+        if (dyn_rubin && el[ielem] instanceof CRubinStab) {      // nur die Masse, der Lastvektor kommt aus der Eigenform
+            mx += el[ielem].addiere_masse_starrkoerper(1.0, 0.0, new Array(neq).fill(0.0))
+            mz += el[ielem].addiere_masse_starrkoerper(0.0, 1.0, new Array(neq).fill(0.0))
+            continue
+        }
         mx += el[ielem].addiere_masse_starrkoerper(1.0, 0.0, bx)
         mz += el[ielem].addiere_masse_starrkoerper(0.0, 1.0, bz)
     }
@@ -3388,7 +3508,7 @@ function max_eigenform(phi: number[], n: number): number {
     //-----------------------------------------------------------------------------------------------------------
     // Maßstab einer Eigenform für die Grafik: größte Knotenverschiebung (ohne Verdrehungen und ohne die inneren
     // Freiheitsgrade des Schichtenstabes, das sind Beiwerte der Blasenfunktionen), dazu die größte Verschiebung im
-    // Schichtenstab. Bewegen sich nur Verdrehungen (z. B. ein Element zwischen zwei Lagern), alle Freiheitsgrade.
+    // Schichtenstab und im Rubin-Stab. Bewegen sich nur Verdrehungen (z. B. ein Element zwischen zwei Lagern), alle Freiheitsgrade.
     let m = 0.0
     for (let i = 0; i < nnodesTotal; i++) {
         for (let j = 0; j < 2; j++) {
@@ -3399,7 +3519,7 @@ function max_eigenform(phi: number[], n: number): number {
     const d: number[] = []
     for (let ielem = 0; ielem < nelemTotal; ielem++) {
         const e = el[ielem]
-        if (!e.isActive || !(e.anzahl_innere_fg?.() > 0)) continue
+        if (!e.isActive || !(e.anzahl_innere_fg?.() > 0 || (dyn_rubin && e instanceof CRubinStab))) continue
         e.get_edispL_dyn_eigenform(d, n, phi)
         m = Math.max(m, e.max_uw_innen(d))
     }
@@ -3436,6 +3556,7 @@ function dyn_modal_rechnen(mass: number[][]): number[][] {
         const phi = eigenform_dyn[n]
         let Mp = matvec(phi)
         let mn = dot(phi, Mp)
+        if (dyn_rubin) mn = rubin_dyn_produkt(phi, phi, n, n)
         let s = 1.0
         if (zeitverlauf.normierung === 'max') {
             let ieq_max = -1
@@ -3445,7 +3566,10 @@ function dyn_modal_rechnen(mass: number[][]): number[][] {
                     if (ieq >= 0 && (ieq_max < 0 || Math.abs(phi[ieq]) > Math.abs(phi[ieq_max]) * (1.0 + 1e-9))) ieq_max = ieq
                 }
             }
-            if (ieq_max >= 0 && phi[ieq_max] !== 0.0) s = 1.0 / phi[ieq_max]
+            let groesste = 0.0
+            if (ieq_max >= 0) groesste = phi[ieq_max]
+            groesste = rubin_dyn_groesste(n, groesste)
+            if (groesste !== 0.0) s = 1.0 / groesste
         } else if (mn > 0.0) {
             s = 1.0 / Math.sqrt(mn)
             // Vorzeichen: größte Verschiebung positiv (unabhängig vom Eigenlöser)
@@ -3456,14 +3580,27 @@ function dyn_modal_rechnen(mass: number[][]): number[][] {
                     if (ieq >= 0 && (ieq_max < 0 || Math.abs(phi[ieq]) > Math.abs(phi[ieq_max]) * (1.0 + 1e-9))) ieq_max = ieq
                 }
             }
-            if (ieq_max >= 0 && phi[ieq_max] < 0.0) s = -s
+            let groesste = 0.0
+            if (ieq_max >= 0) groesste = phi[ieq_max]
+            groesste = rubin_dyn_groesste(n, groesste)
+            if (groesste < 0.0) s = -s
         }
         for (let i = 0; i < neq; i++) { phi[i] *= s; Mp[i] *= s }
+        if (dyn_rubin) {
+            for (const st of dyn_rubin.staebe) st.dyn_skalieren(n, s)
+        }
         mn *= s * s
         Mphi.push(Mp)
         m.push(mn)
-        Lx.push(dot(phi, bx))
-        Lz.push(dot(phi, bz))
+        let L_x = dot(phi, bx), L_z = dot(phi, bz)
+        if (dyn_rubin) {                        // in bx und bz fehlen die Rubin-Stäbe
+            for (const st of dyn_rubin.staebe) {
+                L_x += st.dyn_anteil(st.eigenformen[n], 1.0, 0.0)
+                L_z += st.dyn_anteil(st.eigenformen[n], 0.0, 1.0)
+            }
+        }
+        Lx.push(L_x)
+        Lz.push(L_z)
 
         maxValue_dyn_eigenform[n] = max_eigenform(phi, n)
         for (let i = 0; i < nnodes; i++) {
@@ -3480,11 +3617,46 @@ function dyn_modal_rechnen(mass: number[][]): number[][] {
         const a = mass.map((zeile) => zeile.slice()), x = b.slice()
         return gauss(neq, a, x) === 0 ? dot(b, x) : dot(b, r)
     }
+    let Mall_x = 0.0, Mall_z = 0.0
+    if (dyn_rubin) {
+        // Rubin-Stab: unendlich viele Eigenformen erreichen seine ganze Masse, die übrige wie sonst aus der Massenmatrix
+        const M = dyn_rubin.M_rest.map((zeile) => zeile.slice())
+        for (let i = 0; i < neq; i++) {
+            if (M[i][i] === 0.0) M[i][i] = 1.0
+        }
+        const uebrige = (b: number[], r: number[]) => {
+            const a = M.map((zeile) => zeile.slice()), x = b.slice()
+            return gauss(neq, a, x) === 0 ? dot(b, x) : dot(b, r)
+        }
+        Mall_x = uebrige(bx, dyn_Mr.rx)
+        Mall_z = uebrige(bz, dyn_Mr.rz)
+        for (const st of dyn_rubin.staebe) {
+            const masse = (st.mue + st.mue_last) * st.sl
+            Mall_x += masse
+            Mall_z += masse
+        }
+    } else {
+        Mall_x = erreichbar(bx, dyn_Mr.rx)
+        Mall_z = erreichbar(bz, dyn_Mr.rz)
+    }
     set_dyn_modal({
         m: m, Lx: Lx, Lz: Lz, Mtot_x: dyn_Mr.mx, Mtot_z: dyn_Mr.mz,
-        Mall_x: erreichbar(bx, dyn_Mr.rx), Mall_z: erreichbar(bz, dyn_Mr.rz)
+        Mall_x: Mall_x, Mall_z: Mall_z
     })
     return Mphi
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function rubin_dyn_groesste(n: number, groesste: number): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // Eigenform n: betragsgrößte Verschiebung mit Vorzeichen. groesste = die der Knoten, im Rubin-Stab kann sie größer sein
+    if (!dyn_rubin) return groesste
+    for (const st of dyn_rubin.staebe) {
+        if (!st.eigenformen[n]) continue
+        const wert = st.dyn_groesste(st.eigenformen[n])
+        if (Math.abs(wert) > Math.abs(groesste) * (1.0 + 1.0e-9)) groesste = wert
+    }
+    return groesste
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -6060,6 +6232,11 @@ export function show_gleichungssystem(checked: boolean) {
                 tag.appendChild(text);
                 tag.innerHTML = "<b>" + msg("Gesamtsteifigkeitsmatrix") + " [K]</b>"
                 eq_div?.appendChild(tag);
+                if (dyn_rubin) {
+                    tag = document.createElement("p");
+                    tag.innerHTML = msg('Mit Rubin-Stäben rechnet d2beam nicht mit diesen beiden Matrizen: Ihre dynamische Steifigkeit hängt von der Frequenz ab. Zum Vergleich stehen hier die statische Steifigkeit und die konsistenten Massen.')
+                    eq_div?.appendChild(tag);
+                }
 
                 {
                     const table = document.createElement('table');

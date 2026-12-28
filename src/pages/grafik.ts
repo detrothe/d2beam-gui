@@ -3852,17 +3852,18 @@ export function drawsystem(svg_id = 'artboard') {
                 const [xs1, zs1] = elastischer_anfang(ielem)
 
                 element[ielem].get_edispL_dyn_eigenform(edispL, draw_dyn_eigenform - 1)
+                const nt = element[ielem].teilungen_eigenform?.(draw_dyn_eigenform - 1) ?? nelTeilungen     // Rubin-Stab: mehrere Wellen im Stab
                 const verschiebung = (ik: number) => knotenverschiebung(ik, (ieq) => eigenform_dyn[draw_dyn_eigenform - 1][ieq])
                 if (animiert) anim_starre_enden(two, ielem, verschiebung, scalefactor)
                 else draw_starre_enden(two, ielem, verschiebung, scalefactor, 7)
 
-                dx = element[ielem].sl / nelTeilungen
+                dx = element[ielem].sl / nt
                 eta = element[ielem].eta
                 sl = element[ielem].sl
                 nenner = sl ** 3 + 12 * eta * sl
 
                 x = 0.0; xx2 = 0.0; zz2 = 0.0
-                for (let i = 0; i <= nelTeilungen; i++) {
+                for (let i = 0; i <= nt; i++) {
                     if (System === 0) {
                         if (biegestab(stab[ielem].elTyp)) {
                             Nu[0] = (1.0 - x / sl);

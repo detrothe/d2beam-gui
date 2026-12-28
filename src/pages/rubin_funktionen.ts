@@ -10,6 +10,9 @@
 //
 // Ändert sich N längs des Stabes (Längslast, N höchstens quadratisch), gibt es keine Funktionen b_j. Dann werden w, β, M, T
 // selbst als Potenzreihen angesetzt, die Differentialgleichungen liefern ein Glied nach dem anderen (zustand_reihe).
+//
+// Schwingung mit der Kreisfrequenz ω (Handbuch 13): Die Trägheitskraft μ·ω²·w wirkt wie eine negative Bettung, k0 − μ·ω² steht
+// dann in k0. Die Drehträgheit gibt das Streckenmoment r·β mit r = ω²·J, also M' = Q + r·β.
 
 export interface TRubinWerte {
     EI: number;
@@ -18,6 +21,7 @@ export interface TRubinWerte {
     dN: number[] | null;    // N(x) = N + dN[0]·x + dN[1]·x²/2, null = konstant
     k0: number;
     k1: number;
+    r: number;              // Drehträgheit ω²·J, 0 in der Statik
 }
 
 // Lasten eines Stabes bzw. Stabteils, Verläufe als Beiwerte der a_j (Ableitungen am Anfang)
@@ -108,9 +112,10 @@ function beiwerte(w: TRubinWerte) {
     let D = -w.N - w.k1;
     if (D * w.S > SCHUB_GRENZE) D = SCHUB_GRENZE / w.S;     // damit die Iteration nicht mit Unendlich endet
     const g = 1.0 / (1.0 - D * w.S);
-    const K1 = g * (w.k0 * w.S - D / w.EI);
-    const K2 = -g * w.k0 / w.EI;
-    return { D, g, K1, K2 };
+    const s = 1.0 - w.S * w.r;                              // 1 ohne Drehträgheit
+    const K1 = g * (w.k0 * w.S - D / w.EI) - w.r / w.EI;
+    const K2 = -g * w.k0 / w.EI * s;
+    return { D, g, K1, K2, s };
 }
 
 //------------------------------------------------------------------------------------------------
@@ -164,20 +169,21 @@ export function rubin_b(K1: number, K2: number, x: number): number[] {
 //------------------------------------------------------------------------------------------------
 // Übertragungsmatrix (Handbuch 11.6), alle Indizes von b um n erhöht: n = 0 homogene Lösung, n = j + 1 Last mit Verlauf a_j
 function uebertragung(w: TRubinWerte, b: number[], n: number): number[][] {
-    const { D, g } = beiwerte(w);
+    const { D, g, s } = beiwerte(w);
     const EI = w.EI, S = w.S, k0 = w.k0;
+    const P = g * D + w.r;                              // M' = P·β + g·T
     const b0 = b[n], b1 = b[n + 1], b2 = b[n + 2], b3 = b[n + 3];
 
-    const u11 = b0 + g * D / EI * b2;
+    const u11 = b0 + P / EI * b2;
     const u12 = g * b1;
     const u13 = -g / EI * b2;
-    const u14 = -g * (b3 / EI - b1 * S);
+    const u14 = -g * (s * b3 / EI - b1 * S);
     const u21 = -g * k0 / EI * b3;
     const u22 = b0 - g * k0 * S * b2;
     const u23 = -(b1 - g * k0 * S * b3) / EI;
     const u31 = g * k0 * b2;
-    const u32 = g * (D * b1 + k0 * b3);
-    const u41 = k0 * (b1 + g * D / EI * b3);
+    const u32 = P * b1 + g * k0 * s * b3;
+    const u41 = k0 * (b1 + P / EI * b3);
     return [
         [u11, u12, u13, u14],
         [u21, u22, u23, u13],
@@ -190,7 +196,7 @@ function uebertragung(w: TRubinWerte, b: number[], n: number): number[][] {
 //      w = Σ w_n·x^n usw.
 // Eingesetzt in die Differentialgleichungen folgt aus den Gliedern bis n das Glied n + 1:
 //      (1 − D_0·S)·v_n = β_n + S·(T_n + m_n + Σ D_k·v_{n−k}),    Q_n = T_n + m_n + Σ D_k·v_{n−k}  (mit k = 0)
-//      w_{n+1} = v_n/(n+1),  β_{n+1} = (−M_n/EI − κ_n)/(n+1),  M_{n+1} = Q_n/(n+1),  T_{n+1} = (k0·w_n − q_n)/(n+1)
+//      w_{n+1} = v_n/(n+1),  β_{n+1} = (−M_n/EI − κ_n)/(n+1),  M_{n+1} = (Q_n + r·β_n)/(n+1),  T_{n+1} = (k0·w_n − q_n)/(n+1)
 // Die Potenz x^n steckt schon in den gespeicherten Gliedern.
 function zustand_reihe(w: TRubinWerte, za: number[], last: TRubinLast, x: number): number[] {
 
@@ -251,7 +257,7 @@ function zustand_reihe(w: TRubinWerte, za: number[], last: TRubinLast, x: number
         for (let k = 0; k < D.length && k <= n; k++) Q += D[k] * v[n - k];
         const kappa = n === 0 ? last.kappa : 0.0;
         const qn = n < q.length ? q[n] : 0.0;
-        g = [v[n] * f, (-g[2] / w.EI - kappa) * f, Q * f, (w.k0 * g[0] - qn) * f];
+        g = [v[n] * f, (-g[2] / w.EI - kappa) * f, (Q + w.r * g[1]) * f, (w.k0 * g[0] - qn) * f];
 
         let fertig = n >= 6;                            // mehrere kleine Glieder hintereinander
         for (let i = 0; i < 4; i++) {
@@ -561,12 +567,17 @@ export function rubin_knickt_im_stab(w: TRubinWerte, L: number): number {
     // größer als 0, dann ist der Stab zwischen seinen Knoten ausgeknickt. Die Steifigkeitsmatrix der Knoten kann dabei positiv
     // definit bleiben, der Gleichungslöser merkt es also nicht.
     // Der Stab wird halbiert, bis die Hälften sicher unter ihrer Knicklast 1/(L²/(4π²·EI) + S) liegen (die Bettung erhöht sie nur)
+    // Bei einer Schwingung (k0 negativ, r > 0) sind es die Eigenfrequenzen unter ω bei festgehaltenen Enden. Mit ∫w² ≤ (L/π)²·∫w'²
+    // und ∫β² ≤ (L/π)²·∫β'² lassen sich beide Trägheitskräfte ebenso abschätzen
 
     const D = -rubin_N_grenzen(w, L).min - w.k1         // größte Druckkraft im Stab
-    if (D <= 0.0) return 0
+    let last = D
+    if (w.k0 < 0.0) last -= w.k0 * L * L / (Math.PI * Math.PI)
+    if (last <= 0.0 && w.r === 0.0) return 0
     if (rubin_schub_versagt(w, L)) return RUBIN_VIELE      // vor GA_s häufen sich unendlich viele Knicklasten
     const nachgiebigkeit = L * L / (4.0 * Math.PI * Math.PI * w.EI) + w.S
-    if (D * nachgiebigkeit < 0.999) return 0
+    const dreh = w.r * L * L / (Math.PI * Math.PI * w.EI)
+    if (Math.max(last, 0.0) * nachgiebigkeit + dreh < 0.999) return 0
 
     const haelfte = L / 2.0
     const rechts = rubin_ab(w, haelfte)

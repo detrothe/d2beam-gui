@@ -6915,10 +6915,6 @@ The file is saved in the default download folder</target>
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schubbettung, Abklinglänge √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, Endfeder √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</source>
   <target>Member <x id="0" equiv-text="${obj.elNo}"/>: shear foundation, decay length √(k1/k0) = <x id="1" equiv-text="${myFormat(Math.sqrt(obj.k_1 / obj.k_0), 1, 3)}"/> m, end spring √(k0·k1) = <x id="2" equiv-text="${myFormat(Math.sqrt(obj.k_0 * obj.k_1), 1, 1)}"/> kN/m</target>
 </trans-unit>
-<trans-unit id="s5a4dbb8ada8be8fe">
-  <source>Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nicht). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.</source>
-  <target>Eigenvalues and time history with K − K_G: compressive forces make the system softer (tension is ignored). For a time history with an initial state, its normal force applies.</target>
-</trans-unit>
 <trans-unit id="sf374f09e7af9589b">
   <source>Normalkraft (K − K_G):</source>
   <target>Normal force (K − K_G):</target>
@@ -8155,10 +8151,6 @@ The file is saved in the default download folder</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt <x id="1" equiv-text="${ql_name.name}"/> lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.</source>
   <target>Member <x id="0" equiv-text="${obj.ID}"/>: creep and shrinkage need the notional size h0. It cannot be calculated for cross-section <x id="1" equiv-text="${ql_name.name}"/>, enter it in the cross-section dialog.</target>
 </trans-unit>
-<trans-unit id="s931d75a1f7c1716b">
-  <source>Druckkräfte in den Stäben machen das System weicher: Die Eigenfrequenzen sinken, bei der Knicklast wird die erste null. d2beam rechnet dafür mit K − K_G statt mit K. K_G ist die geometrische Steifigkeitsmatrix aus den Normalkräften. Zugkräfte werden nicht angesetzt.</source>
-  <target>Compressive forces in the members make the system softer: the natural frequencies decrease, at the buckling load the first one becomes zero. For this, d2beam calculates with K − K_G instead of K. K_G is the geometric stiffness matrix from the normal forces. Tensile forces are not taken into account.</target>
-</trans-unit>
 <trans-unit id="se60d54d8d38bd828">
   <source>Du wählst, aus welchem Zustand die Normalkräfte kommen, und gibst seine Nummer an: ein Lastfall, eine Kombination oder das Ende einer Bauphase. Beispiel: Steht das Eigengewicht in Lastfall 1, wähle „aus Lastfall“ und die Nummer 1.</source>
   <target>You choose the state from which the normal forces are taken and enter its number: a load case, a combination or the end of a construction stage. Example: if the self-weight is in load case 1, choose “from load case” and the number 1.</target>
@@ -8447,10 +8439,6 @@ The file is saved in the default download folder</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Rubin-Stab. Nimm den Timoshenko-Stab.</source>
   <target>Member <x id="0" equiv-text="${obj.ID}"/>: creep and shrinkage are not possible with the Rubin beam. Use the Timoshenko beam.</target>
 </trans-unit>
-<trans-unit id="s24106b9260f0dd2b">
-  <source>Rubin-Stab: nur für die statische Berechnung, nicht für die Dynamik. Nimm den Timoshenko- oder einen Bernoulli-Stab.</source>
-  <target>Rubin beam: only for static analysis, not for dynamics. Use the Timoshenko beam or a Bernoulli beam.</target>
-</trans-unit>
 <trans-unit id="sca2387dd451adf27">
   <source>Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.</source>
   <target>Rubin beam: not with construction stages. Use the Timoshenko beam.</target>
@@ -8478,6 +8466,26 @@ The file is saved in the default download folder</target>
 <trans-unit id="s9399dbe3fbde06a8">
   <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, auch wenn sich die Normalkraft durch Längslasten (z. B. Eigengewicht) im Stab ändert. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
   <target>Exact second-order solution; no subdivision into elements is needed, even if axial loads (e.g. self-weight) make the normal force vary along the member. Tensile forces are taken into account as well. The shear factor of the cross-section has an effect: set it to the same value when comparing with other programs (0 = rigid in shear).</target>
+</trans-unit>
+<trans-unit id="s5459480c6662457e">
+  <source>beim Rubin-Stab auch Zug</source>
+  <target>for Rubin beams also tension</target>
+</trans-unit>
+<trans-unit id="s5a100dc93c1bca78">
+  <source>Rubin-Stab: In der Dynamik nur Eigenfrequenzen und Eigenformen, kein Zeitverlauf und kein Antwortspektrum. Nimm dafür den Timoshenko- oder einen Bernoulli-Stab.</source>
+  <target>Rubin beam: in dynamics only natural frequencies and mode shapes, no time history and no response spectrum. Use the Timoshenko beam or a Bernoulli beam for these.</target>
+</trans-unit>
+<trans-unit id="sa411ad22e5647979">
+  <source>Mit Rubin-Stäben rechnet d2beam nicht mit diesen beiden Matrizen: Ihre dynamische Steifigkeit hängt von der Frequenz ab. Zum Vergleich stehen hier die statische Steifigkeit und die konsistenten Massen.</source>
+  <target>With Rubin beams, d2beam does not use these two matrices: their dynamic stiffness depends on the frequency. The static stiffness and the consistent masses are shown here for comparison.</target>
+</trans-unit>
+<trans-unit id="s16c08d0708459006">
+  <source>Eigenwerte und Zeitverlauf mit K − K_G: Druckkräfte machen das System weicher (Zug zählt nur bei Rubin-Stäben). Bei einem Zeitverlauf mit Ausgangszustand gilt dessen Normalkraft.</source>
+  <target>Eigenvalues and time history with K − K_G: compressive forces make the system softer (tension only counts for Rubin beams). For a time history with an initial state, its normal force applies.</target>
+</trans-unit>
+<trans-unit id="s12974c35c54d479d">
+  <source>Druckkräfte in den Stäben machen das System weicher: Die Eigenfrequenzen sinken, bei der Knicklast wird die erste null. d2beam rechnet dafür mit K − K_G statt mit K. K_G ist die geometrische Steifigkeitsmatrix aus den Normalkräften. Zugkräfte werden nur bei Rubin-Stäben angesetzt.</source>
+  <target>Compressive forces in the members make the system softer: the natural frequencies decrease, at the buckling load the first one becomes zero. For this, d2beam calculates with K − K_G instead of K. K_G is the geometric stiffness matrix from the normal forces. Tensile forces are only taken into account for Rubin beams.</target>
 </trans-unit>
 </body>
 </file>

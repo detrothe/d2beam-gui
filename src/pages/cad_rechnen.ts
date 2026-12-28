@@ -204,7 +204,9 @@ export function cad_rechnen(nur_pruefen = false) {
         }
         if (hat_rubin) {
             const elStadyn = shadow.getElementById("id_stadyn") as HTMLSelectElement | null
-            if (elStadyn && elStadyn.value !== '0') fehler(msg('Rubin-Stab: nur für die statische Berechnung, nicht für die Dynamik. Nimm den Timoshenko- oder einen Bernoulli-Stab.'))
+            const art = elStadyn ? elStadyn.value : '0'
+            const text = msg('Rubin-Stab: In der Dynamik nur Eigenfrequenzen und Eigenformen, kein Zeitverlauf und kein Antwortspektrum. Nimm dafür den Timoshenko- oder einen Bernoulli-Stab.')
+            if (art !== '0' && (art !== '1' || zeitverlauf_rechnen())) fehler(text)
             if (hat_bauphasen(nkombinationen)) fehler(msg('Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.'))
         }
         if (hat_bernoulli && hat_bauphasen(nkombinationen)) fehler(msg('Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.'))

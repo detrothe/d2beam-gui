@@ -2721,7 +2721,9 @@ Diese Unterschiede zum Timoshenko-Stab solltest du kennen:
   und die Verformungen haben das falsche Vorzeichen. d2beam prüft diese Grenze für jeden Stab nach Wittrick und Williams [35]
   und meldet einen Fehler. Dasselbe gilt für $D \ge 0{,}99\cdot GA_s$ (Schubknicken).
 - **Knicklast und Knickfigur** sind ebenfalls exakt, das Verfahren steht in Abschnitt 12.3.
-- **Nur statisch**, ohne Bewehrung, Spannglieder, Kriechen und Bauphasen.
+- **Eigenfrequenzen und Eigenformen** sind exakt, auch bei mehreren Wellen in einem Stab (Abschnitt 13.10). Zeitverlauf und
+  Antwortspektrum gibt es mit Rubin-Stäben nicht.
+- **Ohne** Bewehrung, Spannglieder, Kriechen und Bauphasen.
 
 **Veränderliche Normalkraft.** Eine Längslast $p_x$, die trapezförmig verläuft, macht $N(x)$ zu einem Polynom höchstens zweiten
 Grades und damit auch $D(x) = -N(x) - k_1$. Die Funktionen $b_j$ gibt es dann nicht mehr. Rubin [34] setzt die Lösung trotzdem als
@@ -3125,7 +3127,7 @@ $N_e$ die Normalkraft des Stabes im gewählten Zustand (bei der Zeitintegration 
 Minuszeichen). Wie bei Theorie II. Ordnung zählt **nur Druck**: Für $N_e > 0$ setzt d2beam $N_e = 0$, Zug versteift
 also nicht. Ist ein Zeitverlauf mit Ausgangszustand gewählt (Kapitel 16), nimmt d2beam die Normalkraft dieses
 Ausgangszustands, damit Eigenformen und Zeitverlauf zum selben System gehören; die Auswahl muss dafür nur von
-„keine“ verschieden sein.
+„keine“ verschieden sein. Bei Rubin-Stäben zählt auch der Zug, und $N$ darf sich im Stab ändern (Abschnitt 13.10).
 
 Ist $\mathbf{K} - \mathbf{K}_G$ nicht positiv definit, liegt der Zustand über der Knicklast ($\alpha_{cr} \le 1$,
 Kapitel 12). Das prüft d2beam vor der Eigenwertrechnung mit einer Cholesky-Zerlegung und gibt dann eine
@@ -3250,6 +3252,67 @@ brauchst du mehr: Mit zwei Elementen ist der Fehler kleiner als 1 % (App-Test `t
 
 Im Programm: `traegheit_stabendgroessen` und `traegheit_verlauf` in `timoshenko_beam.ts`, `schichtenstab.ts` und `truss.ts`,
 aufgerufen von `traegheit_addieren` in `rechnen.ts`.
+
+## Eigenfrequenzen mit Rubin-Stäben
+
+Die Massenmatrix aus Abschnitt 13.2 ist eine Näherung, weil die Ansatzfunktionen aus der Statik stammen. Beim Rubin-Stab
+(Abschnitt 11.6) geht es ohne diese Näherung. Schwingt der Stab mit der Kreisfrequenz $\omega$, wirken auf ihn die Trägheitskräfte
+$\mu\cdot\omega^2\cdot w$ quer, $\mu\cdot\omega^2\cdot u$ längs und, mit der Option Drehträgheit, das Streckenmoment
+$J\cdot\omega^2\cdot\beta$. Die Gleichungen für die Biegung lauten dann
+
+$$
+w' = \beta + \frac{Q}{GA_s}, \qquad \beta' = -\frac{M}{EI_y}, \qquad
+M' = Q + J\cdot\omega^2\cdot\beta, \qquad T' = (k_0 - \mu\cdot\omega^2)\cdot w .
+$$
+
+Die Trägheitskraft wirkt also wie eine negative Bettung: In den Formeln der Statik wird $k_0$ durch $k_0 - \mu\cdot\omega^2$
+ersetzt. Längs ist die Lösung von $EA\cdot u'' + \mu\cdot\omega^2\cdot u = 0$ aus Sinus und Kosinus zusammengesetzt. Mit $s = \omega\cdot\sqrt{\mu/EA}$ folgt
+
+$$
+\mathbf k_u = \frac{EA\cdot s}{\sin(s\cdot L)}\cdot\begin{bmatrix} \cos(s\cdot L) & -1 \\ -1 & \cos(s\cdot L) \end{bmatrix} .
+$$
+
+Zusammen ergibt das die **dynamische Steifigkeitsmatrix** $\mathbf K(\omega^2)$. Sie enthält Steifigkeit und Masse. Die Eigenfrequenzen
+sind die Werte $\omega$, für die $\mathbf K(\omega^2)\cdot\boldsymbol\phi = \mathbf 0$ eine Lösung $\boldsymbol\phi \ne \mathbf 0$ hat.
+
+**Zählen und einschachteln.** d2beam benutzt das Verfahren von Wittrick und Williams [35] aus Abschnitt 12.3, mit $\omega^2$ statt
+$\alpha$. $J_0$ ist jetzt die Anzahl der Eigenfrequenzen des Stabes unter $\omega$, wenn seine beiden Enden festgehalten sind, längs
+und quer zusammen. Timoshenko- und Bernoulli-Stäbe im selben System gehen mit $\mathbf K - \omega^2\cdot\mathbf M$ ein und bleiben eine Näherung.
+Für die Eigenform teilt d2beam den Stab wieder intern.
+
+**Ein Stab hat unendlich viele Eigenfrequenzen.** Mit der Massenmatrix gibt es höchstens so viele, wie es Freiheitsgrade mit Masse
+gibt. Ein Rubin-Stab mit Masse kennt diese Grenze nicht. Zwischen den Biegeformen tauchen auch die Längsschwingungen auf. Beispiel: ein Rubin-Stab mit
+$L = 6$ m, $EI_y = 48000$ kNm², $EA = 3{,}6\cdot 10^6$ kN und $\mu = 0{,}3$ t/m, alle Werte in Hz:
+
+| Lagerung | $f_1$ | $f_2$ | $f_3$ | $f_4$ | $f_5$ |
+|:----------------------------------|-----:|-----:|-----:|-----:|-----:|
+| gelenkig – gelenkig | 17,45 | 69,81 | **144,34** | 157,08 | 279,25 |
+| Kragarm | 6,22 | 38,97 | 109,10 | **144,34** | 213,80 |
+| eingespannt – eingespannt, längs verschieblich | 39,56 | 109,06 | **144,34** | 213,80 | 353,43 |
+| gelenkig – gelenkig, $GA_s = 50000$ kN, mit Drehträgheit | 15,51 | 48,64 | 85,46 | 122,20 | **144,34** |
+| gelenkig – gelenkig, Druck 8000 kN | 10,93 | 64,29 | **144,34** | 151,68 | 273,90 |
+
+Fett gedruckt ist die Längsschwingung $f = \frac{1}{4\cdot L}\cdot\sqrt{EA/\mu}$, ein Ende ist längs frei. Alle Werte stimmen mit den
+geschlossenen Lösungen überein. In der letzten Zeile ist $\omega^2 = (EI_y\cdot k^4 - P\cdot k^2)/\mu$ mit $k = n\cdot\pi/L$.
+
+**Normalkraft.** Du wählst den Zustand wie in Abschnitt 13.8. Beim Rubin-Stab zählt auch der Zug, er erhöht die Eigenfrequenzen
+wie bei einer Saite. Längslasten machen $N(x)$ veränderlich, das ist ebenfalls exakt enthalten. Vor der Rechnung prüft d2beam, ob
+der Zustand unter der Knicklast liegt, auch für das Knicken zwischen den Knoten.
+
+**Modale Größen.** Generalisierte Masse und Beteiligungsfaktoren (Abschnitt 13.7) sind Integrale über die genaue Eigenform:
+
+$$
+m_j = \int_0^L \left[\mu\cdot(u_j^2 + w_j^2) + J\cdot\varphi_j^2\right] dx , \qquad
+\Gamma_j = \frac{1}{m_j}\cdot\int_0^L \mu\cdot(u_j\cdot r_u + w_j\cdot r_w)\, dx .
+$$
+
+$r_u$ und $r_w$ sind die Anteile der Einheitsverschiebung längs und quer zum Stab, dazu kommen die Knotenmassen. Bei der Normierung „größte Verschiebung = 1“
+zählt auch die Verschiebung zwischen den Knoten. Beim gelenkigen Stab ist deshalb $m_1 = \mu\cdot L/2$, $\Gamma_1 = 4/\pi$, und die
+erste Eigenform erfasst $8/\pi^2 = 81{,}06$ % der Masse.
+
+**Grenzen.** Zeitverlauf und Antwortspektrum brauchen eine Massenmatrix, die nicht von $\omega$ abhängt. Dafür nimmst du Timoshenko- oder
+Bernoulli-Stäbe. Mit dem Rubin-Stab kannst du vorher prüfen, wie fein du sie teilen musst. Die Matrizen $\mathbf K$ und $\mathbf M$,
+die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element und dienen nur zum Vergleich. Die App-Tests dazu heißen t107.
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 
