@@ -27,7 +27,7 @@ import { el as element } from "./rechnen_system";
 import { node, nelem, nnodes, nloads, neloads, eload } from "./rechnen_zustand";
 import { element as stab } from "./rechnen_zustand"
 import { querschnittset } from "./querschnitte"
-import { ist_bernoullistab } from "./stabtypen"
+import { ist_biegestab } from "./stabtypen"
 import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
 import { maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_w0 } from "./rechnen_ergebnisse";
 import { maxValue_lf, maxValue_komb } from "./rechnen_system";
@@ -47,8 +47,8 @@ import { saveAs } from 'file-saver';
 import { init_cad, init_two_cad } from './cad_aufrufe';
 import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, opacity, style_txt_knotenlast, style_txt_knotenlast_element, style_pfeil, style_pfeil_moment_element } from './cad_zustand';
 
-/** Timoshenko- oder Bernoulli-Stab (Biegelinie mit Hermite-Ansätzen) */
-const biegestab = (typ: number) => typ === 0 || ist_bernoullistab(typ)
+/** Timoshenko-, Bernoulli- oder Rubin-Stab (Biegelinie mit Hermite-Ansätzen) */
+const biegestab = ist_biegestab
 
 
 let lastFileHandleSVG = 'documents';
@@ -3996,6 +3996,7 @@ export function drawsystem(svg_id = 'artboard') {
                             Nw[3] = -((sl * x ** 3 + (6 * eta - sl ** 2) * x ** 2 - 6 * eta * sl * x) / nenner);
                             u = Nu[0] * edispL[0] + Nu[1] * edispL[3]
                             w = Nw[0] * edispL[1] + Nw[1] * edispL[2] + Nw[2] * edispL[4] + Nw[3] * edispL[5];
+                            const uw = element[ielem].uw_lokal(edispL, x); if (uw) [u, w] = uw     // Rubin-Stab: Knickfigur
                         } else if (stab[ielem].elTyp > 0 && stab[ielem].elTyp < 4) {
                             Nu[0] = (1.0 - x / sl);
                             Nu[1] = x / sl

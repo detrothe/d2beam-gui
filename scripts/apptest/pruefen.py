@@ -4920,6 +4920,120 @@ for _m, _n, _tol_u, _tol_M in (('t103a_rubin_turm', 30, 0.45, 35.0), ('t103a2_ru
     PRUEFUNGEN.append((_m, 'Verzweigungslastfaktor', 6.5977, 0.02, lambda z: alpha_cr(z)[0]))
 PRUEFUNGEN.append(('t103b_rubin_turm_eigenfrequenz', 'Periode mit Th. II. O. [s]', 4.4813, 0.006, lambda z: eigenwert_spalte(z, 1, 'Periode [s]')))
 
+# T104: Rubin-Stab mit einem Element je Stab (V3.25.0). a), b) Sollwerte aus doku/theorie/sympy/rubin_kontrolle.py, c), d), d2), e) alle
+# Schnittgrößentabellen gegen das zweite Modell, f) Einfeldträger mit Zug: M = q/k² (1 - 1/cosh(kL/2)), k² = N/EI
+def verlauf104(name, laengen):
+    """{(Lastfall bzw. Kombination, Stab): [(x, [N, V, M, u, w, phi])]}, Teile eines Stabes aneinandergehängt"""
+    erg, abschnitt, stab, teil, n_teile = {}, '', None, 0, {}
+    for z in lies(name, ORDNER[0]) or []:
+        if z.startswith('## Umhüllende'): break
+        m = re.match(r'## Element (\d+)(?:\.(\d+))?\s*$', z)
+        if m:
+            stab, teil = m.group(1), int(m.group(2) or 1)
+            n_teile[stab] = max(teil, n_teile.get(stab, 1))
+        elif z.startswith('##'):
+            stab = None
+            if re.match(r'## (Kombination|Lastfall) \d+$', z): abschnitt = z
+        elif stab and z.strip() and not z.startswith('x '):
+            w = [zahl(r) for r in z.split('\t')[:7]]
+            erg.setdefault((abschnitt, stab), []).append((teil - 1, w[0], w[1:]))
+    return {k: [(laengen[k[1]] * t / n_teile[k[1]] + x, w) for t, x, w in l] for k, l in erg.items()}
+
+
+def abweichung104(name, vergleich, laengen, spalten):
+    """größte Abweichung an gemeinsamen Stellen; an Sprungstellen zählt der bessere Wert"""
+    a, b = verlauf104(name, laengen), verlauf104(vergleich, laengen)
+    groesste, anzahl = 0.0, 0
+    for k in a:
+        for x, w in a[k]:
+            stellen = [v for y, v in b[k] if abs(y - x) < 0.006]
+            if not stellen: continue
+            anzahl += 1
+            groesste = max(groesste, *[min(abs(w[i] - v[i]) for v in stellen) for i in spalten])
+    return groesste if anzahl >= 8 else float('nan')
+
+
+PRUEFUNGEN.append(('t104a_rubin_kragstuetze', 'ein Rubin-Stab: u Kopf [mm]', 20.002, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 1)))
+PRUEFUNGEN.append(('t104a_rubin_kragstuetze', 'ein Rubin-Stab: M Fuß [kNm]', -30.922, 0.0051, lambda z: wert(z, 'Lagerreaktionen', '1', 3)))
+def feldmitte104(z, x, spalte): return zahl([r for r in tabelle(z, None, element='1') if abs(zahl(r[0]) - x) < 1e-6][0][spalte])
+for _m, _x, _sp, _text, _soll in (('t104b_rubin_gebettet', 3.0, 5, 'w Feldmitte [mm]', 3.3173), ('t104b_rubin_gebettet', 3.0, 3, 'M Feldmitte [kNm]', 40.6266),
+                                  ('t104f_rubin_zug', 4.0, 3, 'M Feldmitte mit Zug [kNm]', 640.0 * (1.0 - 1.0 / math.cosh(math.sqrt(1500.0 / 48000.0) * 4.0))),
+                                  ('t104f_rubin_zug', 4.0, 5, 'w Feldmitte mit Zug [mm]', (160.0 - 640.0 * (1.0 - 1.0 / math.cosh(math.sqrt(1500.0 / 48000.0) * 4.0))) / 1.5)):
+    PRUEFUNGEN.append((_m, 'ein Rubin-Stab: ' + _text, _soll, 0.0051, lambda z, x=_x, sp=_sp: feldmitte104(z, x, sp)))
+_L104, _B104 = {'1': 7.6, '2': 7.6, '3': 8.0}, {'1': 30.0}
+for _m, _v, _l, _text, _tol_S, _tol_u in (('t104c_rubin_th1', 't104c_ref_timoshenko_th1', _L104, 'Th. I. O. wie Timoshenko', 0.0101, 0.0011),
+                                         ('t104d_rubin_th2', 't104d_ref_timoshenko_th2', _L104, 'Th. II. O. wie 32 Timoshenko-Elemente', 0.0201, 0.01),
+                                         ('t104d2_rubin_schief', 't104d2_ref_timoshenko_schief', _L104, 'mit Schiefstellung (nur Rubin zählt den Zug im Riegel)', 0.25, 0.08),
+                                         ('t104e8_rubin_bodenstab', 't104e1_rubin_bodenstab', _B104, 'Bodenstab 8 Teile wie ungeteilt', 0.0101, 0.0011)):
+    PRUEFUNGEN.append((_m, _text + ': größte Abweichung N, V, M', 0.0, _tol_S, lambda z, m=_m, v=_v, l=_l: abweichung104(m, v, l, (0, 1, 2))))
+    PRUEFUNGEN.append((_m, _text + ': größte Abweichung u, w, φ', 0.0, _tol_u, lambda z, m=_m, v=_v, l=_l: abweichung104(m, v, l, (3, 4, 5))))
+PRUEFUNGEN.append(('t104g_rubin_wegsteuerung', 'Zielverschiebung erreicht: λ', 0.78283, 0.0001, lambda z: weg_ergebnis(z, _K2_101, _ZIEL)))
+PRUEFUNGEN.append(('t104g_rubin_wegsteuerung', 'kraftgesteuert mit demselben λ [mm]', 20.0, 0.01, lambda z: wert(z, 'Knotenverformungen', '4', 1, _K3_101)))
+for _x, _u in ((50, 116.216), (100, 436.039), (150, 899.301)):
+    PRUEFUNGEN.append(('t104h_rubin_turm', f'u bei x = {_x} m [mm]', _u, 0.45, lambda z, k=str(_x // 5 + 1): wert(z, 'Knotenverformungen', k, 1)))
+PRUEFUNGEN.append(('t104h_rubin_turm', 'M am Fuß [kNm]', -237406.0, 35.0, lambda z: wert(z, 'Stabendkräfte', '1', 3)))
+_KNICKT104, _SCHUB104 = 'Die Druckkraft ist größer als die Knicklast des Stabes', 'Die Druckkraft erreicht fast die Schubsteifigkeit GA_s'
+for _m, _t, _da in (('t104i_rubin_bewehrung_meldung', 'Rubin-Stab nur ohne Bewehrung', 1), ('t104i_rubin_bewehrung_meldung', 'Rubin-Stab nur ohne Spannglied', 1),
+                    ('t104j_rubin_kriechen_meldung', 'Kriechen und Schwinden gehen nicht beim Rubin-Stab', 1), ('t104k_rubin_bauphase_meldung', 'Rubin-Stab: nicht mit Bauphasen', 1),
+                    ('t104l_rubin_dynamik_meldung', 'Rubin-Stab: nur für die statische Berechnung', 1), ('t104m_rubin_schubknicken_meldung', _SCHUB104, 1),
+                    ('t104m2_rubin_knickt_im_stab', _KNICKT104, 1), ('t104m3_rubin_kein_knicken', _KNICKT104, 0),
+                    ('t104n_rubin_normalkraft_hinweis', 'Die Normalkraft ist im Stab nicht konstant', 1), ('t104a_rubin_kragstuetze', 'Die Normalkraft ist im Stab nicht konstant', 0)):
+    PRUEFUNGEN.append((_m, f'Meldung „{_t}“', float(_da), 0.0, lambda z, t=_t: float(any(t in r for r in z))))
+
+# T105: Knicklasten von Rubin-Stäben mit einem Element je Stab (V3.25.0), geschlossene Lösungen. EI = 48000, L = 6 m, P = 1000 kN
+def alpha105(zeilen, n):
+    for z in zeilen:
+        if 'αcr[Eigenwert 1]' in z:
+            w = re.findall(r'=\s*([-\d.,]+|∞)', z)[n - 1]
+            return math.inf if w == '∞' else zahl(w)
+    return float('nan')
+
+
+def nullstelle105(f, a, b):
+    for _ in range(100):
+        m = 0.5 * (a + b)
+        if f(a) * f(m) <= 0.0: b = m
+        else: a = m
+    return a
+
+
+_NE105 = [n * n * math.pi ** 2 * 48.0 / 36.0 for n in (1, 2, 3)]             # Euler gelenkig, bezogen auf P
+_kl = [nullstelle105(lambda x: math.sin(x) - x * math.cos(x), a, a + 3.0) for a in (4.4, 7.6, 10.8)]           # eingespannt – gelenkig: tan x = x
+_ke = [2 * math.pi, 2 * nullstelle105(lambda x: math.sin(x) - x * math.cos(x), 4.4, 4.6), 4 * math.pi]       # eingespannt: symmetrisch, antimetrisch
+def _tan_schub(a):       # tan(kL) = kL (1 - D/GA_s), k² = g D/EI
+    D = 1000.0 * a; x = 6.0 * math.sqrt(D / (1.0 - D / 5.0e4) / 48000.0); return math.sin(x) - x * (1.0 - D / 5.0e4) * math.cos(x)
+for _m, _werte in (('t105a1_kragstuetze', [n * n / 4.0 * _NE105[0] for n in (1, 3, 5)]), ('t105a2_gelenkig', _NE105),
+                   ('t105a3_eingespannt_gelenkig', [x * x * 48.0 / 36.0 for x in _kl]), ('t105a4_eingespannt', [x * x * 48.0 / 36.0 for x in _ke]),
+                   ('t105a5_gelenkig_schub', [n / (1.0 + n / 50.0) for n in _NE105]), ('t105a6_eingespannt_gelenkig_schub', [nullstelle105(_tan_schub, 12.0, 20.0)]),
+                   ('t105a7_gelenkig_bettung', [_NE105[n - 1] + 5.0 / (n * math.pi / 6.0) ** 2 for n in (1, 2, 3)]),
+                   ('t105d_doppelter_eigenwert', [_NE105[0] / 4.0, _NE105[0] / 4.0, _NE105[0] / 2.0])):
+    for _n, _w in enumerate(_werte):
+        PRUEFUNGEN.append((_m, f'α_cr[{_n + 1}]', _w, 0.0051, lambda z, n=_n + 1: alpha105(z, n)))
+PRUEFUNGEN.append(('t105e_zug', 'reiner Zug: kein Eigenwert', 1.0, 0.0, lambda z: float(math.isinf(alpha105(z, 1)))))
+# gezeichnete Figur: größte Abweichung von der Sollkurve f(x), beide auf den Größtwert 1 bezogen (Vorzeichen frei)
+def figur105(z, art, f):
+    p = figur_punkte(z, art)[1]
+    w = [q[4] - q[2] for q in p]
+    m = max(w, key=abs)
+    return max(abs(a / m - f(q[0])) for a, q in zip(w, p))
+
+
+PRUEFUNGEN.append(('t105a4_eingespannt', 'Knickfigur zwischen festen Knoten: (1 − cos 2πx/L)/2, Abweichung', 0.0, 1e-4,
+                   lambda z: figur105(z, 'knickfigur', lambda x: 0.5 * (1.0 - math.cos(2.0 * math.pi * x / 6.0)))))
+PRUEFUNGEN.append(('t105a2_gelenkig', 'Knickfigur: sin πx/L, Abweichung', 0.0, 1e-4, lambda z: figur105(z, 'knickfigur', lambda x: math.sin(math.pi * x / 6.0))))
+PRUEFUNGEN.append(('t105b_schiefstellung_gelenkig', 'Schiefstellung: sin πx/L, Abweichung', 0.0, 1e-4, lambda z: figur105(z, 'schiefstellung', lambda x: math.sin(math.pi * x / 6.0))))
+_a105 = _NE105[0] / 4.0
+PRUEFUNGEN.append(('t105b_schiefstellung_gelenkig', 'w = w0/(α − 1) in Feldmitte [mm]', 30.0 / (_a105 - 1.0), 0.0011, lambda z: abs(feldmitte104(z, 3.0, 5))))
+PRUEFUNGEN.append(('t105b_schiefstellung_gelenkig', 'M = P·w0·α/(α − 1) in Feldmitte [kNm]', 120.0 * _a105 / (_a105 - 1.0), 0.0051, lambda z: abs(feldmitte104(z, 3.0, 3))))
+for _m, _v, _l in (('t105b2_ref_30_teile', 't105b2_schiefstellung_schub_bettung', {'1': 6.0}), ('t105c_ref_32_teile', 't105c_rahmen', _L104)):
+    PRUEFUNGEN.append((_m, 'mit Schiefstellung, ungeteilt wie geteilt: größte Abweichung N, V, M', 0.0, 0.0201, lambda z, m=_m, v=_v, l=_l: abweichung104(m, v, l, (0, 1, 2))))
+    PRUEFUNGEN.append((_m, 'ungeteilt wie geteilt: größte Abweichung u, w, φ', 0.0, 0.0021, lambda z, m=_m, v=_v, l=_l: abweichung104(m, v, l, (3, 4, 5))))
+for _n, _w in enumerate((2.83, 10.65, 25.92)):
+    for _m in ('t105c_rahmen', 't105c_ref_32_teile'):
+        PRUEFUNGEN.append((_m, f'α_cr[{_n + 1}] ungeteilt und mit 32 Teilen gleich', _w, 0.0001, lambda z, n=_n + 1: alpha105(z, n)))
+PRUEFUNGEN.append(('t105f_schubgrenze', 'Hinweis auf das Schubknicken', 1.0, 0.0, lambda z: float(any('99 % der Schubsteifigkeit' in r for r in z))))
+PRUEFUNGEN.append(('t104m2_rubin_knickt_im_stab', 'α_cr < 1', 52637.89 / 54000.0, 0.0051, lambda z: alpha105(z, 1)))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

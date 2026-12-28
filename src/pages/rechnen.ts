@@ -236,7 +236,9 @@ import { kinematik_dialog, type TKinematik, type TKinFigur, type TKinLager, type
 import { CTimoshenko_beam } from "./timoshenko_beam"
 import { CSchichtStab } from "./schichtenstab"
 import { CBernoulliStab } from "./bernoullistab"
-import { ist_bernoullistab, schicht_grad } from "./stabtypen"
+import { CRubinStab } from "./rubinstab"
+import { rubin_knicklasten } from "./rubin_knicken"
+import { ist_bernoullistab, ist_rubinstab, schicht_grad } from "./stabtypen"
 import { ideelle_werte } from "./ideell"
 import { bewehrungssaetze } from "./schichtquerschnitt"
 import {
@@ -1309,6 +1311,11 @@ async function calculate() {
                     st.faktor_dehn = faktor_dehn
                     el.push(st)
                 }
+                else if (ist_rubinstab(element[ielem].elTyp)) {         // exakte Lösung nach Th. II. O.
+                    const st = new CRubinStab()
+                    st.faktor_dehn = faktor_dehn
+                    el.push(st)
+                }
                 else {
                     el.push(new CTimoshenko_beam());
                     el[ielem].faktor_dehn = faktor_dehn;
@@ -1543,7 +1550,7 @@ async function calculate() {
                                         const index = eload[ieload].lf - 1
                                         if (kombiTabelle[iKomb - 1][index] !== 0.0) {
 
-                                            if (eload[ieload].art === 8) el[ielem].berechneElementlasten(ieload)
+                                            if (eload[ieload].art === 8 || el[ielem].lasten_haengen_von_N()) el[ielem].berechneElementlasten(ieload)
 
                                             for (j = 0; j < el[ielem].neqeG; j++) {
                                                 lmj = el[ielem].lm[j]
@@ -1759,12 +1766,25 @@ async function calculate() {
                                     umax = Math.abs(u[ieq])
                                 }
 
+                                // Rubin-Stab: ohne Vorgabe eines Knotens zählt auch die größte Auslenkung zwischen den Knoten
+                                let innen: { umax: number, vorzeichen: number } | null = null
+                                if (maxU_node === 0 || maxU_node > nnodes) innen = rubin_groesste_auslenkung(iKomb, umax)
+                                if (innen) umax = innen.umax
+
                                 let pg_max = 0.0
+                                rubin_schiefstellung(iKomb, 0.0)
                                 if (umax > 0.0) {
-                                    let vorzeichen_U = Math.sign(u_lf[ieq][iKomb - 1])
-                                    if (vorzeichen_U === 0.0) vorzeichen_U = 1.0
-                                    let vorzeichen_umax = Math.sign(u[ieq])
+                                    let vorzeichen_U = 1.0, vorzeichen_umax = 1.0
+                                    if (innen) {
+                                        vorzeichen_U = innen.vorzeichen
+                                        pg_max = Math.abs(maxU_schief)
+                                    } else {
+                                        vorzeichen_U = Math.sign(u_lf[ieq][iKomb - 1])
+                                        if (vorzeichen_U === 0.0) vorzeichen_U = 1.0
+                                        vorzeichen_umax = Math.sign(u[ieq])
+                                    }
                                     let faktor = vorzeichen_U * vorzeichen_umax * maxU_schief / umax
+                                    rubin_schiefstellung(iKomb, faktor)
                                     for (i = 0; i < neq; i++) {
                                         pg[i] = u[i] * faktor
                                         if (Math.abs(pg[i]) > pg_max) pg_max = Math.abs(pg[i])
@@ -1781,6 +1801,7 @@ async function calculate() {
 
                             } else {
                                 u.fill(0.0);
+                                rubin_schiefstellung(iKomb, 0.0)
                                 for (i = 0; i < neq; i++) {
                                     u0_komb[i][iKomb - 1] = pg[i]
                                 }
@@ -1847,6 +1868,7 @@ async function calculate() {
                     if (neigv > 0) eigenwertberechnung(iKomb, stiff, stiff_sig, u, 1);
 
                     ausgabe(iKomb, newDiv)
+                    rubin_meldungen()
 
                     for (const zeile_p of ohne_verbund_protokoll(kombiTabelle, komb_titel, () => false, iKomb - 1)) write(zeile_p)
 
@@ -2068,6 +2090,8 @@ function loeser_zeit_ausgeben(loeser: number, zeit: number) {
         name = msg('simultane Vektoriteration')
     } else if (loeser === 2) {
         name = 'ARPACK'
+    } else if (loeser === 3) {
+        name = msg('Einschachteln, Rubin-Stäbe')
     }
     write(msg('Rechenzeit des Eigenwertlösers') + ' (' + name + '): ' + myFormat(zeit, 1, 1) + ' msec')
 }
@@ -5224,8 +5248,14 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         for (i = 0; i < neq; i++) stiff[i].fill(0.0);
         for (i = 0; i < neq; i++) stiff_sig[i].fill(0.0);
 
+        // Rubin-Stäbe: K hängt von α ab, ihr Anteil kommt in rubin_knicken.ts dazu
+        const rubin_nr: number[] = []
         for (ielem = 0; ielem < nelemTotal; ielem++) {
-            if (el[ielem].isActive) {
+            if (el[ielem].isActive && el[ielem] instanceof CRubinStab) rubin_nr.push(ielem)
+        }
+
+        for (ielem = 0; ielem < nelemTotal; ielem++) {
+            if (el[ielem].isActive && !(el[ielem] instanceof CRubinStab)) {
                 // Schichtenstab nichtlinear, Art B: Tangente im erreichten Zustand ohne die Spannungssteifigkeit, die
                 // steht in K_σ (α = 1 gibt die Tangente der Rechnung; α_cr = 1 am Höchstwert der Last-Weg-Kurve)
                 const e = el[ielem]
@@ -5243,8 +5273,8 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         // statischen Rechnung festgehalten, also auch hier: sonst wären Knickfigur, alpha_cr und die daraus
         // bestimmte Schiefstellung die eines anderen Systems.
         // Ebenso Freiheitsgrade ohne aktives Element (Bauzustände: noch nicht eingebaute Knoten), sonst ist K singulär
+        const fest = new Set<number>()
         {
-            const fest = new Set<number>()
             const belegt: boolean[] = new Array(neq).fill(false)
             for (ielem = 0; ielem < nelemTotal; ielem++) {
                 if (!el[ielem].isActive) continue
@@ -5301,7 +5331,9 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
 
         let status = 0;
         let zeit_beginn = performance.now()
-        if (eig_solver === 0) {
+        if (rubin_nr.length > 0) {
+            rubin_eigenformen(rubin_nr, stiff, stiff_sig, fest, iKomb, flag, omega_ptr, eigenform_ptr)
+        } else if (eig_solver === 0) {
             console.log("c_gsl_eigenwert")
             status = c_gsl_eigenwert(kstiff_sig_ptr, kstiff_ptr, omega_ptr, eigenform_ptr, neq, neigv)
         } else if (eig_solver === 1) {
@@ -5311,8 +5343,8 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
             console.log("c_arpack_iteration", neq, neigv, niter_neigv)
             status = arpack_iteration(kstiff_ptr, kstiff_sig_ptr, omega_ptr, eigenform_ptr, neq, neigv, niter_neigv);
         }
-        loeser_zeit_ausgeben(eig_solver, performance.now() - zeit_beginn)
-        if (eig_solver === 1 || eig_solver === 2) {
+        loeser_zeit_ausgeben(rubin_nr.length > 0 ? 3 : eig_solver, performance.now() - zeit_beginn)
+        if (rubin_nr.length === 0 && (eig_solver === 1 || eig_solver === 2)) {
             const omega_iter = new Float64Array(Module.HEAPF64.buffer, omega_ptr, neigv)
             const formen_iter = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * neigv)
             if (matrix_ist_null(stiff, stiff_sig, neq)) {
@@ -5377,7 +5409,7 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
                 // Schichtenstab: größte Verschiebung im Element mit den inneren Freiheitsgraden (Maßstab der Grafik)
                 for (let ielem = 0; ielem < nelemTotal; ielem++) {
                     const e = el[ielem]
-                    if (!e.isActive || !(e.anzahl_innere_fg?.() > 0)) continue
+                    if (!e.isActive || !(e.anzahl_innere_fg?.() > 0 || e instanceof CRubinStab)) continue
                     const d: number[] = []
                     e.get_edispL_eigenform(d, iKomb, ieigv)
                     maxValue_eigv[iKomb - 1][ieigv - 1] = Math.max(maxValue_eigv[iKomb - 1][ieigv - 1], e.max_uw_innen(d))
@@ -5393,6 +5425,101 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
         Module._free(omega_ptr);
     }
 
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function rubin_eigenformen(rubin_nr: number[], K: number[][], S: number[][], fest: Set<number>, iKomb: number, flag: number, omega_ptr: number, eigenform_ptr: number) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Knicklasten von Systemen mit Rubin-Stäben, Ergebnis wie bei den Eigenwertlösern: Wurzel aus α und Knickfiguren im Speicher.
+    // K, S ohne die Rubin-Stäbe. flag 0: erster Iterationsschritt (Schiefstellung), 1: Ausgabe
+    const staebe = rubin_nr.map((ie) => el[ie] as CRubinStab)
+    let N_max = 0.0
+    let N_druck = 0.0
+    for (const st of staebe) {
+        N_max = Math.max(N_max, Math.abs(st.normalkraft))
+        N_druck = Math.max(N_druck, -st.normalkraft)
+    }
+    const druck = N_druck > 1.0e-9 * N_max || !matrix_ist_null(K, S, neq)
+    const formen = rubin_knicklasten(staebe, K, S, fest, neq, neigv, druck)
+
+    const omega = new Float64Array(Module.HEAPF64.buffer, omega_ptr, neigv)
+    const figuren = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * neigv)
+    for (const st of staebe) {
+        st.form0 = null
+        if (flag === 1) st.knickfiguren[iKomb - 1] = []
+    }
+    for (let m = 0; m < neigv; m++) {
+        const form = formen[m]
+        omega[m] = Math.sqrt(form.alpha)
+        for (let i = 0; i < neq; i++) figuren[m * neq + i] = form.u[i]
+        if (form.stab.length === 0) continue
+        for (let s = 0; s < staebe.length; s++) {
+            const figur = staebe[s].knick_figur(form.alpha, form.teile[s], form.stab[s])
+            if (flag === 1) staebe[s].knickfiguren[iKomb - 1][m] = figur
+            else if (m === 0) staebe[s].form0 = figur
+        }
+        if (flag === 1 && form.schub) {
+            write(msg(str`Hinweis: α_cr[${m + 1}] ist die Grenze, an der die Druckkraft in einem Rubin-Stab 99 % der Schubsteifigkeit GA_s erreicht (Schubknicken). Die Knickfigur dazu ist nicht brauchbar.`))
+        }
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+// Schiefstellung der Rubin-Stäbe in der Kombination iKomb: faktor · erste Knickfigur
+function rubin_schiefstellung(iKomb: number, faktor: number) {
+    for (let ie = 0; ie < nelem_Balken; ie++) {
+        const e = el[ie]
+        if (e instanceof CRubinStab) e.schiefstellung_setzen(iKomb - 1, faktor)
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+// erste Knickfigur: größte Auslenkung innerhalb eines Rubin-Stabes, wenn sie größer als umax (Knoten) ist, sonst null.
+// Das Vorzeichen richtet sich wie bei den Knoten nach der Verformung nach Theorie I. Ordnung an dieser Stelle
+function rubin_groesste_auslenkung(iKomb: number, umax: number): { umax: number, vorzeichen: number } | null {
+    let groesste = { w: 0.0, x: 0.0 }
+    let nr = -1
+    for (let ie = 0; ie < nelem_Balken; ie++) {
+        const e = el[ie]
+        if (!e.isActive || !(e instanceof CRubinStab)) continue
+        const stelle = e.form0_groesstes_w()
+        if (Math.abs(stelle.w) > Math.abs(groesste.w)) {
+            groesste = stelle
+            nr = ie
+        }
+    }
+    if (nr < 0 || Math.abs(groesste.w) <= umax * (1.0 + 1.0e-9)) return null
+    const ctx = el[nr].sg_kontext(nr, iKomb - 1)
+    let vorzeichen = Math.sign(el[nr].sg_wert(ctx, groesste.x, 1, 0.0).w)
+    if (vorzeichen === 0.0) vorzeichen = 1.0
+    return { umax: Math.abs(groesste.w), vorzeichen: vorzeichen * Math.sign(groesste.w) }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function rubin_meldungen() {
+    //-----------------------------------------------------------------------------------------------------------
+    // Rubin-Stäbe nach Th. II. O. am Ende einer Kombination: Druckkraft zu nahe an GA_s oder über der Knicklast des
+    // an den Enden festgehaltenen Stabes (merkt der Gleichungslöser nicht), Normalkraft im Stab nicht konstant
+    if (THIIO_flag !== 1) return
+    const versagt: string[] = [], knickt: string[] = [], veraenderlich: string[] = []
+    for (let ie = 0; ie < nelem_Balken; ie++) {
+        const e = el[ie]
+        if (!e.isActive || !(e instanceof CRubinStab)) continue
+        if (e.schub_versagt()) versagt.push(el_name(ie))
+        else if (e.knickt_im_stab()) knickt.push(el_name(ie))
+        else if (e.normalkraft_veraenderlich()) veraenderlich.push(el_name(ie))
+    }
+    if (versagt.length > 0) {
+        write('++++ ' + msg(str`Rubin-Stab ${versagt.join(', ')}: Die Druckkraft erreicht fast die Schubsteifigkeit GA_s, der Stab versagt durch Schubknicken. Die Ergebnisse sind nicht brauchbar.`) + ' ++++')
+        keineKonvergenzErreicht = true
+    }
+    if (knickt.length > 0) {
+        write('++++ ' + msg(str`Rubin-Stab ${knickt.join(', ')}: Die Druckkraft ist größer als die Knicklast des Stabes, selbst wenn beide Enden eingespannt wären. Die Ergebnisse sind nicht brauchbar.`) + ' ++++')
+        keineKonvergenzErreicht = true
+    }
+    if (veraenderlich.length > 0) {
+        write(msg(str`Hinweis: Rubin-Stab ${veraenderlich.join(', ')}: Die Normalkraft ist im Stab nicht konstant. Gerechnet wird mit dem Mittelwert, das ist eine Näherung. Teile den Stab, wenn du es genauer brauchst.`))
+    }
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -6822,6 +6949,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     }
     const schiefstellung_null = (iKomb: number) => {
         pg.fill(0.0)
+        rubin_schiefstellung(iKomb, 0.0)
         for (let i = 0; i < neq; i++) u0_komb[i][iKomb - 1] = 0.0
         maxValue_u0[iKomb - 1].ieq = 0
         maxValue_u0[iKomb - 1].u0 = 0.0
@@ -6875,7 +7003,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                         const index = eload[ieload].lf - 1
                         if (kombiTabelle[iKomb - 1][index] !== 0.0) {
 
-                            if (eload[ieload].art === 8) el[ielem].berechneElementlasten(ieload)
+                            if (eload[ieload].art === 8 || el[ielem].lasten_haengen_von_N()) el[ielem].berechneElementlasten(ieload)
 
                             for (j = 0; j < el[ielem].neqeG; j++) {
                                 lmj = el[ielem].lm[j]
@@ -7197,12 +7325,25 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                         umax = Math.abs(u[ieq])
                     }
 
+                    // Rubin-Stab: ohne Vorgabe eines Knotens zählt auch die größte Auslenkung zwischen den Knoten
+                    let innen: { umax: number, vorzeichen: number } | null = null
+                    if (maxU_node === 0 || maxU_node > nnodes) innen = rubin_groesste_auslenkung(iKomb, umax)
+                    if (innen) umax = innen.umax
+
                     let pg_max = 0.0
+                    rubin_schiefstellung(iKomb, 0.0)
                     if (umax > 0.0) {
-                        let vorzeichen_U = Math.sign(u_lf[ieq][iKomb - 1])
-                        if (vorzeichen_U === 0.0) vorzeichen_U = 1.0
-                        let vorzeichen_umax = Math.sign(u[ieq])
+                        let vorzeichen_U = 1.0, vorzeichen_umax = 1.0
+                        if (innen) {
+                            vorzeichen_U = innen.vorzeichen
+                            pg_max = Math.abs(maxU_schief)
+                        } else {
+                            vorzeichen_U = Math.sign(u_lf[ieq][iKomb - 1])
+                            if (vorzeichen_U === 0.0) vorzeichen_U = 1.0
+                            vorzeichen_umax = Math.sign(u[ieq])
+                        }
                         let faktor = vorzeichen_U * vorzeichen_umax * maxU_schief / umax
+                        rubin_schiefstellung(iKomb, faktor)
                         for (i = 0; i < neq; i++) {
                             pg[i] = u[i] * faktor
                             if (Math.abs(pg[i]) > pg_max) pg_max = Math.abs(pg[i])
@@ -7476,6 +7617,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         if (THIIO_flag > 0 && neigv > 0 && abbruch_text === '') eigenwertberechnung(iKomb, stiff, stiff_sig, u, 1)
 
         ausgabe(iKomb, newDiv)
+        rubin_meldungen()
 
         if (ohne_verbund_vorhanden()) {
             const ist_ausgang = (k: number) => {

@@ -8003,10 +8003,6 @@ The file is saved in the default download folder</target>
   <source>Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.</source>
   <target>Rigid in shear, the shear factor of the cross-section has no effect. This member also has two nodes; the additional degrees of freedom are inside the element.</target>
 </trans-unit>
-<trans-unit id="s419b3252438a51ea">
-  <source>Mit diesem Querschnitt ist beim Bernoulli-Stab keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
-  <target>With this cross-section, no reinforcement is possible for the Bernoulli beam. The existing reinforcement is removed with ok.</target>
-</trans-unit>
 <trans-unit id="sd405c1a2e7780ae5">
   <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
   <target>x in m from the start of the elastic part of the member, measured from the member start or end; empty x_e = up to the other end. Set “—” = row without reinforcement. anchored: end with hook or anchor plate, only effective with nonlinear material. For Timoshenko beams the layers enter the transformed section properties with n = E_s / E.</target>
@@ -8434,6 +8430,58 @@ The file is saved in the default download folder</target>
 <trans-unit id="s1b661620831aa89d">
   <source>Richtung umgekehrt: Vorzeichen des ganzen Bebens gewechselt</source>
   <target>Direction reversed: sign of the whole earthquake changed</target>
+</trans-unit>
+<trans-unit id="s06b1485db541b3f0">
+  <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, wenn die Normalkraft im Stab konstant ist. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
+  <target>Exact second-order solution; no subdivision into elements is needed if the normal force is constant along the member. Tensile forces are taken into account as well. The shear factor of the cross-section has an effect: set it to the same value when comparing with other programs (0 = rigid in shear).</target>
+</trans-unit>
+<trans-unit id="s17be92a81a53739c">
+  <source>Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
+  <target>With this member type and cross-section, no reinforcement is possible. The existing reinforcement is removed with ok.</target>
+</trans-unit>
+<trans-unit id="sd9915078dd0dd0ad">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab nur ohne Bewehrung. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: Rubin beam only without reinforcement. Use the Timoshenko beam or a Bernoulli beam with a layered cross-section.</target>
+</trans-unit>
+<trans-unit id="s0f539956bd4ae667">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab nur ohne Spannglied. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: Rubin beam only without tendon. Use the Timoshenko beam or a Bernoulli beam with a layered cross-section.</target>
+</trans-unit>
+<trans-unit id="sabb58903abfba363">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Rubin-Stab. Nimm den Timoshenko-Stab.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: creep and shrinkage are not possible with the Rubin beam. Use the Timoshenko beam.</target>
+</trans-unit>
+<trans-unit id="s24106b9260f0dd2b">
+  <source>Rubin-Stab: nur für die statische Berechnung, nicht für die Dynamik. Nimm den Timoshenko- oder einen Bernoulli-Stab.</source>
+  <target>Rubin beam: only for static analysis, not for dynamics. Use the Timoshenko beam or a Bernoulli beam.</target>
+</trans-unit>
+<trans-unit id="sca2387dd451adf27">
+  <source>Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.</source>
+  <target>Rubin beam: not with construction stages. Use the Timoshenko beam.</target>
+</trans-unit>
+<trans-unit id="s6272ba2898ee82d4">
+  <source>Rubin-Stab <x id="0" equiv-text="${versagt.join(', ')}"/>: Die Druckkraft erreicht fast die Schubsteifigkeit GA_s, der Stab versagt durch Schubknicken. Die Ergebnisse sind nicht brauchbar.</source>
+  <target>Rubin beam <x id="0" equiv-text="${versagt.join(', ')}"/>: the compressive force almost reaches the shear stiffness GA_s, the member fails by shear buckling. The results are not usable.</target>
+</trans-unit>
+<trans-unit id="sd0ecab7e828e02d3">
+  <source>Rubin-Stab <x id="0" equiv-text="${knickt.join(', ')}"/>: Die Druckkraft ist größer als die Knicklast des Stabes, selbst wenn beide Enden eingespannt wären. Die Ergebnisse sind nicht brauchbar.</source>
+  <target>Rubin beam <x id="0" equiv-text="${knickt.join(', ')}"/>: the compressive force is greater than the buckling load of the member, even if both ends were clamped. The results are not usable.</target>
+</trans-unit>
+<trans-unit id="sa6a0303b0d808e84">
+  <source>Hinweis: Rubin-Stab <x id="0" equiv-text="${veraenderlich.join(', ')}"/>: Die Normalkraft ist im Stab nicht konstant. Gerechnet wird mit dem Mittelwert, das ist eine Näherung. Teile den Stab, wenn du es genauer brauchst.</source>
+  <target>Note: Rubin beam <x id="0" equiv-text="${veraenderlich.join(', ')}"/>: the normal force is not constant along the member. The mean value is used, which is an approximation. Subdivide the member if you need more accuracy.</target>
+</trans-unit>
+<trans-unit id="sfee5d216b0bb4623">
+  <source>Rubin (exakt)</source>
+  <target>Rubin (exact)</target>
+</trans-unit>
+<trans-unit id="s78e89374a710c193">
+  <source>Einschachteln, Rubin-Stäbe</source>
+  <target>bisection, Rubin beams</target>
+</trans-unit>
+<trans-unit id="sf7bf55b351d87cf2">
+  <source>Hinweis: α_cr[<x id="0" equiv-text="${m + 1}"/>] ist die Grenze, an der die Druckkraft in einem Rubin-Stab 99 % der Schubsteifigkeit GA_s erreicht (Schubknicken). Die Knickfigur dazu ist nicht brauchbar.</source>
+  <target>Note: α_cr[<x id="0" equiv-text="${m + 1}"/>] is the limit at which the compressive force in a Rubin beam reaches 99 % of the shear stiffness GA_s (shear buckling). The corresponding buckling shape is not usable.</target>
 </trans-unit>
 </body>
 </file>

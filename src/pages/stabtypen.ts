@@ -7,12 +7,14 @@
 //         - Schichtquerschnitt: Schichtenstab (schichtenstab_entwurf.md), Integration entlang des Stabes je Stab: Gauss
 //           oder Lobatto mit n Stützstellen
 //         - normaler Querschnitt: linear elastisch mit EA und EI
+//   8     Rubin-Stab: exakte Lösung nach Th. II. O. ohne Elementteilung (rubinstab_entwurf.md), nur normaler Querschnitt
 
 import { msg } from '@lit/localize';
 
 export const STABTYP_BIEGESTAB = 0;
 export const STABTYP_SCHICHT_1 = 4;
 const STABTYP_SCHICHT_4 = 7;
+const STABTYP_RUBIN = 8;
 
 const INT_GAUSS = 0;
 const INT_LOBATTO = 1;
@@ -22,6 +24,10 @@ export const N_INT_MAX = 10;
 export function ist_fachwerkstab(typ: number) { return typ >= 1 && typ <= 3; }
 // Ansatz: Bernoulli-Stab, unabhängig vom Querschnitt; ob er einen Schichtquerschnitt hat: hat_schichtquerschnitt
 export function ist_bernoullistab(typ: number) { return typ >= STABTYP_SCHICHT_1 && typ <= STABTYP_SCHICHT_4; }
+
+export function ist_rubinstab(typ: number) { return typ === STABTYP_RUBIN; }
+// alle Stäbe mit Biegung: Timoshenko, Bernoulli, Rubin
+export function ist_biegestab(typ: number) { return typ === STABTYP_BIEGESTAB || ist_bernoullistab(typ) || ist_rubinstab(typ); }
 
 // Grad p der Dehnungs- und Krümmungsverläufe eines Bernoulli-Stabes (1 linear … 4 x⁴)
 export function schicht_grad(typ: number) { return typ - STABTYP_SCHICHT_1 + 1; }
@@ -37,6 +43,7 @@ function stabtyp_liste(system: number): { wert: number; text: string }[] {
     if (system === 1) return fw;
     return [
         { wert: STABTYP_BIEGESTAB, text: msg('Timoshenko, 2 Knoten') },
+        { wert: STABTYP_RUBIN, text: msg('Rubin (exakt)') },
         ...fw,
         { wert: 4, text: msg('Bernoulli 1 (w kubisch)') },
         { wert: 5, text: msg('Bernoulli 2 (w Grad 4)') },
@@ -78,5 +85,5 @@ export function default_integration(typ: number): { art: number; n: number } {
 export let default_stabtyp = STABTYP_BIEGESTAB;
 
 export function set_default_stabtyp(typ: number) {
-    default_stabtyp = (typ === STABTYP_BIEGESTAB || ist_fachwerkstab(typ) || ist_bernoullistab(typ)) ? typ : STABTYP_BIEGESTAB;
+    default_stabtyp = (ist_biegestab(typ) || ist_fachwerkstab(typ)) ? typ : STABTYP_BIEGESTAB;
 }

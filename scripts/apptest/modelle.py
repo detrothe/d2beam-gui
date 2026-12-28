@@ -3555,3 +3555,111 @@ def turm103(name, n, schub=0.0, dyn=False):
 turm103("t103a", 30).save("t103a_rubin_turm.d2beam")
 turm103("t103a", 15).save("t103a2_rubin_turm_grob.d2beam")
 turm103("t103b", 30, dyn=True).save("t103b_rubin_turm_eigenfrequenz.d2beam")
+
+# t104: Rubin-Stab (Stabtyp 8, V3.25.0): exakte Lösung nach Th. II. O. mit einem Element je Stab
+#       a) Kragstütze und b) gebetteter Druckstab wie t102, c) Rahmen nach Th. I. O. mit allen Lastarten, starren Enden, Gelenk und
+#       Drehfeder, dazu dasselbe mit Timoshenko-Stäben, d) derselbe Rahmen nach Th. II. O. mit Vorverformung gegen
+#       32 Timoshenko-Elemente, d2) mit Schiefstellung nach der Knickfigur, beide mit 32 Teilen (der Riegel hat Zug,
+#       den nur der Rubin-Stab berücksichtigt: Unterschied 0,02 mm), e) langer Bodenstab (λL = 20) ungeteilt und mit 8 Teilen, f) Zugstab, g) Wegsteuerung wie t101a,
+#       h) Turm wie t103a, i–n) Meldungen und Hinweise
+def rubin104(m):
+    m.d["version"] = 15
+    for e in m.d["elements"]:
+        if e["className"] == "TCAD_Stab" and e["stabTyp"] in (0, 6): e["stabTyp"] = 8
+    return m
+def kragstuetze104(name, P=1096.0, schub=0.0):
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50
+    m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 0, schub, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
+    a = m.knoten(0, 0); b = m.knoten(0, -9); m.stab(a, b); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 1.0, P)
+    return m
+rubin104(kragstuetze104("t104a")).save("t104a_rubin_kragstuetze.d2beam")
+m = M("t104b", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50
+m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 0, 5.0 / 6.0, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
+a = m.knoten(0, 0); c = m.knoten(6, 0); m.streckenlast(m.stab(a, c, k0=5000.0, k1=500.0), 1, 0, 20.0, 20.0)
+m.lager(a, (1, 1, 0)); m.lager(c, (0, 1, 0)); m.knotenlast(c, 1, -4000.0, 0.0); rubin104(m).save("t104b_rubin_gebettet.d2beam")
+def rahmen104(name, th2, nTeil=1, schief=False):
+    kombis = [["K1", "1", "1", "1", "1", "1"], ["K2", "0.5", "1", "-1", "0", "0"]] if th2 else None
+    m = M(name, th2=th2, nlf=5, kombis=kombis); m.d["n_iter"] = 50; m.d["nelteilungen"] = 8
+    m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 0, 5.0 / 6.0, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
+    a = m.knoten(0, 0); b = m.knoten(0, -8); c = m.knoten(8, -8); d = m.knoten(8, 0)
+    m.federkennlinie("Dreh", "M", 20000.0)
+    s1 = m.stab(a, b, aR=0.4, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Dreh", None, None, None), nTeil=nTeil); s2 = m.stab(b, c, aL=0.2, aR=0.2, gelenk=(0, 0, 0, 0, 0, 1), nTeil=nTeil); s3 = m.stab(c, d, nTeil=nTeil)
+    m.lager(a, (1, 1, 1)); m.lager(d, (1, 1, 0), kphi=5000.0)
+    m.streckenlast(s1, 1, 0, 6.0, 2.0); m.streckenlast(s2, 1, 0, 10.0, 25.0)
+    m.einzellast(s2, 2, 3.0, 40.0, My=15.0); m.knotenlast(b, 2, 0.0, 500.0); m.knotenlast(c, 2, 0.0, 700.0)
+    temperaturlast(m, s2, 3, 5.0, 25.0); m.knotenverformung(d, 4, ux="10", uz="5")
+    if th2:
+        m.vorverformung(s1, 5, 0.0, 12.0, 0.0); m.vorverformung(s3, 5, 0.0, -10.0, 0.0)
+        if schief: m.d["maxU_node_ID"] = "2"; m.d["maxU_dir"] = "0"; m.d["maxU_schief"] = "30"
+    else: m.streckenlast(s3, 5, 1, 7.0, 3.0)
+    return m
+rahmen104("t104c", False).save("t104c_ref_timoshenko_th1.d2beam")
+rubin104(rahmen104("t104c", False)).save("t104c_rubin_th1.d2beam")
+rahmen104("t104d", True, 32).save("t104d_ref_timoshenko_th2.d2beam")
+rubin104(rahmen104("t104d", True)).save("t104d_rubin_th2.d2beam")
+rahmen104("t104d2", True, 32, True).save("t104d2_ref_timoshenko_schief.d2beam")
+rubin104(rahmen104("t104d2", True, 32, True)).save("t104d2_rubin_schief.d2beam")
+for n in (1, 8):        # λ = (k0/(4 EI))^(1/4) = 2/3 1/m, L = 30 m; EI = 48000
+    m = M("t104e", nlf=1); m.d["nelteilungen"] = 40 // n
+    a = m.knoten(0, 0); b = m.knoten(30, 0); st = m.stab(a, b, nTeil=n, k0=4 * 48000.0 * (2 / 3) ** 4, k1=2000.0)
+    m.einzellast(st, 1, 15.0, 100.0); m.lager(a, (1, 0, 0)); rubin104(m).save(f"t104e{n}_rubin_bodenstab.d2beam")
+m = M("t104f", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50
+a = m.knoten(0, 0); b = m.knoten(8, 0); m.streckenlast(m.stab(a, b), 1, 0, 20.0, 20.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+m.knotenlast(b, 1, 1500.0, 0.0); rubin104(m).save("t104f_rubin_zug.d2beam")
+rubin104(stuetze101("t104g", 20.0, nr="a")).save("t104g_rubin_wegsteuerung.d2beam")
+rubin104(turm103("t104h", 30)).save("t104h_rubin_turm.d2beam")
+# i–n) Meldungen und Hinweise
+def meldung104(name, stadyn="0", nlf=1, kombis=None):
+    m = M(name, nlf=nlf, kombis=kombis); m.d["stadyn"] = stadyn; a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b)
+    m.streckenlast(st, 1, 0, 10.0, 10.0); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    return m, st, b
+m = ideell_modell("t104i", _PG); a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b); m.ideell(st); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+m.streckenlast(st, 1, 0, 10.0, 10.0); rubin104(m).save("t104i_rubin_bewehrung_meldung.d2beam")
+m, st, b = meldung104("t104j", kombis=[["K1", "1"]]); m.d["qswerte"] = []; m.d["qsclassname"] = []; qs_beton(m, "c20", 29962, 25, 40, beton())
+st["name_querschnitt"] = "c20"; _k = knl(); _k.update({"dauer": 18250, "dphi": 0.1}); m.d["kombination_nl"] = [_k]
+rubin104(m).save("t104j_rubin_kriechen_meldung.d2beam")
+m, st, b = meldung104("t104k", kombis=[["B1", "1"], ["K1", "1"]]); m.d["kombination_nl"] = [bau(knl()), knl(ausgang=1)]
+rubin104(m).save("t104k_rubin_bauphase_meldung.d2beam")
+m, st, b = meldung104("t104l", "1"); knotenmasse(m, b, 5.0, 1.0e-6); rubin104(m).save("t104l_rubin_dynamik_meldung.d2beam")
+# beidseits eingespannt, L = 6 m, P_cr = 4 pi^2 EI/L^2 = 52638 kN (m2: darüber, m3: darunter); m) GA_s = 0,001 · 11,54e6 · 0,12 = 1385 kN
+def eingespannt104(name, P, schub=0.0):
+    m = kragstuetze104(name, P, schub); m.d["cadNodes"][1]["z"] = -6; m.d["elements"] = m.d["elements"][:1]
+    m.lager(0, (1, 1, 1)); m.lager(1, (1, 0, 1)); m.knotenlast(1, 1, 0.0, P); m.streckenlast(m.d["elements"][0], 1, 0, 10.0, 10.0)
+    return rubin104(m)
+eingespannt104("t104m", 1380.0, 0.001).save("t104m_rubin_schubknicken_meldung.d2beam")
+eingespannt104("t104m2", 54000.0).save("t104m2_rubin_knickt_im_stab.d2beam")
+eingespannt104("t104m3", 51000.0).save("t104m3_rubin_kein_knicken.d2beam")
+m = kragstuetze104("t104n", 400.0); m.streckenlast(m.d["elements"][0], 1, 1, 60.0, 60.0); rubin104(m).save("t104n_rubin_normalkraft_hinweis.d2beam")
+
+# t105: Rubin-Stab, Knicklast ohne Elementteilung (V3.25.0), ein Element je Stab, EI = 48000, L = 6 m, P = 1000 kN
+#       a) Eulerfälle, Schub und Bettung mit drei Eigenwerten, geschlossene Lösungen in pruefen.py, b) Schiefstellung des gelenkigen Stabes:
+#       Stich 30 mm zwischen den Knoten, b2) mit Schub und Bettung gegen b2_ref (30 Teile), c) Rahmen wie t104d2 mit einem Element je
+#       Stab gegen 32 Teile, d) zwei gleiche Stützen (doppelter Eigenwert) neben einem Timoshenko-Stab, e) reiner Zug: kein Knicken,
+#       f) Schubgrenze
+def euler105(name, a, b, schub=0.0, k0=0.0, neigv=3, nTeil=1, schief="0", q=0.0, P=1000.0):
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50; m.d["neigv"] = neigv; m.d["maxU_schief"] = schief
+    m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 0, schub, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
+    A = m.knoten(0, 0); B = m.knoten(6, 0); st = m.stab(A, B, k0=k0, nTeil=nTeil); m.lager(A, a)
+    if b: m.lager(B, b)
+    m.knotenlast(B, 1, -P, 0.0)
+    if q: m.streckenlast(st, 1, 0, q, q)
+    return rubin104(m)
+_GS5 = 5.0e4 * 2.6 / (30000.0 * 1000.0 * 0.12)                    # Schubfaktor für GA_s = 5e4 kN
+for _n, _a, _b, _kw in (("a1_kragstuetze", (1, 1, 1), None, {}), ("a2_gelenkig", (1, 1, 0), (0, 1, 0), {}), ("a3_eingespannt_gelenkig", (1, 1, 1), (0, 1, 0), {}),
+                        ("a4_eingespannt", (1, 1, 1), (0, 1, 1), {}), ("a5_gelenkig_schub", (1, 1, 0), (0, 1, 0), {"schub": _GS5}),
+                        ("a6_eingespannt_gelenkig_schub", (1, 1, 1), (0, 1, 0), {"schub": _GS5, "neigv": 1}), ("a7_gelenkig_bettung", (1, 1, 0), (0, 1, 0), {"k0": 5000.0})):
+    m = euler105("t105" + _n[:2], _a, _b, **_kw); m.d["apptest"] = {"figuren": ["knickfigur"]}; m.save(f"t105{_n}.d2beam")
+m = euler105("t105b", (1, 1, 0), (0, 1, 0), neigv=1, schief="30", P=4000.0); m.d["apptest"] = {"figuren": ["schiefstellung"]}
+m.save("t105b_schiefstellung_gelenkig.d2beam")
+_kw105 = dict(schub=_GS5, k0=300.0, neigv=1, schief="30", q=-10.0, P=4000.0)
+euler105("t105b2", (1, 1, 1), (0, 1, 0), **_kw105).save("t105b2_schiefstellung_schub_bettung.d2beam")
+euler105("t105b2", (1, 1, 1), (0, 1, 0), nTeil=30, **_kw105).save("t105b2_ref_30_teile.d2beam")
+def rahmen105(nTeil):
+    m = rubin104(rahmen104("t105c", True, nTeil, True)); m.d["neigv"] = 3; return m
+rahmen105(1).save("t105c_rahmen.d2beam"); rahmen105(32).save("t105c_ref_32_teile.d2beam")
+m = M("t105d", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50; m.d["neigv"] = 3; m.d["maxU_schief"] = "0"
+for _i in range(3):
+    a = m.knoten(3 * _i, 0); b = m.knoten(3 * _i, -6); m.stab(a, b, nTeil=16 if _i == 2 else 1); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 1000.0 if _i < 2 else 500.0)
+rubin104(m); [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][2]["stabTyp"] = 0; m.save("t105d_doppelter_eigenwert.d2beam")
+m = euler105("t105e", (1, 1, 0), (0, 1, 0), P=-1000.0); m.save("t105e_zug.d2beam")
+euler105("t105f", (1, 1, 0), (0, 1, 0), schub=0.00005, P=10.0, neigv=1).save("t105f_schubgrenze.d2beam")

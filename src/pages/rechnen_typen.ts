@@ -45,7 +45,7 @@ export class TNodeDisp {                                   // Knotenzwangsverfor
 export class TElement {
     qname: string = ''
     isActive = true;
-    elTyp: number = 0           // Stabtyp (stabtypen.ts): 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab
+    elTyp: number = 0           // Stabtyp (stabtypen.ts): 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab, 8 Rubin-Stab
     schicht: TSchichtElement | null = null   // Schichtenstab: Querschnitt und Bewehrung des Teilelements (cad_rechnen)
     ideell: TIdeellElement | null = null     // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
     nknoten: number = 2

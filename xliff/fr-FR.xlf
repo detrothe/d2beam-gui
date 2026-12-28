@@ -8003,10 +8003,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.</source>
   <target>Rigide au cisaillement, le facteur de cisaillement de la section n’a pas d’effet. Cette barre a elle aussi deux nœuds, les degrés de liberté supplémentaires se trouvent à l’intérieur.</target>
 </trans-unit>
-<trans-unit id="s419b3252438a51ea">
-  <source>Mit diesem Querschnitt ist beim Bernoulli-Stab keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
-  <target>Avec cette section, aucune armature n’est possible pour la barre de Bernoulli. L’armature existante est supprimée avec ok.</target>
-</trans-unit>
 <trans-unit id="sd405c1a2e7780ae5">
   <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
   <target>x en m depuis le début de la partie élastique de la barre, mesuré depuis le début ou la fin de la barre ; x_e vide = jusqu’à l’autre extrémité. Jeu „—“ = ligne sans armature. ancré : extrémité avec crochet ou plaque d’ancrage, agit seulement avec matériau non linéaire. Pour les barres de Timoshenko, les lits entrent dans la section homogénéisée avec n = E_s / E.</target>
@@ -8434,6 +8430,58 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s1b661620831aa89d">
   <source>Richtung umgekehrt: Vorzeichen des ganzen Bebens gewechselt</source>
   <target>Direction inversée : signe de tout le séisme changé</target>
+</trans-unit>
+<trans-unit id="s06b1485db541b3f0">
+  <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, wenn die Normalkraft im Stab konstant ist. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
+  <target>Solution exacte selon la théorie du second ordre ; il n’est pas nécessaire de diviser la barre en éléments si l’effort normal est constant dans la barre. Les efforts de traction sont aussi pris en compte. Le facteur de cisaillement de la section agit : règle-le à la même valeur pour comparer avec d’autres programmes (0 = rigide au cisaillement).</target>
+</trans-unit>
+<trans-unit id="s17be92a81a53739c">
+  <source>Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
+  <target>Avec ce type de barre et cette section, aucune armature n’est possible. L’armature existante est supprimée avec ok.</target>
+</trans-unit>
+<trans-unit id="sd9915078dd0dd0ad">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab nur ohne Bewehrung. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : barre de Rubin uniquement sans armature. Utilise la barre de Timoshenko ou une barre de Bernoulli avec section à couches.</target>
+</trans-unit>
+<trans-unit id="s0f539956bd4ae667">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab nur ohne Spannglied. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : barre de Rubin uniquement sans câble de précontrainte. Utilise la barre de Timoshenko ou une barre de Bernoulli avec section à couches.</target>
+</trans-unit>
+<trans-unit id="sabb58903abfba363">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Rubin-Stab. Nimm den Timoshenko-Stab.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : le fluage et le retrait ne sont pas possibles avec la barre de Rubin. Utilise la barre de Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s24106b9260f0dd2b">
+  <source>Rubin-Stab: nur für die statische Berechnung, nicht für die Dynamik. Nimm den Timoshenko- oder einen Bernoulli-Stab.</source>
+  <target>Barre de Rubin : uniquement pour le calcul statique, pas pour la dynamique. Utilise la barre de Timoshenko ou une barre de Bernoulli.</target>
+</trans-unit>
+<trans-unit id="sca2387dd451adf27">
+  <source>Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.</source>
+  <target>Barre de Rubin : pas avec des phases de construction. Utilise la barre de Timoshenko.</target>
+</trans-unit>
+<trans-unit id="s6272ba2898ee82d4">
+  <source>Rubin-Stab <x id="0" equiv-text="${versagt.join(', ')}"/>: Die Druckkraft erreicht fast die Schubsteifigkeit GA_s, der Stab versagt durch Schubknicken. Die Ergebnisse sind nicht brauchbar.</source>
+  <target>Barre de Rubin <x id="0" equiv-text="${versagt.join(', ')}"/> : l’effort de compression atteint presque la rigidité au cisaillement GA_s, la barre cède par flambement par cisaillement. Les résultats ne sont pas utilisables.</target>
+</trans-unit>
+<trans-unit id="sd0ecab7e828e02d3">
+  <source>Rubin-Stab <x id="0" equiv-text="${knickt.join(', ')}"/>: Die Druckkraft ist größer als die Knicklast des Stabes, selbst wenn beide Enden eingespannt wären. Die Ergebnisse sind nicht brauchbar.</source>
+  <target>Barre de Rubin <x id="0" equiv-text="${knickt.join(', ')}"/> : l’effort de compression dépasse la charge de flambement de la barre, même si les deux extrémités étaient encastrées. Les résultats ne sont pas utilisables.</target>
+</trans-unit>
+<trans-unit id="sa6a0303b0d808e84">
+  <source>Hinweis: Rubin-Stab <x id="0" equiv-text="${veraenderlich.join(', ')}"/>: Die Normalkraft ist im Stab nicht konstant. Gerechnet wird mit dem Mittelwert, das ist eine Näherung. Teile den Stab, wenn du es genauer brauchst.</source>
+  <target>Remarque : barre de Rubin <x id="0" equiv-text="${veraenderlich.join(', ')}"/> : l’effort normal n’est pas constant dans la barre. Le calcul utilise la valeur moyenne, c’est une approximation. Divise la barre si tu as besoin de plus de précision.</target>
+</trans-unit>
+<trans-unit id="sfee5d216b0bb4623">
+  <source>Rubin (exakt)</source>
+  <target>Rubin (exacte)</target>
+</trans-unit>
+<trans-unit id="s78e89374a710c193">
+  <source>Einschachteln, Rubin-Stäbe</source>
+  <target>dichotomie, barres de Rubin</target>
+</trans-unit>
+<trans-unit id="sf7bf55b351d87cf2">
+  <source>Hinweis: α_cr[<x id="0" equiv-text="${m + 1}"/>] ist die Grenze, an der die Druckkraft in einem Rubin-Stab 99 % der Schubsteifigkeit GA_s erreicht (Schubknicken). Die Knickfigur dazu ist nicht brauchbar.</source>
+  <target>Remarque : α_cr[<x id="0" equiv-text="${m + 1}"/>] est la limite à laquelle l’effort de compression dans une barre de Rubin atteint 99 % de la rigidité au cisaillement GA_s (flambement par cisaillement). Le mode de flambement correspondant n’est pas utilisable.</target>
 </trans-unit>
 </body>
 </file>

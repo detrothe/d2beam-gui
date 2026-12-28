@@ -318,20 +318,6 @@ export class CBernoulliStab extends CTimoshenko_beam {
         eload[ieload].CwP = eload[ieload].CphiP = eload[ieload].CwM = eload[ieload].CphiM = 0.0
     }
 
-    // lokale Streckenlast (px längs, pz quer) am Anfang und Ende des Teilelements, wie im Timoshenko-Stab
-    protected streckenlast_lokal(ieload: number): [number, number, number, number] | null {
-        const l = eload[ieload]
-        const c = this.cosinus, s = this.sinus
-        switch (l.art) {
-            case 0: return [0, 0, l.pL, l.pR]
-            case 1: return [s * l.pL, s * l.pR, c * l.pL, c * l.pR]
-            case 2: { const f = this.dx / this.sl0; return [s * l.pL * f, s * l.pR * f, c * l.pL * f, c * l.pR * f] }
-            case 3: return [c * l.pL, c * l.pR, -s * l.pL, -s * l.pR]
-            case 4: { const f = this.dz / this.sl0; return [c * l.pL * f, c * l.pR * f, -s * l.pL * f, -s * l.pR * f] }
-        }
-        return null
-    }
-
     berechneElementlasten(ieload: number) {
 
         const art = eload[ieload].art

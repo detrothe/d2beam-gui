@@ -217,6 +217,9 @@ export class CElement {
     // Laststeigerung: nicht konvergierter Schritt wird verworfen (Gedächtnis auf den letzten bestätigten Stand)
     schritt_verwerfen(): void { }
 
+    // Th. II. O.: Elementlastvektoren hängen von der Normalkraft ab und sind in jeder Iteration neu zu rechnen (Rubin-Stab)
+    lasten_haengen_von_N(): boolean { return false }
+
     berechneElementlasten(ieload: number) {
         console.log("class element: berechneElementlasten von ", ieload)
     }

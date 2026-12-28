@@ -1,5 +1,5 @@
 import Two from 'two.js'
-import { ist_bernoullistab } from './stabtypen';
+import { ist_bernoullistab, ist_biegestab } from './stabtypen';
 import { polygon_bei, satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
 import { bezugsachse, hat_schichtquerschnitt } from './schicht_rechnen';
 import { kurve_wert, spannglied_kurve, spannglied_pruefen, spannglieder, stab_auf_gerade, type TSpannglied } from './spannglied';
@@ -152,7 +152,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
         kn2.fill = 'black'
         group.add(kn2);
 
-        if (obj.stabTyp === 0 || ist_bernoullistab(obj.stabTyp)) {
+        if (ist_biegestab(obj.stabTyp)) {
             if (obj.aL > 0.0 || obj.aR > 0.0) {
                 let gr = draw_stab_starre_Enden(obj as TCAD_Stab, tr);
                 group.add(gr)
@@ -1395,7 +1395,7 @@ function stab_hoehen(st: TCAD_Stab): THoehen | null {
             return [(zr - Z[0].z) / 100, (Z[Z.length - 1].z - zr) / 100];
         };
     }
-    if (st.stabTyp !== 0 && !ist_bernoullistab(st.stabTyp)) return null;
+    if (!ist_biegestab(st.stabTyp)) return null;
     const ql = querschnittset.find((q) => q.name === st.name_querschnitt);
     const h = (ql?.height ?? 0) / 100;                       // Höhe und zso in cm
     if (!(h > 0)) return null;

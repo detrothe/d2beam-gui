@@ -311,6 +311,8 @@ Lösung nach Rubin</a></li>
 <li><a href="#eigenwertproblem" id="toc-eigenwertproblem"><span class="toc-section-number">12.1</span> Eigenwertproblem</a></li>
 <li><a href="#bedeutung-von-alpha_cr" id="toc-bedeutung-von-alpha_cr"><span class="toc-section-number">12.2</span> Bedeutung von
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{cr}</annotation></semantics></math></a></li>
+<li><a href="#knicklast-mit-rubin-stäben" id="toc-knicklast-mit-rubin-stäben"><span class="toc-section-number">12.3</span> Knicklast mit
+Rubin-Stäben</a></li>
 </ul></li>
 <li><a href="#dynamik-eigenfrequenzen-und-eigenformen" id="toc-dynamik-eigenfrequenzen-und-eigenformen"><span class="toc-section-number">13</span> Dynamik: Eigenfrequenzen und
 Eigenformen</a>
@@ -5816,7 +5818,8 @@ Rechenschritt übernommen und iterativ verbessert.</li>
 <li>Zugkräfte versteifen nicht: Ist die Normalkraft eines Elements
 positiv, wird mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N = 0</annotation></semantics></math>
-gerechnet.</li>
+gerechnet. Eine Ausnahme ist der Stabtyp „Rubin (exakt)“ (Abschnitt
+11.6).</li>
 </ul>
 <p>Theorie II. Ordnung wird in d2beam immer für
 <strong>Lastkombinationen</strong> gerechnet, weil das
@@ -6187,8 +6190,10 @@ exakten Lösung nach Rubin</h2>
 Näherungen, weil die Ansatzfunktionen aus Abschnitt 4.4 die Biegelinie
 eines gedrückten oder gebetteten Stabes nur annähern. Für einen Stab mit
 konstanten Werten lässt sich die Differentialgleichung auch exakt lösen.
-Rubin [32] verwendet dafür Potenzreihen. d2beam rechnet nicht damit, die
-Lösung eignet sich aber gut zur Kontrolle.</p>
+Rubin [32] verwendet dafür Potenzreihen. Der Timoshenko-Stab in d2beam
+rechnet nicht damit, die Lösung eignet sich aber gut zur Kontrolle. Als
+eigenen Stabtyp gibt es sie unter dem Namen „Rubin (exakt)“, siehe am
+Ende dieses Abschnitts.</p>
 <p><strong>Differentialgleichung.</strong> Für den schubstarren Stab mit
 Normalkraft
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
@@ -6439,6 +6444,68 @@ kN/m. Werte in Feldmitte:</p>
 <p>Schon mit vier Elementen liegt der Fehler in beiden Beispielen unter
 0,1 %. Nahe der Knicklast wächst er, dann hilft eine feinere
 Teilung.</p>
+<p><strong>Der Stabtyp „Rubin (exakt)“.</strong> Er rechnet mit dieser
+Lösung, ein Element je Stab genügt. Du wählst ihn im Dialog
+Stab-Eigenschaften. Die Übertragungsmatrix wird in Blöcke für die Wege
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>w</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>β</mi><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf z = [w,\ \beta]^T</annotation></semantics></math>
+und die Kräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐬</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>M</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>T</mi><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf s = [M,\ T]^T</annotation></semantics></math>
+geteilt und nach den Kräften aufgelöst:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐳</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐬</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>e</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐀</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>𝐁</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐂</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>𝐃</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>⋅</mo><msub><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐳</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐬</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>a</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>𝐳</mi><mi>q</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>𝐬</mi><mi>q</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>𝐬</mi><mi>a</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mi>𝐁</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐳</mi><mi>e</mi></msub><mo>−</mo><mi>𝐀</mi><mo>⋅</mo><msub><mi>𝐳</mi><mi>a</mi></msub><mo>−</mo><msub><mi>𝐳</mi><mi>q</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>𝐬</mi><mi>e</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>𝐂</mi><mo>⋅</mo><msub><mi>𝐳</mi><mi>a</mi></msub><mo>+</mo><mi>𝐃</mi><mo>⋅</mo><msub><mi>𝐬</mi><mi>a</mi></msub><mo>+</mo><msub><mi>𝐬</mi><mi>q</mi></msub><mi>.</mi></mtd></mtr></mtable></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix}\mathbf z\\ \mathbf s\end{bmatrix}_e =
+\begin{bmatrix}\mathbf A &amp; \mathbf B\\ \mathbf C &amp; \mathbf D\end{bmatrix}\cdot
+\begin{bmatrix}\mathbf z\\ \mathbf s\end{bmatrix}_a +
+\begin{bmatrix}\mathbf z_q\\ \mathbf s_q\end{bmatrix}
+\quad\Rightarrow\quad
+\begin{aligned}
+\mathbf s_a &amp;= \mathbf B^{-1}\cdot(\mathbf z_e - \mathbf A\cdot\mathbf z_a - \mathbf z_q) , \\
+\mathbf s_e &amp;= \mathbf C\cdot\mathbf z_a + \mathbf D\cdot\mathbf s_a + \mathbf s_q .
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Mit den Vorzeichen der Weggrößen an den Stabenden sind das die
+Steifigkeitsmatrix und der Lastvektor des Stabes. Beide hängen von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+ab, d2beam stellt sie darum in jedem Schritt der Iteration neu auf.
+Zwischen den Stabenden liefert die Übertragungsmatrix die Zustandsgrößen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>,
+daraus folgt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>T</mi><mo>−</mo><msub><mi>k</mi><mn>1</mn></msub><mo>⋅</mo><mi>w</mi><mtext mathvariant="normal">'</mtext></mrow><annotation encoding="application/x-tex">V = T - k_1\cdot w\text{&#39;}</annotation></semantics></math>.
+Schiefstellung und Vorverformung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>0</mn></msub><annotation encoding="application/x-tex">w_0</annotation></semantics></math>
+wirken wie ein Streckenmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>N</mi><mo>⋅</mo><msub><mi>w</mi><mn>0</mn></msub><mtext mathvariant="normal">'</mtext></mrow><annotation encoding="application/x-tex">-N\cdot w_0\text{&#39;}</annotation></semantics></math>.
+Bei langen Bodenstäben und großen Normalkräften heben sich in den Reihen
+große Zahlen auf, dann teilt sich der Stab intern; davon merkst du
+nichts.</p>
+<p>Diese Unterschiede zum Timoshenko-Stab solltest du kennen:</p>
+<ul>
+<li><strong>Zugkräfte zählen.</strong> Zug versteift den Stab, beim
+Timoshenko-Stab in d2beam bleibt das unberücksichtigt (meist auf der
+sicheren Seite). Nach Theorie I. Ordnung ohne Bettung liefern beide
+Stabtypen dasselbe.</li>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+im Stab veränderlich</strong>, zum Beispiel durch das Eigengewicht einer
+Stütze: Es gilt der Mittelwert aus beiden Stabenden, das ist eine
+Näherung. d2beam weist darauf hin, wenn sie sich auswirken kann. Dann
+hilft auch hier eine Teilung.</li>
+<li><strong>Knicken zwischen den Knoten.</strong> Liegt die Druckkraft
+über der Knicklast des beidseitig eingespannten Stabes (schubstarr
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mo>⋅</mo><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mi>/</mi><msup><mi>L</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">4\pi^2\cdot EI_y/L^2</annotation></semantics></math>),
+kann die exakte Steifigkeitsmatrix trotzdem positiv definit sein. Der
+Gleichungslöser merkt dann nichts, und die Verformungen haben das
+falsche Vorzeichen. d2beam prüft diese Grenze für jeden Stab nach
+Wittrick und Williams [35] und meldet einen Fehler. Dasselbe gilt für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mn>99</mn><mo>⋅</mo><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">D \ge 0{,}99\cdot GA_s</annotation></semantics></math>
+(Schubknicken).</li>
+<li><strong>Knicklast und Knickfigur</strong> sind ebenfalls exakt, das
+Verfahren steht in Abschnitt 12.3.</li>
+<li><strong>Nur statisch</strong>, ohne Bewehrung, Spannglieder,
+Kriechen und Bauphasen.</li>
+</ul>
 <p><strong>Grenzen.</strong> Die exakte Lösung gilt für konstantes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">EI_y</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">GA_s</annotation></semantics></math>,
@@ -6453,9 +6520,13 @@ in den
 steckt, ist die Knicklast damit kein gewöhnliches Eigenwertproblem mehr,
 sondern die Nullstelle einer Determinante. Mit der geometrischen
 Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel
-12), darum rechnet d2beam mit der Näherung und Elementteilung.
+12), darum rechnet d2beam
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{cr}</annotation></semantics></math>
+bei Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für
+Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3).
 Nachgerechnet mit dem Skript <code>rubin_kontrolle.py</code> (Anhang A),
-die App selbst prüft der App-Test t102.</p>
+die App selbst prüfen die App-Tests t102 (Timoshenko-Stab) und t104
+(Rubin-Stab).</p>
 <h1 data-number="12" id="knickeigenwerte"><span class="header-section-number">12</span> Knickeigenwerte</h1>
 <h2 data-number="12.1" id="eigenwertproblem"><span class="header-section-number">12.1</span> Eigenwertproblem</h2>
 <p>Der Faktor
@@ -6536,7 +6607,169 @@ Ordnung liegt näherungsweise bei
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1 - 1/\alpha_{cr})</annotation></semantics></math>.</li>
 </ul>
 <p>Für die Genauigkeit gilt dasselbe wie in Abschnitt 11.2: Gedrückte
-Stäbe sollten geteilt werden.</p>
+Stäbe sollten geteilt werden. Eine Ausnahme sind Rubin-Stäbe.</p>
+<h2 data-number="12.3" id="knicklast-mit-rubin-stäben"><span class="header-section-number">12.3</span> Knicklast mit
+Rubin-Stäben</h2>
+<p>Die Steifigkeitsmatrix des Rubin-Stabes (Abschnitt 11.6) enthält die
+Normalkraft in den Funktionen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>j</mi></msub><annotation encoding="application/x-tex">b_j</annotation></semantics></math>.
+Das System knickt bei dem Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
+für den</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>⋅</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>𝛟</mi><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">
+\mathbf{K}(\alpha\cdot N)\cdot\boldsymbol{\phi} = \mathbf{0}
+</annotation></semantics></math></p>
+<p>eine Lösung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛟</mi><mo>≠</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\boldsymbol\phi \ne \mathbf 0</annotation></semantics></math>
+hat.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+steht nicht mehr linear in der Matrix, die Verfahren aus Abschnitt 12.1
+passen nicht. Es reicht auch nicht, die Nullstellen der Determinante zu
+suchen: Sie hat Polstellen, bei doppelten Eigenwerten wechselt sie das
+Vorzeichen nicht, und Knickfiguren, bei denen sich kein Knoten bewegt,
+fehlen. Ein Beispiel dafür ist der beidseitig eingespannte Stab.</p>
+<p><strong>Zählen und einschachteln.</strong> Nach Wittrick und Williams
+[35] kann man angeben, wie viele Knicklasten unter einem Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+liegen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>s</mi><mo stretchy="false" form="prefix">{</mo><mi>𝐊</mi><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>⋅</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">}</mo><mo>+</mo><munder><mo>∑</mo><mtext mathvariant="normal">Stäbe</mtext></munder><msub><mi>J</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+J(\alpha) = s\{\mathbf{K}(\alpha\cdot N)\} + \sum_{\text{Stäbe}} J_0(\alpha) .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+ist die Anzahl der negativen Pivots der Matrix.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mn>0</mn></msub><annotation encoding="application/x-tex">J_0</annotation></semantics></math>
+ist die Anzahl der Knicklasten des einzelnen Stabes unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
+wenn seine beiden Enden eingespannt sind. Der
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>-te
+Eigenwert liegt dort, wo
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+springt. d2beam halbiert den Bereich so lange, bis der Sprung auf elf
+Stellen genau eingegrenzt ist. So wird kein Eigenwert übersehen, auch
+kein doppelter.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mn>0</mn></msub><annotation encoding="application/x-tex">J_0</annotation></semantics></math>
+folgt aus derselben Zählung am halbierten Stab, bis jeder Teil sicher
+unter seiner eigenen Knicklast liegt. Timoshenko- und Bernoulli-Stäbe im
+selben System gehen mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐊</mi><mo>−</mo><mi>α</mi><mo>⋅</mo><msub><mi>𝐊</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf K - \alpha\cdot\mathbf K_G</annotation></semantics></math>
+ein und bleiben eine Näherung, sie musst du weiter teilen. Beim
+Rubin-Stab vergrößert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+auch die Zugkräfte.</p>
+<p>Ein einziger Rubin-Stab liefert damit die bekannten Eulerfälle.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>48000</mn></mrow><annotation encoding="application/x-tex">EI_y = 48000</annotation></semantics></math>
+kNm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">P = 1000</annotation></semantics></math>
+kN:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Lagerung</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">GA_s</annotation></semantics></math>
+[kN]</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi><mo>,</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\alpha_{cr,1}</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi><mo>,</mo><mn>2</mn></mrow></msub><annotation encoding="application/x-tex">\alpha_{cr,2}</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi><mo>,</mo><mn>3</mn></mrow></msub><annotation encoding="application/x-tex">\alpha_{cr,3}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Kragstütze</td>
+<td style="text-align: right;">∞</td>
+<td style="text-align: right;">3,29</td>
+<td style="text-align: right;">29,61</td>
+<td style="text-align: right;">82,25</td>
+</tr>
+<tr>
+<td style="text-align: left;">gelenkig – gelenkig</td>
+<td style="text-align: right;">∞</td>
+<td style="text-align: right;">13,16</td>
+<td style="text-align: right;">52,64</td>
+<td style="text-align: right;">118,44</td>
+</tr>
+<tr>
+<td style="text-align: left;">eingespannt – gelenkig</td>
+<td style="text-align: right;">∞</td>
+<td style="text-align: right;">26,92</td>
+<td style="text-align: right;">79,57</td>
+<td style="text-align: right;">158,53</td>
+</tr>
+<tr>
+<td style="text-align: left;">eingespannt – eingespannt</td>
+<td style="text-align: right;">∞</td>
+<td style="text-align: right;">52,64</td>
+<td style="text-align: right;">107,68</td>
+<td style="text-align: right;">210,55</td>
+</tr>
+<tr>
+<td style="text-align: left;">gelenkig – gelenkig</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">10,42</td>
+<td style="text-align: right;">25,64</td>
+<td style="text-align: right;">35,16</td>
+</tr>
+</tbody>
+</table>
+<p>Alle Werte stimmen mit den geschlossenen Lösungen überein. Mit
+Schubverformung kann keine Knicklast über
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">GA_s</annotation></semantics></math>
+liegen, vor dieser Grenze häufen sie sich. d2beam endet bei 99 % von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">GA_s</annotation></semantics></math>
+und schreibt dann einen Hinweis ins Protokoll.</p>
+<p><strong>Knickfigur.</strong> d2beam teilt jeden Rubin-Stab dafür
+intern so fein, dass kein Teil allein knicken kann, und berechnet die
+Figur mit inverser Iteration. Zwischen den Teilungspunkten liefert die
+Übertragungsmatrix den genauen Verlauf.</p>
+<p><strong>Schiefstellung.</strong> Die Vorverformung aus der ersten
+Knickfigur (Abschnitt 11.4) hat im Rubin-Stab ebenfalls den genauen
+Verlauf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w_0(x)</annotation></semantics></math>.
+Die Lösung dafür ist einfach:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>0</mn></msub><annotation encoding="application/x-tex">w_0</annotation></semantics></math>
+erfüllt die Differentialgleichung ohne Lasten mit der Normalkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mn>0</mn></msub><mo>=</mo><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mo>⋅</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N_0 = \alpha_{cr}\cdot N</annotation></semantics></math>.
+Die Vorverformung wirkt wie das Streckenmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>N</mi><mo>⋅</mo><msub><mi>w</mi><mn>0</mn></msub><mtext mathvariant="normal">'</mtext></mrow><annotation encoding="application/x-tex">-N\cdot w_0\text{&#39;}</annotation></semantics></math>.
+Setzt man
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>c</mi><mo>⋅</mo><msub><mi>w</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">w = c\cdot w_0</annotation></semantics></math>
+in die Gleichung mit der vorhandenen Normalkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+ein, folgt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mn>0</mn></msub><mo>−</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msub><mi>w</mi><mn>0</mn></msub><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>N</mi><mo>⋅</mo><msub><mi>w</mi><mn>0</mn></msub><mtext mathvariant="normal">'</mtext><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><mi>c</mi><mo>=</mo><mfrac><mi>N</mi><mrow><msub><mi>N</mi><mn>0</mn></msub><mo>−</mo><mi>N</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+c\cdot(N_0 - N)\cdot w_0\text{&#39;} = N\cdot w_0\text{&#39;}
+\quad\Rightarrow\quad
+c = \frac{N}{N_0 - N} = \frac{1}{\alpha_{cr} - 1} .
+</annotation></semantics></math></p>
+<p>Das ist der Vergrößerungsfaktor, den du vom Eulerstab kennst. d2beam
+benutzt die erste Form mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mn>0</mn></msub><annotation encoding="application/x-tex">N_0</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+weil sich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+während der Iteration noch ändert. Gibst du keinen Knoten für den
+Größtwert der Schiefstellung vor, zählt bei Rubin-Stäben auch die
+Auslenkung zwischen den Knoten. Beispiel: Beim gelenkigen Stab von oben
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>4000</mn></mrow><annotation encoding="application/x-tex">P = 4000</annotation></semantics></math>
+kN und 30 mm Vorverformung in Feldmitte ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mo>=</mo><mn>3</mn><mo>,</mo><mn>290</mn></mrow><annotation encoding="application/x-tex">\alpha_{cr} = 3{,}290</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>30</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>290</mn><mo>=</mo><mn>13</mn><mo>,</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">w = 30/2{,}290 = 13{,}10</annotation></semantics></math>
+mm. Die App-Tests dazu heißen t105.</p>
 <h1 data-number="13" id="dynamik-eigenfrequenzen-und-eigenformen"><span class="header-section-number">13</span> Dynamik: Eigenfrequenzen und
 Eigenformen</h1>
 <h2 data-number="13.1" id="bewegungsgleichung"><span class="header-section-number">13.1</span> Bewegungsgleichung</h2>
@@ -15723,6 +15956,9 @@ mit der Übertragungsmatrix nach Rubin, Version 2.11.</p>
 <p>[34] Rubin, H.: Analytische Berechnung von Stäben und Stabwerken mit
 stetig veränderlichen Systemgrößen nach Theorie I. und II. Ordnung.
 Bautechnik 76 (1999), Heft 4, S. 316–327.</p>
+<p>[35] Wittrick, W. H.; Williams, F. W.: A general algorithm for
+computing natural frequencies of elastic structures. Quarterly Journal
+of Mechanics and Applied Mathematics 24 (1971), S. 263–284.</p>
 </div>
 </body>
 </html>

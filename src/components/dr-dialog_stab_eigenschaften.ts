@@ -4,7 +4,7 @@ import { property, customElement } from 'lit/decorators.js';
 import {msg, localized, str} from '@lit/localize';
 import { art_der_freigabe, federkennlinien_namen } from '../pages/federkennlinien';
 import {
-  N_INT_MAX, STABTYP_BIEGESTAB, default_integration, ist_bernoullistab, ist_fachwerkstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
+  N_INT_MAX, STABTYP_BIEGESTAB, default_integration, ist_bernoullistab, ist_fachwerkstab, ist_rubinstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
 } from '../pages/stabtypen';
 import { hat_schichtquerschnitt } from '../pages/schicht_rechnen';
 import { querschnitt_auswahl_fuellen } from '../pages/querschnitt_auswahl';
@@ -212,7 +212,8 @@ export class drDialogStabEigenschaften extends LitElement {
             <select id="id_stabtyp" @change=${this._stabtyp_geaendert}></select>
          </p>
          <p id="id_bernoulli_hinweis" class="hinweis breit" style="display:none">${msg('Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.')}</p>
-         <p id="id_bw_entfaellt" class="hinweis breit" style="display:none">${msg('Mit diesem Querschnitt ist beim Bernoulli-Stab keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.')}</p>
+         <p id="id_rubin_hinweis" class="hinweis breit" style="display:none">${msg('Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, wenn die Normalkraft im Stab konstant ist. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).')}</p>
+         <p id="id_bw_entfaellt" class="hinweis breit" style="display:none">${msg('Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.')}</p>
 
          <div id="id_div_int" style="display:none">
             <p title=${msg('Numerische Integration der Steifigkeit entlang des Stabes. Lobatto hat Stützstellen an den Stabenden, Gauss nicht. Die Voreinstellung ist die kleinste Anzahl, mit der bei linearem Material exakt integriert wird.')}>
@@ -644,7 +645,9 @@ export class drDialogStabEigenschaften extends LitElement {
     el_int.style.display = this._mit_schichtquerschnitt() ? 'block' : 'none';
     const el_bernoulli = shadow?.getElementById('id_bernoulli_hinweis') as HTMLElement | null;
     if (el_bernoulli) el_bernoulli.style.display = bernoulli ? 'block' : 'none';
-    // Bernoulli-Stab mit normalem Querschnitt: vorhandene Bewehrung entfällt (bei mehreren Stäben vielleicht an einem anderen)
+    const el_rubin = shadow?.getElementById('id_rubin_hinweis') as HTMLElement | null;
+    if (el_rubin) el_rubin.style.display = this.system === 0 && ist_rubinstab(typ) ? 'block' : 'none';
+    // Rubin-Stab und Bernoulli-Stab mit normalem Querschnitt: vorhandene Bewehrung entfällt (bei mehreren Stäben vielleicht an einem anderen)
     const bw_da = this.bw_vorhanden || (this.mehrere && bewehrungssaetze.length > 0);
     const el_entfaellt = shadow?.getElementById('id_bw_entfaellt') as HTMLElement | null;
     if (el_entfaellt) el_entfaellt.style.display = this._bewehrung_entfaellt() && bw_da ? 'block' : 'none';
@@ -716,7 +719,9 @@ export class drDialogStabEigenschaften extends LitElement {
   }
 
   private _bewehrung_entfaellt(): boolean {
-    return this.system === 0 && ist_bernoullistab(this.get_stabtyp()) && !this._mit_schichtquerschnitt();
+    if (this.system !== 0) return false;
+    if (ist_rubinstab(this.get_stabtyp())) return true;
+    return ist_bernoullistab(this.get_stabtyp()) && !this._mit_schichtquerschnitt();
   }
 
   private get bw_tabelle(): any { return this.shadowRoot?.getElementById('id_bw_zuordnung'); }

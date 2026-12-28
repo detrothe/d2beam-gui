@@ -4,7 +4,7 @@ import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv, starre_
 import { stoss_fehler } from './stoss';
 import { antwortspektrum } from './antwortspektrum';
 import { el_name, set_elementnamen } from './elementnamen';
-import { STABTYP_BIEGESTAB, ist_bernoullistab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
+import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { beton_aktiv, h0_querschnitt } from './kriechen_ec2';
 import { bewehrung_grenzen, bezugsachse, hat_schichtquerschnitt, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
@@ -113,7 +113,7 @@ export function cad_rechnen(nur_pruefen = false) {
     {
         let fehler_schicht = 0
         const fehler = (t: string) => { write(t); fehler_schicht++ }
-        let hat_schicht = false, hat_bernoulli = false, ideell_vorsp = false, ideell_bew = false
+        let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false, ideell_bew = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
             if (obj.elTyp !== CAD_STAB) continue
@@ -121,17 +121,23 @@ export function cad_rechnen(nur_pruefen = false) {
             // Bernoulli-Stab: mit Schichtquerschnitt (auch, wenn es den Namen gar nicht gibt) oder mit normalem Querschnitt
             const ist_schicht = ist_bernoullistab(obj.get_stabtyp()) && (hat_schichtquerschnitt(obj.get_stabtyp(), obj.name_querschnitt) || !ql_name)
             const ist_bernoulli = ist_bernoullistab(obj.get_stabtyp()) && !ist_schicht
+            const ist_rubin = System !== FACHWERK && ist_rubinstab(obj.get_stabtyp())
             const ist_biege = System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB
             // Kriechen und Schwinden (auch Fachwerkstäbe): ohne wirksame Dicke wären Kriechzahl und Schwindmaß unbrauchbar
-            if (!ist_schicht && !ist_bernoulli && ql_name && hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name.beton)) {
+            if (!ist_schicht && !ist_bernoulli && !ist_rubin && ql_name && hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name.beton)) {
                 const h0_eingabe = ql_name.beton!.h0
                 if (!(h0_eingabe > 0) && !(h0_querschnitt(ql_name) > 0)) {
                     fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt ${ql_name.name} lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.`))
                 }
             }
-            if (!ist_schicht && !ist_bernoulli && !ist_biege) continue
+            if (!ist_schicht && !ist_bernoulli && !ist_rubin && !ist_biege) continue
             const sg = spannglieder_im_stab(obj)
-            if (ist_bernoulli) {
+            if (ist_rubin) {
+                hat_rubin = true
+                if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Rubin-Stab nur ohne Bewehrung. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.`))
+                if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Rubin-Stab nur ohne Spannglied. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.`))
+                if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Rubin-Stab. Nimm den Timoshenko-Stab.`))
+            } else if (ist_bernoulli) {
                 hat_bernoulli = true
                 if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
                 if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
@@ -171,7 +177,7 @@ export function cad_rechnen(nur_pruefen = false) {
             for (let i = 0; i < list.size; i++) {
                 const obj = list.getNext(i) as TCAD_Stab;
                 if (obj.elTyp !== CAD_STAB || ist_bernoullistab(obj.get_stabtyp())) continue
-                if (System !== FACHWERK && obj.get_stabtyp() === STABTYP_BIEGESTAB) continue
+                if (System !== FACHWERK && ist_biegestab(obj.get_stabtyp())) continue
                 if (spannglieder_im_stab(obj).some((s) => s.g === g))
                     write(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, einen Fachwerkstab; dort wirkt es nicht`))
             }
@@ -195,6 +201,11 @@ export function cad_rechnen(nur_pruefen = false) {
             if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
             // Entlastung und Wiederbelastung des Materials sind nicht zyklisch beschrieben (Entwurf Zeitintegration, Stufe 6)
             if (zeitintegration && matprop_zv > 0) fehler(msg('Schichtenstab: bei der Zeitintegration nur mit linearen Materialeigenschaften, es fehlen Materialgesetze für wechselnde Belastung'))
+        }
+        if (hat_rubin) {
+            const elStadyn = shadow.getElementById("id_stadyn") as HTMLSelectElement | null
+            if (elStadyn && elStadyn.value !== '0') fehler(msg('Rubin-Stab: nur für die statische Berechnung, nicht für die Dynamik. Nimm den Timoshenko- oder einen Bernoulli-Stab.'))
+            if (hat_bauphasen(nkombinationen)) fehler(msg('Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.'))
         }
         if (hat_bernoulli && hat_bauphasen(nkombinationen)) fehler(msg('Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.'))
         if (ideell_bew && hat_zeiteffekte(nkombinationen)) fehler(msg('Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe'))
@@ -332,7 +343,7 @@ export function cad_rechnen(nur_pruefen = false) {
             const si = L > 1e-12 ? dz / L : 0.0
             const L_el = L - obj.aL - obj.aR
             const bernoulli = ist_bernoullistab(obj.get_stabtyp())
-            const teilbar = System !== FACHWERK && (obj.get_stabtyp() === 0 || bernoulli) && L_el > 1e-9
+            const teilbar = System !== FACHWERK && ist_biegestab(obj.get_stabtyp()) && L_el > 1e-9
             const tol = Math.min(0.01 * L_el, 1e-3 * D)
             const eps = 1e-9 * Math.max(1.0, L)
 
@@ -343,7 +354,7 @@ export function cad_rechnen(nur_pruefen = false) {
 
             // Federgelenke: Kennlinie muss existieren und zur Freigabe (N, V, M) passen
             // (Hinweis auf nichtlineare Kennlinie in linearer Rechnung je Kennlinie nur einmal)
-            if (System !== FACHWERK && (obj.get_stabtyp() === 0 || bernoulli)) {
+            if (System !== FACHWERK && ist_biegestab(obj.get_stabtyp())) {
                 for (let i = 0; i < 6; i++) {
                     const name = obj.gelenk[i] === 1 ? obj.feder?.[i] : null
                     if (!name) continue

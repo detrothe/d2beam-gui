@@ -88,7 +88,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 14;
+const DATEI_VERSION = 15;
 
 let lastFileHandle = 'documents';
 
@@ -1114,6 +1114,7 @@ export function str_inputToJSON() {
                                     //     kraft_anzeige, kraft_knoten, kraft_richtung (dargestellte Kraft, fehlt = automatisch)
                                     // 14: zeitverlauf.boden 'spektrum' mit beben (TSpektrumBeben: Eingaben zum künstlichen Beben, das
                                     //     Beben selbst steht in akzelerogramm; fehlt = keins erzeugt)
+                                    // 15: Stab.stabTyp 8 (Rubin-Stab)
 
             system: system,
             dateiname: currentFilename,

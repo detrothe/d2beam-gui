@@ -268,6 +268,12 @@
 			<ul>
 				<li><b>Timoshenko, 2 Knoten:</b> schubweich, wenn der Schubfaktor des Querschnitts größer als 0 ist. Er
 					arbeitet mit den normalen Querschnitten.</li>
+				<li><b>Rubin (exakt):</b> löst die Differentialgleichung nach Theorie II. Ordnung exakt, auch mit Bettung und
+					Schubverformung. Du musst den Stab nicht teilen, solange EI, Bettung und Normalkraft im Stab konstant sind. Ist die
+					Normalkraft veränderlich, rechnet d2beam mit dem Mittelwert und weist dich darauf hin. Anders als beim
+					Timoshenko-Stab zählen auch Zugkräfte. Der Rubin-Stab arbeitet mit den normalen Querschnitten, nur statisch
+					und ohne Bewehrung, Spannglieder, Kriechen und Bauphasen. Auch α<sub>cr</sub> und die Knickfigur
+					stimmen ohne Teilung, selbst wenn der Stab nur zwischen seinen Knoten ausknickt.</li>
 				<li><b>Bernoulli 1 bis 4:</b> immer schubstarr, der Schubfaktor wirkt nicht. Die Biegelinie w hat im Element den Grad
 					3 (kubisch), 4, 5 oder 6. Auch diese Stäbe haben zwei Knoten, die zusätzlichen Freiheitsgrade liegen im
 					Inneren. Sie arbeiten mit den normalen Querschnitten und mit Schichtenquerschnitten.</li>
@@ -281,9 +287,16 @@
 			<p>
 				Die Bernoulli-Stäbe eignen sich gut zum Vergleichen: Beim Euler-Stab mit gelenkigen Enden ist α<sub>cr</sub> mit einem
 				Element Bernoulli 1 um 21,6 % zu groß, mit Bernoulli 2 nur um 0,06 %. Denselben Fehler wie Bernoulli 1 macht der
-				Timoshenko-Stab mit Schubfaktor 0, wenn du ihn nicht teilst. Das Beispiel steht im
+				Timoshenko-Stab mit Schubfaktor 0, wenn du ihn nicht teilst. Der Rubin-Stab trifft den genauen Wert mit einem Element. Das Beispiel steht im
 				<a href="Theorie_Timoshenko_deutsch.html#bernoulli-stab-mit-normalem-querschnitt" target="_blank">Theorie-Handbuch</a>
 				am Ende von Kapitel 20.
+			</p>
+
+			<p>
+				Mit dem Rubin-Stab kannst du prüfen, wie fein du andere Stäbe teilen musst: Rechne dasselbe System einmal mit
+				„Rubin (exakt)“ und einmal mit 1, 2 und 4 Timoshenko-Elementen je Stab. Beispiele stehen im
+				<a href="Theorie_Timoshenko_deutsch.html#kontrollrechnung-mit-der-exakten-lösung-nach-rubin" target="_blank">Theorie-Handbuch</a>
+				in Abschnitt 11.6. Vergleichst du mit einem anderen Programm, stelle dort und hier denselben Schubfaktor ein.
 			</p>
 
 			<h3 id="polygon">Querschnittsart Polygon</h3>

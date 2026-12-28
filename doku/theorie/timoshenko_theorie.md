@@ -2364,7 +2364,8 @@ vergrößern. d2beam verwendet die übliche **linearisierte** Theorie II. Ordnun
 - Die Verformungen sind klein ($\sin\beta \approx \beta$, $\cos\beta \approx 1$).
 - Die Normalkraft ist je Element konstant. Sie wird aus dem vorherigen Rechenschritt übernommen und iterativ
   verbessert.
-- Zugkräfte versteifen nicht: Ist die Normalkraft eines Elements positiv, wird mit $N = 0$ gerechnet.
+- Zugkräfte versteifen nicht: Ist die Normalkraft eines Elements positiv, wird mit $N = 0$ gerechnet. Eine Ausnahme ist der
+  Stabtyp „Rubin (exakt)“ (Abschnitt 11.6).
 
 Theorie II. Ordnung wird in d2beam immer für **Lastkombinationen** gerechnet, weil das Superpositionsprinzip
 nicht mehr gilt.
@@ -2575,8 +2576,9 @@ In den Voreinstellungen wählst du, ob $N$, $T$ (Gleichgewichtsschnittgrößen) 
 
 Die geometrische Steifigkeitsmatrix und die Bettungsmatrix sind Näherungen, weil die Ansatzfunktionen aus
 Abschnitt 4.4 die Biegelinie eines gedrückten oder gebetteten Stabes nur annähern. Für einen Stab mit konstanten
-Werten lässt sich die Differentialgleichung auch exakt lösen. Rubin [32] verwendet dafür Potenzreihen. d2beam rechnet nicht
-damit, die Lösung eignet sich aber gut zur Kontrolle.
+Werten lässt sich die Differentialgleichung auch exakt lösen. Rubin [32] verwendet dafür Potenzreihen. Der
+Timoshenko-Stab in d2beam rechnet nicht damit, die Lösung eignet sich aber gut zur Kontrolle. Als eigenen Stabtyp gibt es sie
+unter dem Namen „Rubin (exakt)“, siehe am Ende dieses Abschnitts.
 
 **Differentialgleichung.** Für den schubstarren Stab mit Normalkraft $N$ (Zug positiv, konstant), Bettung $k_0$ und
 Schubbettung $k_1$ gilt mit $D = -N - k_1$
@@ -2686,10 +2688,46 @@ Feldmitte:
 Schon mit vier Elementen liegt der Fehler in beiden Beispielen unter 0,1 %. Nahe der Knicklast wächst er, dann hilft eine
 feinere Teilung.
 
+**Der Stabtyp „Rubin (exakt)“.** Er rechnet mit dieser Lösung, ein Element je Stab genügt. Du wählst ihn im Dialog
+Stab-Eigenschaften. Die Übertragungsmatrix wird in Blöcke für die Wege $\mathbf z = [w,\ \beta]^T$ und die Kräfte
+$\mathbf s = [M,\ T]^T$ geteilt und nach den Kräften aufgelöst:
+
+$$
+\begin{bmatrix}\mathbf z\\ \mathbf s\end{bmatrix}_e =
+\begin{bmatrix}\mathbf A & \mathbf B\\ \mathbf C & \mathbf D\end{bmatrix}\cdot
+\begin{bmatrix}\mathbf z\\ \mathbf s\end{bmatrix}_a +
+\begin{bmatrix}\mathbf z_q\\ \mathbf s_q\end{bmatrix}
+\quad\Rightarrow\quad
+\begin{aligned}
+\mathbf s_a &= \mathbf B^{-1}\cdot(\mathbf z_e - \mathbf A\cdot\mathbf z_a - \mathbf z_q) , \\
+\mathbf s_e &= \mathbf C\cdot\mathbf z_a + \mathbf D\cdot\mathbf s_a + \mathbf s_q .
+\end{aligned}
+$$
+
+Mit den Vorzeichen der Weggrößen an den Stabenden sind das die Steifigkeitsmatrix und der Lastvektor des Stabes. Beide hängen
+von $N$ ab, d2beam stellt sie darum in jedem Schritt der Iteration neu auf. Zwischen den Stabenden liefert die
+Übertragungsmatrix die Zustandsgrößen $w$, $\beta$, $M$ und $T$, daraus folgt $V = T - k_1\cdot w'$. Schiefstellung und
+Vorverformung $w_0$ wirken wie ein Streckenmoment $-N\cdot w_0'$. Bei langen Bodenstäben und großen Normalkräften heben sich in den
+Reihen große Zahlen auf, dann teilt sich der Stab intern; davon merkst du nichts.
+
+Diese Unterschiede zum Timoshenko-Stab solltest du kennen:
+
+- **Zugkräfte zählen.** Zug versteift den Stab, beim Timoshenko-Stab in d2beam bleibt das unberücksichtigt (meist auf der
+  sicheren Seite). Nach Theorie I. Ordnung ohne Bettung liefern beide Stabtypen dasselbe.
+- **$N$ im Stab veränderlich**, zum Beispiel durch das Eigengewicht einer Stütze: Es gilt der Mittelwert aus beiden Stabenden, das ist
+  eine Näherung. d2beam weist darauf hin, wenn sie sich auswirken kann. Dann hilft auch hier eine Teilung.
+- **Knicken zwischen den Knoten.** Liegt die Druckkraft über der Knicklast des beidseitig eingespannten Stabes (schubstarr
+  $4\pi^2\cdot EI_y/L^2$), kann die exakte Steifigkeitsmatrix trotzdem positiv definit sein. Der Gleichungslöser merkt dann nichts,
+  und die Verformungen haben das falsche Vorzeichen. d2beam prüft diese Grenze für jeden Stab nach Wittrick und Williams [35]
+  und meldet einen Fehler. Dasselbe gilt für $D \ge 0{,}99\cdot GA_s$ (Schubknicken).
+- **Knicklast und Knickfigur** sind ebenfalls exakt, das Verfahren steht in Abschnitt 12.3.
+- **Nur statisch**, ohne Bewehrung, Spannglieder, Kriechen und Bauphasen.
+
 **Grenzen.** Die exakte Lösung gilt für konstantes $EI_y$, $GA_s$, $N$, $k_0$ und $k_1$. Weil $N$ in den $b_j$ steckt, ist die Knicklast
 damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Determinante. Mit der geometrischen
-Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam mit der Näherung und
-Elementteilung. Nachgerechnet mit dem Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüft der App-Test t102.
+Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam $\alpha_{cr}$ bei
+Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
+Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab) und t104 (Rubin-Stab).
 
 # Knickeigenwerte
 
@@ -2739,7 +2777,68 @@ $\alpha_{cr}$ und Schiefstellung gehören dann zum so gehaltenen System.
 - Der Vergrößerungsfaktor der Verformungen und Momente aus Theorie II. Ordnung liegt näherungsweise bei
   $1/(1 - 1/\alpha_{cr})$.
 
-Für die Genauigkeit gilt dasselbe wie in Abschnitt 11.2: Gedrückte Stäbe sollten geteilt werden.
+Für die Genauigkeit gilt dasselbe wie in Abschnitt 11.2: Gedrückte Stäbe sollten geteilt werden. Eine Ausnahme sind
+Rubin-Stäbe.
+
+## Knicklast mit Rubin-Stäben
+
+Die Steifigkeitsmatrix des Rubin-Stabes (Abschnitt 11.6) enthält die Normalkraft in den Funktionen $b_j$. Das System
+knickt bei dem Faktor $\alpha$, für den
+
+$$
+\mathbf{K}(\alpha\cdot N)\cdot\boldsymbol{\phi} = \mathbf{0}
+$$
+
+eine Lösung $\boldsymbol\phi \ne \mathbf 0$ hat. $\alpha$ steht nicht mehr linear in der Matrix, die Verfahren aus Abschnitt 12.1 passen nicht.
+Es reicht auch nicht, die Nullstellen der Determinante zu suchen: Sie hat Polstellen, bei doppelten
+Eigenwerten wechselt sie das Vorzeichen nicht, und Knickfiguren, bei denen sich kein Knoten bewegt, fehlen. Ein Beispiel dafür ist
+der beidseitig eingespannte Stab.
+
+**Zählen und einschachteln.** Nach Wittrick und Williams [35] kann man angeben, wie viele Knicklasten unter einem
+Faktor $\alpha$ liegen:
+
+$$
+J(\alpha) = s\{\mathbf{K}(\alpha\cdot N)\} + \sum_{\text{Stäbe}} J_0(\alpha) .
+$$
+
+$s$ ist die Anzahl der negativen Pivots der Matrix. $J_0$ ist die Anzahl der Knicklasten des einzelnen Stabes unter
+$\alpha$, wenn seine beiden Enden eingespannt sind. Der $n$-te Eigenwert liegt dort, wo $J$ von $n-1$ auf $n$ springt. d2beam
+halbiert den Bereich so lange, bis der Sprung auf elf Stellen genau eingegrenzt ist. So wird kein Eigenwert übersehen, auch kein
+doppelter. $J_0$ folgt aus derselben Zählung am halbierten Stab, bis jeder Teil sicher unter seiner eigenen Knicklast liegt.
+Timoshenko- und Bernoulli-Stäbe im selben System gehen mit $\mathbf K - \alpha\cdot\mathbf K_G$ ein und bleiben eine Näherung, sie musst du
+weiter teilen. Beim Rubin-Stab vergrößert $\alpha$ auch die Zugkräfte.
+
+Ein einziger Rubin-Stab liefert damit die bekannten Eulerfälle. $L = 6$ m, $EI_y = 48000$ kNm², $P = 1000$ kN:
+
+| Lagerung | $GA_s$ [kN] | $\alpha_{cr,1}$ | $\alpha_{cr,2}$ | $\alpha_{cr,3}$ |
+|:------------------|------:|------:|------:|------:|
+| Kragstütze | ∞ | 3,29 | 29,61 | 82,25 |
+| gelenkig – gelenkig | ∞ | 13,16 | 52,64 | 118,44 |
+| eingespannt – gelenkig | ∞ | 26,92 | 79,57 | 158,53 |
+| eingespannt – eingespannt | ∞ | 52,64 | 107,68 | 210,55 |
+| gelenkig – gelenkig | 50000 | 10,42 | 25,64 | 35,16 |
+
+Alle Werte stimmen mit den geschlossenen Lösungen überein. Mit Schubverformung kann keine Knicklast über $GA_s$ liegen, vor dieser
+Grenze häufen sie sich. d2beam endet bei 99 % von $GA_s$ und schreibt dann einen Hinweis ins Protokoll.
+
+**Knickfigur.** d2beam teilt jeden Rubin-Stab dafür intern so fein, dass kein Teil allein knicken kann, und berechnet die Figur mit
+inverser Iteration. Zwischen den Teilungspunkten liefert die Übertragungsmatrix den genauen Verlauf.
+
+**Schiefstellung.** Die Vorverformung aus der ersten Knickfigur (Abschnitt 11.4) hat im Rubin-Stab ebenfalls den genauen
+Verlauf $w_0(x)$. Die Lösung dafür ist einfach: $w_0$ erfüllt die Differentialgleichung ohne Lasten mit der Normalkraft
+$N_0 = \alpha_{cr}\cdot N$. Die Vorverformung wirkt wie das Streckenmoment $-N\cdot w_0'$. Setzt man $w = c\cdot w_0$ in die Gleichung
+mit der vorhandenen Normalkraft $N$ ein, folgt
+
+$$
+c\cdot(N_0 - N)\cdot w_0' = N\cdot w_0'
+\quad\Rightarrow\quad
+c = \frac{N}{N_0 - N} = \frac{1}{\alpha_{cr} - 1} .
+$$
+
+Das ist der Vergrößerungsfaktor, den du vom Eulerstab kennst. d2beam benutzt die erste Form mit $N_0$ und $N$, weil sich $N$ während der
+Iteration noch ändert. Gibst du keinen Knoten für den Größtwert der Schiefstellung vor, zählt bei Rubin-Stäben auch die Auslenkung
+zwischen den Knoten. Beispiel: Beim gelenkigen Stab von oben mit $P = 4000$ kN und 30 mm Vorverformung in
+Feldmitte ist $\alpha_{cr} = 3{,}290$ und $w = 30/2{,}290 = 13{,}10$ mm. Die App-Tests dazu heißen t105.
 
 # Dynamik: Eigenfrequenzen und Eigenformen
 
@@ -7267,4 +7366,7 @@ ein baustatisches Problem. Zeitschrift für Angewandte Mathematik und Mechanik (
 
 \[34\] Rubin, H.: Analytische Berechnung von Stäben und Stabwerken mit stetig veränderlichen Systemgrößen nach Theorie I.
 und II. Ordnung. Bautechnik 76 (1999), Heft 4, S. 316–327.
+
+\[35\] Wittrick, W. H.; Williams, F. W.: A general algorithm for computing natural frequencies of elastic structures.
+Quarterly Journal of Mechanics and Applied Mathematics 24 (1971), S. 263–284.
 :::

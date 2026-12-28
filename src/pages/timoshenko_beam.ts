@@ -1446,13 +1446,16 @@ export class CTimoshenko_beam extends CElement {
         return { G: G, S: S }
     }
 
+    // Th. II. O.: zählt auch eine Zugkraft (Zugversteifung)? Nur beim Rubin-Stab
+    protected zug_zaehlt(): boolean { return false }
+
     //---------------------------------------------------------------------------------------------
     // Wegsteuerung nach Th. II. O., siehe element.ts. N ist das Mittel der Normalkräfte an den Stabenden, nur Druck
     normalkraft_kopplung(u0: number[], ikomb: number, faktoren: number[]): TNormalkraftKopplung | null {
         let summe = 0.0
         for (let j = 0; j < this.neqeG; j++) summe += Math.abs(this.F[j])
         const N_frei = (this.FL[0] + this.FL[3]) / 2.0
-        if (N_frei > 1.0e-9 * summe) return null           // Zug; N = 0 (noch keine Längskraft) zählt zum Druck
+        if (N_frei > 1.0e-9 * summe && !this.zug_zaehlt()) return null           // Zug; N = 0 (noch keine Längskraft) zählt zum Druck
         const c: number[] = []
         for (let j = 0; j < this.neqe; j++) c.push((this.TfG2L[3][j] - this.TfG2L[0][j]) / 2.0)
         return this.normalkraft_kopplung_rechnen(c, u0, ikomb, faktoren)
@@ -1712,7 +1715,7 @@ export class CTimoshenko_beam extends CElement {
             this.normalkraft = 0.0
         } else {
             this.normalkraft = (this.FL[0] + this.FL[3]) / 2.0
-            if (this.normalkraft > 0.0) this.normalkraft = 0.0           // keine Zugversteifung
+            if (this.normalkraft > 0.0 && !this.zug_zaehlt()) this.normalkraft = 0.0           // keine Zugversteifung
         }
 
         for (i = 0; i < 6; i++) { // Verformungen lokal
@@ -1749,6 +1752,20 @@ export class CTimoshenko_beam extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
+    // lokale Streckenlast (px längs, pz quer) am Anfang und Ende des Teilelements
+    protected streckenlast_lokal(ieload: number): [number, number, number, number] | null {
+        const l = eload[ieload]
+        const c = this.cosinus, s = this.sinus
+        switch (l.art) {
+            case 0: return [0, 0, l.pL, l.pR]
+            case 1: return [s * l.pL, s * l.pR, c * l.pL, c * l.pR]
+            case 2: { const f = this.dx / this.sl0; return [s * l.pL * f, s * l.pR * f, c * l.pL * f, c * l.pR * f] }
+            case 3: return [c * l.pL, c * l.pR, -s * l.pL, -s * l.pR]
+            case 4: { const f = this.dz / this.sl0; return [c * l.pL * f, c * l.pR * f, -s * l.pL * f, -s * l.pR * f] }
+        }
+        return null
+    }
+
     berechneElementlasten(ieload: number) {
 
         const sl = this.sl

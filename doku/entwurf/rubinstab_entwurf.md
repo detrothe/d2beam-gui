@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Rubin-Stab (exakte Lösung ohne Elementteilung)"
-subtitle: "Stand 28. Dezember 2026 (V3.24.0) – nichts umgesetzt, Entscheidungen offen"
+subtitle: "Stand 28. Dezember 2026 (V3.25.0) – Stufe 1 und 2 umgesetzt"
 lang: de
 ---
 
@@ -153,10 +153,24 @@ Mit einer Meldung, die den Ausweg nennt („Timoshenko- oder Bernoulli-Stab nehm
 - Kriechen und Schwinden, Bauphasen
 - Dynamik, Zeitverlauf und Antwortspektrum (siehe Entscheidungen)
 
-Hinweise: $N$ im Stab nicht konstant (Abweichung an den Enden über 5 % vom Mittel und Knickeinfluss vorhanden); die Option P-Δ und die
-Elementteilung wirken beim Rubin-Stab nicht. Die Teilung für die Ausgabe (`nelTeilungen`) bleibt.
+Hinweise: $N$ im Stab nicht konstant (Abweichung an den Enden über 5 % vom Mittel und Knickeinfluss vorhanden); Abweichend vom
+ersten Entwurf wirkt die Elementteilung (`nTeil`) weiter, sie wird bei veränderlichem $N$ gebraucht. P-Δ gibt es nur bei
+der Dynamik, die abgewiesen wird.
+
+**Beim Einbau dazugekommen:** Über der Knicklast des beidseitig eingespannten Stabes kann $\mathbf K(N)$ positiv definit bleiben, der
+Gleichungslöser merkt nichts, die Verformungen kommen mit falschem Vorzeichen heraus. `rubin_knickt_im_stab` zählt darum $J_0$ (siehe
+Stufe 2) durch wiederholtes Halbieren, bei $J_0 > 0$ kommt eine Fehlermeldung (t104m2). Stufe 2 benutzt sie für die Zählung.
 
 # Stufe 2: Knicklast
+
+**Umgesetzt** in `rubin_knicken.ts` (Zählung, Einschachteln, Knickfigur), `rubinstab.ts` (`knick_…`) und `rubin_eigenformen` in
+`rechnen.ts`, Handbuch 12.3, Tests t105. Abweichungen und Ergänzungen gegenüber dem Text unten:
+
+- Die drei Eigenwertlöser laufen bei Systemen mit Rubin-Stäben nicht, die Einstellung im Tab Pro hat dort keine Wirkung.
+- $\alpha$ vergrößert auch die Zugkräfte in den Rubin-Stäben, passend zur Rechnung nach Theorie II. Ordnung.
+- Die Schiefstellung hat im Stab den genauen Verlauf der Knickfigur, die Teillösung dafür ist $N/(N_0 - N)\cdot w_0$ mit
+  $N_0 = \alpha_{cr}N$. Ohne vorgegebenen Knoten zählt für den Größtwert auch die Auslenkung zwischen den Knoten.
+- Einschachteln endet bei 99 % von $GA_s$ (dort häufen sich unendlich viele Knicklasten), dann steht ein Hinweis im Protokoll.
 
 ## Warum der heutige Löser nicht reicht
 
@@ -233,6 +247,7 @@ Gruppe t104 (Stufe 1) und t105 (Stufe 2), immer mit einem Element je Stab:
 4. Langer Bodenstab mit $\lambda L = 20$: ungeteilt gleich geteilt (prüft die interne Teilung).
 5. Wegsteuerung: t101a mit Rubin-Stab.
 6. Turm nach Rubin (t103 ist mit Timoshenko-Stäben schon im Test) mit 30 Rubin-Stäben.
+   Punkte 1 bis 8 sind umgesetzt (t104a–n, t105a–f).
 7. Knicklast: Tabelle oben, dazu Rahmen gegen feine Teilung, zwei gleiche Stützen (doppelter Eigenwert), gemischtes System.
 8. Meldungen: Bewehrung, Kriechen, Dynamik, $D \ge 0{,}99\cdot GA_s$.
 9. Wenn vorhanden: Beispiele mit Ergebnissen aus Rubins Programm (in `vorlagen/`).
@@ -256,7 +271,7 @@ Abschnittsmitte:
 Halbe Abschnittslänge ergibt ein Viertel des Fehlers (1,54 und 0,39 mm). Der Rest kommt aus den Abstufungen von Querschnitt und
 $N$. Rubin-Stäbe der Stufe 1 würden daran kaum etwas ändern, erst Stufe 3 käme hier mit einem Stab aus.
 
-# Offene Entscheidungen
+# Entscheidungen (28.12.2026, Vorschläge angenommen)
 
 | Frage | Vorschlag |
 |---|---|
