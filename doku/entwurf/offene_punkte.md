@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 28. Dezember 2026, V3.25.0 (Branch `federgelenke`; main steht auf V3.23.3). Zusammengestellt aus den Entwürfen
+Stand 28. Dezember 2026, V3.25.1 (Branch `federgelenke`; main steht auf V3.23.3). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (28.12.2026):** V3.25.0: **Rubin-Stab, Stufe 1 und 2** (Stabtyp 8 „Rubin (exakt)“, `rubinstab.ts`,
+- **Stand beim Sichern (28.12.2026):** V3.25.1: Dialog Stab-Eigenschaften passt bei 360 und 390 px ins Fenster (Federn unter den
+  Häkchen der Gelenke, die Bewehrungstabelle rollt für sich).
+- **Davor (28.12.2026):** V3.25.0: **Rubin-Stab, Stufe 1 und 2** (Stabtyp 8 „Rubin (exakt)“, `rubinstab.ts`,
   `rubin_funktionen.ts`, `rubin_knicken.ts`, `rubinstab_entwurf.md`): exakte Lösung nach Th. II. O. ohne Elementteilung, auch mit Zug, Schub und Bettung,
   nur statisch, Dateiversion 15; Knicklast, Knickfigur und Schiefstellung ebenfalls ohne Teilung. Handbuch 11.6 und 12.3, Tests t104 und t105.
   Nicht beauftragt: Stufe 3 (veränderliche Normalkraft und Voute nach dem Aufsatz von 1999, dynamische Steifigkeit).
@@ -83,7 +85,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 28.12.2026, nicht bestätigt):** ganzes `dist/` von V3.25.0 (federgelenke) auf
+- **Hochladen ausstehend (Stand 28.12.2026, nicht bestätigt):** ganzes `dist/` von V3.25.1 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,

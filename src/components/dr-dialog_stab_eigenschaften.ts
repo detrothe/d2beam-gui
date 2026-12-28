@@ -176,6 +176,33 @@ export class drDialogStabEigenschaften extends LitElement {
          .boden td.umbruch { white-space: normal; }
          .boden input { width: 5rem; }
          .boden p { margin: 0.4rem 0 0 0; }
+         /* Smartphone: der Dialog bleibt samt Rand im Fenster. Gelenke: Stabanfang und Stabende je zur Hälfte, die Feder unter
+            dem Häkchen. Die Bewehrung hat zu viele Spalten, sie rollt für sich */
+         @media (max-width: 600px) {
+            dialog[open] { box-sizing: border-box; }
+            .bw_rollen { overflow-x: auto; }
+            .boden td.r { white-space: normal; }
+            #stab_table,
+            #stab_table thead,
+            #stab_table tbody {
+               display: block;
+            }
+            #stab_table tr {
+               display: grid;
+               grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+               column-gap: 1rem;
+            }
+            #stab_table tbody tr {
+               grid-template-rows: auto auto;
+               grid-auto-flow: column;
+               margin-top: 0.4rem;
+            }
+            #stab_table td.ende { padding-left: 2px; }
+            #stab_table select {
+               box-sizing: border-box;
+               width: 100%;
+            }
+         }
       `;
   }
 
@@ -240,11 +267,11 @@ export class drDialogStabEigenschaften extends LitElement {
             <p title=${msg('Bewehrungssätze auf diesen Stab legen, wie eine Teilstreckenlast. Mehrere Zeilen überlagern sich, z. B. Grundbewehrung über die ganze Länge und eine Zulage an der Stütze.')}>
                <b>${msg('Bewehrung')}</b>
             </p>
-            <dr-tabelle id="id_bw_zuordnung" nzeilen="1" nspalten="6"
+            <div class="bw_rollen"><dr-tabelle id="id_bw_zuordnung" nzeilen="1" nspalten="6"
                columns=${JSON.stringify(['No', msg('Satz'), 'x<sub>a</sub> [m]', 'x<sub>e</sub> [m]', msg('ab'), msg('verankert a'), msg('verankert e')])}
                typs='["-", "auswahl", "number", "number", "auswahl", "checkbox", "checkbox"]'
                colwidth='["2","7","4","4","8","3","3"]' allow_delete_row allow_insert_row
-               @input=${this._bw_geaendert} @zelle-geaendert=${this._bw_geaendert} @rows-changed=${this._bw_geaendert}></dr-tabelle>
+               @input=${this._bw_geaendert} @zelle-geaendert=${this._bw_geaendert} @rows-changed=${this._bw_geaendert}></dr-tabelle></div>
             <p id="id_bw_fehler" style="color:#c0392b"></p>
             <p class="hinweis breit">${msg('x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.')}</p>
          </div>
