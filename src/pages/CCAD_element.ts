@@ -3,7 +3,7 @@ import { testArea4 } from "./lib";
 import { System } from "./globals";
 import { TLoads, TMass, TNode } from "./rechnen_typen";
 import { berechnungErforderlich } from "./globals";
-import { default_integration, default_stabtyp } from "./stabtypen";
+import { default_integration, default_stabtyp, ist_rubinstab } from "./stabtypen";
 import type { TBewehrungZuordnung } from "./schichtquerschnitt";
 
 //―――――――――――――――――――――――――――――――――――――――――――――
@@ -82,6 +82,7 @@ export class TCAD_Stab extends TCAD_Element {
 
     index2 = -1;
     name_querschnitt = ''
+    name_querschnitt_ende = ''           // Rubin-Stab mit Voute: Rechteckquerschnitt am Stabende, '' = konstant (ab Dateiversion 16)
     nGelenke = 0
     gelenk = [0, 0, 0, 0, 0, 0]
     feder: (string | null)[] = [null, null, null, null, null, null]   // Name der Federkennlinie je Gelenk (nur mit gelenk[i] = 1)
@@ -117,6 +118,19 @@ export class TCAD_Stab extends TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――――――
     get_name_querschnitt() {
         return this.name_querschnitt
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    set_querschnitt_ende(name: string) {
+        this.name_querschnitt_ende = name
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    // Querschnitt am Stabende, '' = konstant. Nur beim Rubin-Stab wirksam
+    get_querschnitt_ende(): string {
+        if (!ist_rubinstab(this.stabTyp)) return ''
+        if (this.name_querschnitt_ende === this.name_querschnitt) return ''
+        return this.name_querschnitt_ende
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――

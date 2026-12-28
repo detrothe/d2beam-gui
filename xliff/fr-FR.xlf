@@ -8487,6 +8487,54 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Druckkräfte in den Stäben machen das System weicher: Die Eigenfrequenzen sinken, bei der Knicklast wird die erste null. d2beam rechnet dafür mit K − K_G statt mit K. K_G ist die geometrische Steifigkeitsmatrix aus den Normalkräften. Zugkräfte werden nur bei Rubin-Stäben angesetzt.</source>
   <target>Les efforts de compression dans les barres rendent le système plus souple : les fréquences propres diminuent et, à la charge de flambement, la première devient nulle. Pour cela, d2beam calcule avec K − K_G au lieu de K. K_G est la matrice de rigidité géométrique due aux efforts normaux. Les efforts de traction ne sont pris en compte que pour les barres de Rubin.</target>
 </trans-unit>
+<trans-unit id="s3079942bc4953a0d">
+  <source>Querschnitt am Stabende</source>
+  <target>Section à l’extrémité de la barre</target>
+</trans-unit>
+<trans-unit id="s8ba4948643a82356">
+  <source>Nur Rechtecke. Breite und Höhe ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
+  <target>Rectangles uniquement. La largeur et la hauteur varient linéairement, A et EI en résultent sans approximation. L’axe de la barre passe par les centres de gravité, la barre est indéformable au cisaillement. Pour un bord supérieur droit, prends une barre de Bernoulli avec une section en couches variable.</target>
+</trans-unit>
+<trans-unit id="sa6b67a9c3aa94292">
+  <source>wie am Stabanfang (konstant)</source>
+  <target>comme à l’origine de la barre (constante)</target>
+</trans-unit>
+<trans-unit id="s9403b7ef25f36b50">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: den Querschnitt <x id="1" equiv-text="${ende}"/> am Stabende gibt es nicht</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la section <x id="1" equiv-text="${ende}"/> à l’extrémité de la barre n’existe pas</target>
+</trans-unit>
+<trans-unit id="s87545a6480230e69">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechtecken, <x id="1" equiv-text="${qs.name}"/> ist keins.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : une section variable n’est possible qu’avec des rectangles, <x id="1" equiv-text="${qs.name}"/> n’en est pas un.</target>
+</trans-unit>
+<trans-unit id="s19d8726d8694ec1c">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> und <x id="2" equiv-text="${q.qe.name}"/> brauchen gleiche Werte für E-Modul, Wichte, Temperaturdehnzahl und Dehnsteifigkeit.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : <x id="1" equiv-text="${q.qa.name}"/> et <x id="2" equiv-text="${q.qe.name}"/> doivent avoir les mêmes valeurs pour le module d’élasticité, le poids volumique, le coefficient de dilatation thermique et la rigidité axiale.</target>
+</trans-unit>
+<trans-unit id="s1a91de72e4df940b">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Höhe und Breite dürfen sich im Stab höchstens um den Faktor <x id="1" equiv-text="${VOUTE_MAX}"/> ändern.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la hauteur et la largeur peuvent varier dans la barre au plus d’un facteur <x id="1" equiv-text="${VOUTE_MAX}"/>.</target>
+</trans-unit>
+<trans-unit id="scc75237ab05c8b10">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung geht nicht mit veränderlichem Querschnitt.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : la précontrainte n’est pas possible avec une section variable.</target>
+</trans-unit>
+<trans-unit id="s7ddb7544f548875e">
+  <source>Rubin-Stab mit veränderlichem Querschnitt: Eigenfrequenzen gehen noch nicht. Teile den Stab dafür in mehrere Stäbe mit konstantem Querschnitt.</source>
+  <target>Barre de Rubin à section variable : les fréquences propres ne sont pas encore disponibles. Divise pour cela la barre en plusieurs barres à section constante.</target>
+</trans-unit>
+<trans-unit id="s836c57e2fd86d034">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm am Anfang und <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm am Ende</source>
+  <target>Barre <x id="0" equiv-text="${obj.elNo}"/> : section variable, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm à l’origine et <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm à l’extrémité</target>
+</trans-unit>
+<trans-unit id="sed793110372a4b22">
+  <source>Hinweis: Stab <x id="0" equiv-text="${obj.elNo}"/> rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.</source>
+  <target>Remarque : avec une section variable, la barre <x id="0" equiv-text="${obj.elNo}"/> est calculée indéformable au cisaillement, le coefficient de cisaillement n’a pas d’effet.</target>
+</trans-unit>
+<trans-unit id="s2cd11cd686f34c3b">
+  <source>τ-Verlauf nicht bei veränderlichem Querschnitt</source>
+  <target>Pas de répartition de τ pour une section variable</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

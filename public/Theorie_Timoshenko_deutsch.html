@@ -6620,8 +6620,166 @@ mit Mittelwert</th>
 </table>
 <p>Der Mittelwert kann also auch auf der unsicheren Seite liegen. Beim
 Timoshenko-Stab hilft dagegen die Teilung.</p>
+<p><strong>Veränderlicher Querschnitt (Voute).</strong> Du wählst einen
+Rechteckquerschnitt am Stabanfang und einen am Stabende. Breite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+und Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+ändern sich dazwischen linear, die Querschnittswerte damit nicht:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>b</mi><mi>a</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mi>e</mi></msub><mo>−</mo><msub><mi>b</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo>,</mo></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>h</mi><mi>a</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>h</mi><mi>e</mi></msub><mo>−</mo><msub><mi>h</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>E</mi><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>E</mi><mo>⋅</mo><mi>b</mi><mo>⋅</mo><mi>h</mi><mo>,</mo></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>E</mi><mo>⋅</mo><mi>b</mi><mo>⋅</mo><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+b(x) &amp;= b_a + (b_e - b_a)\cdot\frac{x}{L} , &amp; h(x) &amp;= h_a + (h_e - h_a)\cdot\frac{x}{L} , \\
+EA(x) &amp;= E\cdot b\cdot h , &amp; EI_y(x) &amp;= \frac{E\cdot b\cdot h^3}{12} .
+\end{aligned}
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">EI_y(x)</annotation></semantics></math>
+ist also ein Polynom vom Grad 3, wenn sich nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+ändert, und vom Grad 4, wenn sich auch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+ändert. Solche Polynome nimmt die Potenzreihe ohne Näherung auf. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mi>β</mi><mtext mathvariant="normal">'</mtext><mo>+</mo><mi>κ</mi></mrow><annotation encoding="application/x-tex">\gamma = \beta\text{&#39;} + \kappa</annotation></semantics></math>
+lautet das Elastizitätsgesetz
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>γ</mi><mo>=</mo><mi>−</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">EI_y(x)\cdot\gamma = -M</annotation></semantics></math>.
+Der Vergleich der Glieder mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mi>n</mi></msup><annotation encoding="application/x-tex">x^n</annotation></semantics></math>
+ergibt anstelle der Gleichung für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\beta_{n+1}</annotation></semantics></math>
+von oben</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>n</mi></msub><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mrow><mi>E</mi><msub><mi>I</mi><mn>0</mn></msub></mrow></mfrac><mo>⋅</mo><mo minsize="1.8" maxsize="1.8" stretchy="false" form="prefix">(</mo><msub><mi>M</mi><mi>n</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover><mi>E</mi><msub><mi>I</mi><mi>k</mi></msub><mo>⋅</mo><msub><mi>γ</mi><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msub><mo minsize="1.8" maxsize="1.8" stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>β</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>γ</mi><mi>n</mi></msub><mo>−</mo><msub><mi>κ</mi><mi>n</mi></msub></mrow><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\gamma_n = -\frac{1}{EI_0}\cdot\Big(M_n + \sum_{k=1}^{4} EI_k\cdot\gamma_{n-k}\Big) , \qquad
+\beta_{n+1} = \frac{\gamma_n - \kappa_n}{n+1} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">EI_k</annotation></semantics></math>
+sind die Beiwerte des Polynoms
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">EI_y(x)</annotation></semantics></math>.
+Die Krümmung aus Temperatur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><msub><mi>α</mi><mi>T</mi></msub><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>u</mi></msub><mo>−</mo><msub><mi>T</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\kappa = \alpha_T\cdot(T_u - T_o)/h(x)</annotation></semantics></math>
+ist kein Polynom, wohl aber das Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>⋅</mo><mi>κ</mi></mrow><annotation encoding="application/x-tex">EI_y\cdot\kappa</annotation></semantics></math>.
+d2beam rechnet deshalb mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>n</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\kappa_n = 0</annotation></semantics></math>
+und ersetzt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+durch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>+</mo><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>⋅</mo><mi>κ</mi></mrow><annotation encoding="application/x-tex">M + EI_y\cdot\kappa</annotation></semantics></math>.
+In Längsrichtung ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>u</mi><mi>a</mi></msub><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn><mi>x</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>N</mi><mrow><mi>E</mi><mi>A</mi></mrow></mfrac><mo>+</mo><msub><mi>α</mi><mi>T</mi></msub><mo>⋅</mo><mfrac><mrow><msub><mi>T</mi><mi>o</mi></msub><mo>+</mo><msub><mi>T</mi><mi>u</mi></msub></mrow><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>ξ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>E</mi><mi>A</mi></mrow><mi>L</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mtext mathvariant="normal">Stab</mtext></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mi>E</mi><mi>A</mi></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+u(x) = u_a + \int_0^x\left(\frac{N}{EA} + \alpha_T\cdot\frac{T_o + T_u}{2}\right) d\xi , \qquad
+\left(\frac{EA}{L}\right)_{\text{Stab}} = \left[\int_0^L \frac{dx}{EA}\right]^{-1} .
+</annotation></semantics></math></p>
+<p>Das solltest du dabei beachten:</p>
+<ul>
+<li>Die Stabachse läuft durch die Schwerpunkte der Rechtecke, die Höhe
+ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade Oberkante,
+liegt die Schwerachse schräg. Dafür gibt es den Bernoulli-Stab mit
+veränderlichem Schichtenquerschnitt (Schichtenstab).</li>
+<li>Der Stab ist schubstarr, der Schubfaktor der Querschnitte wirkt
+nicht.</li>
+<li>Beide Querschnitte brauchen denselben E-Modul, dieselbe Wichte und
+dieselbe Temperaturdehnzahl.</li>
+<li>Das Eigengewicht ist eine Trapezlast aus den Flächen an den beiden
+Enden. Ändern sich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
+verläuft die Fläche quadratisch, und die Trapezlast ist um den Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mi>a</mi></msub><mo>−</mo><msub><mi>b</mi><mi>e</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>h</mi><mi>a</mi></msub><mo>−</mo><msub><mi>h</mi><mi>e</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\gamma\cdot(b_a - b_e)\cdot(h_a - h_e)\cdot\frac{x}{L}\cdot(1 - \frac{x}{L})</annotation></semantics></math>
+zu groß
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
+ist hier die Wichte). Mit einer Elementteilung verschwindet der
+Fehler.</li>
+<li>Die Spannungen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mi>N</mi><mi>/</mi><mi>A</mi><mo>∓</mo><mi>M</mi><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">\sigma = N/A \mp M/W</annotation></semantics></math>
+gelten mit den Werten an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+Einen Verlauf von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+zeigt d2beam nicht, denn
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mi>V</mi><mo>⋅</mo><mi>S</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>⋅</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau = V\cdot S/(I\cdot b)</annotation></semantics></math>
+gilt nur bei konstantem Querschnitt.</li>
+<li>Eigenfrequenzen und Vorspannung gibt es mit einer Voute nicht.</li>
+</ul>
+<p><strong>Beispiel 4: Knicklast eines gelenkigen Stabes mit
+Voute.</strong> Ändern sich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+im gleichen Verhältnis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msub><mi>h</mi><mi>e</mi></msub><mi>/</mi><msub><mi>h</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">r = h_e/h_a</annotation></semantics></math>,
+dann ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>∼</mo><msup><mi>z</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">EI_y \sim z^4</annotation></semantics></math>
+mit dem Abstand
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+von der gedachten Spitze, und es gibt eine geschlossene Lösung:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><mo>=</mo><mfrac><mrow><msup><mi>π</mi><mn>2</mn></msup><mo>⋅</mo><mi>E</mi><msub><mi>I</mi><mi>a</mi></msub><mo>⋅</mo><msup><mi>r</mi><mn>2</mn></msup></mrow><msup><mi>L</mi><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mrow><msup><mi>π</mi><mn>2</mn></msup><mo>⋅</mo><msqrt><mrow><mi>E</mi><msub><mi>I</mi><mi>a</mi></msub><mo>⋅</mo><mi>E</mi><msub><mi>I</mi><mi>e</mi></msub></mrow></msqrt></mrow><msup><mi>L</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+N_{cr} = \frac{\pi^2\cdot EI_a\cdot r^2}{L^2} = \frac{\pi^2\cdot\sqrt{EI_a\cdot EI_e}}{L^2} .
+</annotation></semantics></math></p>
+<p>Für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>/</mi><mi>h</mi><mo>=</mo><mn>30</mn><mi>/</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">b/h = 30/40</annotation></semantics></math>
+cm am Anfang,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>20</mn></mrow><annotation encoding="application/x-tex">15/20</annotation></semantics></math>
+cm am Ende,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>30000</mn></mrow><annotation encoding="application/x-tex">E = 30000</annotation></semantics></math>
+N/mm² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m sind das 3290 kN. Ein einziger Rubin-Stab trifft diesen Wert, auch
+beim Verhältnis 1:10.</p>
+<p><strong>Beispiel 5: Turm aus Rubin [32].</strong> Kreisring, Höhe 150
+m, Radius von 4 m auf 2,5 m, Normalkraft von −78,5 MN auf −20 MN. Der
+Kreisring wird durch Rechtecke ersetzt, die an den Stabenden dieselben
+Werte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>y</mi></msub><annotation encoding="application/x-tex">I_y</annotation></semantics></math>
+haben. „Voute“ ist die Rechnung mit zwei Rubin-Stäben. Zum Vergleich
+stehen 15 und 30 abgestufte Timoshenko-Stäbe:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Größe</th>
+<th style="text-align: right;">Rubin</th>
+<th style="text-align: right;">Voute</th>
+<th style="text-align: right;">15 Stäbe</th>
+<th style="text-align: right;">30 Stäbe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+am Kopf [mm]</td>
+<td style="text-align: right;">899,30</td>
+<td style="text-align: right;">899,31</td>
+<td style="text-align: right;">900,84</td>
+<td style="text-align: right;">899,69</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+bei 100 m [mm]</td>
+<td style="text-align: right;">436,04</td>
+<td style="text-align: right;">436,06</td>
+<td style="text-align: right;">436,90</td>
+<td style="text-align: right;">436,26</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+am Fuß [MNm]</td>
+<td style="text-align: right;">−237,406</td>
+<td style="text-align: right;">−237,407</td>
+<td style="text-align: right;">−237,516</td>
+<td style="text-align: right;">−237,434</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+bei 100 m [MNm]</td>
+<td style="text-align: right;">−41,304</td>
+<td style="text-align: right;">−41,304</td>
+<td style="text-align: right;">−41,334</td>
+<td style="text-align: right;">−41,312</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Grenzen.</strong> Die exakte Lösung gilt für konstantes
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">EI_y</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">GA_s</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>0</mn></msub><annotation encoding="application/x-tex">k_0</annotation></semantics></math>
 und
@@ -6636,8 +6794,8 @@ Eigenwertproblem (Kapitel 12), darum rechnet d2beam
 bei Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für
 Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3).
 Nachgerechnet mit dem Skript <code>rubin_kontrolle.py</code> (Anhang A),
-die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104 und
-t106 (Rubin-Stab).</p>
+die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106
+und t108 (Rubin-Stab).</p>
 <h1 data-number="12" id="knickeigenwerte"><span class="header-section-number">12</span> Knickeigenwerte</h1>
 <h2 data-number="12.1" id="eigenwertproblem"><span class="header-section-number">12.1</span> Eigenwertproblem</h2>
 <p>Der Faktor
@@ -7759,7 +7917,9 @@ Matrizen
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐌</mi><annotation encoding="application/x-tex">\mathbf M</annotation></semantics></math>,
 die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element
-und dienen nur zum Vergleich. Die App-Tests dazu heißen t107.</p>
+und dienen nur zum Vergleich. Mit veränderlichem Querschnitt (Voute,
+Abschnitt 11.6) gibt es noch keine Eigenfrequenzen. Die App-Tests dazu
+heißen t107.</p>
 <h1 data-number="14" id="nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="header-section-number">14</span> Nichtlineare Berechnung: Stäbe
 nur für Zug oder nur für Druck</h1>
 <h2 data-number="14.1" id="anwendungsbereich"><span class="header-section-number">14.1</span> Anwendungsbereich</h2>

@@ -3743,3 +3743,82 @@ m = dyn107("t107d", (1, 1, 1), None, neigv=4, senkrecht=True); a = m.knoten(3, 0
 rubin104(m).save("t107d_doppelter_eigenwert.d2beam")
 m = dyn107("t107e", (1, 1, 1), None, neigv=5, wichte=0.0); knotenmasse(m, 1, 10.0, 0.0); m.save("t107e_masselos_kopfmasse.d2beam")
 dyn107("t107f", (1, 1, 1), (0, 1, 1), P=53000.0).save("t107f_instabil_im_stab.d2beam")
+
+# t108: Rubin-Stab mit Voute (V4.0.0): Rechteck, b und h linear, ein Element je Stab. E = 30000 N/mm²
+#       a) Knicklast mit geschlossener Lösung (b und h im gleichen Verhältnis, I vom Grad 4): gelenkig und Kragstütze, a3) wie a1 mit
+#       vertauschten Enden, b) Kragarm nach Th. I. O. mit Einzellast, Längslast, Eigengewicht und Temperatur gegen Integrale, c) Stütze
+#       nach Th. II. O. mit allen Lasten, Bettung, Schubbettung, Vorverformung und Schiefstellung gegen 24 Teile, c2) ohne
+#       Schubbettung gegen 120 abgestufte Timoshenko-Stäbe, d) Rahmen mit starren Enden und Gelenk gegen 32 Teile, e) Turm von Rubin
+#       (t103) mit zwei Stäben, Ersatzrechtecke mit denselben A und I an den Enden, f) Meldungen
+def qs108(name, b, h, E=30000, wichte=0.0, schub=0.0, alphaT=1e-05, art=1):
+    return [name, "mat-1", E, b * h ** 3 / 12.0, b * h, h, b, art, wichte, schub, 0.3, 0.5 * h, alphaT, 0, 0, 0, 0, 0, 1]
+def querschnitte108(m, liste):
+    m.d["qswerte"] = liste; m.d["qsclassname"] = ["QuerschnittRechteck"] * len(liste); m.d["nquerschnittsets"] = len(liste); m.d["version"] = 16
+def voute108(st, a, e): st["stabTyp"] = 8; st["name_querschnitt"] = a; st["name_querschnitt_ende"] = e
+def knick108(name, qa, qe, a, b, P=100.0):
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50; m.d["epsForce_tol"] = "1e-9"; m.d["neigv"] = 3; m.d["maxU_schief"] = "0"
+    querschnitte108(m, [qs108("A", *qa), qs108("E", *qe)])
+    A = m.knoten(0, 0); B = m.knoten(0, -6); voute108(m.stab(A, B), "A", "E"); m.lager(A, a)
+    if b: m.lager(B, b)
+    m.knotenlast(B, 1, 0.0, P); return m
+knick108("t108a1", (30, 40), (15, 20), (1, 1, 0), (1, 0, 0)).save("t108a1_gelenkig.d2beam")
+knick108("t108a2", (30, 40), (15, 20), (1, 1, 1), None).save("t108a2_kragstuetze.d2beam")
+knick108("t108a3", (3, 4), (30, 40), (1, 1, 0), (1, 0, 0), P=10.0).save("t108a3_gelenkig_1_zu_10.d2beam")
+m = M("t108b", nlf=5); querschnitte108(m, [qs108("A", 30, 60, wichte=25.0), qs108("E", 20, 25, wichte=25.0)])
+A = m.knoten(0, 0); B = m.knoten(4, -3); st = m.stab(A, B); voute108(st, "A", "E"); m.lager(A, (1, 1, 1))
+m.knotenlast(B, 2, 10.0, 20.0); m.streckenlast(st, 3, 1, 12.0, 4.0); temperaturlast(m, st, 4, 5.0, 25.0); temperaturlast(m, st, 5, 20.0, 20.0)
+m.save("t108b_kragarm_th1.d2beam")
+def stuetze108(name, nTeil=1, k1=200.0, stufen=0):
+    """stufen > 0: abgestufte Timoshenko-Stäbe mit dem Querschnitt in ihrer Mitte"""
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50; m.d["epsForce_tol"] = "1e-9"; m.d["neigv"] = 3; m.d["maxU_schief"] = "25" if not stufen and k1 else "0"
+    L, k0 = 6.0, 300.0
+    lin = lambda a, e, x: a + (e - a) * x / L
+    if stufen:
+        kn = [m.knoten(0, -L * i / stufen) for i in range(stufen + 1)]; n = stufen
+        querschnitte108(m, [qs108(f"q{i}", lin(30, 20, (i + 0.5) * L / n), lin(50, 25, (i + 0.5) * L / n)) for i in range(n)])
+        m.d["nelteilungen"] = 1; w0 = lambda x: 6.0 * x / L + 40.0 * x / L * (1.0 - x / L)
+    else:
+        kn = [m.knoten(0, 0), m.knoten(0, -L)]; n = 1; querschnitte108(m, [qs108("A", 30, 50), qs108("E", 20, 25)]); m.d["nelteilungen"] = 24
+    m.lager(kn[0], (1, 1, 0)); m.lager(kn[-1], (1, 0, 0)); m.knotenlast(kn[-1], 1, 0.0, 700.0)
+    for i in range(n):
+        xa, xe = L * i / n, L * (i + 1) / n
+        st = m.stab(kn[i], kn[i + 1], k0=k0, k1=k1, nTeil=nTeil, qs=f"q{i}")
+        if not stufen: voute108(st, "A", "E")
+        m.streckenlast(st, 1, 1, lin(100.0, 30.0, xa), lin(100.0, 30.0, xe)); m.streckenlast(st, 1, 0, lin(12.0, 4.0, xa), lin(12.0, 4.0, xe))
+        # Temperatur: gleiche Krümmung wie bei der Voute, also ΔT/h mit der Höhe in der Mitte
+        temperaturlast(m, st, 1, 5.0, 25.0)
+        if stufen: m.vorverformung(st, 1, w0(xa), w0(0.5 * (xa + xe)) - 0.5 * (w0(xa) + w0(xe)), w0(xe))
+        else: m.einzellast(st, 1, 3.0, 25.0, My=8.0); m.vorverformung(st, 1, 0.0, 10.0, 6.0)
+    if stufen: m.knotenlast(kn[n // 2], 1, 25.0, 0.0, 8.0)
+    return m
+stuetze108("t108c").save("t108c_stuetze.d2beam"); stuetze108("t108c", 24).save("t108c_ref_24_teile.d2beam")
+stuetze108("t108c2", k1=0.0).save("t108c2_stuetze_ohne_schubbettung.d2beam"); stuetze108("t108c2", k1=0.0, stufen=120).save("t108c2_ref_120_stufen.d2beam")
+def rahmen108(nTeil):
+    m = rubin104(rahmen104("t108d", True, nTeil, True)); m.d["neigv"] = 3; m.d["epsForce_tol"] = "1e-9"
+    querschnitte108(m, [qs108("t", 30, 40), qs108("dick", 35, 70)])
+    for e in m.d["elements"]:
+        if e["className"] == "TCAD_Stab": voute108(e, "t", "dick")
+    return m
+rahmen108(1).save("t108d_rahmen.d2beam"); rahmen108(32).save("t108d_ref_32_teile.d2beam")
+def turm108():
+    L, t = 150.0, 0.5; r = lambda x: 4.0 - 0.01 * x
+    m = M("t108e", th2=True, nlf=3, kombis=[["K1", "", "1", "1"]]); m.d["n_iter"] = 50; m.d["epsForce_tol"] = "1e-9"; m.d["maxU_schief"] = "0"; m.d["nelteilungen"] = 20
+    def ersatz(name, x):
+        A = 2.0 * math.pi * r(x) * t; h = math.sqrt(6.0 * (r(x) ** 2 + t * t / 4.0)); return qs108(name, 100.0 * A / h, 100.0 * h)
+    querschnitte108(m, [ersatz("x0", 0.0), ersatz("x100", 100.0), ersatz("x150", 150.0)])
+    kn = [m.knoten(0, 0), m.knoten(0, -100), m.knoten(0, -150)]; m.lager(kn[0], (1, 1, 1))
+    for i, (xa, xe) in enumerate(((0.0, 100.0), (100.0, 150.0))):
+        st = m.stab(kn[i], kn[i + 1]); voute108(st, ("x0", "x100")[i], ("x100", "x150")[i])
+        m.streckenlast(st, 2, 1, 480.0 - 1.2 * xa, 480.0 - 1.2 * xe); m.streckenlast(st, 3, 0, 17.0 - 0.04 * xa, 17.0 - 0.04 * xe)
+        rm = r(0.5 * (xa + xe)); temperaturlast(m, st, 3, 0.0, -15.0 * math.sqrt(6.0 * (rm * rm + t * t / 4.0)) / (2.0 * rm))     # Krümmung wie mit dem Durchmesser 2r
+        m.vorverformung(st, 3, xa, 0.0, xe)
+    m.knotenlast(kn[2], 2, 0.0, 20000.0); m.knotenlast(kn[2], 3, 250.0, 0.0); m.knotenlast(kn[1], 3, 120.0, 0.0); return m
+turm108().save("t108e_turm_zwei_staebe.d2beam")
+def meldung108(name, qe, stadyn="0", typ=8):
+    m = M(name, nlf=1); querschnitte108(m, [qs108("A", 30, 40, schub=0.833)] + ([qe] if qe else [])); m.d["stadyn"] = stadyn
+    A = m.knoten(0, 0); B = m.knoten(6, 0); st = m.stab(A, B); voute108(st, "A", "E"); st["stabTyp"] = typ
+    m.lager(A, (1, 1, 1)); m.knotenlast(B, 1, 0.0, 10.0); m.save(name + ".d2beam")
+meldung108("t108f1_kein_rechteck", qs108("E", 30, 60, art=2)); meldung108("t108f2_anderer_e_modul", qs108("E", 30, 60, E=33000))
+meldung108("t108f3_eigenfrequenz", qs108("E", 30, 60, wichte=0.0), stadyn="1"); meldung108("t108f4_fehlt", None)
+meldung108("t108f5_faktor_20", qs108("E", 30, 1.9)); meldung108("t108f6_schubfaktor_hinweis", qs108("E", 30, 60))
+meldung108("t108f7_timoshenko_konstant", qs108("E", 30, 60), typ=0)

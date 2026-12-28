@@ -202,7 +202,10 @@ function stand_laden(daten: string) {
     const namen = new Set(querschnitt_namen());
     const fehlend = new Set<string>();
     for (const obj of list) {
-        if (obj.elTyp === CAD_STAB && !namen.has((obj as any).name_querschnitt)) fehlend.add((obj as any).name_querschnitt);
+        if (obj.elTyp !== CAD_STAB) continue;
+        if (!namen.has((obj as any).name_querschnitt)) fehlend.add((obj as any).name_querschnitt);
+        const ende = (obj as any).get_querschnitt_ende();
+        if (ende !== '' && !namen.has(ende)) fehlend.add(ende);
     }
     if (fehlend.size > 0) {
         const liste = [...fehlend].join(', ');
@@ -221,6 +224,10 @@ export function verlauf_querschnitt_umbenannt(alt: string, neu: string, betrifft
         for (const e of z.elements) {
             if (e.className === 'TCAD_Stab' && String(e.name_querschnitt).trim() === alt && betrifft(e.stabTyp ?? 0)) {
                 e.name_querschnitt = neu;
+                geaendert = true;
+            }
+            if (e.className === 'TCAD_Stab' && e.name_querschnitt_ende === alt && betrifft(e.stabTyp ?? 0)) {
+                e.name_querschnitt_ende = neu;
                 geaendert = true;
             }
         }

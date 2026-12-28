@@ -625,7 +625,9 @@ export async function my_jspdf() {
 
       for (let i = 0; i < nzeilen; i++) {
         el_table.htmlText(el_name(i), 0, "center", yy);
-        el_table.htmlText(String(stab[i].qname), 1, "center", yy);
+        let qname = String(stab[i].qname);
+        if (stab[i].qname_ende !== '') qname += ' – ' + stab[i].qname_ende;          // Voute
+        el_table.htmlText(qname, 1, "center", yy);
         el_table.htmlText(String(+stab[i].nod[0] + 1), 2, "center", yy);
         el_table.htmlText(String(+stab[i].nod[1] + 1), 3, "center", yy);
 

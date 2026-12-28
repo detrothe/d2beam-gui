@@ -4,7 +4,7 @@ import { selected_element, two } from "./cad_zustand";
 import { buttons_control, picked_obj } from "./cad_modus";
 import { TCAD_Stab } from "./CCAD_element";
 import { berechnungErforderlich } from "./globals";
-import { querschnittset } from "./querschnitte";
+import { querschnittset, rechteckquerschnitte } from "./querschnitte";
 
 
 //--------------------------------------------------------------------------------------------------------
@@ -40,6 +40,7 @@ export function show_property_dialog() {
         el.setNTeil((picked_obj as TCAD_Stab).nTeil)
 
         el.set_stabtyp((picked_obj as TCAD_Stab).get_stabtyp())
+        el.set_querschnitt_ende((picked_obj as TCAD_Stab).name_querschnitt_ende, rechteckquerschnitte())
         el.set_integration((picked_obj as TCAD_Stab).int_art, (picked_obj as TCAD_Stab).n_int)
         el.set_schicht_daten((picked_obj as TCAD_Stab).qs_umgekehrt, (picked_obj as TCAD_Stab).bewehrung, false)
 
@@ -84,6 +85,7 @@ function dialog_stab_eigenschaften_closed(this: any, _e: any) {
             (picked_obj as TCAD_Stab).nTeil = el.getNTeil();
 
             (picked_obj as TCAD_Stab).set_stabtyp(el.get_stabtyp());
+            (picked_obj as TCAD_Stab).set_querschnitt_ende(el.get_querschnitt_ende());
             const int = el.get_integration();
             (picked_obj as TCAD_Stab).set_integration(int.art, int.n);
             const schicht = el.get_schicht_daten();

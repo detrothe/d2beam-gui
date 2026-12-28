@@ -2771,11 +2771,72 @@ einem ungeteilten Stab ergäbe:
 
 Der Mittelwert kann also auch auf der unsicheren Seite liegen. Beim Timoshenko-Stab hilft dagegen die Teilung.
 
-**Grenzen.** Die exakte Lösung gilt für konstantes $EI_y$, $GA_s$, $k_0$ und $k_1$. Weil $N$ in den Reihen steckt, ist die Knicklast
+**Veränderlicher Querschnitt (Voute).** Du wählst einen Rechteckquerschnitt am Stabanfang und einen am Stabende. Breite $b$ und
+Höhe $h$ ändern sich dazwischen linear, die Querschnittswerte damit nicht:
+
+$$
+\begin{aligned}
+b(x) &= b_a + (b_e - b_a)\cdot\frac{x}{L} , & h(x) &= h_a + (h_e - h_a)\cdot\frac{x}{L} , \\
+EA(x) &= E\cdot b\cdot h , & EI_y(x) &= \frac{E\cdot b\cdot h^3}{12} .
+\end{aligned}
+$$
+
+$EI_y(x)$ ist also ein Polynom vom Grad 3, wenn sich nur $h$ ändert, und vom Grad 4, wenn sich auch $b$ ändert. Solche Polynome nimmt
+die Potenzreihe ohne Näherung auf. Mit $\gamma = \beta' + \kappa$ lautet das Elastizitätsgesetz $EI_y(x)\cdot\gamma = -M$. Der Vergleich der
+Glieder mit $x^n$ ergibt anstelle der Gleichung für $\beta_{n+1}$ von oben
+
+$$
+\gamma_n = -\frac{1}{EI_0}\cdot\Big(M_n + \sum_{k=1}^{4} EI_k\cdot\gamma_{n-k}\Big) , \qquad
+\beta_{n+1} = \frac{\gamma_n - \kappa_n}{n+1} .
+$$
+
+$EI_k$ sind die Beiwerte des Polynoms $EI_y(x)$. Die Krümmung aus Temperatur $\kappa = \alpha_T\cdot(T_u - T_o)/h(x)$ ist kein Polynom, wohl
+aber das Moment $EI_y\cdot\kappa$. d2beam rechnet deshalb mit $\kappa_n = 0$ und ersetzt $M$ durch $M + EI_y\cdot\kappa$. In Längsrichtung ist
+
+$$
+u(x) = u_a + \int_0^x\left(\frac{N}{EA} + \alpha_T\cdot\frac{T_o + T_u}{2}\right) d\xi , \qquad
+\left(\frac{EA}{L}\right)_{\text{Stab}} = \left[\int_0^L \frac{dx}{EA}\right]^{-1} .
+$$
+
+Das solltest du dabei beachten:
+
+- Die Stabachse läuft durch die Schwerpunkte der Rechtecke, die Höhe ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade Oberkante,
+  liegt die Schwerachse schräg. Dafür gibt es den Bernoulli-Stab mit veränderlichem Schichtenquerschnitt (Schichtenstab).
+- Der Stab ist schubstarr, der Schubfaktor der Querschnitte wirkt nicht.
+- Beide Querschnitte brauchen denselben E-Modul, dieselbe Wichte und dieselbe Temperaturdehnzahl.
+- Das Eigengewicht ist eine Trapezlast aus den Flächen an den beiden Enden. Ändern sich $b$ und $h$, verläuft die Fläche quadratisch, und die
+  Trapezlast ist um den Anteil $\gamma\cdot(b_a - b_e)\cdot(h_a - h_e)\cdot\frac{x}{L}\cdot(1 - \frac{x}{L})$ zu groß ($\gamma$ ist hier die Wichte). Mit einer
+  Elementteilung verschwindet der Fehler.
+- Die Spannungen $\sigma = N/A \mp M/W$ gelten mit den Werten an der Stelle $x$. Einen Verlauf von $\tau$ zeigt d2beam nicht, denn
+  $\tau = V\cdot S/(I\cdot b)$ gilt nur bei konstantem Querschnitt.
+- Eigenfrequenzen und Vorspannung gibt es mit einer Voute nicht.
+
+**Beispiel 4: Knicklast eines gelenkigen Stabes mit Voute.** Ändern sich $b$ und $h$ im gleichen Verhältnis $r = h_e/h_a$, dann ist
+$EI_y \sim z^4$ mit dem Abstand $z$ von der gedachten Spitze, und es gibt eine geschlossene Lösung:
+
+$$
+N_{cr} = \frac{\pi^2\cdot EI_a\cdot r^2}{L^2} = \frac{\pi^2\cdot\sqrt{EI_a\cdot EI_e}}{L^2} .
+$$
+
+Für $b/h = 30/40$ cm am Anfang, $15/20$ cm am Ende, $E = 30000$ N/mm² und $L = 6$ m sind das 3290 kN. Ein einziger Rubin-Stab trifft diesen Wert, auch
+beim Verhältnis 1:10.
+
+**Beispiel 5: Turm aus Rubin [32].** Kreisring, Höhe 150 m, Radius von 4 m auf 2,5 m, Normalkraft von −78,5 MN auf −20 MN. Der Kreisring wird durch
+Rechtecke ersetzt, die an den Stabenden dieselben Werte $A$ und $I_y$ haben. „Voute“ ist die Rechnung mit zwei Rubin-Stäben. Zum Vergleich stehen
+15 und 30 abgestufte Timoshenko-Stäbe:
+
+| Größe | Rubin | Voute | 15 Stäbe | 30 Stäbe |
+|:--------------------|--------:|--------:|---------:|---------:|
+| $w$ am Kopf [mm] | 899,30 | 899,31 | 900,84 | 899,69 |
+| $w$ bei 100 m [mm] | 436,04 | 436,06 | 436,90 | 436,26 |
+| $M$ am Fuß [MNm] | −237,406 | −237,407 | −237,516 | −237,434 |
+| $M$ bei 100 m [MNm] | −41,304 | −41,304 | −41,334 | −41,312 |
+
+**Grenzen.** Die exakte Lösung gilt für konstantes $GA_s$, $k_0$ und $k_1$. Weil $N$ in den Reihen steckt, ist die Knicklast
 damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Determinante. Mit der geometrischen
 Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam $\alpha_{cr}$ bei
 Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
-Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104 und t106 (Rubin-Stab).
+Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106 und t108 (Rubin-Stab).
 
 # Knickeigenwerte
 
@@ -3312,7 +3373,8 @@ erste Eigenform erfasst $8/\pi^2 = 81{,}06$ % der Masse.
 
 **Grenzen.** Zeitverlauf und Antwortspektrum brauchen eine Massenmatrix, die nicht von $\omega$ abhängt. Dafür nimmst du Timoshenko- oder
 Bernoulli-Stäbe. Mit dem Rubin-Stab kannst du vorher prüfen, wie fein du sie teilen musst. Die Matrizen $\mathbf K$ und $\mathbf M$,
-die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element und dienen nur zum Vergleich. Die App-Tests dazu heißen t107.
+die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element und dienen nur zum Vergleich. Mit veränderlichem Querschnitt
+(Voute, Abschnitt 11.6) gibt es noch keine Eigenfrequenzen. Die App-Tests dazu heißen t107.
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 

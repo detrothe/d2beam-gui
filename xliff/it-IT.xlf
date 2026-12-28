@@ -8487,6 +8487,54 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Druckkräfte in den Stäben machen das System weicher: Die Eigenfrequenzen sinken, bei der Knicklast wird die erste null. d2beam rechnet dafür mit K − K_G statt mit K. K_G ist die geometrische Steifigkeitsmatrix aus den Normalkräften. Zugkräfte werden nur bei Rubin-Stäben angesetzt.</source>
   <target>Le forze di compressione nelle aste rendono il sistema più flessibile: le frequenze proprie diminuiscono e, al carico di instabilità, la prima si annulla. Per questo d2beam calcola con K − K_G invece che con K. K_G è la matrice di rigidezza geometrica dovuta agli sforzi normali. Le forze di trazione vengono considerate solo per le aste di Rubin.</target>
 </trans-unit>
+<trans-unit id="s3079942bc4953a0d">
+  <source>Querschnitt am Stabende</source>
+  <target>Sezione alla fine dell’asta</target>
+</trans-unit>
+<trans-unit id="s8ba4948643a82356">
+  <source>Nur Rechtecke. Breite und Höhe ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
+  <target>Solo rettangoli. Larghezza e altezza variano linearmente, A ed EI ne derivano senza approssimazione. L’asse dell’asta passa per i baricentri, l’asta è rigida a taglio. Per un bordo superiore diritto usa un’asta di Bernoulli con sezione a strati variabile.</target>
+</trans-unit>
+<trans-unit id="sa6b67a9c3aa94292">
+  <source>wie am Stabanfang (konstant)</source>
+  <target>come all’inizio dell’asta (costante)</target>
+</trans-unit>
+<trans-unit id="s9403b7ef25f36b50">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: den Querschnitt <x id="1" equiv-text="${ende}"/> am Stabende gibt es nicht</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: la sezione <x id="1" equiv-text="${ende}"/> alla fine dell’asta non esiste</target>
+</trans-unit>
+<trans-unit id="s87545a6480230e69">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechtecken, <x id="1" equiv-text="${qs.name}"/> ist keins.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: una sezione variabile è possibile solo con rettangoli, <x id="1" equiv-text="${qs.name}"/> non lo è.</target>
+</trans-unit>
+<trans-unit id="s19d8726d8694ec1c">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> und <x id="2" equiv-text="${q.qe.name}"/> brauchen gleiche Werte für E-Modul, Wichte, Temperaturdehnzahl und Dehnsteifigkeit.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> e <x id="2" equiv-text="${q.qe.name}"/> devono avere gli stessi valori per modulo di elasticità, peso specifico, coefficiente di dilatazione termica e rigidezza assiale.</target>
+</trans-unit>
+<trans-unit id="s1a91de72e4df940b">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Höhe und Breite dürfen sich im Stab höchstens um den Faktor <x id="1" equiv-text="${VOUTE_MAX}"/> ändern.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: altezza e larghezza possono variare nell’asta al massimo di un fattore <x id="1" equiv-text="${VOUTE_MAX}"/>.</target>
+</trans-unit>
+<trans-unit id="scc75237ab05c8b10">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung geht nicht mit veränderlichem Querschnitt.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: la precompressione non è possibile con una sezione variabile.</target>
+</trans-unit>
+<trans-unit id="s7ddb7544f548875e">
+  <source>Rubin-Stab mit veränderlichem Querschnitt: Eigenfrequenzen gehen noch nicht. Teile den Stab dafür in mehrere Stäbe mit konstantem Querschnitt.</source>
+  <target>Asta di Rubin con sezione variabile: le frequenze proprie non sono ancora disponibili. Per questo dividi l’asta in più aste a sezione costante.</target>
+</trans-unit>
+<trans-unit id="s836c57e2fd86d034">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm am Anfang und <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm am Ende</source>
+  <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: sezione variabile, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm all’inizio e <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm alla fine</target>
+</trans-unit>
+<trans-unit id="sed793110372a4b22">
+  <source>Hinweis: Stab <x id="0" equiv-text="${obj.elNo}"/> rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.</source>
+  <target>Nota: con sezione variabile l’asta <x id="0" equiv-text="${obj.elNo}"/> è calcolata rigida a taglio, il fattore di taglio non ha effetto.</target>
+</trans-unit>
+<trans-unit id="s2cd11cd686f34c3b">
+  <source>τ-Verlauf nicht bei veränderlichem Querschnitt</source>
+  <target>Nessun andamento di τ con sezione variabile</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

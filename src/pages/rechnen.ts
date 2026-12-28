@@ -1327,6 +1327,8 @@ async function calculate() {
             }
 
             el[ielem].setQuerschnittsdaten(emodul, Iy, area, wichte, ks, querdehnzahl, schubfaktor, height, zso, alphaT)
+            const voute = element[ielem].voute
+            if (voute && el[ielem] instanceof CRubinStab) (el[ielem] as CRubinStab).set_voute(voute)
             const idl = element[ielem].ideell
             if (idl && el[ielem] instanceof CTimoshenko_beam) {
                 // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte, Systemlinie in der ideellen Schwerachse

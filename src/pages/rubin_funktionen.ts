@@ -11,11 +11,15 @@
 // Ändert sich N längs des Stabes (Längslast, N höchstens quadratisch), gibt es keine Funktionen b_j. Dann werden w, β, M, T
 // selbst als Potenzreihen angesetzt, die Differentialgleichungen liefern ein Glied nach dem anderen (zustand_reihe).
 //
+// Ebenso bei veränderlichem Querschnitt (Voute): EI(x) ist ein Polynom, bei Rechtecken mit linearem b und h vom Grad 4. Die
+// Krümmung aus Temperatur κ = α_T·ΔT/h(x) ist kein Polynom, aber EI·κ. Sie geht deshalb als Moment MT(x) = EI·κ ein.
+//
 // Schwingung mit der Kreisfrequenz ω (Handbuch 13): Die Trägheitskraft μ·ω²·w wirkt wie eine negative Bettung, k0 − μ·ω² steht
 // dann in k0. Die Drehträgheit gibt das Streckenmoment r·β mit r = ω²·J, also M' = Q + r·β.
 
 export interface TRubinWerte {
-    EI: number;
+    EI: number;             // bei veränderlichem Querschnitt der Wert am Anfang
+    dEI: number[] | null;   // EI(x) = EI + dEI[0]·x + dEI[1]·x² + …, null = konstant
     S: number;              // 1/GA_s, 0 = schubstarr
     N: number;              // Normalkraft, Zug positiv; bei veränderlichem N der Wert am Anfang
     dN: number[] | null;    // N(x) = N + dN[0]·x + dN[1]·x²/2, null = konstant
@@ -29,6 +33,7 @@ export interface TRubinLast {
     q: number[];                                        // Querlast
     m: number[];                                        // Streckenmoment, M' = Q
     kappa: number;                                      // eingeprägte Krümmung (Temperatur)
+    MT: number[];                                       // dasselbe bei veränderlichem Querschnitt: EI·β' = −M − MT
     einzel: { x: number; P: number; M: number }[];      // Einzellast und Moment an der Stelle x
     schief: { werte: TRubinWerte; z: number[] } | null; // nur bei veränderlichem N, nach dem Teilen: Schiefstellung w0 als Lösung
                                                         // ohne Lasten zu werte, z = ihr Zustand am Anfang. Wirkt wie m = −N·w0'
@@ -49,7 +54,7 @@ export const RUBIN_VIELE = 1000000; // Anzahl der Knicklasten an der Schubgrenze
 
 //------------------------------------------------------------------------------------------------
 export function rubin_leere_last(): TRubinLast {
-    return { q: [0.0, 0.0], m: [0.0, 0.0, 0.0], kappa: 0.0, einzel: [], schief: null };
+    return { q: [0.0, 0.0], m: [0.0, 0.0, 0.0], kappa: 0.0, MT: [], einzel: [], schief: null };
 }
 
 //------------------------------------------------------------------------------------------------
@@ -68,6 +73,22 @@ export function rubin_N(w: TRubinWerte, x: number): number {
     if (!w.dN) return w.N;
     return w.N + rubin_verlauf([0.0, ...w.dN], x);
 }
+
+export function rubin_EI(w: TRubinWerte, x: number): number {
+    if (!w.dEI) return w.EI;
+    let summe = 0.0;
+    for (let k = w.dEI.length - 1; k >= 0; k--) summe = (summe + w.dEI[k]) * x;
+    return w.EI + summe;
+}
+
+// kleinste Biegesteifigkeit im Bereich 0 … L. Sind b und h linear, liegt sie immer an einem der Enden
+export function rubin_EI_min(w: TRubinWerte, L: number): number {
+    if (!w.dEI) return w.EI;
+    return Math.min(w.EI, rubin_EI(w, L));
+}
+
+// N und EI konstant: geschlossene Lösung mit den Funktionen b_j, sonst Potenzreihen
+function ist_konstant(w: TRubinWerte): boolean { return !w.dN && !w.dEI; }
 
 // kleinste und größte Normalkraft im Bereich 0 … L
 export function rubin_N_grenzen(w: TRubinWerte, L: number): { min: number; max: number } {
@@ -90,8 +111,21 @@ export function rubin_N_grenzen(w: TRubinWerte, L: number): { min: number; max: 
 
 // dieselben Werte mit dem Anfang an der Stelle x0
 export function rubin_ab(w: TRubinWerte, x0: number): TRubinWerte {
-    if (!w.dN || x0 === 0.0) return w;
-    return { ...w, N: rubin_N(w, x0), dN: [w.dN[0] + w.dN[1] * x0, w.dN[1]] };
+    if (ist_konstant(w) || x0 === 0.0) return w;
+    const neu = { ...w };
+    if (w.dN) {
+        neu.N = rubin_N(w, x0);
+        neu.dN = [w.dN[0] + w.dN[1] * x0, w.dN[1]];
+    }
+    if (w.dEI) {
+        const p = [w.EI, ...w.dEI];
+        for (let i = 0; i < p.length - 1; i++) {        // Polynom auf x0 + x umrechnen (vollständiges Horner-Schema)
+            for (let k = p.length - 2; k >= i; k--) p[k] += x0 * p[k + 1];
+        }
+        neu.EI = p[0];
+        neu.dEI = p.slice(1);
+    }
+    return neu;
 }
 
 // Druckkraft an der Schubgrenze: mit konstantem N weiterrechnen, damit die Iteration nicht mit Unendlich endet
@@ -121,6 +155,13 @@ function beiwerte(w: TRubinWerte) {
 //------------------------------------------------------------------------------------------------
 // Anzahl gleich langer Teile, damit die Reihen genau bleiben. ρ² = größter Betrag der Wurzeln von r⁴ = K1·r² + K2
 export function rubin_anzahl_teile(w: TRubinWerte, L: number): number {
+    if (w.dEI) {
+        // so genau wie mit der kleinsten Biegesteifigkeit, und jeder Teil bleibt weit genug von der Stelle weg, an der EI(x) null
+        // würde: dort hört die Konvergenz der Reihen auf
+        let n = rubin_anzahl_teile({ ...w, EI: rubin_EI_min(w, L), dEI: null }, L);
+        while (n < 1000 && !(voute_konvergiert(w, L / n) && voute_konvergiert(rubin_ab(w, L - L / n), L / n))) n++;
+        return n;
+    }
     if (w.dN) {
         const grenzen = rubin_N_grenzen(w, L);
         let n = 1;
@@ -135,6 +176,17 @@ export function rubin_anzahl_teile(w: TRubinWerte, L: number): number {
     const rho2 = Math.abs(K1) / 2.0 + Math.sqrt(K1 * K1 / 4.0 + Math.abs(K2));
     const n = Math.ceil(Math.sqrt(rho2) * L / ROH_L_MAX);
     return Math.max(1, n);
+}
+
+// Summe der Beträge aller veränderlichen Anteile von EI(x) höchstens so groß wie EI am Anfang des Teils
+function voute_konvergiert(w: TRubinWerte, l: number): boolean {
+    let summe = 0.0;
+    let potenz = 1.0;
+    for (const beiwert of w.dEI!) {
+        potenz *= l;
+        summe += Math.abs(beiwert) * potenz;
+    }
+    return summe <= w.EI;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -192,11 +244,12 @@ function uebertragung(w: TRubinWerte, b: number[], n: number): number[][] {
 }
 
 //------------------------------------------------------------------------------------------------
-// Zustand an der Stelle x bei veränderlichem N, ohne Einzellasten. Ansatz für w, β, M, T und die Neigung v = w':
+// Zustand an der Stelle x bei veränderlichem N oder EI, ohne Einzellasten. Ansatz für w, β, M, T und die Neigung v = w':
 //      w = Σ w_n·x^n usw.
 // Eingesetzt in die Differentialgleichungen folgt aus den Gliedern bis n das Glied n + 1:
 //      (1 − D_0·S)·v_n = β_n + S·(T_n + m_n + Σ D_k·v_{n−k}),    Q_n = T_n + m_n + Σ D_k·v_{n−k}  (mit k = 0)
-//      w_{n+1} = v_n/(n+1),  β_{n+1} = (−M_n/EI − κ_n)/(n+1),  M_{n+1} = (Q_n + r·β_n)/(n+1),  T_{n+1} = (k0·w_n − q_n)/(n+1)
+//      EI_0·γ_n = −M_n − MT_n − Σ EI_k·γ_{n−k}  (k ab 1, γ = β' + κ),
+//      w_{n+1} = v_n/(n+1),  β_{n+1} = (γ_n − κ_n)/(n+1),  M_{n+1} = (Q_n + r·β_n)/(n+1),  T_{n+1} = (k0·w_n − q_n)/(n+1)
 // Die Potenz x^n steckt schon in den gespeicherten Gliedern.
 function zustand_reihe(w: TRubinWerte, za: number[], last: TRubinLast, x: number): number[] {
 
@@ -223,7 +276,27 @@ function zustand_reihe(w: TRubinWerte, za: number[], last: TRubinLast, x: number
         return (r + S * summe) / (1.0 - D[0] * S);
     };
 
+    // Glieder von EI(x)
+    const steifigkeit = (wt: TRubinWerte): number[] => {
+        const EI = [wt.EI];
+        let potenz = 1.0;
+        for (const beiwert of wt.dEI ? wt.dEI : []) {
+            potenz *= x;
+            EI.push(beiwert * potenz);
+        }
+        return EI;
+    };
+    // Glied n von γ aus dem Moment M_n
+    const kruemmung_glied = (EI: number[], gamma: number[], M: number, n: number): number => {
+        let summe = -M;
+        for (let k = 1; k < EI.length && k <= n; k++) summe -= EI[k] * gamma[n - k];
+        return summe / EI[0];
+    };
+
     const D = druck(w);
+    const EI = steifigkeit(w);
+    const MT = glieder(last.MT);
+    const gamma: number[] = [];
     const N = glieder([w.N, ...(w.dN ? w.dN : [])]);
     const q = glieder(last.q);
     const m = glieder(last.m);
@@ -235,6 +308,8 @@ function zustand_reihe(w: TRubinWerte, za: number[], last: TRubinLast, x: number
     // Schiefstellung w0, Glied n von w0, β, M, T und Neigung v0
     const s = last.schief;
     const Ds = s ? druck(s.werte) : [];
+    const EIs = s ? steifigkeit(s.werte) : [];
+    const gammas: number[] = [];
     const vs: number[] = [];
     let gs = s ? s.z.slice() : [];
 
@@ -249,7 +324,8 @@ function zustand_reihe(w: TRubinWerte, za: number[], last: TRubinLast, x: number
             let Qs = gs[3];
             for (let k = 0; k < Ds.length && k <= n; k++) Qs += Ds[k] * vs[n - k];
             for (let k = 0; k < N.length && k <= n; k++) mn -= N[k] * vs[n - k];
-            gs = [vs[n] * f, -gs[2] / ws.EI * f, Qs * f, ws.k0 * gs[0] * f];
+            gammas.push(kruemmung_glied(EIs, gammas, gs[2], n));
+            gs = [vs[n] * f, gammas[n] * f, Qs * f, ws.k0 * gs[0] * f];
         }
 
         v.push(neigung_glied(D, w.S, v, g[1] + w.S * (g[3] + mn), n));
@@ -257,7 +333,9 @@ function zustand_reihe(w: TRubinWerte, za: number[], last: TRubinLast, x: number
         for (let k = 0; k < D.length && k <= n; k++) Q += D[k] * v[n - k];
         const kappa = n === 0 ? last.kappa : 0.0;
         const qn = n < q.length ? q[n] : 0.0;
-        g = [v[n] * f, (-g[2] / w.EI - kappa) * f, (Q + w.r * g[1]) * f, (w.k0 * g[0] - qn) * f];
+        const MTn = n < MT.length ? MT[n] : 0.0;
+        gamma.push(kruemmung_glied(EI, gamma, g[2] + MTn, n));
+        g = [v[n] * f, (gamma[n] - kappa) * f, (Q + w.r * g[1]) * f, (w.k0 * g[0] - qn) * f];
 
         let fertig = n >= 6;                            // mehrere kleine Glieder hintereinander
         for (let i = 0; i < 4; i++) {
@@ -271,7 +349,7 @@ function zustand_reihe(w: TRubinWerte, za: number[], last: TRubinLast, x: number
     return z;
 }
 
-// Übertragungsmatrix eines Teils der Länge x bei veränderlichem N: die vier Einheitszustände am Anfang
+// Übertragungsmatrix eines Teils der Länge x bei veränderlichem N oder EI: die vier Einheitszustände am Anfang
 function uebertragung_reihe(w: TRubinWerte, x: number): number[][] {
     const U: number[][] = [[], [], [], []];
     for (let k = 0; k < 4; k++) {
@@ -283,9 +361,9 @@ function uebertragung_reihe(w: TRubinWerte, x: number): number[][] {
     return U;
 }
 
-// Übertragungsmatrizen der n Teile (Länge l), bei konstantem N für alle dieselbe
+// Übertragungsmatrizen der n Teile (Länge l), bei konstantem N und EI für alle dieselbe
 function uebertragung_teile(w: TRubinWerte, n: number, l: number): number[][][] {
-    if (!w.dN) {
+    if (ist_konstant(w)) {
         const { K1, K2 } = beiwerte(w);
         return new Array(n).fill(uebertragung(w, rubin_b(K1, K2, l), 0));
     }
@@ -298,7 +376,7 @@ function uebertragung_teile(w: TRubinWerte, n: number, l: number): number[][][] 
 // Zustand an der Stelle x eines Teils aus dem Zustand za am Anfang und den Lasten des Teils.
 // mit_einzel(xP): zählt die Einzellast an der Stelle xP schon mit?
 function zustand(w: TRubinWerte, za: number[], last: TRubinLast, x: number, mit_einzel: (xP: number) => boolean): number[] {
-    if (w.dN) {
+    if (!ist_konstant(w)) {
         const zr = zustand_reihe(w, za, last, x);
         for (const e of last.einzel) {                  // Sprung in M und T, von dort bis x
             if (!mit_einzel(e.x)) continue;
@@ -357,7 +435,7 @@ function verschieben(f: number[], x0: number): number[] {
 function lasten_teilen(last: TRubinLast, n: number, l: number, schief: TRubinLoesung | null): TRubinLast[] {
     const teile: TRubinLast[] = [];
     for (let i = 0; i < n; i++) {
-        const teil: TRubinLast = { q: verschieben(last.q, i * l), m: verschieben(last.m, i * l), kappa: last.kappa, einzel: [], schief: null };
+        const teil: TRubinLast = { q: verschieben(last.q, i * l), m: verschieben(last.m, i * l), kappa: last.kappa, MT: verschieben(last.MT, i * l), einzel: [], schief: null };
         if (schief) teil.schief = { werte: rubin_ab(schief.werte, i * l), z: rubin_zustand(schief, i * l, true) };
         teile.push(teil);
     }
@@ -540,11 +618,11 @@ export function rubin_zustand(lsg: TRubinLoesung, x: number, rechts: boolean): n
 
 //------------------------------------------------------------------------------------------------
 // Neigung w' und w'' an der Stelle x aus dem Zustand z; m, dm = Streckenmoment und seine Ableitung, q, kappa an dieser Stelle.
-// Aus w'·(1 − D·S) = β + S·(T + m), einmal abgeleitet
+// Aus w'·(1 − D·S) = β + S·(T + m), einmal abgeleitet. Bei veränderlichem Querschnitt gehört MT/EI zu kappa
 export function rubin_neigung(w: TRubinWerte, x: number, z: number[], m: number, dm: number, q: number, kappa: number): { dw: number; ddw: number } {
     const { g } = beiwerte({ ...w, N: rubin_N(w, x) });
     const dw = g * (z[1] + w.S * (z[3] + m));
-    const dbeta = -z[2] / w.EI - kappa;
+    const dbeta = -z[2] / rubin_EI(w, x) - kappa;
     const dT = w.k0 * z[0] - q;
     let dD = 0.0;
     if (w.dN) dD = -(w.dN[0] + w.dN[1] * x);
@@ -575,14 +653,15 @@ export function rubin_knickt_im_stab(w: TRubinWerte, L: number): number {
     if (w.k0 < 0.0) last -= w.k0 * L * L / (Math.PI * Math.PI)
     if (last <= 0.0 && w.r === 0.0) return 0
     if (rubin_schub_versagt(w, L)) return RUBIN_VIELE      // vor GA_s häufen sich unendlich viele Knicklasten
-    const nachgiebigkeit = L * L / (4.0 * Math.PI * Math.PI * w.EI) + w.S
-    const dreh = w.r * L * L / (Math.PI * Math.PI * w.EI)
+    const EI = rubin_EI_min(w, L)
+    const nachgiebigkeit = L * L / (4.0 * Math.PI * Math.PI * EI) + w.S
+    const dreh = w.r * L * L / (Math.PI * Math.PI * EI)
     if (Math.max(last, 0.0) * nachgiebigkeit + dreh < 0.999) return 0
 
     const haelfte = L / 2.0
     const rechts = rubin_ab(w, haelfte)
     const Kl = rubin_steifigkeit(w, haelfte)
-    const Kr = w.dN ? rubin_steifigkeit(rechts, haelfte) : Kl
+    const Kr = ist_konstant(w) ? Kl : rubin_steifigkeit(rechts, haelfte)
     const k11 = Kl[2][2] + Kr[0][0]                 // Knoten in der Mitte: Ende der linken und Anfang der rechten Hälfte
     const k12 = Kl[2][3] + Kr[0][1]
     const k22 = Kl[3][3] + Kr[1][1]
@@ -590,6 +669,6 @@ export function rubin_knickt_im_stab(w: TRubinWerte, L: number): number {
     if (k11 < 0.0) negative++
     if (k11 !== 0.0 && k22 - k12 * k12 / k11 < 0.0) negative++
     const links = rubin_knickt_im_stab(w, haelfte)
-    if (!w.dN) return 2 * links + negative
+    if (ist_konstant(w)) return 2 * links + negative
     return links + rubin_knickt_im_stab(rechts, haelfte) + negative
 }

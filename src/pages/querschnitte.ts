@@ -201,6 +201,7 @@ function find_querschnittSet_in_CAD_STAB(qname: string): boolean {
     for (let i = 0; i < list.size; i++) {
         let obj = list.getNext(i) as TCAD_Stab;
         if (obj.elTyp === CAD_STAB) {
+            if (obj.get_querschnitt_ende() === qname) return true;
             if (obj.name_querschnitt === qname && !hat_schichtquerschnitt(obj.get_stabtyp(), qname)) return true;
         }
     }
@@ -208,6 +209,18 @@ function find_querschnittSet_in_CAD_STAB(qname: string): boolean {
 
 }
 
+
+
+//---------------------------------------------------------------------------------------------------------------
+// Namen der Querschnitte, die als Rechteck eingegeben sind (für die Voute des Rubin-Stabes)
+export function rechteckquerschnitte(): string[] {
+    //-----------------------------------------------------------------------------------------------------------
+    const namen: string[] = [];
+    for (const q of querschnittset) {
+        if (q.definedQuerschnitt === 1) namen.push(q.name);
+    }
+    return namen;
+}
 
 
 //---------------------------------------------------------------------------------------------------------------
@@ -568,6 +581,10 @@ export function dialog_querschnitt_closed(e: any) {
                 if (obj.elTyp === CAD_STAB) {
                     if (obj.name_querschnitt.trim() === old_name && !hat_schichtquerschnitt(obj.get_stabtyp(), old_name)) {
                         obj.name_querschnitt = qname;
+                        redraw_stab(obj);
+                    }
+                    if (obj.name_querschnitt_ende === old_name) {
+                        obj.name_querschnitt_ende = qname;
                         redraw_stab(obj);
                     }
                 }

@@ -243,7 +243,15 @@ $k^2 = g\,D/EI$. Für $GA_s = 5\cdot 10^4$ kN ist $\alpha_{cr} = 16{,}9225$.
 - **Prüfung:** Steifigkeit, Lastvektor und Verlauf gegen eine Runge-Kutta-Rechnung mit 30 Stellen (Schub, Bettung, alle Lasten):
   Abweichung $6\cdot 10^{-11}$, das ist etwa der Fehler der Vergleichsrechnung. Tests t106.
 
-# Stufe 3b: Voute (Entwurf)
+# Stufe 3b: Voute (umgesetzt, V4.0.0)
+
+Alle Vorschläge sind vom Nutzer bestätigt (28.12.2026). Seine Hinweise: Querschnittshöhe linear, Querschnittswerte daraus. Polynome als Eingabe
+wie in IQ 100 sind nicht praktisch. Die Stabachse läuft durch die Schwerpunkte, für eine horizontale Oberkante gibt es den Schichtenstab.
+
+Umsetzung: `TRubinWerte.dEI` und `TRubinLast.MT` in `rubin_funktionen.ts`, `set_voute`, `voute_bei` und `voute_integral` in `rubinstab.ts`,
+Eingabeprüfung `voute_pruefen` in `cad_rechnen.ts`, `Stab.name_querschnitt_ende`. Handbuch 11.6, Tests t108. Die Teile sind so kurz, dass die
+veränderlichen Anteile von $EI(x)$ zusammen höchstens so groß sind wie $EI$ am Anfang des Teils (Konvergenz der Reihen); $h$ und $b$ dürfen
+sich höchstens um den Faktor 20 ändern. Offen: Eigenfrequenzen mit Voute ($\mu(x)$ vom Grad 2, $J(x)$ vom Grad 4, Längsschwingung als Reihe).
 
 Die Rekursion nimmt einen veränderlichen Querschnitt auf: Aus $EI(x)\cdot\beta' = -M$ wird
 $\beta_{n+1} = -\left[M_n + \sum_{k\ge1} EI_k\cdot(n+1-k)\cdot\beta_{n+1-k}\right]/\left[(n+1)\cdot EI_0\right]$. Voraussetzung ist, dass
@@ -255,12 +263,14 @@ $EI(x)$ ein Polynom ist. Die Arbeit liegt in Eingabe, Längsanteil mit $EA(x)$, 
 | **Querschnitte** | nur Rechteck: $b$ und $h$ linear, $EI$ ist dann ein Polynom vierten Grades und exakt. T- und Polygonquerschnitte ergeben kein Polynom, sie werden abgewiesen |
 | **Schub** | schubstarr wie bei Rubin, mit Hinweis, wenn ein Schubfaktor eingegeben ist |
 | **Stabachse** | gerade Verbindung der Schwerpunkte, die Höhe ändert sich symmetrisch zur Achse |
+| **Knicklast** | von Anfang an ohne Teilung |
+| **Eigenfrequenzen** | bei Vouten zunächst abgewiesen |
 | **Eigengewicht** | trapezförmig aus den Flächen an den Enden; der quadratische Anteil bei veränderlichem $b$ und $h$ wird vernachlässigt |
 
 Die Hilfe zu IQ 100 (`vorlagen/IQ100-Hilfe.pdf`, nur lokal) zeigt Rubins eigene Eingabe: Höhe als Polynom dritten Grades, Breite zweiten Grades,
 Querverformung nur bei konstantem Querschnitt.
 
-Dateiversion 16. Prüfung an Rubins Turm (dort Kreisring, daher über Vergleichsrechtecke) und gegen 60 abgestufte Stäbe.
+Dateiversion 16. Geprüft an Rubins Turm (Kreisring, daher über Ersatzrechtecke: 899,31 statt 899,30 mm mit zwei Stäben) und gegen 120 abgestufte Stäbe.
 
 # Stufe 3c: Eigenfrequenzen (umgesetzt, V3.27.0)
 

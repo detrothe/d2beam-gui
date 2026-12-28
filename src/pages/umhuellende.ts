@@ -140,6 +140,8 @@ function aktiv(ielem: number, lf: number): boolean {
 // x [m] im elastischen Teil: beim Schichtenstab (Voute) die Werte an dieser Stelle, sonst in der Elementmitte
 export function qs_oben_unten(ielem: number, x?: number): [number, number] {
     const e = element[ielem] as any
+    const v = voute_werte(e, x)
+    if (v) return [v.h / 2.0, v.h / 2.0]
     if (typeof e?.oben_unten_bei === 'function') return e.oben_unten_bei(x ?? (e.sl ?? 0) / 2)
     const h = e?.h ?? 0.0
     let zso = e?.zso ?? 0.0
@@ -147,9 +149,17 @@ export function qs_oben_unten(ielem: number, x?: number): [number, number] {
     return [zso, h - zso]
 }
 
-// Querschnittswerte für die Spannungen: A [m²], I [m⁴], Abstand Schwerpunkt-Oberseite zo und -Unterseite zu [m]
-export function spannung_qs(ielem: number): { A: number, I: number, zo: number, zu: number } | null {
+// Rubin-Stab mit Voute: Querschnittswerte an der Stelle x (ohne Angabe Stabmitte), sonst null
+function voute_werte(e: any, x?: number): { A: number, I: number, h: number } | null {
+    if (typeof e?.voute_bei !== 'function') return null
+    return e.voute_bei(x ?? (e.sl ?? 0) / 2)
+}
+
+// Querschnittswerte für die Spannungen an der Stelle x (nur bei einer Voute nötig): A [m²], I [m⁴], Abstand Schwerpunkt-Oberseite zo und -Unterseite zu [m]
+export function spannung_qs(ielem: number, x?: number): { A: number, I: number, zo: number, zu: number } | null {
     const e = element[ielem] as any
+    const v = voute_werte(e, x)
+    if (v) return { A: v.A, I: v.I, zo: v.h / 2.0, zu: v.h / 2.0 }
     const A = e?.area ?? 0.0, I = e?.Iy ?? 0.0
     if (!(A > 0.0)) return null
     const [zo, zu] = qs_oben_unten(ielem)
@@ -171,7 +181,7 @@ export function spannungen_el(ielem: number, x: number, N: number, M: number, lf
         const s = e.spannungen_bei(x, N, M, lf)
         return [s.so, s.su]
     }
-    const qs = spannung_qs(ielem)
+    const qs = spannung_qs(ielem, x)
     return qs ? spannungen(qs, N, M) : null
 }
 export function hat_spannungen(ielem: number): boolean {

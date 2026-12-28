@@ -42,11 +42,16 @@ export class TNodeDisp {                                   // Knotenzwangsverfor
     dispL = [false, false, false]                   // leere Zellen enthalten keine vorverformungen
 }
 
+// Stab mit veränderlichem Rechteckquerschnitt (Voute, Rubin-Stab): Breite und Höhe an beiden Enden in m, dazwischen linear
+export interface TVoute { b_a: number; h_a: number; b_e: number; h_e: number }
+
 export class TElement {
     qname: string = ''
+    qname_ende = ''             // Rubin-Stab mit Voute: Querschnitt am Stabende, sonst ''
     isActive = true;
     elTyp: number = 0           // Stabtyp (stabtypen.ts): 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab, 8 Rubin-Stab
     schicht: TSchichtElement | null = null   // Schichtenstab: Querschnitt und Bewehrung des Teilelements (cad_rechnen)
+    voute: TVoute | null = null              // Rubin-Stab mit Voute: Querschnitt an den Enden des Teilelements (cad_rechnen)
     ideell: TIdeellElement | null = null     // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
     nknoten: number = 2
     EModul: number = 0.0

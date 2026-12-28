@@ -477,7 +477,9 @@ export function prot_eingabe(iLastfall: number, newDiv: HTMLDivElement) {
 
             let ispalte = 1;
             newCell = newRow.insertCell(ispalte);
-            newText = document.createTextNode(String(stab[i].qname));
+            let qname = String(stab[i].qname);
+            if (stab[i].qname_ende !== '') qname += ' → ' + stab[i].qname_ende;        // Voute
+            newText = document.createTextNode(qname);
             newCell.appendChild(newText);
             newCell.setAttribute("class", "table_cell_right");
 

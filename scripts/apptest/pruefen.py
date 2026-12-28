@@ -5111,6 +5111,79 @@ PRUEFUNGEN.append(('t107e_masselos_kopfmasse', 'masselos: nur zwei Eigenwerte', 
 PRUEFUNGEN.append(('t107f_instabil_im_stab', 'Druck über der Knicklast zwischen den Knoten: Meldung', 1.0, 0.0,
                    lambda z: float(any('ist das System instabil' in r for r in z))))
 
+# T108: Rubin-Stab mit Voute (V4.0.0). a) b und h im gleichen Verhältnis: EI ~ z⁴ mit z = Abstand zur gedachten Spitze, M = z·sin(K/z + φ).
+# Gelenkig: P = n²·π²·EI_a·r²/L² mit r = h_e/h_a, Kragstütze mit r = 1/2: tan s = −s, P = EI_a·K²/z_a⁴ mit K = 12·s, z_a = 12 m
+for _n in (1, 2, 3):
+    PRUEFUNGEN.append(('t108a1_gelenkig', f'α_cr[{_n}] = n²·π²·EI_a·r²/(L²·P)', (_n * math.pi / 6.0 * 0.5) ** 2 * 48000.0 / 100.0, 0.0051, lambda z, n=_n: alpha105(z, n)))
+    PRUEFUNGEN.append(('t108a3_gelenkig_1_zu_10', f'α_cr[{_n}], Höhe und Breite 1:10', (_n * math.pi / 6.0 * 10.0) ** 2 * 4.8 / 10.0, 0.0051, lambda z, n=_n: alpha105(z, n)))
+    _s108 = nullstelle105(lambda s: math.sin(s) + s * math.cos(s), (_n - 0.5) * math.pi, _n * math.pi)
+    PRUEFUNGEN.append(('t108a2_kragstuetze', f'α_cr[{_n}] aus tan s = −s', 48000.0 * (12.0 * _s108) ** 2 / 12.0 ** 4 / 100.0, 0.0051, lambda z, n=_n: alpha105(z, n)))
+
+
+def kragarm108(lf, x_ziel):
+    """[N, M, u, w, β] lokal bei x_ziel aus zwei Integralen über N/EA und −M/EI (unabhängig vom Programm), Einheiten wie in der Ausgabe"""
+    L, co, si, E = 5.0, 0.8, -0.6, 3.0e7
+    b = lambda x: 0.3 - 0.1 * x / L
+    h = lambda x: 0.6 - 0.35 * x / L
+    pa, pe = {1: (25.0 * 0.18, 25.0 * 0.05), 3: (12.0, 4.0)}.get(lf, (0.0, 0.0))
+    Fx, Fz = (10.0, 20.0) if lf == 2 else (0.0, 0.0)
+    To, Tu = {4: (5.0, 25.0), 5: (20.0, 20.0)}.get(lf, (0.0, 0.0))
+    def kraefte(x):
+        l, p1 = L - x, pa + (pe - pa) * x / L
+        P = 0.5 * (p1 + pe) * l                                     # Last rechts von x und ihr Moment um x
+        MP = p1 * l * l / 2.0 + (pe - p1) * l * l / 3.0
+        return co * Fx + si * (Fz + P), -(co * Fz - si * Fx) * l - co * MP
+    n = 2000; dx = x_ziel / n; u = w = beta = 0.0
+    for i in range(n):
+        x = (i + 0.5) * dx
+        N, M = kraefte(x)
+        kr = -M / (E * b(x) * h(x) ** 3 / 12.0) - 1.0e-5 * (Tu - To) / h(x)
+        u += (N / (E * b(x) * h(x)) + 1.0e-5 * 0.5 * (To + Tu)) * dx
+        w += beta * dx + 0.5 * kr * dx * dx
+        beta += kr * dx
+    N, M = kraefte(x_ziel)
+    return [N, M, 1000.0 * u, 1000.0 * w, 1000.0 * beta]
+
+
+def stelle108(z, lf, x, spalte):
+    t = tabelle(ab_ueberschrift(z, f'## Lastfall {lf}'), None, element='1')
+    return zahl([r for r in t if abs(zahl(r[0]) - x) < 1e-6][0][spalte])
+
+
+for _lf in (1, 2, 3, 4, 5):
+    for _x in (2.5, 5.0):
+        _soll = kragarm108(_lf, _x)
+        for _i, (_sp, _text, _tol) in enumerate(((1, 'N [kN]', 0.0051), (3, 'M [kNm]', 0.0051), (4, 'u [mm]', 0.00061), (5, 'w [mm]', 0.00061), (6, 'β [mrad]', 0.00061))):
+            PRUEFUNGEN.append(('t108b_kragarm_th1', f'LF {_lf}, x = {_x}: {_text}', _soll[_i], _tol, lambda z, lf=_lf, x=_x, sp=_sp: stelle108(z, lf, x, sp)))
+for _m, _v, _l in (('t108c_ref_24_teile', 't108c_stuetze', {'1': 6.0}), ('t108d_ref_32_teile', 't108d_rahmen', _L104)):
+    PRUEFUNGEN.append((_m, 'Voute ungeteilt wie geteilt: größte Abweichung N, V, M', 0.0, 0.0201, lambda z, m=_m, v=_v, l=_l: abweichung104(m, v, l, (0, 1, 2), 0.0005)))
+    PRUEFUNGEN.append((_m, 'Voute ungeteilt wie geteilt: größte Abweichung u, w, φ', 0.0, 0.0021, lambda z, m=_m, v=_v, l=_l: abweichung104(m, v, l, (3, 4, 5), 0.0005)))
+    for _n in (1, 2, 3): PRUEFUNGEN.append((_m, f'α_cr[{_n}] ungeteilt und geteilt gleich', 0.0, 0.0101, lambda z, v=_v, n=_n: gleich106(z, v, n)))
+def stelle108c(z, x, spalte):
+    """die Einzellast teilt den Stab bei x = 3 m in die Elemente 1.1 und 1.2"""
+    t = tabelle(z, None, element='1.1' if x <= 3.0 else '1.2')
+    return zahl([r for r in t if abs(zahl(r[0]) - (x if x <= 3.0 else x - 3.0)) < 1e-6][0][spalte])
+
+
+_ref108 = 't108c2_ref_120_stufen'
+for _x, _kn in ((1.5, '31'), (3.0, '61'), (4.5, '91')):
+    PRUEFUNGEN.append(('t108c2_stuetze_ohne_schubbettung', f'x = {_x}: w wie 120 abgestufte Timoshenko-Stäbe, Unterschied [mm]', 0.0, 0.011,
+                       lambda z, x=_x, k=_kn: stelle108c(z, x, 5) - wert(zwilling(_ref108), 'Knotenverformungen', k, 1)))
+    PRUEFUNGEN.append(('t108c2_stuetze_ohne_schubbettung', f'x = {_x}: M wie 120 abgestufte Timoshenko-Stäbe, Unterschied [kNm]', 0.0, 0.03,
+                       lambda z, x=_x, k=str(int(_kn) - 1): stelle108c(z, x, 3) - wert(zwilling(_ref108), 'Stabendkräfte', k, 6)))
+for _n in (1, 2, 3): PRUEFUNGEN.append(('t108c2_stuetze_ohne_schubbettung', f'α_cr[{_n}] wie 120 abgestufte Stäbe', 0.0, 0.0301, lambda z, n=_n: gleich106(z, _ref108, n)))
+# Turm aus Rubin, Bautechnik 1999, mit nur zwei Stäben (Ersatzrechtecke)
+for _text, _soll, _tol, _titel, _zeile, _sp in (('w am Kopf [mm]', 899.301, 0.2, 'Knotenverformungen', '3', 1), ('w bei 100 m [mm]', 436.039, 0.15, 'Knotenverformungen', '2', 1),
+                                               ('M am Fuß [kNm]', -237406.0, 20.0, 'Stabendkräfte', '1', 3), ('M bei 100 m [kNm]', -41304.0, 8.0, 'Stabendkräfte', '2', 3)):
+    PRUEFUNGEN.append(('t108e_turm_zwei_staebe', 'Rubin 1999: ' + _text, _soll, _tol, lambda z, t=_titel, k=_zeile, sp=_sp: wert(z, t, k, sp)))
+PRUEFUNGEN.append(('t108e_turm_zwei_staebe', 'Rubin 1999: Verzweigungslastfaktor', 6.5977, 0.0101, lambda z: alpha105(z, 1)))
+for _m, _t in (('t108f1_kein_rechteck', 'geht nur mit Rechtecken, E ist keins'), ('t108f2_anderer_e_modul', 'A und E brauchen gleiche Werte'),
+               ('t108f3_eigenfrequenz', 'Eigenfrequenzen gehen noch nicht'), ('t108f4_fehlt', 'den Querschnitt E am Stabende gibt es nicht'),
+               ('t108f5_faktor_20', 'höchstens um den Faktor 20 ändern'), ('t108f6_schubfaktor_hinweis', 'schubstarr, der Schubfaktor wirkt nicht')):
+    PRUEFUNGEN.append((_m, 'Meldung „' + _t + '“', 1.0, 0.0, lambda z, t=_t: float(any(t in r for r in z))))
+PRUEFUNGEN.append(('t108f7_timoshenko_konstant', 'Querschnitt am Stabende wirkt nur beim Rubin-Stab: w = P·L³/3EI + P·L/GA_s [mm]',
+                   10.0 * 216.0 / 3.0 / 48.0 + 10.0 * 6.0 / (3.0e7 / 2.6 * 0.12 * 0.833) * 1000.0, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

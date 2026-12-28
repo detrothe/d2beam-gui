@@ -58,7 +58,7 @@ import {
     stabvorverformung
 } from "./rechnen_zustand";
 import { FACHWERK, System } from "./globals";
-import { TElement, TElLoads, TLoads, TMass, TNode, TNodeDisp, TStabvorverformung } from "./rechnen_typen";
+import { TElement, TElLoads, TLoads, TMass, TNode, TNodeDisp, TStabvorverformung, type TVoute } from "./rechnen_typen";
 import { myFormat, myFormat_en, write } from "./utility";
 import { fange_punkt, stab_teilen, vorverformung_teil } from "./cad_netz";
 
@@ -93,6 +93,64 @@ const kennlinien_hinweis = new Set<string>()
 type TKnotenOrt = { cad: number } | { stab: TCAD_Stab, x: number }
 export let fe_knoten_ort: TKnotenOrt[] = []
 
+//------------------------------------------------------------------------------------------------
+// Voute des Rubin-Stabes: Rechteckquerschnitte am Anfang und am Ende, b und h dazwischen linear
+function voute_querschnitte(obj: TCAD_Stab) {
+    const ende = obj.get_querschnitt_ende()
+    if (System === FACHWERK || ende === '') return null
+    const qa = querschnittset.find((q) => q.name === obj.name_querschnitt)
+    const qe = querschnittset.find((q) => q.name === ende)
+    if (!qa || !qe) return null
+    return { qa, qe }
+}
+
+// Querschnitt an den Enden des Teilelements von xi1 bis xi2 (Anteile der elastischen Stablänge), null = konstant
+function voute_teil(obj: TCAD_Stab, xi1: number, xi2: number): TVoute | null {
+    const q = voute_querschnitte(obj)
+    if (!q) return null
+    const b = (xi: number) => (q.qa.width + (q.qe.width - q.qa.width) * xi) / 100.0       // von cm in m
+    const h = (xi: number) => (q.qa.height + (q.qe.height - q.qa.height) * xi) / 100.0
+    return { b_a: b(xi1), h_a: h(xi1), b_e: b(xi2), h_e: h(xi2) }
+}
+
+function voute_mit_schubfaktor(obj: TCAD_Stab): boolean {
+    const q = voute_querschnitte(obj)
+    if (!q) return false
+    return q.qa.schubfaktor !== 0.0 || q.qe.schubfaktor !== 0.0
+}
+
+const VOUTE_MAX = 20.0          // größtes Verhältnis der Höhen bzw. Breiten, darüber braucht die Reihenlösung sehr viele Teile
+
+// Fehlermeldungen zur Eingabe einer Voute
+function voute_pruefen(obj: TCAD_Stab): string[] {
+    const texte: string[] = []
+    const ende = obj.get_querschnitt_ende()
+    const q = voute_querschnitte(obj)
+    if (!q) {
+        if (!querschnittset.some((qs) => qs.name === ende)) texte.push(msg(str`Stab ${obj.ID}: den Querschnitt ${ende} am Stabende gibt es nicht`))
+        return texte
+    }
+    for (const qs of [q.qa, q.qe]) {
+        if (qs.definedQuerschnitt !== 1 || !(qs.width > 0.0) || !(qs.height > 0.0)) {
+            texte.push(msg(str`Stab ${obj.ID}: Ein veränderlicher Querschnitt geht nur mit Rechtecken, ${qs.name} ist keins.`))
+        }
+    }
+    if (texte.length > 0) return texte
+    if (q.qa.emodul !== q.qe.emodul || q.qa.wichte !== q.qe.wichte || q.qa.alphaT !== q.qe.alphaT || q.qa.faktor_dehn !== q.qe.faktor_dehn) {
+        texte.push(msg(str`Stab ${obj.ID}: ${q.qa.name} und ${q.qe.name} brauchen gleiche Werte für E-Modul, Wichte, Temperaturdehnzahl und Dehnsteifigkeit.`))
+    }
+    const verhaeltnis_h = Math.max(q.qa.height / q.qe.height, q.qe.height / q.qa.height)
+    const verhaeltnis_b = Math.max(q.qa.width / q.qe.width, q.qe.width / q.qa.width)
+    if (Math.max(verhaeltnis_h, verhaeltnis_b) > VOUTE_MAX) {
+        texte.push(msg(str`Stab ${obj.ID}: Höhe und Breite dürfen sich im Stab höchstens um den Faktor ${VOUTE_MAX} ändern.`))
+    }
+    if (obj.elast.some((last) => last.typ === 3)) {
+        texte.push(msg(str`Stab ${obj.ID}: Vorspannung geht nicht mit veränderlichem Querschnitt.`))
+    }
+    return texte
+}
+
+//------------------------------------------------------------------------------------------------
 export function cad_rechnen(nur_pruefen = false) {
     kennlinien_hinweis.clear()
 
@@ -113,7 +171,7 @@ export function cad_rechnen(nur_pruefen = false) {
     {
         let fehler_schicht = 0
         const fehler = (t: string) => { write(t); fehler_schicht++ }
-        let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false, ideell_bew = false
+        let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, hat_voute = false, ideell_vorsp = false, ideell_bew = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
             if (obj.elTyp !== CAD_STAB) continue
@@ -137,6 +195,10 @@ export function cad_rechnen(nur_pruefen = false) {
                 if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Rubin-Stab nur ohne Bewehrung. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.`))
                 if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Rubin-Stab nur ohne Spannglied. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.`))
                 if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Rubin-Stab. Nimm den Timoshenko-Stab.`))
+                if (obj.get_querschnitt_ende() !== '') {
+                    hat_voute = true
+                    for (const text of voute_pruefen(obj)) fehler(text)
+                }
             } else if (ist_bernoulli) {
                 hat_bernoulli = true
                 if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
@@ -207,6 +269,7 @@ export function cad_rechnen(nur_pruefen = false) {
             const art = elStadyn ? elStadyn.value : '0'
             const text = msg('Rubin-Stab: In der Dynamik nur Eigenfrequenzen und Eigenformen, kein Zeitverlauf und kein Antwortspektrum. Nimm dafür den Timoshenko- oder einen Bernoulli-Stab.')
             if (art !== '0' && (art !== '1' || zeitverlauf_rechnen())) fehler(text)
+            if (art === '1' && !zeitverlauf_rechnen() && hat_voute) fehler(msg('Rubin-Stab mit veränderlichem Querschnitt: Eigenfrequenzen gehen noch nicht. Teile den Stab dafür in mehrere Stäbe mit konstantem Querschnitt.'))
             if (hat_bauphasen(nkombinationen)) fehler(msg('Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.'))
         }
         if (hat_bernoulli && hat_bauphasen(nkombinationen)) fehler(msg('Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.'))
@@ -633,6 +696,7 @@ export function cad_rechnen(nur_pruefen = false) {
                 const erstes = k === 0, letztes = k === n - 1
 
                 element[ielem].qname = obj.name_querschnitt.trim();
+                if (System !== FACHWERK) element[ielem].qname_ende = obj.get_querschnitt_ende();
                 // Ausgabeteilung: Abstand dx = L_Stab / Voreinstellung gilt auch für die Teilelemente
                 element[ielem].teil_anteil = (n > 1 && plan.L_el > 0.0) ? (plan.xs[k + 1] - plan.xs[k]) / plan.L_el : 1.0
                 element[ielem].nod[0] = nod1
@@ -681,6 +745,7 @@ export function cad_rechnen(nur_pruefen = false) {
                 element[ielem].elTyp = obj.get_stabtyp();
                 element[ielem].schicht = null
                 element[ielem].ideell = null
+                element[ielem].voute = voute_teil(obj, plan.xs[k] / plan.L_el, plan.xs[k + 1] / plan.L_el)
                 if (obj.get_stabtyp() === STABTYP_BIEGESTAB) {
                     // Biegestab mit Bewehrung bzw. Spannglied: Lagen des Teilelements für die ideellen Querschnittswerte
                     const x0 = plan.xs[k], x1 = plan.xs[k + 1]
@@ -739,6 +804,12 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (child) child.value = String(obj.k_1 ?? 0.0)
             }
 
+            const v = voute_teil(obj, 0.0, 1.0)
+            if (v) {
+                const f = (wert: number) => myFormat(wert * 100.0, 0, 2)
+                write(msg(str`Stab ${obj.elNo}: veränderlicher Querschnitt, b/h = ${f(v.b_a)}/${f(v.h_a)} cm am Anfang und ${f(v.b_e)}/${f(v.h_e)} cm am Ende`))
+                if (voute_mit_schubfaktor(obj)) write(msg(str`Hinweis: Stab ${obj.elNo} rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.`))
+            }
             if (n > 1) write(msg(str`Stab ${obj.elNo}: Elemente ${el_name(plan.elem0)} bis ${el_name(plan.elem0 + n - 1)}`))
             if (obj.k_0 > 0.0 && (obj.k_1 ?? 0.0) > 0.0) {
                 // Schubbettung: Abklinglänge der Setzung neben dem Stab und Ersatzfeder für den Boden jenseits eines

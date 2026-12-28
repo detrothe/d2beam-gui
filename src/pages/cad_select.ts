@@ -36,7 +36,7 @@ import { CNodeDisp, draw_knotenverformung, showDialog_knotenverformung, write_kn
 import { add_cad_node, add_element_nodes, find_nearest_stab_node, get_cad_node_X, get_cad_node_Z } from "./cad_node"
 import { TCAD_Element, TCAD_ElLast, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
 import { berechnungErforderlich, System } from "./globals"
-import { querschnittset } from "./querschnitte"
+import { querschnittset, rechteckquerschnitte } from "./querschnitte"
 import { federkennlinie_in_staeben_ersetzen, federkennlinien, get_federkennlinie } from "./federkennlinien"
 import { TLoads, TMass, TNode } from "./rechnen_typen"
 import { alertdialog } from "./confirm_dialog"
@@ -256,6 +256,7 @@ export function copy_selected(dx0: number, dz0: number) {
                         stab_obj.cosinus = (obj as TCAD_Stab).cosinus;
                         stab_obj.alpha = (obj as TCAD_Stab).alpha;
                         stab_obj.stabTyp = (obj as TCAD_Stab).stabTyp;
+                        stab_obj.name_querschnitt_ende = (obj as TCAD_Stab).name_querschnitt_ende;
                         stab_obj.int_art = (obj as TCAD_Stab).int_art;
                         stab_obj.n_int = (obj as TCAD_Stab).n_int;
                         stab_obj.set_schicht_daten((obj as TCAD_Stab).qs_umgekehrt, (obj as TCAD_Stab).bewehrung);
@@ -1068,6 +1069,7 @@ function dialog_edit_selected_staebe_closed(this: HTMLDialogElement) {
         if (name === '') return;
         fuer_selektierte_staebe((stab) => {
             stab.set_name_querschnitt(name);
+            stab.set_querschnitt_ende('');           // zugewiesen ist ein konstanter Querschnitt
             // Bernoulli-Stab mit normalem Querschnitt: ohne Bewehrung, sie wäre im Dialog nicht mehr zu sehen
             const typ = stab.get_stabtyp();
             if (ist_bernoullistab(typ) && !hat_schichtquerschnitt(typ, name)) stab.set_schicht_daten(false, []);
@@ -1138,6 +1140,7 @@ function showDialog_stab_eigenschaften_selektiert(nur_gelenke = false) {
     el.setSchubbettung(stab.get_schubbettung());
     el.setNTeil(stab.nTeil);
     el.set_stabtyp(stab.get_stabtyp());
+    el.set_querschnitt_ende(stab.name_querschnitt_ende, rechteckquerschnitte());
     el.set_integration(stab.int_art, stab.n_int);
     el.set_schicht_daten(stab.qs_umgekehrt, stab.bewehrung, true);
 
@@ -1164,6 +1167,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
         const schubbettung = el.getSchubbettung();
         const nTeil = el.getNTeil();
         const stab_typ = el.get_stabtyp();
+        const querschnitt_ende = el.get_querschnitt_ende();
         const int = el.get_integration();
         const schicht = el.get_schicht_daten();
 
@@ -1182,6 +1186,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
             stab.set_schubbettung(schubbettung);
             stab.nTeil = nTeil;
             stab.set_name_querschnitt(name_querschnitt);
+            stab.set_querschnitt_ende(querschnitt_ende);
             stab.set_starrA(starr_a);
             stab.set_starrE(starr_e);
             stab.set_stabtyp(stab_typ);

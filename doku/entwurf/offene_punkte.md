@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 28. Dezember 2026, V3.27.0 (Branch `federgelenke`; main steht ebenfalls auf V3.27.0). Zusammengestellt aus den Entwürfen
+Stand 28. Dezember 2026, V4.0.0 (Branch `federgelenke`; main steht ebenfalls auf V4.0.0). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,9 +8,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (28.12.2026):** V3.27.0: **Rubin-Stab, Stufe 3c**: Eigenfrequenzen und Eigenformen ohne Elementteilung
+- **Stand beim Sichern (28.12.2026):** V4.0.0: **Rubin-Stab, Stufe 3b**: Voute (Rechteck, b und h linear) ohne Elementteilung exakt, auch
+  Knicklast, zweiter Querschnitt im Dialog Stab-Eigenschaften, Dateiversion 16 (Handbuch 11.6, Tests t108). Damit ist Stufe 3 fertig. Offen als
+  eigener Schritt: Eigenfrequenzen mit Voute. Der Vergleich mit IQ 100 wartet auf ein Beispiel des Nutzers.
+- **Davor (28.12.2026):** V3.27.0: **Rubin-Stab, Stufe 3c**: Eigenfrequenzen und Eigenformen ohne Elementteilung
   exakt, längs und quer, mit Schub, Drehträgheit und Normalkraft N(x) (`dyn_…` in `rubinstab.ts`, `rubin_dyn_eigenformen` in
-  `rechnen.ts`, Handbuch 13.10, Tests t107). Offen: Stufe 3b (Voute), Entscheidungen in `rubinstab_entwurf.md`.
+  `rechnen.ts`, Handbuch 13.10, Tests t107).
 - **Davor (28.12.2026):** V3.26.0: **Rubin-Stab, Stufe 3a**: Normalkraft im Stab veränderlich (Eigengewicht,
   Längslasten) ohne Elementteilung exakt, auch Knicklast, Schiefstellung und Wegsteuerung (`zustand_reihe` in `rubin_funktionen.ts`,
   Handbuch 11.6, Tests t106).
@@ -82,14 +85,14 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.27.0, 28.12.2026): 3404/3404 Prüfungen bestanden, 710 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V4.0.0, 28.12.2026): 3494/3494 Prüfungen bestanden, 728 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 176 Seiten, Stand 28.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 178 Seiten, Stand 28.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
@@ -108,7 +111,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  1. Rubin-Stab Stufe 3b (Voute) nach `rubinstab_entwurf.md`, vorher die Entscheidungen dort. Vergleich mit
+  1. Rubin-Stab: Eigenfrequenzen mit Voute, siehe `rubinstab_entwurf.md`. Vergleich mit
      Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.

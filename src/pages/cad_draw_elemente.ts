@@ -132,6 +132,8 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
 
     if (show_stab_qname) {
         let str = obj.name_querschnitt
+        const ende = obj.get_querschnitt_ende()
+        if (ende !== '') str += ' → ' + ende
         const txt1 = new Two.Text(str, xm, zm, style_txt)
         txt1.fill = '#000000'
         txt1.alignment = show_stab_id ? 'left' : 'center'
@@ -1399,6 +1401,18 @@ function stab_hoehen(st: TCAD_Stab): THoehen | null {
     const ql = querschnittset.find((q) => q.name === st.name_querschnitt);
     const h = (ql?.height ?? 0) / 100;                       // Höhe und zso in cm
     if (!(h > 0)) return null;
+    const ende = st.get_querschnitt_ende();
+    if (ende !== '') {                                       // Voute: symmetrisch zur Stabachse, Höhe linear
+        const h_e = (querschnittset.find((q) => q.name === ende)?.height ?? 0) / 100;
+        const L = stab_laenge(st) - st.aL - st.aR;
+        if (h_e > 0 && L > 0) {
+            return (x: number) => {
+                const xi = Math.min(1, Math.max(0, x / L));
+                const hx = h + (h_e - h) * xi;
+                return [hx / 2, hx / 2];
+            };
+        }
+    }
     const zso = ql!.zso / 100 > 0 && ql!.zso / 100 < h ? ql!.zso / 100 : h / 2;
     return () => [zso, h - zso];
 }

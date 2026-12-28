@@ -1741,12 +1741,17 @@ function draw_spannungsschnitt(x0: number, z0: number) {
             schub = schicht.hauptspannungen_bei(x, N, M, dN, V, zs, lf_index)
         }
     } else {
-        const qs = spannung_qs(best)
+        const qs = spannung_qs(best, x)
         if (!qs) { two.update(); return }
         ao = -qs.zo; au = qs.zu
         // Timoshenko-Stab: Umriss und τ(z) = −V S(z)/(I b(z)) aus der Geometrie (Rechteck, TQ), sonst Hinweis
         const geo = qs_geometrie(stab[best].qname)
-        if (geo) {
+        const voute = stab[best].voute
+        if (voute) {                                         // Rechteck an der Stelle x, für τ gilt −V S/(I b) dort nicht
+            const b = voute.b_a + (voute.b_e - voute.b_a) * x / element[best].sl
+            umriss.push({ z: ao, b: b }, { z: au, b: b })
+            if (show_schub) schub_hinweis = msg('τ-Verlauf nicht bei veränderlichem Querschnitt')
+        } else if (geo) {
             const top = ao                                       // Oberkante in a-Koordinaten (Achse aus dem Element)
             for (const l of geo.lagen) umriss.push({ z: top + l.z0, b: l.b0 }, { z: top + l.z1, b: l.b1 })
             if (show_schub) {
@@ -4620,6 +4625,7 @@ export function drawsystem(svg_id = 'artboard') {
                 zm = (z1 + z2) / 2. - (stab[ielem].cosinus * 11 - stab[ielem].sinus * 17) // devicePixelRatio
 
                 str = stab[ielem].qname
+                if (stab[ielem].qname_ende !== '') str += ' → ' + stab[ielem].qname_ende
                 const txt1 = two.makeText(str, xm, zm, style_txt)
                 txt1.fill = '#000000'
                 txt1.alignment = 'left'

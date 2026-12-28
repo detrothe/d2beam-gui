@@ -181,7 +181,8 @@ export class drDialogStabEigenschaften extends LitElement {
          @media (max-width: 600px) {
             dialog[open] { box-sizing: border-box; }
             .bw_rollen { overflow-x: auto; }
-            #id_querschnitt { max-width: 100%; }
+            #id_querschnitt,
+            #id_querschnitt_ende { max-width: 100%; }
             .boden td.r { white-space: normal; }
             .boden select { width: 8.5rem; }
             #stab_table,
@@ -232,6 +233,11 @@ export class drDialogStabEigenschaften extends LitElement {
             <select name="querschnitt" id="id_querschnitt"
                @change=${(e: Event) => { this.q_gewuenscht = (e.target as HTMLSelectElement).value; this._qs_hinweis(true); this._qs_geaendert(); this._int_art_geaendert(); }}></select>
          </p>
+         <div id="id_div_qs_ende" style="display:none">
+            <p>${msg('Querschnitt am Stabende')}</p>
+            <p><select id="id_querschnitt_ende"></select></p>
+            <p class="hinweis breit">${msg('Nur Rechtecke. Breite und Höhe ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.')}</p>
+         </div>
          <p id="id_qs_hinweis" class="hinweis breit" style="display:none"></p>
 
           <p>
@@ -562,6 +568,26 @@ export class drDialogStabEigenschaften extends LitElement {
   }
 
   //---------------------------------------------------------------------------------------------------------------
+  set_querschnitt_ende(name: string, rechtecke: string[]) {
+    //-------------------------------------------------------------------------------------------------------------
+    // Rubin-Stab: Querschnitt am Stabende, '' = wie am Stabanfang
+    const el = this.shadowRoot?.getElementById('id_querschnitt_ende') as HTMLSelectElement | null;
+    if (!el) return;
+    const namen = [...rechtecke];
+    if (name !== '' && !namen.includes(name)) namen.push(name);   // unpassenden Querschnitt sichtbar lassen
+    el.replaceChildren(new Option(msg('wie am Stabanfang (konstant)'), ''), ...namen.map((n) => new Option(n, n)));
+    el.value = name;
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  get_querschnitt_ende(): string {
+    //-------------------------------------------------------------------------------------------------------------
+    if (this.system !== 0 || !ist_rubinstab(this.get_stabtyp())) return '';
+    const el = this.shadowRoot?.getElementById('id_querschnitt_ende') as HTMLSelectElement | null;
+    return el?.value ?? '';
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
   getGelenke() {
     //-------------------------------------------------------------------------------------------------------------
 
@@ -676,6 +702,8 @@ export class drDialogStabEigenschaften extends LitElement {
     if (el_bernoulli) el_bernoulli.style.display = bernoulli ? 'block' : 'none';
     const el_rubin = shadow?.getElementById('id_rubin_hinweis') as HTMLElement | null;
     if (el_rubin) el_rubin.style.display = this.system === 0 && ist_rubinstab(typ) ? 'block' : 'none';
+    const el_ende = shadow?.getElementById('id_div_qs_ende') as HTMLElement | null;
+    if (el_ende) el_ende.style.display = this.system === 0 && ist_rubinstab(typ) ? 'block' : 'none';
     // Rubin-Stab und Bernoulli-Stab mit normalem Querschnitt: vorhandene Bewehrung entfällt (bei mehreren Stäben vielleicht an einem anderen)
     const bw_da = this.bw_vorhanden || (this.mehrere && bewehrungssaetze.length > 0);
     const el_entfaellt = shadow?.getElementById('id_bw_entfaellt') as HTMLElement | null;
