@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 28. Dezember 2026, V3.25.2 (Branch `federgelenke`; main steht auf V3.25.2). Zusammengestellt aus den Entwürfen
+Stand 28. Dezember 2026, V3.26.0 (Branch `federgelenke`; main steht auf V3.25.2). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (28.12.2026):** V3.25.2: alle Dialoge passen bei 390 px in allen fünf Sprachen ins Fenster (`schmal_css` in
+- **Stand beim Sichern (28.12.2026):** V3.26.0: **Rubin-Stab, Stufe 3a**: Normalkraft im Stab veränderlich (Eigengewicht,
+  Längslasten) ohne Elementteilung exakt, auch Knicklast, Schiefstellung und Wegsteuerung (`zustand_reihe` in `rubin_funktionen.ts`,
+  Handbuch 11.6, Tests t106). Offen: Stufe 3b (Voute) und 3c (Eigenfrequenzen), Entscheidungen in `rubinstab_entwurf.md`.
+- **Davor (28.12.2026):** V3.25.2: alle Dialoge passen bei 390 px in allen fünf Sprachen ins Fenster (`schmal_css` in
   `styles/dialog-css.ts`, breite Eingabetabellen rollen in `class="tabelle_rollt"` für sich). Die PC-Ansicht hat Vorrang, am Smartphone
   werden nur kleine Systeme gerechnet.
 - **Davor (28.12.2026):** V3.25.1: Dialog Stab-Eigenschaften passt bei 360 und 390 px ins Fenster (Federn unter den
@@ -16,7 +19,6 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Davor (28.12.2026):** V3.25.0: **Rubin-Stab, Stufe 1 und 2** (Stabtyp 8 „Rubin (exakt)“, `rubinstab.ts`,
   `rubin_funktionen.ts`, `rubin_knicken.ts`, `rubinstab_entwurf.md`): exakte Lösung nach Th. II. O. ohne Elementteilung, auch mit Zug, Schub und Bettung,
   nur statisch, Dateiversion 15; Knicklast, Knickfigur und Schiefstellung ebenfalls ohne Teilung. Handbuch 11.6 und 12.3, Tests t104 und t105.
-  Nicht beauftragt: Stufe 3 (veränderliche Normalkraft und Voute nach dem Aufsatz von 1999, dynamische Steifigkeit).
 - **Davor (28.12.2026):** V3.24.0: Wegsteuerung nach Th. II. O. auch dann, wenn nur die Normalkraft die
   Kontrollverschiebung vergrößert (`normalkraft_kopplung` in den Elementen, `normalkraft_koppeln` in `rechnen.ts`, Handbuch 15.7,
   t101). Kontrollrechnung mit der exakten Lösung nach Rubin (Handbuch 11.6, `rubin_kontrolle.py`, t102). Turm aus Rubin,
@@ -77,18 +79,18 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V3.25.0, 28.12.2026): 3317/3317 Prüfungen bestanden, 682 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V3.26.0, 28.12.2026): 3338/3338 Prüfungen bestanden, 696 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 174 Seiten, Stand 28.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 175 Seiten, Stand 28.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 28.12.2026, nicht bestätigt):** ganzes `dist/` von V3.25.2 (federgelenke) auf
+- **Hochladen ausstehend (Stand 28.12.2026, nicht bestätigt):** ganzes `dist/` von V3.26.0 (federgelenke) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -103,7 +105,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  1. Rubin-Stab Stufe 1 nach `rubinstab_entwurf.md`, vorher die vier Entscheidungen. Nach dem Hochladen Server-Abgleich.
+  1. Rubin-Stab Stufe 3c (Eigenfrequenzen) oder 3b (Voute) nach `rubinstab_entwurf.md`, vorher die Entscheidungen dort. Vergleich mit
+     Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Zurückgestellt: künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben, `spektrum_beben_entwurf.md`), d2beam soll ein

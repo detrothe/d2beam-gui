@@ -8431,10 +8431,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Richtung umgekehrt: Vorzeichen des ganzen Bebens gewechselt</source>
   <target>Direzione invertita: segno dell’intero sisma cambiato</target>
 </trans-unit>
-<trans-unit id="s06b1485db541b3f0">
-  <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, wenn die Normalkraft im Stab konstant ist. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
-  <target>Soluzione esatta secondo la teoria del secondo ordine; non serve suddividere l’asta in elementi se lo sforzo normale è costante nell’asta. Si considerano anche le forze di trazione. Il fattore di taglio della sezione ha effetto: impostalo allo stesso valore per un confronto con altri programmi (0 = rigida a taglio).</target>
-</trans-unit>
 <trans-unit id="s17be92a81a53739c">
   <source>Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
   <target>Con questo tipo di asta e questa sezione non è possibile l’armatura. L’armatura esistente viene rimossa con ok.</target>
@@ -8467,10 +8463,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Rubin-Stab <x id="0" equiv-text="${knickt.join(', ')}"/>: Die Druckkraft ist größer als die Knicklast des Stabes, selbst wenn beide Enden eingespannt wären. Die Ergebnisse sind nicht brauchbar.</source>
   <target>Asta di Rubin <x id="0" equiv-text="${knickt.join(', ')}"/>: la forza di compressione supera il carico critico dell’asta, anche se entrambe le estremità fossero incastrate. I risultati non sono utilizzabili.</target>
 </trans-unit>
-<trans-unit id="sa6a0303b0d808e84">
-  <source>Hinweis: Rubin-Stab <x id="0" equiv-text="${veraenderlich.join(', ')}"/>: Die Normalkraft ist im Stab nicht konstant. Gerechnet wird mit dem Mittelwert, das ist eine Näherung. Teile den Stab, wenn du es genauer brauchst.</source>
-  <target>Nota: asta di Rubin <x id="0" equiv-text="${veraenderlich.join(', ')}"/>: lo sforzo normale non è costante nell’asta. Si calcola con il valore medio, è un’approssimazione. Suddividi l’asta se ti serve più precisione.</target>
-</trans-unit>
 <trans-unit id="sfee5d216b0bb4623">
   <source>Rubin (exakt)</source>
   <target>Rubin (esatta)</target>
@@ -8482,6 +8474,10 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sf7bf55b351d87cf2">
   <source>Hinweis: α_cr[<x id="0" equiv-text="${m + 1}"/>] ist die Grenze, an der die Druckkraft in einem Rubin-Stab 99 % der Schubsteifigkeit GA_s erreicht (Schubknicken). Die Knickfigur dazu ist nicht brauchbar.</source>
   <target>Nota: α_cr[<x id="0" equiv-text="${m + 1}"/>] è il limite al quale la forza di compressione in un’asta di Rubin raggiunge il 99 % della rigidezza a taglio GA_s (instabilità a taglio). La forma di instabilità corrispondente non è utilizzabile.</target>
+</trans-unit>
+<trans-unit id="s9399dbe3fbde06a8">
+  <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, auch wenn sich die Normalkraft durch Längslasten (z. B. Eigengewicht) im Stab ändert. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
+  <target>Soluzione esatta secondo la teoria del secondo ordine; non serve suddividere l’asta in elementi, anche se lo sforzo normale varia nell’asta per carichi longitudinali (ad es. il peso proprio). Si considerano anche le forze di trazione. Il fattore di taglio della sezione ha effetto: impostalo allo stesso valore per un confronto con altri programmi (0 = rigida a taglio).</target>
 </trans-unit>
 </body>
 </file>

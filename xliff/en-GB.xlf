@@ -8431,10 +8431,6 @@ The file is saved in the default download folder</target>
   <source>Richtung umgekehrt: Vorzeichen des ganzen Bebens gewechselt</source>
   <target>Direction reversed: sign of the whole earthquake changed</target>
 </trans-unit>
-<trans-unit id="s06b1485db541b3f0">
-  <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, wenn die Normalkraft im Stab konstant ist. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
-  <target>Exact second-order solution; no subdivision into elements is needed if the normal force is constant along the member. Tensile forces are taken into account as well. The shear factor of the cross-section has an effect: set it to the same value when comparing with other programs (0 = rigid in shear).</target>
-</trans-unit>
 <trans-unit id="s17be92a81a53739c">
   <source>Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
   <target>With this member type and cross-section, no reinforcement is possible. The existing reinforcement is removed with ok.</target>
@@ -8467,10 +8463,6 @@ The file is saved in the default download folder</target>
   <source>Rubin-Stab <x id="0" equiv-text="${knickt.join(', ')}"/>: Die Druckkraft ist größer als die Knicklast des Stabes, selbst wenn beide Enden eingespannt wären. Die Ergebnisse sind nicht brauchbar.</source>
   <target>Rubin beam <x id="0" equiv-text="${knickt.join(', ')}"/>: the compressive force is greater than the buckling load of the member, even if both ends were clamped. The results are not usable.</target>
 </trans-unit>
-<trans-unit id="sa6a0303b0d808e84">
-  <source>Hinweis: Rubin-Stab <x id="0" equiv-text="${veraenderlich.join(', ')}"/>: Die Normalkraft ist im Stab nicht konstant. Gerechnet wird mit dem Mittelwert, das ist eine Näherung. Teile den Stab, wenn du es genauer brauchst.</source>
-  <target>Note: Rubin beam <x id="0" equiv-text="${veraenderlich.join(', ')}"/>: the normal force is not constant along the member. The mean value is used, which is an approximation. Subdivide the member if you need more accuracy.</target>
-</trans-unit>
 <trans-unit id="sfee5d216b0bb4623">
   <source>Rubin (exakt)</source>
   <target>Rubin (exact)</target>
@@ -8482,6 +8474,10 @@ The file is saved in the default download folder</target>
 <trans-unit id="sf7bf55b351d87cf2">
   <source>Hinweis: α_cr[<x id="0" equiv-text="${m + 1}"/>] ist die Grenze, an der die Druckkraft in einem Rubin-Stab 99 % der Schubsteifigkeit GA_s erreicht (Schubknicken). Die Knickfigur dazu ist nicht brauchbar.</source>
   <target>Note: α_cr[<x id="0" equiv-text="${m + 1}"/>] is the limit at which the compressive force in a Rubin beam reaches 99 % of the shear stiffness GA_s (shear buckling). The corresponding buckling shape is not usable.</target>
+</trans-unit>
+<trans-unit id="s9399dbe3fbde06a8">
+  <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, auch wenn sich die Normalkraft durch Längslasten (z. B. Eigengewicht) im Stab ändert. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
+  <target>Exact second-order solution; no subdivision into elements is needed, even if axial loads (e.g. self-weight) make the normal force vary along the member. Tensile forces are taken into account as well. The shear factor of the cross-section has an effect: set it to the same value when comparing with other programs (0 = rigid in shear).</target>
 </trans-unit>
 </body>
 </file>

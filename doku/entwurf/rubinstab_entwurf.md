@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Rubin-Stab (exakte Lösung ohne Elementteilung)"
-subtitle: "Stand 28. Dezember 2026 (V3.25.0) – Stufe 1 und 2 umgesetzt"
+subtitle: "Stand 28. Dezember 2026 (V3.26.0) – Stufe 1, 2 und 3a umgesetzt, 3b und 3c mit offenen Entscheidungen"
 lang: de
 ---
 
@@ -15,7 +15,9 @@ nähert.
 |---|---|
 | 1 | Stabtyp „Rubin (exakt)“: Theorie I. und II. Ordnung, Schub, Bettung, Lasten, Vorverformung, Gelenke |
 | 2 | Knicklast und Knickfigur ohne Elementteilung |
-| 3 (nicht in diesem Entwurf) | veränderliche Normalkraft und Voute nach dem Aufsatz von 1999, dynamische Steifigkeit |
+| 3a | veränderliche Normalkraft aus Längslasten |
+| 3b | Voute (veränderlicher Querschnitt) |
+| 3c | Eigenfrequenzen ohne Elementteilung |
 
 **Quellen:** Handbuch 11.6 (Formeln, Vorzeichen), Rubin, Bautechnik 76 (1999), Heft 4 (geprüft, die Formeln sind richtig),
 Rubeam V2.11 (VBA). Nicht ungeprüft aus Rubeam übernehmen: Das Lastglied des Streckenmoments in `CFE_Balken` ist falsch.
@@ -27,8 +29,8 @@ Schubbettung $k_1$ und die Normalkraft $N$.
 
 - Bei **Theorie I. Ordnung ohne Bettung** ist der Timoshenko-Stab an den Knoten schon exakt. Beide Stabtypen liefern dort
   dasselbe.
-- **Ändert sich $N$ im Stab** (Eigengewicht einer Stütze), rechnet Stufe 1 mit dem Mittelwert wie der Timoshenko-Stab. Dann
-  ist auch der Rubin-Stab eine Näherung. d2beam gibt dazu einen Hinweis und empfiehlt eine Teilung.
+- **Ändert sich $N$ im Stab** (Eigengewicht einer Stütze), rechneten Stufe 1 und 2 mit dem Mittelwert und einem Hinweis. Seit
+  Stufe 3a ist auch dieser Fall exakt.
 
 Zur Größenordnung (Kragstütze aus Handbuch 11.6, $L = 9$ m, $P = 1096$ kN):
 
@@ -227,6 +229,51 @@ Stab hat mit einem Element gar keinen freien Freiheitsgrad, sein Wert kommt alle
 Beim Fall eingespannt – gelenkig mit Schub gilt $N_E/(1 + N_E/GA_s)$ nicht. Die Bedingung lautet $\tan(kL) = kL\cdot(1 - D/GA_s)$ mit
 $k^2 = g\,D/EI$. Für $GA_s = 5\cdot 10^4$ kN ist $\alpha_{cr} = 16{,}9225$.
 
+# Stufe 3a: Veränderliche Normalkraft (umgesetzt, V3.26.0)
+
+- **Lösung:** `zustand_reihe` in `rubin_funktionen.ts`, Potenzreihen für $w$, $\beta$, $M$, $T$ und $w'$ mit einer Rekursion
+  (Handbuch 11.6). Bei konstantem $N$ laufen weiter die Funktionen $b_j$, die bisherigen Ergebnisse ändern sich nicht.
+- **$N(x)$** = Mittelwert + $\Delta N(x)$. Der Mittelwert bleibt die Unbekannte der Iteration, $\Delta N(x)$ kommt aus den Längslasten der
+  Kombination (`verlauf_N` in `rubinstab.ts`), höchstens quadratisch. Starre Enden rechnen mit $N$ am jeweiligen Stabende.
+- **Schiefstellung:** Die Teillösung $c\cdot w_0$ gilt nur bei konstantem $N$, sonst wirkt $w_0$ als Streckenmoment $-N\cdot w_0'$ in der Reihe.
+- **Knicklast:** $\alpha$ vergrößert den ganzen Verlauf. Für die Zählung $J_0$ zählt die größte Druckkraft jedes Teils.
+- **Wegsteuerung:** zusätzlicher Anteil `dF_dlam`, wenn die Längslast gesteigert wird.
+- **Interne Teilung** auch dann, wenn sich $1 - D(x)/GA_s$ im Stab stark ändert (Konvergenz der Reihen).
+- **Keine neue Eingabe, Dateiversion bleibt 15.** Der Hinweis „Normalkraft ist im Stab nicht konstant“ entfällt.
+- **Prüfung:** Steifigkeit, Lastvektor und Verlauf gegen eine Runge-Kutta-Rechnung mit 30 Stellen (Schub, Bettung, alle Lasten):
+  Abweichung $6\cdot 10^{-11}$, das ist etwa der Fehler der Vergleichsrechnung. Tests t106.
+
+# Stufe 3b: Voute (Entwurf)
+
+Die Rekursion nimmt einen veränderlichen Querschnitt auf: Aus $EI(x)\cdot\beta' = -M$ wird
+$\beta_{n+1} = -\left[M_n + \sum_{k\ge1} EI_k\cdot(n+1-k)\cdot\beta_{n+1-k}\right]/\left[(n+1)\cdot EI_0\right]$. Voraussetzung ist, dass
+$EI(x)$ ein Polynom ist. Die Arbeit liegt in Eingabe, Längsanteil mit $EA(x)$, Spannungen, Eigengewicht und Zeichnung.
+
+| Frage | Vorschlag |
+|---|---|
+| **Eingabe** | zweites Auswahlfeld „Querschnitt am Stabende“ im Dialog Stab-Eigenschaften, nur beim Rubin-Stab; leer = konstant |
+| **Querschnitte** | nur Rechteck: $b$ und $h$ linear, $EI$ ist dann ein Polynom vierten Grades und exakt. T- und Polygonquerschnitte ergeben kein Polynom, sie werden abgewiesen |
+| **Schub** | schubstarr wie bei Rubin, mit Hinweis, wenn ein Schubfaktor eingegeben ist |
+| **Stabachse** | gerade Verbindung der Schwerpunkte, die Höhe ändert sich symmetrisch zur Achse |
+| **Eigengewicht** | trapezförmig aus den Flächen an den Enden; der quadratische Anteil bei veränderlichem $b$ und $h$ wird vernachlässigt |
+
+Dateiversion 16. Prüfung an Rubins Turm (dort Kreisring, daher über Vergleichsrechtecke) und gegen 60 abgestufte Stäbe.
+
+# Stufe 3c: Eigenfrequenzen (Entwurf)
+
+Mit der Massenbelegung $\mu$ wird aus $k_0$ der Wert $k_0 - \mu\cdot\omega^2$, der Längsanteil bekommt $\cos$ und $\sin$. Gezählt wird wie bei der
+Knicklast, jetzt über $\omega$ (Wittrick und Williams haben ihr Verfahren dafür entwickelt).
+
+| Frage | Vorschlag |
+|---|---|
+| **Umfang** | nur Eigenfrequenzen und Eigenformen. Zeitverlauf und Antwortspektrum brauchen eine Massenmatrix und bleiben abgewiesen |
+| **Drehträgheit** | wie beim Timoshenko-Stab über das vorhandene Häkchen |
+| **Normalkraft** | $K - K_G$ wie bisher auswählbar, beim Rubin-Stab exakt, auch veränderlich |
+| **Längsschwingungen** | ebenfalls exakt |
+
+Nutzen für die Lehre: Ein Stab liefert alle Eigenfrequenzen, die Näherung mit konsistenter Massenmatrix lässt sich direkt
+vergleichen.
+
 # Eingabe und Dateiformat
 
 - **Stabtyp 8**, Name „Rubin (exakt)“, in der Auswahl nach „Timoshenko, 2 Knoten“. Nur normale Querschnitte.
@@ -278,7 +325,7 @@ $N$. Rubin-Stäbe der Stufe 1 würden daran kaum etwas ändern, erst Stufe 3 kä
 | **Name** | „Rubin (exakt)“, weil die Studierenden den Namen aus der Vorlesung kennen |
 | **Zug:** d2beam setzt $N > 0$ bei Theorie II. Ordnung zu null („keine Zugversteifung“) | Beim Rubin-Stab auch Zug berücksichtigen. Sonst ist er bei Zug nicht exakt und kann von Rubins Programm abweichen. Hinweis im Hilfetext, weil sich die Stabtypen dann bei Zug unterscheiden |
 | **Dynamik** | In Stufe 1 und 2 abweisen, nicht still mit anderen Matrizen rechnen |
-| **$N$ im Stab nicht konstant** | Mittelwert mit Hinweis, nicht abweisen |
+| **$N$ im Stab nicht konstant** | Mittelwert mit Hinweis, nicht abweisen (seit V3.26.0 exakt) |
 
 # Aufwand
 

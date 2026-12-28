@@ -4940,13 +4940,13 @@ def verlauf104(name, laengen):
     return {k: [(laengen[k[1]] * t / n_teile[k[1]] + x, w) for t, x, w in l] for k, l in erg.items()}
 
 
-def abweichung104(name, vergleich, laengen, spalten):
-    """größte Abweichung an gemeinsamen Stellen; an Sprungstellen zählt der bessere Wert"""
+def abweichung104(name, vergleich, laengen, spalten, gleich=0.006):
+    """größte Abweichung an gemeinsamen Stellen (x bis auf gleich); an Sprungstellen zählt der bessere Wert"""
     a, b = verlauf104(name, laengen), verlauf104(vergleich, laengen)
     groesste, anzahl = 0.0, 0
     for k in a:
         for x, w in a[k]:
-            stellen = [v for y, v in b[k] if abs(y - x) < 0.006]
+            stellen = [v for y, v in b[k] if abs(y - x) < gleich]
             if not stellen: continue
             anzahl += 1
             groesste = max(groesste, *[min(abs(w[i] - v[i]) for v in stellen) for i in spalten])
@@ -4977,7 +4977,7 @@ for _m, _t, _da in (('t104i_rubin_bewehrung_meldung', 'Rubin-Stab nur ohne Beweh
                     ('t104j_rubin_kriechen_meldung', 'Kriechen und Schwinden gehen nicht beim Rubin-Stab', 1), ('t104k_rubin_bauphase_meldung', 'Rubin-Stab: nicht mit Bauphasen', 1),
                     ('t104l_rubin_dynamik_meldung', 'Rubin-Stab: nur für die statische Berechnung', 1), ('t104m_rubin_schubknicken_meldung', _SCHUB104, 1),
                     ('t104m2_rubin_knickt_im_stab', _KNICKT104, 1), ('t104m3_rubin_kein_knicken', _KNICKT104, 0),
-                    ('t104n_rubin_normalkraft_hinweis', 'Die Normalkraft ist im Stab nicht konstant', 1), ('t104a_rubin_kragstuetze', 'Die Normalkraft ist im Stab nicht konstant', 0)):
+                    ('t104n_rubin_normalkraft_hinweis', 'Die Normalkraft ist im Stab nicht konstant', 0)):         # seit V3.26.0 exakt
     PRUEFUNGEN.append((_m, f'Meldung „{_t}“', float(_da), 0.0, lambda z, t=_t: float(any(t in r for r in z))))
 
 # T105: Knicklasten von Rubin-Stäben mit einem Element je Stab (V3.25.0), geschlossene Lösungen. EI = 48000, L = 6 m, P = 1000 kN
@@ -5033,6 +5033,27 @@ for _n, _w in enumerate((2.83, 10.65, 25.92)):
         PRUEFUNGEN.append((_m, f'α_cr[{_n + 1}] ungeteilt und mit 32 Teilen gleich', _w, 0.0001, lambda z, n=_n + 1: alpha105(z, n)))
 PRUEFUNGEN.append(('t105f_schubgrenze', 'Hinweis auf das Schubknicken', 1.0, 0.0, lambda z: float(any('99 % der Schubsteifigkeit' in r for r in z))))
 PRUEFUNGEN.append(('t104m2_rubin_knickt_im_stab', 'α_cr < 1', 52637.89 / 54000.0, 0.0051, lambda z: alpha105(z, 1)))
+
+# T106: Rubin-Stab mit veränderlicher Normalkraft (V3.26.0), ein Element je Stab. a) Beiwerte q_cr·L³/EI der bekannten Lösungen für
+# gleichmäßige Längslast (Kragstütze: 9/4·j² mit der ersten Nullstelle j der Besselfunktion J_-1/3), q = 1000 kN/m
+for _m, _beiwert, _tol in (('t106a1_kragstuetze', 7.837347, 0.0051), ('t106a2_gelenkig', 18.568725, 0.0051), ('t106a3_fuss_fest_kopf_gelenkig', 52.500663, 0.0051),
+                           ('t106a4_beidseitig_fest', 74.628569, 0.0051), ('t106a1t_64_timoshenko', 7.837347, 0.0051)):
+    PRUEFUNGEN.append((_m, 'Knicken unter Längslast: α_cr[1]', _beiwert * 48.0 / 216.0, _tol, lambda z: alpha105(z, 1)))
+# N ändert sich um bis zu 900 kN/m: nur Stellen mit gleichem x vergleichen, sonst zählt die Rundung von x (Extremwertzeilen) mit
+for _m, _v, _l, _text, _tol_S, _tol_u in (('t106b_ref_30_teile', 't106b_druck_und_zug', {'1': 6.0}, 'Druck und Zug im Stab, ungeteilt wie 30 Teile', 0.0401, 0.0021),
+                                         ('t106b2_60_timoshenko', 't106b2_druck', {'1': 6.0}, 'nur Druck, wie 60 Timoshenko-Elemente', 0.06, 0.006),
+                                         ('t106c_ref_32_teile', 't106c_rahmen', _L104, 'Rahmen, ungeteilt wie 32 Teile', 0.0201, 0.0021),
+                                         ('t106e_ref_26_teile', 't106e_eigengewicht', {'1': 6.5}, 'geneigte Stütze mit Eigengewicht, ungeteilt wie 26 Teile', 0.0201, 0.0021)):
+    PRUEFUNGEN.append((_m, _text + ': größte Abweichung N, V, M', 0.0, _tol_S, lambda z, m=_m, v=_v, l=_l: abweichung104(m, v, l, (0, 1, 2), 0.0005)))
+    PRUEFUNGEN.append((_m, _text + ': größte Abweichung u, w, φ', 0.0, _tol_u, lambda z, m=_m, v=_v, l=_l: abweichung104(m, v, l, (3, 4, 5), 0.0005)))
+def gleich106(z, vergleich, n):
+    """α_cr[n] minus α_cr[n] des Vergleichsmodells"""
+    return alpha105(z, n) - alpha105(lies(vergleich, ORDNER[0]) or [], n)
+for _m, _v in (('t106b_ref_30_teile', 't106b_druck_und_zug'), ('t106c_ref_32_teile', 't106c_rahmen')):
+    for _n in (1, 2, 3): PRUEFUNGEN.append((_m, f'α_cr[{_n}] ungeteilt und geteilt gleich', 0.0, 0.0101, lambda z, v=_v, n=_n: gleich106(z, v, n)))
+PRUEFUNGEN.append(('t106e_ref_26_teile', 'α_cr[1] ungeteilt und geteilt gleich', 0.0, 0.0101, lambda z: gleich106(z, 't106e_eigengewicht', 1)))
+PRUEFUNGEN.append(('t106d_wegsteuerung_laengslast', 'Zielverschiebung erreicht: λ', 0.96886, 0.0001, lambda z: weg_ergebnis(z, _K2_101, _ZIEL)))
+PRUEFUNGEN.append(('t106d_wegsteuerung_laengslast', 'kraftgesteuert mit demselben λ [mm]', 20.0, 0.01, lambda z: wert(z, 'Knotenverformungen', '2', 1, _K3_101)))
 
 
 def main():

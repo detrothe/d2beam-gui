@@ -241,7 +241,7 @@ export class drDialogStabEigenschaften extends LitElement {
             <select id="id_stabtyp" @change=${this._stabtyp_geaendert}></select>
          </p>
          <p id="id_bernoulli_hinweis" class="hinweis breit" style="display:none">${msg('Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.')}</p>
-         <p id="id_rubin_hinweis" class="hinweis breit" style="display:none">${msg('Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, wenn die Normalkraft im Stab konstant ist. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).')}</p>
+         <p id="id_rubin_hinweis" class="hinweis breit" style="display:none">${msg('Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, auch wenn sich die Normalkraft durch Längslasten (z. B. Eigengewicht) im Stab ändert. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).')}</p>
          <p id="id_bw_entfaellt" class="hinweis breit" style="display:none">${msg('Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.')}</p>
 
          <div id="id_div_int" style="display:none">

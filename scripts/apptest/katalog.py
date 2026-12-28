@@ -109,6 +109,7 @@ THEMEN = [
         ("t103", "Turm nach Rubin (Bautechnik 1999)"),
         ("t104", "Rubin-Stab: exakte Lösung ohne Elementteilung"),
         ("t105", "Rubin-Stab: Knicklast und Schiefstellung ohne Elementteilung"),
+        ("t106", "Rubin-Stab: veränderliche Normalkraft ohne Elementteilung"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t84", "Überschrift der Zeitverlaufseingabe im PDF"),
         ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),

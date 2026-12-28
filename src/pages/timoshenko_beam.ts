@@ -1202,6 +1202,9 @@ export class CTimoshenko_beam extends CElement {
         this.starre_enden_steifigkeit(theorie !== 0)
     }
 
+    // Normalkraft im starren Ende (0 = Anfang, 1 = Ende) für Th. II. O.: gemittelt wie im Stab, beim Rubin-Stab der genaue Wert
+    protected normalkraft_ende(_ende: number): number { return this.normalkraft }
+
     //---------------------------------------------------------------------------------------------
     // Abtriebskraft an den starren Enden (Th. II. O.): dreht sich ein starres Ende der Länge a um φ, wandert der
     // elastische Stabanfang quer um a·φ, die Normalkraft N (Zug positiv) dreht am Knoten mit N·a·φ zurück.
@@ -1210,8 +1213,8 @@ export class CTimoshenko_beam extends CElement {
         this.k_starr[0] = 0.0
         this.k_starr[1] = 0.0
         if (th2) {
-            this.k_starr[0] = this.normalkraft * this.aL
-            this.k_starr[1] = this.normalkraft * this.aR
+            this.k_starr[0] = this.normalkraft_ende(0) * this.aL
+            this.k_starr[1] = this.normalkraft_ende(1) * this.aR
         }
         this.estiffG[2][2] += this.k_starr[0]
         this.estiffG[5][5] += this.k_starr[1]
@@ -1248,7 +1251,7 @@ export class CTimoshenko_beam extends CElement {
         this.phi0_starr[1] = v.phi[1]
         if (this.lm[2] >= 0) this.phi0_starr[0] += u0[this.lm[2]]
         if (this.lm[5] >= 0) this.phi0_starr[1] += u0[this.lm[5]]
-        return [this.normalkraft * this.aL * this.phi0_starr[0], this.normalkraft * this.aR * this.phi0_starr[1]]
+        return [this.normalkraft_ende(0) * this.aL * this.phi0_starr[0], this.normalkraft_ende(1) * this.aR * this.phi0_starr[1]]
     }
 
     // Moment N·a·φ in den Knotenkräften F: gehört nicht zum Moment am elastischen Stabende

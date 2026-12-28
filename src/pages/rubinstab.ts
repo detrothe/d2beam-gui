@@ -1,6 +1,7 @@
 // Rubin-Stab, Stabtyp 8 (Entwurf doku/entwurf/rubinstab_entwurf.md, Theorie-Handbuch 11.6): die Biegung wird mit der exakten
 // Lösung der Differentialgleichung gerechnet (rubin_funktionen.ts), eine Elementteilung ist nicht nötig. Gültig für konstante
-// Werte EI, GA_s, k_0, k_1 und N im Stab; ist N nicht konstant, gilt der Mittelwert.
+// Werte EI, GA_s, k_0 und k_1 im Stab. N darf sich durch Längslasten ändern: N(x) = Mittelwert + ΔN(x). Der Mittelwert ist wie
+// beim Timoshenko-Stab die Unbekannte der Iteration, ΔN(x) folgt allein aus den Lasten der Kombination.
 //
 // Geometrie, Gelenke, Federgelenke, starre Enden, Längsanteil und Ausgabe kommen vom Timoshenko-Stab. Unterschiede:
 // - Steifigkeit und Lastvektoren hängen bei Th. II. O. von N ab und werden in jeder Iteration neu berechnet
@@ -15,11 +16,14 @@ import { type TKnickStab } from './rubin_knicken';
 import { THIIO_flag, matprop_flag } from './rechnen_optionen';
 import { eload, neloads } from './rechnen_zustand';
 import {
-    rubin_anzahl_teile, rubin_knickt_im_stab, rubin_lastvektor, rubin_leere_last, rubin_loesung, rubin_neigung, rubin_schub_versagt,
-    rubin_steifigkeit, rubin_zustand, type TRubinLast, type TRubinLoesung, type TRubinWerte
+    rubin_ab, rubin_anzahl_teile, rubin_knickt_im_stab, rubin_lastvektor, rubin_leere_last, rubin_loesung, rubin_N, rubin_N_grenzen,
+    rubin_neigung, rubin_schub_versagt, rubin_steifigkeit, rubin_verlauf, rubin_zustand, type TRubinLast, type TRubinLoesung, type TRubinWerte
 } from './rubin_funktionen';
 
 const IDX = [1, 2, 4, 5];                      // Biegeanteile w_a, φ_a, w_e, φ_e in den lokalen Freiheitsgraden
+
+// Abweichung der Normalkraft vom Mittelwert: ΔN(x) = a + b·x + c·x²/2, null = konstante Normalkraft
+type TVerlaufN = [number, number, number] | null
 
 // Knickfigur im Stab, zugleich Verlauf der Schiefstellung: Lösung der Differentialgleichung ohne Lasten für die Normalkraft
 // lsg.werte.N = α·N
@@ -34,7 +38,11 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     N_K = 0.0                                  // Normalkraft der zuletzt aufgestellten Steifigkeit
     N_S = 0.0                                  // Normalkraft der Steifigkeit, aus der die Stabendkräfte stammen (K wird für α_cr
                                                // danach noch einmal mit N = 0 aufgestellt)
+    dN: TVerlaufN = null                       // ΔN(x) zu normalkraft, N_K und N_S
+    dN_K: TVerlaufN = null
+    dN_S: TVerlaufN = null
     K_N = NaN                                  // Normalkraft, zu der KL gehört
+    K_dN: TVerlaufN = null
     KL: number[][] = []                        // Biegesteifigkeit 4 × 4 für N = K_N
     w0 = [0.0, 0.0, 0.0, 0.0]                  // Vorverformung w0(x) = c0 + c1·x + c2·x² + c3·x³ (Stabvorverformung)
     ohne_biegung = false                       // Steifigkeit nur mit Längsanteil, Federn und starren Enden aufstellen
@@ -47,29 +55,56 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
     lasten_haengen_von_N(): boolean { return true }
 
-    private werte(N: number): TRubinWerte {
+    // N = Mittelwert
+    private werte(N: number, dN: TVerlaufN): TRubinWerte {
         const EI = this.emodul * this.Iy
-        return { EI: EI, S: this.eta / EI, N: N, k0: this.k_0 > 0.0 ? this.k_0 : 0.0, k1: this.k_1 }
+        let N_a = N
+        let verlauf: number[] | null = null
+        if (dN) {
+            N_a = N + dN[0]
+            verlauf = [dN[1], dN[2]]
+        }
+        return { EI: EI, S: this.eta / EI, N: N_a, dN: verlauf, k0: this.k_0 > 0.0 ? this.k_0 : 0.0, k1: this.k_1 }
     }
 
     // Druckkraft (mit der Schubbettung) erreicht fast GA_s
-    schub_versagt(): boolean { return rubin_schub_versagt(this.werte(this.N_S)) }
+    schub_versagt(): boolean { return rubin_schub_versagt(this.werte(this.N_S, this.dN_S), this.sl) }
 
     // Druckkraft über der Knicklast des Stabes mit festgehaltenen Enden
-    knickt_im_stab(): boolean { return rubin_knickt_im_stab(this.werte(this.N_S), this.sl) > 0 }
+    knickt_im_stab(): boolean { return rubin_knickt_im_stab(this.werte(this.N_S, this.dN_S), this.sl) > 0 }
 
-    // N an den Stabenden weicht deutlich vom Mittelwert ab und beeinflusst die Biegung spürbar
-    normalkraft_veraenderlich(): boolean {
-        const N = (this.FL[0] + this.FL[3]) / 2.0
-        const abweichung = Math.abs(this.FL[0] - this.FL[3]) / 2.0
-        const N_max = Math.max(Math.abs(this.FL[0]), Math.abs(this.FL[3]))
-        const einfluss = N_max * this.sl * this.sl / (this.emodul * this.Iy)
-        return einfluss > 0.05 && abweichung > 0.05 * Math.abs(N)
+    // größte Druckkraft im Stab, negativ = überall Zug
+    groesste_druckkraft(): number { return -rubin_N_grenzen(this.werte(this.normalkraft, this.dN), this.sl).min }
+
+    // ΔN(x) aus den Längslasten mit den Lastfaktoren faktoren. N' = −p_x, der Mittelwert der Stabenden gehört zu normalkraft
+    private verlauf_N(faktoren: number[]): TVerlaufN {
+        let pa = 0.0, pe = 0.0
+        for (let ieload = 0; ieload < neloads; ieload++) {
+            if (eload[ieload].element !== this.ielem) continue
+            const strecke = this.streckenlast_lokal(ieload)
+            if (!strecke) continue
+            const f = faktoren[eload[ieload].lf - 1]
+            pa += f * strecke[0]
+            pe += f * strecke[1]
+        }
+        const L = this.sl
+        const groesse = Math.max(Math.abs(pa), Math.abs(pe)) * L
+        if (groesse * L * L < 1.0e-10 * this.emodul * this.Iy) return null       // auch Rundung von sin und cos
+        return [(pa + pe) * L / 4.0, -pa, -(pe - pa) / L]
+    }
+
+    protected normalkraft_ende(ende: number): number {
+        if (!this.dN) return this.normalkraft
+        if (ende === 0) return this.normalkraft + this.dN[0]
+        return this.normalkraft - this.dN[0]
     }
 
     reset_element(): void {
         super.reset_element()
         this.w0 = [0.0, 0.0, 0.0, 0.0]
+        this.dN = null
+        this.dN_K = null
+        this.dN_S = null
     }
 
     //---------------------------------------------------------------------------------------------
@@ -77,13 +112,15 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         super.berechneLokaleElementsteifigkeitmatrix()          // Längsanteil, ψ, η, geometrische Matrix
         this.K_N = NaN
         this.N_K = 0.0
-        this.biegesteifigkeit_einsetzen(0.0, this.estm)
+        this.dN_K = null
+        this.biegesteifigkeit_einsetzen(0.0, null, this.estm)
     }
 
-    private biegesteifigkeit_einsetzen(N: number, ziel: number[][]) {
-        if (N !== this.K_N) {
-            this.KL = rubin_steifigkeit(this.werte(N), this.sl)
+    private biegesteifigkeit_einsetzen(N: number, dN: TVerlaufN, ziel: number[][]) {
+        if (N !== this.K_N || dN !== this.K_dN) {
+            this.KL = rubin_steifigkeit(this.werte(N, dN), this.sl)
             this.K_N = N
+            this.K_dN = dN
         }
         for (let i = 0; i < 4; i++) {
             for (let k = 0; k < 4; k++) ziel[IDX[i]][IDX[k]] = this.KL[i][k]
@@ -94,6 +131,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     berechneElementsteifigkeitsmatrix(theorie: number) {
 
         this.N_K = theorie === 0 ? 0.0 : this.normalkraft
+        this.dN_K = theorie === 0 ? null : this.dN
 
         for (let i = 0; i < 6; i++) {
             for (let k = 0; k < 6; k++) this.estmL2[i][k] = this.estm[i][k]
@@ -103,7 +141,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
                 for (const k of IDX) this.estmL2[i][k] = 0.0
             }
         } else {
-            this.biegesteifigkeit_einsetzen(this.N_K, this.estmL2)
+            this.biegesteifigkeit_einsetzen(this.N_K, this.dN_K, this.estmL2)
         }
 
         const help: number[][] = Array.from(Array(6), () => new Array(this.neqeG).fill(0.0))
@@ -158,7 +196,23 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     }
 
     // Vorverformung: N·w0' wirkt wie ein Streckenmoment, M' = T + D·w' − N·w0'
-    private vorverformung_addieren(last: TRubinLast, N: number) {
+    private vorverformung_addieren(last: TRubinLast, N: number, dN: TVerlaufN) {
+        if (dN) {
+            // N(x)·w0'(x) ausmultiplizieren, Beiwerte der x^j; danach mit j! auf die Verläufe a_j = x^j/j! umrechnen
+            const Nx = [N + dN[0], dN[1], dN[2] / 2.0]
+            const dw0 = [this.w0[1], 2.0 * this.w0[2], 3.0 * this.w0[3]]
+            const produkt = [0.0, 0.0, 0.0, 0.0, 0.0]
+            for (let i = 0; i < 3; i++) {
+                for (let k = 0; k < 3; k++) produkt[i + k] += Nx[i] * dw0[k]
+            }
+            let fakultaet = 1.0
+            for (let j = 0; j < 5; j++) {
+                if (j > 0) fakultaet *= j
+                if (last.m.length <= j) last.m.push(0.0)
+                last.m[j] -= produkt[j] * fakultaet
+            }
+            return
+        }
         last.m[0] -= N * this.w0[1]
         last.m[1] -= N * 2.0 * this.w0[2]
         last.m[2] -= N * 6.0 * this.w0[3]
@@ -180,7 +234,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
         const last = rubin_leere_last()
         this.last_addieren(last, ieload, 1.0)
-        const r = rubin_lastvektor(this.werte(this.N_K), this.sl, last)
+        const r = rubin_lastvektor(this.werte(this.N_K, this.dN_K), this.sl, last)
         for (let i = 0; i < 4; i++) l.re[IDX[i]] = r[i]
         for (let j = 0; j < this.neqeG; j++) {
             let sum = 0.0
@@ -191,8 +245,16 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
     //---------------------------------------------------------------------------------------------
     berechneInterneKraefte(ielem: number, iLastf: number, iter: number, u: number[], nur_steifigkeit = false) {
-        if (!nur_steifigkeit) this.N_S = this.N_K
-        return super.berechneInterneKraefte(ielem, iLastf, iter, u, nur_steifigkeit)
+        if (!nur_steifigkeit) {
+            this.N_S = this.N_K
+            this.dN_S = this.dN_K
+        }
+        const erg = super.berechneInterneKraefte(ielem, iLastf, iter, u, nur_steifigkeit)
+        if (!nur_steifigkeit) {                                 // wie normalkraft: gilt für den nächsten Schritt
+            if (THIIO_flag === 1) this.dN = this.verlauf_N(kombiTabelle[iLastf - 1])
+            else this.dN = null
+        }
+        return erg
     }
 
     //---------------------------------------------------------------------------------------------
@@ -218,9 +280,9 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         }
 
         const last = rubin_leere_last()
-        this.vorverformung_addieren(last, this.normalkraft)
-        const r = rubin_lastvektor(this.werte(this.normalkraft), L, last)
-        const rs = this.schief_kraefte(ikomb, this.normalkraft)
+        this.vorverformung_addieren(last, this.normalkraft, this.dN)
+        const r = rubin_lastvektor(this.werte(this.normalkraft, this.dN), L, last)
+        const rs = this.schief_kraefte(ikomb, this.normalkraft, this.dN)
         for (let i = 0; i < 4; i++) r[i] += rs[i]
 
         this.Fe.fill(0.0)
@@ -233,6 +295,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
     // Schiefstellung z0 (Lösung für die Normalkraft N0 = α·N aus dem ersten Schritt), Stab jetzt mit N: Die Teillösung ist c·z0 mit
     // c = N/(N0 − N), denn N·w0' = c·(N0 − N)·w0' (Handbuch 12.3). Ohne Änderung von N ist c = 1/(α − 1)
+    // Nur wenn beide Normalkräfte konstant sind, sonst geht die Schiefstellung als Last in die Lösung ein (schief_als_last)
     private schief_faktor(ikomb: number, N: number): number {
         const s = this.schief[ikomb]
         if (!s || N === 0.0) return 0.0
@@ -241,13 +304,24 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         return N / nenner
     }
 
+    // Schiefstellung der Kombination, wenn N veränderlich ist, sonst null
+    private schief_als_last(ikomb: number, N: number, dN: TVerlaufN): TRubinLoesung | null {
+        const s = this.schief[ikomb]
+        if (!s) return null
+        if (!dN && !s.lsg.werte.dN) return null
+        if (!dN && N === 0.0) return null
+        return s.lsg
+    }
+
     // Stabendkräfte aus der Schiefstellung bei festgehaltenen Enden
-    private schief_kraefte(ikomb: number, N: number): number[] {
+    private schief_kraefte(ikomb: number, N: number, dN: TVerlaufN): number[] {
         const r = [0.0, 0.0, 0.0, 0.0]
+        const als_last = this.schief_als_last(ikomb, N, dN)
+        if (als_last) return rubin_lastvektor(this.werte(N, dN), this.sl, rubin_leere_last(), als_last)
         const c = this.schief_faktor(ikomb, N)
         if (c === 0.0) return r
         const s = this.schief[ikomb]!
-        const K = rubin_steifigkeit(this.werte(N), this.sl)
+        const K = rubin_steifigkeit(this.werte(N, null), this.sl)
         for (let i = 0; i < 4; i++) {
             r[i] = c * s.F[i]
             for (let k = 0; k < 4; k++) r[i] -= c * K[i][k] * s.d[k]
@@ -264,22 +338,39 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         const d = this.wege_lokal(ikomb)
         const N = this.normalkraft
         const h = 1.0e-4 * Math.max(Math.abs(N), 0.01 * this.emodul * this.Iy / (this.sl * this.sl))
-        const kraefte: number[][] = []
-        for (const N_h of [N - h, N + h]) {
-            const w = this.werte(N_h)
+        // Kräfte der Stabenden für die Normalkraft N_h und den Verlauf dN
+        const kraefte = (N_h: number, dN: TVerlaufN): number[] => {
+            const w = this.werte(N_h, dN)
             const last = this.lasten_kombination(ikomb)
-            this.vorverformung_addieren(last, N_h)
+            this.vorverformung_addieren(last, N_h, dN)
             const K = rubin_steifigkeit(w, this.sl)
             const F = rubin_lastvektor(w, this.sl, last)
             for (let i = 0; i < 4; i++) {
                 for (let k = 0; k < 4; k++) F[i] += K[i][k] * d[IDX[k]]
             }
-            const Fs = this.schief_kraefte(ikomb, N_h)
+            const Fs = this.schief_kraefte(ikomb, N_h, dN)
             for (let i = 0; i < 4; i++) F[i] += Fs[i]
-            kraefte.push(F)
+            return F
         }
-        const dF: number[] = []
-        for (let i = 0; i < 4; i++) dF.push((kraefte[1][i] - kraefte[0][i]) / (2.0 * h))
+        const differenz = (Fm: number[], Fp: number[], schritt: number): number[] => {
+            const dF: number[] = []
+            for (let i = 0; i < 4; i++) dF.push((Fp[i] - Fm[i]) / (2.0 * schritt))
+            return dF
+        }
+        const dF = differenz(kraefte(N - h, this.dN), kraefte(N + h, this.dN), h)
+
+        // gesteigerte Längslasten ändern auch den Verlauf ΔN(x)
+        const dN_lam = this.verlauf_N(faktoren)
+        if (dN_lam) {
+            const hl = h / Math.max(Math.abs(dN_lam[0]), Math.abs(dN_lam[1]) * this.sl, Math.abs(dN_lam[2]) * this.sl * this.sl)
+            const alt: number[] = this.dN ? this.dN : [0.0, 0.0, 0.0]
+            const verlauf = (f: number): TVerlaufN => [alt[0] + f * dN_lam[0], alt[1] + f * dN_lam[1], alt[2] + f * dN_lam[2]]
+            const dF_lam: number[] = new Array(this.neqeG).fill(0.0)
+            this.biegung_auf_element(differenz(kraefte(N, verlauf(-hl)), kraefte(N, verlauf(hl)), hl), dF_lam)
+            dF_lam[2] += dN_lam[0] * this.aL * (this.u[2] + this.phi0_starr[0])
+            dF_lam[5] -= dN_lam[0] * this.aR * (this.u[5] + this.phi0_starr[1])
+            kopplung.dF_dlam = dF_lam
+        }
 
         kopplung.g.fill(0.0)
         this.biegung_auf_element(dF, kopplung.g)
@@ -334,18 +425,21 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         }
 
         const N = THIIO_flag === 1 ? this.N_S : 0.0
-        this.vorverformung_addieren(last, N)
+        const dN = THIIO_flag === 1 ? this.dN_S : null
+        this.vorverformung_addieren(last, N, dN)
         ctx.w0 = this.w0.slice()
         ctx.last = last
         const enden = IDX.map((i) => d[i])
         ctx.c = 0.0
         ctx.schief = null
+        ctx.als_last = null
         if (THIIO_flag === 1 && this.schief[iLastf]) {
-            ctx.c = this.schief_faktor(iLastf, N)
+            ctx.als_last = this.schief_als_last(iLastf, N, dN)
+            if (!ctx.als_last) ctx.c = this.schief_faktor(iLastf, N)
             ctx.schief = this.schief[iLastf]
             for (let i = 0; i < 4; i++) enden[i] -= ctx.c * ctx.schief.d[i]
         }
-        ctx.lsg = rubin_loesung(this.werte(N), this.sl, enden, last)
+        ctx.lsg = rubin_loesung(this.werte(N, dN), this.sl, enden, last, ctx.als_last)
         return ctx
     }
 
@@ -361,21 +455,33 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         const zh = rubin_zustand(ctx.lsg, x, rechts)            // ohne Schiefstellung
         const z = zh.slice()
 
-        const m0 = last.m[0] + last.m[1] * x + last.m[2] * x * x / 2.0
-        let dw = rubin_neigung(w, z, m0)
+        const q = rubin_verlauf(last.q, x)
+        let m = rubin_verlauf(last.m, x)
+        let dm = rubin_verlauf(last.m.slice(1), x)
+        let z0 = [0.0, 0.0, 0.0, 0.0]                           // Schiefstellung an der Stelle x
+        let neigung0 = { dw: 0.0, ddw: 0.0 }
+        if (ctx.schief) {
+            z0 = rubin_zustand(ctx.schief.lsg, x, rechts)
+            neigung0 = rubin_neigung(ctx.schief.lsg.werte, x, z0, 0.0, 0.0, 0.0, 0.0)
+        }
+        if (ctx.als_last) {                                     // wirkt wie das Streckenmoment −N·w0'
+            const Nx = rubin_N(w, x)
+            m -= Nx * neigung0.dw
+            dm -= Nx * neigung0.ddw
+            if (w.dN) dm -= (w.dN[0] + w.dN[1] * x) * neigung0.dw
+        }
+        const neigung = rubin_neigung(w, x, zh, m, dm, q, last.kappa)
+        let dw = neigung.dw
+        let ddw = neigung.ddw
         const c = ctx.w0
         let wv = c[0] + x * (c[1] + x * (c[2] + x * c[3]))      // Vorverformung w0 und ihre Neigung
         let dwv = c[1] + x * (2.0 * c[2] + x * 3.0 * c[3])
-        let ddw_s = 0.0
         if (ctx.schief) {                                       // Schiefstellung und ihre Teillösung c·z0
-            const w_s: TRubinWerte = ctx.schief.lsg.werte
-            const z0 = rubin_zustand(ctx.schief.lsg, x, rechts)
-            const dw0 = rubin_neigung(w_s, z0, 0.0)
             wv += z0[0]
-            dwv += dw0
+            dwv += neigung0.dw
             for (let i = 0; i < 4; i++) z[i] += ctx.c * z0[i]
-            dw += ctx.c * dw0
-            ddw_s = ctx.c * (-z0[2] / w_s.EI + w_s.S * w_s.k0 * z0[0]) / (1.0 + (w_s.N + w_s.k1) * w_s.S)
+            dw += ctx.c * neigung0.dw
+            ddw += ctx.c * neigung0.ddw
         }
         p.w = z[0]
         p.phi = z[1]
@@ -385,13 +491,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
         p.press = 0.0
         if (w.k0 !== 0.0 || w.k1 !== 0.0) {
-            // Bodenpressung p = k_0·w − k_1·w'' (Ausgabe −p); w'' aus w' = g·(β + S·(T + m))
-            const D = -w.N - w.k1
-            const q = last.q[0] + last.q[1] * x
-            const dbeta = -zh[2] / w.EI - last.kappa
-            const dT = w.k0 * zh[0] - q
-            const dm = last.m[1] + last.m[2] * x
-            const ddw = (dbeta + w.S * (dT + dm)) / (1.0 - D * w.S) + ddw_s
+            // Bodenpressung p = k_0·w − k_1·w'' (Ausgabe −p)
             p.press = -w.k0 * z[0] + w.k1 * ddw
         }
 
@@ -399,7 +499,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         p.phiG = p.phi + dwv
         p.Nb = p.N
         p.Vb = p.V
-        if (THIIO_flag === 1 && w.N !== 0.0) {
+        if (THIIO_flag === 1 && (w.N !== 0.0 || w.dN)) {
             p.Nb = p.N + p.V * p.phiG
             p.Vb = p.V - p.N * p.phiG
         }
@@ -408,20 +508,33 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
     //---------------------------------------------------------------------------------------------
     // Knicklasten (rubin_knicken.ts). α vergrößert alle Normalkräfte, auch den Zug. Sehr großer Zug wird begrenzt, der Stab ist
-    // dann ohnehin gerade
+    // dann ohnehin gerade. Mit Zug und Druck im selben Stab liegt die Grenze höher, der Druck wird sonst zu früh gekappt
+    private knick_faktor(alpha: number): number {
+        const N = rubin_N_grenzen(this.werte(this.normalkraft, this.dN), this.sl)
+        let grenze = 90000.0 * this.emodul * this.Iy / (this.sl * this.sl)
+        if (N.min < 0.0) grenze *= 25.0
+        if (alpha * N.max > grenze) return grenze / N.max
+        return alpha
+    }
+
+    private mal_verlauf(f: number): TVerlaufN {
+        if (!this.dN) return null
+        return [f * this.dN[0], f * this.dN[1], f * this.dN[2]]
+    }
+
     private knick_werte(alpha: number): TRubinWerte {
-        const grenze = 90000.0 * this.emodul * this.Iy / (this.sl * this.sl)
-        return this.werte(Math.min(alpha * this.normalkraft, grenze))
+        const f = this.knick_faktor(alpha)
+        return this.werte(f * this.normalkraft, this.mal_verlauf(f))
     }
 
     knick_fest(alpha: number): number { return rubin_knickt_im_stab(this.knick_werte(alpha), this.sl) }
 
-    knick_schub(alpha: number): boolean { return rubin_schub_versagt(this.knick_werte(alpha)) }
+    knick_schub(alpha: number): boolean { return rubin_schub_versagt(this.knick_werte(alpha), this.sl) }
 
     // so viele Teile, dass die Druckkraft höchstens die halbe Knicklast eines eingespannten Teils ist
     knick_teile(alpha: number): number {
         const w = this.knick_werte(alpha)
-        const D = -w.N - w.k1
+        const D = -rubin_N_grenzen(w, this.sl).min - w.k1
         let n = rubin_anzahl_teile(w, this.sl)
         while (n < 256) {
             const l = this.sl / n
@@ -434,12 +547,16 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     // K(α·N) an den Element-FG, dahinter w und φ der Zwischenpunkte
     knick_matrix(alpha: number, teile: number): number[][] {
         const w = this.knick_werte(alpha)
+        const f = this.knick_faktor(alpha)
         const N = this.normalkraft
-        this.normalkraft = w.N
+        const dN = this.dN
+        this.dN = this.mal_verlauf(f)
+        this.normalkraft = f * N
         this.ohne_biegung = teile > 1
         this.berechneElementsteifigkeitsmatrix(1)
         this.ohne_biegung = false
         this.normalkraft = N
+        this.dN = dN
 
         const n = this.neqeG + 2 * (teile - 1)
         const A: number[][] = Array.from(Array(n), () => new Array(n).fill(0.0))
@@ -462,8 +579,9 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
             }
             wege.push(zeile)
         }
-        const K = rubin_steifigkeit(w, this.sl / teile)
+        let K = rubin_steifigkeit(w, this.sl / teile)
         for (let t = 0; t < teile; t++) {
+            if (w.dN && t > 0) K = rubin_steifigkeit(rubin_ab(w, t * this.sl / teile), this.sl / teile)
             for (let i = 0; i < 4; i++) {
                 for (let k = 0; k < 4; k++) {
                     for (const [zi, fi] of wege[2 * t + i]) {
@@ -486,7 +604,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         const l = this.sl / teile
         const lsg: TRubinLoesung = { werte: w, laenge: l, anfang: [], lasten: [] }
         for (let t = 0; t < teile; t++) {
-            const teil = rubin_loesung(w, l, wege.slice(2 * t, 2 * t + 4), rubin_leere_last())
+            const teil = rubin_loesung(rubin_ab(w, t * l), l, wege.slice(2 * t, 2 * t + 4), rubin_leere_last())
             lsg.anfang.push(teil.anfang[0])
             lsg.lasten.push(rubin_leere_last())
         }
@@ -526,11 +644,13 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     }
 
     //---------------------------------------------------------------------------------------------
-    // Grafik: hinter den 6 lokalen Endwerten stehen N, die Länge eines Teils und die Zustände am Anfang jedes Teils (für uw_lokal)
+    // Grafik: hinter den 6 lokalen Endwerten stehen N(0), N', N'', die Länge eines Teils und die Zustände am Anfang jedes Teils (für uw_lokal)
     private figur_anhaengen(edispL: number[], figur: TRubinFigur | null | undefined) {
         edispL.length = 6
         if (!figur) return
-        edispL.push(figur.lsg.werte.N, figur.lsg.laenge)
+        const w = figur.lsg.werte
+        if (w.dN) edispL.push(w.N, w.dN[0], w.dN[1], figur.lsg.laenge)
+        else edispL.push(w.N, 0.0, 0.0, figur.lsg.laenge)
         for (const z of figur.lsg.anfang) edispL.push(...z)
     }
 
@@ -545,9 +665,11 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     }
 
     uw_lokal(d: number[], x: number): [number, number] | null {
-        if (d.length < 12) return null
-        const lsg: TRubinLoesung = { werte: this.werte(d[6]), laenge: d[7], anfang: [], lasten: [] }
-        for (let i = 8; i < d.length; i += 4) {
+        if (d.length < 14) return null
+        const w = this.werte(d[6], null)
+        if (d[7] !== 0.0 || d[8] !== 0.0) w.dN = [d[7], d[8]]
+        const lsg: TRubinLoesung = { werte: w, laenge: d[9], anfang: [], lasten: [] }
+        for (let i = 10; i < d.length; i += 4) {
             lsg.anfang.push(d.slice(i, i + 4))
             lsg.lasten.push(rubin_leere_last())
         }

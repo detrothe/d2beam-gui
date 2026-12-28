@@ -8432,10 +8432,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Richtung umgekehrt: Vorzeichen des ganzen Bebens gewechselt</source>
   <target>Dirección invertida: signo de todo el sismo cambiado</target>
 </trans-unit>
-<trans-unit id="s06b1485db541b3f0">
-  <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, wenn die Normalkraft im Stab konstant ist. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
-  <target>Solución exacta según la teoría de segundo orden; no hace falta dividir la barra en elementos si el esfuerzo normal es constante en la barra. También se consideran las fuerzas de tracción. El factor de cortante de la sección actúa: ponlo igual para comparar con otros programas (0 = rígida a cortante).</target>
-</trans-unit>
 <trans-unit id="s17be92a81a53739c">
   <source>Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
   <target>Con este tipo de barra y esta sección no es posible la armadura. La armadura existente se elimina con ok.</target>
@@ -8468,10 +8464,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Rubin-Stab <x id="0" equiv-text="${knickt.join(', ')}"/>: Die Druckkraft ist größer als die Knicklast des Stabes, selbst wenn beide Enden eingespannt wären. Die Ergebnisse sind nicht brauchbar.</source>
   <target>Barra de Rubin <x id="0" equiv-text="${knickt.join(', ')}"/>: la fuerza de compresión es mayor que la carga de pandeo de la barra, incluso si ambos extremos estuvieran empotrados. Los resultados no son utilizables.</target>
 </trans-unit>
-<trans-unit id="sa6a0303b0d808e84">
-  <source>Hinweis: Rubin-Stab <x id="0" equiv-text="${veraenderlich.join(', ')}"/>: Die Normalkraft ist im Stab nicht konstant. Gerechnet wird mit dem Mittelwert, das ist eine Näherung. Teile den Stab, wenn du es genauer brauchst.</source>
-  <target>Nota: barra de Rubin <x id="0" equiv-text="${veraenderlich.join(', ')}"/>: el esfuerzo normal no es constante en la barra. Se calcula con el valor medio, lo que es una aproximación. Divide la barra si necesitas más precisión.</target>
-</trans-unit>
 <trans-unit id="sfee5d216b0bb4623">
   <source>Rubin (exakt)</source>
   <target>Rubin (exacta)</target>
@@ -8483,6 +8475,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sf7bf55b351d87cf2">
   <source>Hinweis: α_cr[<x id="0" equiv-text="${m + 1}"/>] ist die Grenze, an der die Druckkraft in einem Rubin-Stab 99 % der Schubsteifigkeit GA_s erreicht (Schubknicken). Die Knickfigur dazu ist nicht brauchbar.</source>
   <target>Nota: α_cr[<x id="0" equiv-text="${m + 1}"/>] es el límite en el que la fuerza de compresión en una barra de Rubin alcanza el 99 % de la rigidez a cortante GA_s (pandeo por cortante). La forma de pandeo correspondiente no es utilizable.</target>
+</trans-unit>
+<trans-unit id="s9399dbe3fbde06a8">
+  <source>Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, auch wenn sich die Normalkraft durch Längslasten (z. B. Eigengewicht) im Stab ändert. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).</source>
+  <target>Solución exacta según la teoría de segundo orden; no hace falta dividir la barra en elementos, aunque el esfuerzo normal varíe en la barra por cargas longitudinales (p. ej. el peso propio). También se consideran las fuerzas de tracción. El factor de cortante de la sección actúa: ponlo igual para comparar con otros programas (0 = rígida a cortante).</target>
 </trans-unit>
 </body>
 </file>

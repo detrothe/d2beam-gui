@@ -5436,8 +5436,8 @@ function rubin_eigenformen(rubin_nr: number[], K: number[][], S: number[][], fes
     let N_max = 0.0
     let N_druck = 0.0
     for (const st of staebe) {
-        N_max = Math.max(N_max, Math.abs(st.normalkraft))
-        N_druck = Math.max(N_druck, -st.normalkraft)
+        N_max = Math.max(N_max, Math.abs(st.normalkraft), st.groesste_druckkraft())
+        N_druck = Math.max(N_druck, st.groesste_druckkraft())
     }
     const druck = N_druck > 1.0e-9 * N_max || !matrix_ist_null(K, S, neq)
     const formen = rubin_knicklasten(staebe, K, S, fest, neq, neigv, druck)
@@ -5499,15 +5499,14 @@ function rubin_groesste_auslenkung(iKomb: number, umax: number): { umax: number,
 function rubin_meldungen() {
     //-----------------------------------------------------------------------------------------------------------
     // Rubin-Stäbe nach Th. II. O. am Ende einer Kombination: Druckkraft zu nahe an GA_s oder über der Knicklast des
-    // an den Enden festgehaltenen Stabes (merkt der Gleichungslöser nicht), Normalkraft im Stab nicht konstant
+    // an den Enden festgehaltenen Stabes (merkt der Gleichungslöser nicht)
     if (THIIO_flag !== 1) return
-    const versagt: string[] = [], knickt: string[] = [], veraenderlich: string[] = []
+    const versagt: string[] = [], knickt: string[] = []
     for (let ie = 0; ie < nelem_Balken; ie++) {
         const e = el[ie]
         if (!e.isActive || !(e instanceof CRubinStab)) continue
         if (e.schub_versagt()) versagt.push(el_name(ie))
         else if (e.knickt_im_stab()) knickt.push(el_name(ie))
-        else if (e.normalkraft_veraenderlich()) veraenderlich.push(el_name(ie))
     }
     if (versagt.length > 0) {
         write('++++ ' + msg(str`Rubin-Stab ${versagt.join(', ')}: Die Druckkraft erreicht fast die Schubsteifigkeit GA_s, der Stab versagt durch Schubknicken. Die Ergebnisse sind nicht brauchbar.`) + ' ++++')
@@ -5516,9 +5515,6 @@ function rubin_meldungen() {
     if (knickt.length > 0) {
         write('++++ ' + msg(str`Rubin-Stab ${knickt.join(', ')}: Die Druckkraft ist größer als die Knicklast des Stabes, selbst wenn beide Enden eingespannt wären. Die Ergebnisse sind nicht brauchbar.`) + ' ++++')
         keineKonvergenzErreicht = true
-    }
-    if (veraenderlich.length > 0) {
-        write(msg(str`Hinweis: Rubin-Stab ${veraenderlich.join(', ')}: Die Normalkraft ist im Stab nicht konstant. Gerechnet wird mit dem Mittelwert, das ist eine Näherung. Teile den Stab, wenn du es genauer brauchst.`))
     }
 }
 
@@ -7044,6 +7040,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                     if (lm[jj] >= 0) stiff[lm[ii]][lm[jj]] += kopplung.g[ii] * kopplung.dN_du[jj]
                 }
                 R_ref[lm[ii]] -= kopplung.g[ii] * kopplung.dN_dlam
+                if (kopplung.dF_dlam) R_ref[lm[ii]] -= kopplung.dF_dlam[ii]
             }
         }
     }

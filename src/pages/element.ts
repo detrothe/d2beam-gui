@@ -3,7 +3,12 @@ import { eload, neloads } from "./rechnen_zustand"
 
 // Wegsteuerung nach Th. II. O.: Änderung der Knotenkräfte g · dN (g = G · (u + u0), G = geometrische Steifigkeit für N = 1)
 // mit dN = dN_du · du + dN_dlam · dλ, alles an den Element-Freiheitsgraden
-export interface TNormalkraftKopplung { g: number[], dN_du: number[], dN_dlam: number }
+export interface TNormalkraftKopplung {
+    g: number[],
+    dN_du: number[],
+    dN_dlam: number,
+    dF_dlam?: number[]          // Rubin-Stab mit Längslasten: Ableitung der Knotenkräfte nach λ über den Verlauf ΔN(x)
+}
 
 //------------------------------------------------------------------------------------------------
 export function massen_konzentriert(M: number[][], gruppe: number[], enden: number[][]): number[][] {

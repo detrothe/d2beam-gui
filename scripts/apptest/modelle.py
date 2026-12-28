@@ -3467,7 +3467,7 @@ m.save("t100e_laststeigerung_ohne_hinweis.d2beam")
 #       c) Kragstütze mit angehängter Pendelstütze (Fachwerkstab), nur diese trägt P
 #       d) Einfeldträger mit festen Lagern, q fest, Erwärmung λ · 10 K: N kommt nur aus der Elementlast
 #       e) wie a, zyklisch: 20 mm, zurück auf 10 mm, dann 40 mm
-LAMBDA101 = {"a": 0.78283, "a2": 1.01834, "b": 2.4725, "c": 1.9993, "d": 18.1718}
+LAMBDA101 = {"t106d": 0.96886, "a": 0.78283, "a2": 1.01834, "b": 2.4725, "c": 1.9993, "d": 18.1718}
 def weg101(name, u, kk, r=0, n=50, h=True, nr=None):
     lam = str(LAMBDA101[nr or name[4:]])
     if h: kombis = [["K1", "1", ""], ["K2", "", "1"], ["K3", "", lam]]; ausgang = 1
@@ -3663,3 +3663,42 @@ for _i in range(3):
 rubin104(m); [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][2]["stabTyp"] = 0; m.save("t105d_doppelter_eigenwert.d2beam")
 m = euler105("t105e", (1, 1, 0), (0, 1, 0), P=-1000.0); m.save("t105e_zug.d2beam")
 euler105("t105f", (1, 1, 0), (0, 1, 0), schub=0.00005, P=10.0, neigv=1).save("t105f_schubgrenze.d2beam")
+
+# t106: Rubin-Stab mit veränderlicher Normalkraft (V3.26.0), ein Element je Stab. EI = 48000, L = 6 m
+#       a) Knicken unter gleichmäßiger Längslast 1000 kN/m, vier Lagerungen (bekannte Werte, a1 mit Besselfunktionen), dazu a1t mit
+#       64 Timoshenko-Elementen, b) Stab mit Schub, Bettung, Trapezlast längs, Druck und Zug im selben Stab, Einzellast, Temperatur,
+#       Vorverformung und Schiefstellung gegen b_ref (30 Teile) und b_tim (nur Druck, 60 Timoshenko-Elemente gegen b_druck),
+#       c) Rahmen wie t104d2 mit Längslasten auf den Stielen, starre Enden, gegen 32 Teile, d) Wegsteuerung mit gesteigerter Längslast,
+#       e) geneigte Stütze mit Eigengewicht aus der Wichte
+def stab106(name, a, b, nTeil=1, neigv=3, schub=0.0, k0=0.0, rubin=True, schief="0", nl=(1000.0, 1000.0), P=0.0, lasten=False, k1=0.0):
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50; m.d["neigv"] = neigv; m.d["maxU_schief"] = schief
+    m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 0, schub, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
+    A = m.knoten(0, 0); B = m.knoten(0, -6); st = m.stab(A, B, k0=k0, k1=k1, nTeil=nTeil); m.lager(A, a)
+    if b: m.lager(B, b)
+    m.streckenlast(st, 1, 1, *nl)                                   # nach unten, vom Fuß zum Kopf
+    if P: m.knotenlast(B, 1, 0.0, P)
+    if lasten:
+        m.streckenlast(st, 1, 0, 12.0, 4.0); m.einzellast(st, 1, 3.0, 0.0, Px=25.0, My=8.0)       # teilt den Stab in zwei gleiche Hälften
+        temperaturlast(m, st, 1, 5.0, 25.0)
+        m.vorverformung(st, 1, 0.0, 10.0, 6.0)
+    return rubin104(m) if rubin else m
+for _n, _a, _b in (("a1_kragstuetze", (1, 1, 1), None), ("a2_gelenkig", (1, 1, 0), (1, 0, 0)), ("a3_fuss_fest_kopf_gelenkig", (1, 1, 1), (1, 0, 0)), ("a4_beidseitig_fest", (1, 1, 1), (1, 0, 1))):
+    stab106("t106" + _n[:2], _a, _b).save(f"t106{_n}.d2beam")
+stab106("t106a1", (1, 1, 1), None, nTeil=64, rubin=False).save("t106a1t_64_timoshenko.d2beam")
+_kw106 = dict(schub=_GS5, k0=300.0, k1=200.0, schief="25", lasten=True)
+for _t, _n in ((1, "t106b_druck_und_zug"), (30, "t106b_ref_30_teile")): stab106("t106b", (1, 1, 0), (1, 0, 0), nTeil=_t, nl=(300.0, 900.0), P=-1500.0, **_kw106).save(_n + ".d2beam")
+stab106("t106b2", (1, 1, 1), (1, 0, 0), nl=(300.0, 900.0), P=500.0, **_kw106).save("t106b2_druck.d2beam")
+stab106("t106b2", (1, 1, 1), (1, 0, 0), nTeil=60, rubin=False, nl=(300.0, 900.0), P=500.0, **_kw106).save("t106b2_60_timoshenko.d2beam")
+def rahmen106(nTeil):
+    m = rubin104(rahmen104("t106c", True, nTeil, True)); m.d["neigv"] = 3
+    st = [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"]
+    m.streckenlast(st[0], 2, 1, 60.0, 30.0); m.streckenlast(st[2], 2, 1, 20.0, 80.0); return m
+rahmen106(1).save("t106c_rahmen.d2beam"); rahmen106(32).save("t106c_ref_32_teile.d2beam")
+m = weg101("t106d", 20.0, "2", nr="t106d")
+m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 0, 0, 0.3, 20, 0.00001, 0, 0, 0, 0, 0, 1, None, []]]
+a = m.knoten(0, 0); b = m.knoten(0, -9); st = m.stab(a, b); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 1.0, 0.0); m.streckenlast(st, 2, 1, 400.0, 400.0)
+rubin104(m).save("t106d_wegsteuerung_laengslast.d2beam")
+for _t, _n in ((1, "t106e_eigengewicht"), (26, "t106e_ref_26_teile")):
+    m = M("t106e", th2=True, nlf=2, kombis=[["K1", "1", "1"]]); m.d["n_iter"] = 50; m.d["neigv"] = 1; m.d["maxU_schief"] = "0"; m.d["nelteilungen"] = 13; m.d["epsForce_tol"] = "1e-9"
+    m.d["qswerte"] = [["t", "mat-1", 30000, 160000, 1200, 40, 30, 1, 1500.0, 0.0, 0.3, 20, 1e-05, 0, 0, 0, 0, 0, 1]]
+    a = m.knoten(0, 0); b = m.knoten(2.5, -6); m.stab(a, b, nTeil=_t); m.lager(a, (1, 1, 1)); m.knotenlast(b, 2, 3.0, 0.0); rubin104(m).save(_n + ".d2beam")

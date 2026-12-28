@@ -2714,8 +2714,8 @@ Diese Unterschiede zum Timoshenko-Stab solltest du kennen:
 
 - **Zugkräfte zählen.** Zug versteift den Stab, beim Timoshenko-Stab in d2beam bleibt das unberücksichtigt (meist auf der
   sicheren Seite). Nach Theorie I. Ordnung ohne Bettung liefern beide Stabtypen dasselbe.
-- **$N$ im Stab veränderlich**, zum Beispiel durch das Eigengewicht einer Stütze: Es gilt der Mittelwert aus beiden Stabenden, das ist
-  eine Näherung. d2beam weist darauf hin, wenn sie sich auswirken kann. Dann hilft auch hier eine Teilung.
+- **$N$ im Stab veränderlich**, zum Beispiel durch das Eigengewicht einer Stütze: Auch das rechnet der Rubin-Stab ohne Teilung
+  richtig, siehe unten. Beim Timoshenko-Stab gilt der Mittelwert aus beiden Stabenden.
 - **Knicken zwischen den Knoten.** Liegt die Druckkraft über der Knicklast des beidseitig eingespannten Stabes (schubstarr
   $4\pi^2\cdot EI_y/L^2$), kann die exakte Steifigkeitsmatrix trotzdem positiv definit sein. Der Gleichungslöser merkt dann nichts,
   und die Verformungen haben das falsche Vorzeichen. d2beam prüft diese Grenze für jeden Stab nach Wittrick und Williams [35]
@@ -2723,11 +2723,57 @@ Diese Unterschiede zum Timoshenko-Stab solltest du kennen:
 - **Knicklast und Knickfigur** sind ebenfalls exakt, das Verfahren steht in Abschnitt 12.3.
 - **Nur statisch**, ohne Bewehrung, Spannglieder, Kriechen und Bauphasen.
 
-**Grenzen.** Die exakte Lösung gilt für konstantes $EI_y$, $GA_s$, $N$, $k_0$ und $k_1$. Weil $N$ in den $b_j$ steckt, ist die Knicklast
+**Veränderliche Normalkraft.** Eine Längslast $p_x$, die trapezförmig verläuft, macht $N(x)$ zu einem Polynom höchstens zweiten
+Grades und damit auch $D(x) = -N(x) - k_1$. Die Funktionen $b_j$ gibt es dann nicht mehr. Rubin [34] setzt die Lösung trotzdem als
+Potenzreihe an. d2beam macht das für alle Zustandsgrößen und die Neigung $v = w'$ gleichzeitig:
+
+$$
+w = \sum_n w_n\cdot x^n , \quad \beta = \sum_n \beta_n\cdot x^n , \quad M = \sum_n M_n\cdot x^n , \quad
+T = \sum_n T_n\cdot x^n , \quad v = \sum_n v_n\cdot x^n .
+$$
+
+Eingesetzt werden die Gleichungen des Stabes mit dem Streckenmoment $m$ und der eingeprägten Krümmung $\kappa$ aus Temperatur:
+
+$$
+v = \beta + \frac{T + D\cdot v + m}{GA_s} , \quad \beta' = -\frac{M}{EI_y} - \kappa , \quad M' = T + D\cdot v + m , \quad
+T' = k_0\cdot w - q .
+$$
+
+Vergleicht man die Glieder mit $x^n$, ergibt sich ein Beiwert nach dem anderen ($D_k$, $m_n$, $q_n$, $\kappa_n$ sind die Beiwerte der
+gegebenen Verläufe):
+
+$$
+\begin{aligned}
+v_n &= \frac{1}{1 - D_0/GA_s}\cdot\left[\beta_n + \frac{1}{GA_s}\cdot\Big(T_n + m_n + \sum_{k=1}^{2} D_k\cdot v_{n-k}\Big)\right] , \\
+w_{n+1} &= \frac{v_n}{n+1} , \qquad \beta_{n+1} = -\frac{1}{n+1}\cdot\left(\frac{M_n}{EI_y} + \kappa_n\right) , \\
+M_{n+1} &= \frac{1}{n+1}\cdot\Big(T_n + m_n + \sum_{k=0}^{2} D_k\cdot v_{n-k}\Big) , \qquad
+T_{n+1} = \frac{k_0\cdot w_n - q_n}{n+1} .
+\end{aligned}
+$$
+
+Mit den vier Einheitszuständen am Stabanfang entsteht so die Übertragungsmatrix, alles Weitere läuft wie bei konstantem $N$. Die
+Schiefstellung und die Vorverformung $w_0$ gehen mit $m = -N(x)\cdot w_0'(x)$ ein. In der Iteration ist nur der Mittelwert von $N$
+unbekannt, die Abweichung davon folgt allein aus den Lasten. Bei der Knicklast vergrößert $\alpha$ den ganzen Verlauf $N(x)$.
+
+**Beispiel 3: Knicken unter Eigengewicht.** Ein Stab mit gleichmäßiger Längslast $q$ (senkrechte Stütze unter Eigengewicht) knickt bei
+$q_{cr} = c\cdot EI_y/L^3$. Für die Kragstütze ist $c = \frac94\,j^2$ mit der ersten Nullstelle $j$ der Besselfunktion $J_{-1/3}$. Ein
+einziger Rubin-Stab trifft alle vier Werte. Die dritte Spalte zeigt, was die exakte Lösung mit dem Mittelwert $N = -q\cdot L/2$ in
+einem ungeteilten Stab ergäbe:
+
+| Lagerung (Fuß – Kopf) | $c$ | $c$ mit Mittelwert | Fehler |
+|:------------------|------:|------:|------:|
+| eingespannt – frei | 7,837 | 4,935 | −37 % |
+| gelenkig – gelenkig | 18,569 | 19,739 | +6 % |
+| eingespannt – gelenkig | 52,501 | 40,381 | −23 % |
+| eingespannt – eingespannt | 74,629 | 78,957 | +6 % |
+
+Der Mittelwert kann also auch auf der unsicheren Seite liegen. Beim Timoshenko-Stab hilft dagegen die Teilung.
+
+**Grenzen.** Die exakte Lösung gilt für konstantes $EI_y$, $GA_s$, $k_0$ und $k_1$. Weil $N$ in den Reihen steckt, ist die Knicklast
 damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Determinante. Mit der geometrischen
 Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam $\alpha_{cr}$ bei
 Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
-Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab) und t104 (Rubin-Stab).
+Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104 und t106 (Rubin-Stab).
 
 # Knickeigenwerte
 
@@ -2825,7 +2871,7 @@ Grenze häufen sie sich. d2beam endet bei 99 % von $GA_s$ und schreibt dann eine
 inverser Iteration. Zwischen den Teilungspunkten liefert die Übertragungsmatrix den genauen Verlauf.
 
 **Schiefstellung.** Die Vorverformung aus der ersten Knickfigur (Abschnitt 11.4) hat im Rubin-Stab ebenfalls den genauen
-Verlauf $w_0(x)$. Die Lösung dafür ist einfach: $w_0$ erfüllt die Differentialgleichung ohne Lasten mit der Normalkraft
+Verlauf $w_0(x)$. Bei konstanter Normalkraft ist die Lösung dafür einfach: $w_0$ erfüllt die Differentialgleichung ohne Lasten mit der Normalkraft
 $N_0 = \alpha_{cr}\cdot N$. Die Vorverformung wirkt wie das Streckenmoment $-N\cdot w_0'$. Setzt man $w = c\cdot w_0$ in die Gleichung
 mit der vorhandenen Normalkraft $N$ ein, folgt
 
@@ -2836,7 +2882,8 @@ c = \frac{N}{N_0 - N} = \frac{1}{\alpha_{cr} - 1} .
 $$
 
 Das ist der Vergrößerungsfaktor, den du vom Eulerstab kennst. d2beam benutzt die erste Form mit $N_0$ und $N$, weil sich $N$ während der
-Iteration noch ändert. Gibst du keinen Knoten für den Größtwert der Schiefstellung vor, zählt bei Rubin-Stäben auch die Auslenkung
+Iteration noch ändert. Ist $N$ im Stab veränderlich, geht die Vorverformung stattdessen als Streckenmoment in die Reihen aus
+Abschnitt 11.6 ein. Gibst du keinen Knoten für den Größtwert der Schiefstellung vor, zählt bei Rubin-Stäben auch die Auslenkung
 zwischen den Knoten. Beispiel: Beim gelenkigen Stab von oben mit $P = 4000$ kN und 30 mm Vorverformung in
 Feldmitte ist $\alpha_{cr} = 3{,}290$ und $w = 30/2{,}290 = 13{,}10$ mm. Die App-Tests dazu heißen t105.
 
