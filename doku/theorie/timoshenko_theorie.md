@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 29.12.2026"
+date: "Stand 30.12.2026"
 lang: de
 ---
 
@@ -2980,6 +2980,8 @@ damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Det
 Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam $\alpha_{cr}$ bei
 Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
 Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108 und t112 (Rubin-Stab).
+Zur unabhängigen Kontrolle rechnet das Skript `t108_tschebyscheff.py` (Ordner `scripts/apptest/nachrechnung/`) Rubin-Stäbe mit Voute, veränderlicher
+Normalkraft und Bettung mit Tschebyscheff-Polynomen statt Potenzreihen nach: Knicklasten und Zustandslinien stimmen in allen ausgegebenen Stellen überein.
 
 ## Grenze der kleinen Verformungen
 
@@ -3587,7 +3589,9 @@ nach Runge-Kutta, alle Werte in Hz:
 
 Fett gedruckt ist die Längsschwingung. Für sie gibt es hier eine geschlossene Lösung, weil sich $b$ und $h$ im gleichen Verhältnis ändern:
 $f = \frac{y}{2\pi\cdot L}\cdot\sqrt{E/\rho}$ mit $\tan y = -y$, also $y = 2{,}029$. Der Turm aus Rubins Aufsatz [34] hat, mit zwei Rubin-Stäben und nach
-Theorie II. Ordnung gerechnet, die Periode $4{,}48$ s, Rubin gibt $4{,}4813$ s an.
+Theorie II. Ordnung gerechnet, die Periode $4{,}48$ s, Rubin gibt $4{,}4813$ s an. Zur unabhängigen Kontrolle rechnet das Skript
+`t108_tschebyscheff.py` (Ordner `scripts/apptest/nachrechnung/`) solche Stäbe mit Tschebyscheff-Polynomen statt Potenzreihen nach, die
+Eigenfrequenzen und Beteiligungsfaktoren stimmen in allen ausgegebenen Stellen überein.
 
 **Normalkraft.** Du wählst den Zustand wie in Abschnitt 13.8. Beim Rubin-Stab zählt auch der Zug, er erhöht die Eigenfrequenzen
 wie bei einer Saite. Längslasten machen $N(x)$ veränderlich, das ist ebenfalls exakt enthalten. Vor der Rechnung prüft d2beam, ob

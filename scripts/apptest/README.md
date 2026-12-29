@@ -148,3 +148,9 @@ Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in
 `modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den
 Formeln des Theorie-Handbuchs: `python3 nachrechnung/t12_nachrechnung.py [n] [fix]` (n = Elemente je Stababschnitt,
 1 wie in der App; mit 8 oder mehr praktisch exakt).
+
+Den Rubin-Stab rechnet `python3 scripts/apptest/nachrechnung/t108_tschebyscheff.py <name>` unabhängig mit
+Tschebyscheff-Polynomen nach: Knicklasten und Zustandslinien nach Th. II. O. (t108a, c, c2, e), Eigenfrequenzen,
+Beteiligungsfaktoren und Eigenformen am Stabende (t109a, c–f), dazu statische und dynamische Steifigkeitsmatrizen des
+Rechenkerns mit voller Stellenzahl. Vorher `lauf.sh <name> 't10[89]*'`. Braucht numpy und Node ab 22.6, läuft nicht über
+`pruefen.py`.

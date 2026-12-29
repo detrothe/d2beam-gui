@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 29.12.2026</p>
+<p class="date">Stand 30.12.2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -7352,7 +7352,12 @@ bei Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für
 Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3).
 Nachgerechnet mit dem Skript <code>rubin_kontrolle.py</code> (Anhang A),
 die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106,
-t108 und t112 (Rubin-Stab).</p>
+t108 und t112 (Rubin-Stab). Zur unabhängigen Kontrolle rechnet das
+Skript <code>t108_tschebyscheff.py</code> (Ordner
+<code>scripts/apptest/nachrechnung/</code>) Rubin-Stäbe mit Voute,
+veränderlicher Normalkraft und Bettung mit Tschebyscheff-Polynomen statt
+Potenzreihen nach: Knicklasten und Zustandslinien stimmen in allen
+ausgegebenen Stellen überein.</p>
 <h2 data-number="11.7" id="grenze-der-kleinen-verformungen"><span class="header-section-number">11.7</span> Grenze der kleinen
 Verformungen</h2>
 <p>Theorie II. Ordnung setzt
@@ -8690,7 +8695,11 @@ Theorie II. Ordnung gerechnet, die Periode
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>48</mn></mrow><annotation encoding="application/x-tex">4{,}48</annotation></semantics></math>
 s, Rubin gibt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>4813</mn></mrow><annotation encoding="application/x-tex">4{,}4813</annotation></semantics></math>
-s an.</p>
+s an. Zur unabhängigen Kontrolle rechnet das Skript
+<code>t108_tschebyscheff.py</code> (Ordner
+<code>scripts/apptest/nachrechnung/</code>) solche Stäbe mit
+Tschebyscheff-Polynomen statt Potenzreihen nach, die Eigenfrequenzen und
+Beteiligungsfaktoren stimmen in allen ausgegebenen Stellen überein.</p>
 <p><strong>Normalkraft.</strong> Du wählst den Zustand wie in Abschnitt
 13.8. Beim Rubin-Stab zählt auch der Zug, er erhöht die Eigenfrequenzen
 wie bei einer Saite. Längslasten machen
