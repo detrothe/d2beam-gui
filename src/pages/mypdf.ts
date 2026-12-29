@@ -42,7 +42,7 @@ import { neigv, ausgabe_gleichgewichtSG } from "./rechnen_optionen";
 import { el, kombiTabelle } from "./rechnen_system";
 import { THIIO_flag } from "./rechnen_optionen";
 import {
-    element as stab, node, nlastfaelle, nkombinationen, nloads, load, nstreckenlasten, ntemperaturlasten, neinzellasten, nvorspannungen, nspannschloesser, eload
+    element as stab, node, nlastfaelle, nkombinationen, nloads, load, nstreckenlasten, ntemperaturlasten, neinzellasten, nvorspannungen, nspannschloesser, nversetzungen, neloads, eload
 } from "./rechnen_zustand";
 
 import { nQuerschnittSets, querschnittset } from "./querschnitte.js"
@@ -1089,6 +1089,44 @@ export async function my_jspdf() {
 
           str = myFormat(eload[index].delta_s * 1000., 1, 3);
           el_table_nodes.htmlText(str, 3, "right", yy, 5);
+
+          yy = neueZeile(yy, fs, 1);
+        }
+      }
+
+      if (nversetzungen > 0) {    // Versetzung
+
+        yy = testSeite(yy, fs1, 1, 10);
+        doc.text(msg('Versetzung'), links, yy);
+        yy = neueZeile(yy, fs, 2);
+        doc.setFont("freesans_bold");
+        doc.setFontSize(fs);
+
+        let el_table_nodes = new pdf_table(doc, links, [5, 20, 20, 20, 20, 20, 20]);
+
+        el_table_nodes.htmlText("No", 0, "left", yy);
+        el_table_nodes.htmlText(msg('Element'), 1, "center", yy);
+        el_table_nodes.htmlText(msg('Lastfall'), 2, "center", yy);
+        el_table_nodes.htmlText("x [m]", 3, "center", yy);
+        el_table_nodes.htmlText("Δu [mm]", 4, "center", yy);
+        el_table_nodes.htmlText("Δw [mm]", 5, "center", yy);
+        el_table_nodes.htmlText("Δφ [mrad]", 6, "center", yy);
+
+        doc.setFontSize(fs);
+        doc.setFont("freesans_normal");
+        yy = neueZeile(yy, fs1, 1);
+
+        let nr = 0;
+        for (let i = nelem_Balken; i < neloads; i++) {
+          const werte = eload[i].versetzung;
+          if (!werte) continue;
+          nr++;
+
+          el_table_nodes.htmlText(String(nr), 0, "center", yy);
+          el_table_nodes.htmlText(el_name(eload[i].element), 1, "center", yy);
+          el_table_nodes.htmlText(String(eload[i].lf), 2, "center", yy);
+          el_table_nodes.htmlText(myFormat(eload[i].x, 1, 3), 3, "right", yy, 5);
+          for (let j = 0; j < 3; j++) el_table_nodes.htmlText(myFormat(werte[j], 1, 3), 4 + j, "right", yy, 5);
 
           yy = neueZeile(yy, fs, 1);
         }

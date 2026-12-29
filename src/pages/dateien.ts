@@ -88,7 +88,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 16;
+const DATEI_VERSION = 17;
 
 let lastFileHandle = 'documents';
 
@@ -223,6 +223,9 @@ export function read_daten(eingabedaten: string): boolean {
             el.setValue(0);
 
             el = shadow?.getElementById('id_button_nspannschloesser') as drButtonPM;
+            el.setValue(0);
+
+            el = shadow?.getElementById('id_button_nversetzungen') as drButtonPM;
             el.setValue(0);
 
             el = shadow?.getElementById('id_button_nlastfaelle') as drButtonPM;
@@ -1116,6 +1119,7 @@ export function str_inputToJSON() {
                                     //     Beben selbst steht in akzelerogramm; fehlt = keins erzeugt)
                                     // 15: Stab.stabTyp 8 (Rubin-Stab)
                                     // 16: Stab.name_querschnitt_ende (Rubin-Stab mit Voute, Rechteck am Stabende; fehlt bzw. '' = konstant)
+                                    // 17: Elementlast TCAD_Versetzung (typ 6: xv, du, dw, dphi)
 
             system: system,
             dateiname: currentFilename,

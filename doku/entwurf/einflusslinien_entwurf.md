@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Elementlast Versetzung und Einflusslinien"
-subtitle: "Stand 29. Dezember 2026 – noch nichts programmiert"
+subtitle: "Stand 29. Dezember 2026 – Teil A (Versetzung) mit V4.5.0 umgesetzt, Teile B bis D noch nicht"
 lang: de
 ---
 
@@ -28,6 +28,10 @@ nichtlinearem Material gibt es sie nicht.
 - Jede Einflusslinie hat einen Namen statt einer Lastfallnummer.
 
 # Teil A: Elementlast Versetzung
+
+**Umgesetzt mit V4.5.0** (Handbuch 7.9, Tests t113). Abweichungen vom Entwurf: Beim Fachwerkstab wird $\Delta u$ als Spannschloss
+mit $d_s = -\Delta u$ gerechnet. In Stäben mit Spannglied ohne Verbund kommt eine Meldung. Ausgegeben wird $\beta = -\varphi$, die
+Drehung springt in der Tabelle darum um $-\Delta\varphi$. An steilen Stäben stehen die Symbole längs zum Stab untereinander.
 
 ## Definition und Vorzeichen
 

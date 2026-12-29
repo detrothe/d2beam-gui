@@ -19,7 +19,7 @@ import { eigenform_dyn, kombiTabelle, stabvorverformung_komb } from './rechnen_s
 import { type TKnickStab } from './rubin_knicken';
 import { THIIO_flag, drehmasse, matprop_flag, nelTeilungen, stadyn } from './rechnen_optionen';
 import { eload, neloads } from './rechnen_zustand';
-import { type TVoute } from './rechnen_typen';
+import { ist_weglast, type TVoute } from './rechnen_typen';
 import {
     rubin_ab, rubin_anzahl_teile, rubin_EI, rubin_EI_min, rubin_knickt_im_stab, rubin_laengs_anfangskraft, rubin_laengs_fest,
     rubin_laengs_ruhig, rubin_laengs_steifigkeit, rubin_laengs_zustand, rubin_lastvektor, rubin_leere_last, rubin_loesung, rubin_N, rubin_N_grenzen,
@@ -347,9 +347,9 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     //---------------------------------------------------------------------------------------------
     berechneElementlasten(ieload: number) {
 
-        super.berechneElementlasten(ieload)                     // Längsanteil; Knotenverformung (8) mit estmL2
+        super.berechneElementlasten(ieload)                     // Längsanteil; Knotenverformung (8) und Versetzung (11) mit estmL2
         const l = eload[ieload]
-        if (l.art === 8) return
+        if (ist_weglast(l.art)) return
 
         const last = rubin_leere_last()
         this.last_addieren(last, ieload, 1.0)
@@ -511,14 +511,14 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         return kopplung
     }
 
-    // Wege der elastischen Stabenden in der Kombination ikomb mit den vorgegebenen Knotenverformungen
+    // Wege der elastischen Stabenden in der Kombination ikomb mit den vorgegebenen Knotenverformungen und Versetzungen
     private wege_lokal(ikomb: number): number[] {
         const d = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
         for (let i = 0; i < 6; i++) {
             for (let j = 0; j < this.neqeG; j++) d[i] += this.transU[i][j] * this.u[j]
         }
         for (let ieload = 0; ieload < neloads; ieload++) {
-            if (eload[ieload].element !== this.ielem || eload[ieload].art !== 8) continue
+            if (eload[ieload].element !== this.ielem || !ist_weglast(eload[ieload].art)) continue
             const f = kombiTabelle[ikomb][eload[ieload].lf - 1]
             for (let i = 0; i < 6; i++) d[i] += f * eload[ieload].dispL0[i]
         }
@@ -550,7 +550,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
                 const l = eload[ieload]
                 if (l.element !== ielem || l.lf - 1 !== iLastf) continue
                 this.last_addieren(last, ieload, 1.0)
-                if (l.art === 8) for (let i = 0; i < 6; i++) d[i] += l.dispL0[i]
+                if (ist_weglast(l.art)) for (let i = 0; i < 6; i++) d[i] += l.dispL0[i]
             }
         } else {
             last = this.lasten_kombination(iLastf)

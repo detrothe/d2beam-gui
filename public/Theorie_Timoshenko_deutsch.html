@@ -260,6 +260,7 @@ Feld</a></li>
 Spannschloss</a></li>
 <li><a href="#vorgegebene-knotenverformungen" id="toc-vorgegebene-knotenverformungen"><span class="toc-section-number">7.8</span> Vorgegebene
 Knotenverformungen</a></li>
+<li><a href="#versetzung" id="toc-versetzung"><span class="toc-section-number">7.9</span> Versetzung</a></li>
 </ul></li>
 <li><a href="#elementteilung" id="toc-elementteilung"><span class="toc-section-number">8</span> Elementteilung</a>
 <ul>
@@ -1124,6 +1125,24 @@ Spannschloss im festgehaltenen Stab</td>
 <td style="text-align: left;">vorgegebene Knotenverformungen bzw.
 Vorverformungen, lokal</td>
 <td style="text-align: center;">7.8, 11.4</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\Delta u</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\Delta w</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>φ</mi></mrow><annotation encoding="application/x-tex">\Delta\varphi</annotation></semantics></math></td>
+<td style="text-align: left;">Versetzung: Sprung in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+und Knick an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+rechts minus links</td>
+<td style="text-align: center;">7.9</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝛅</mi><mi mathvariant="normal">Δ</mi></msub><annotation encoding="application/x-tex">\boldsymbol{\delta}_\Delta</annotation></semantics></math></td>
+<td style="text-align: left;">Vektor der Versetzung am Elementrand,
+lokal</td>
+<td style="text-align: center;">7.9</td>
 </tr>
 <tr>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>p</mi></msub><annotation encoding="application/x-tex">u_p</annotation></semantics></math>,
@@ -2422,6 +2441,16 @@ Spannschloss</td>
 <td style="text-align: center;">ja</td>
 </tr>
 <tr>
+<td style="text-align: left;">Versetzung (Sprung, Knick)</td>
+<td style="text-align: center;">ja <sup>10</sup></td>
+<td style="text-align: center;">ja <sup>10</sup></td>
+<td style="text-align: center;">ja <sup>10</sup></td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\Delta u</annotation></semantics></math>
+<sup>10</sup></td>
+</tr>
+<tr>
 <td style="text-align: left;"><strong>Statik</strong></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -2538,6 +2567,10 @@ Timoshenko-Stab</li>
 <li>nicht mit Bewehrung oder Spanngliedern; beim Fachwerkstab nur für
 „Zug + Druck“</li>
 <li>Zeitintegration nur mit linearem Material</li>
+<li>nur in der Statik,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\Delta w</annotation></semantics></math>
+nur nach Theorie I. Ordnung; nicht mit Bauzuständen, Kriechen und
+Spanngliedern ohne Verbund</li>
 </ol>
 <p>Verschiedene Stabarten darfst du in einem System mischen. Bei der
 Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
@@ -4810,6 +4843,151 @@ zu den Stabendverformungen addiert.</p>
 vorgegebenen Wert zu halten, gibt d2beam als „erforderliche Knotenkraft“
 aus. Eine Vorgabe darf auch an einem Knoten ohne Lager stehen; sie gilt
 nur in Kombinationen, die ihren Lastfall enthalten.</p>
+<h2 data-number="7.9" id="versetzung"><span class="header-section-number">7.9</span> Versetzung</h2>
+<p>Eine <strong>Versetzung</strong> ist ein Sprung im Inneren des
+Stabes. An der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+liegen die beiden Schnittufer nicht mehr aufeinander, der Unterschied
+ist vorgegeben (rechtes minus linkes Ufer, in den lokalen Richtungen des
+Stabes):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>=</mo><msub><mi>u</mi><mi>r</mi></msub><mo>−</mo><msub><mi>u</mi><mi>l</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><mi>w</mi><mo>=</mo><msub><mi>w</mi><mi>r</mi></msub><mo>−</mo><msub><mi>w</mi><mi>l</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><mi>φ</mi><mo>=</mo><msub><mi>φ</mi><mi>r</mi></msub><mo>−</mo><msub><mi>φ</mi><mi>l</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta u = u_r - u_l , \qquad \Delta w = w_r - w_l , \qquad \Delta\varphi = \varphi_r - \varphi_l .
+</annotation></semantics></math></p>
+<p>Du gibst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\Delta u</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\Delta w</annotation></semantics></math>
+in mm und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>φ</mi></mrow><annotation encoding="application/x-tex">\Delta\varphi</annotation></semantics></math>
+in mrad ein.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+zählt wie bei den Einzellasten ab Beginn des elastischen Stabteils.</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta u &gt; 0</annotation></semantics></math>
+schiebt die Ufer auseinander. Im festgehaltenen Stab entsteht Druck. Ein
+Spannschloss mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\delta_s</annotation></semantics></math>
+ist dasselbe wie
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>=</mo><mi>−</mi><msub><mi>δ</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\Delta u = -\delta_s</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta w &gt; 0</annotation></semantics></math>
+versetzt das rechte Ufer in Richtung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>L</mi></msub><annotation encoding="application/x-tex">z_L</annotation></semantics></math>,
+beim waagerechten Stab also nach unten.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>φ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta\varphi &gt; 0</annotation></semantics></math>
+ist ein Knick, dessen Spitze zur gestrichelten Faser zeigt. Ausgegeben
+wird die Querschnittsdrehung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mi>−</mi><mi>φ</mi></mrow><annotation encoding="application/x-tex">\beta = -\varphi</annotation></semantics></math>,
+sie springt darum um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi mathvariant="normal">Δ</mi><mi>φ</mi></mrow><annotation encoding="application/x-tex">-\Delta\varphi</annotation></semantics></math>.</li>
+</ul>
+<p><strong>Rechnung.</strong> Der Stab wird bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+geteilt (Kapitel 8). Der neue Knoten gehört zum linken Ufer. Der Anfang
+des rechten Elements liegt um den Sprung daneben. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝛅</mi><mi mathvariant="normal">Δ</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>,</mo><mspace width="0.222em"></mspace><mi mathvariant="normal">Δ</mi><mi>w</mi><mo>,</mo><mspace width="0.222em"></mspace><mi mathvariant="normal">Δ</mi><mi>φ</mi><mo>,</mo><mspace width="0.222em"></mspace><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0</mn><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\boldsymbol{\delta}_\Delta = [\Delta u,\ \Delta w,\ \Delta\varphi,\ 0,\ 0,\ 0]^T</annotation></semantics></math>
+sind seine Stabendkräfte</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐟</mi><mo>=</mo><mi>𝐤</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>𝛅</mi><mo>+</mo><msub><mi>𝛅</mi><mi mathvariant="normal">Δ</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">also</mtext><mspace width="2.0em"></mspace><mi>𝐩</mi><mo>=</mo><mi>𝐤</mi><mspace width="0.167em"></mspace><msub><mi>𝛅</mi><mi mathvariant="normal">Δ</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{f} = \mathbf{k}\,(\boldsymbol{\delta} + \boldsymbol{\delta}_\Delta) , \qquad\text{also}\qquad
+\mathbf{p} = \mathbf{k}\,\boldsymbol{\delta}_\Delta .
+</annotation></semantics></math></p>
+<p>Das ist derselbe Weg wie bei den vorgegebenen Knotenverformungen in
+Abschnitt 7.8. Auch in den Zustandslinien wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝛅</mi><mi mathvariant="normal">Δ</mi></msub><annotation encoding="application/x-tex">\boldsymbol{\delta}_\Delta</annotation></semantics></math>
+zu den Stabendverformungen addiert. Der Sprung gehört aber zum
+elastischen Stab und nicht zum Knoten: Er wirkt auf der Stabseite eines
+Gelenks und am Ende des starren Stabteils. Liegt die Stelle am Stabende
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">x = L</annotation></semantics></math>),
+ist der Knoten das rechte Ufer, und das letzte Element bekommt den
+Sprung mit umgekehrtem Vorzeichen an seinem Ende.</p>
+<p><strong>Beispiel.</strong> Stab mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48000</mn></mrow><annotation encoding="application/x-tex">EI = 48000</annotation></semantics></math>
+kNm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">EA = 3{,}6\cdot 10^6</annotation></semantics></math>
+kN, schubstarr, beidseitig eingespannt, Versetzung bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x = 2</annotation></semantics></math>
+m:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Versetzung</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+[kN]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+[kN]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+am Stabanfang</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x = 2</annotation></semantics></math>
+m</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+am Stabende [kNm]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta u = 1</annotation></semantics></math>
+mm</td>
+<td style="text-align: center;">−600</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta w = 1</annotation></semantics></math>
+mm</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">−2,667</td>
+<td style="text-align: center;">8,0</td>
+<td style="text-align: center;">2,667</td>
+<td style="text-align: center;">−8,0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>φ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta\varphi = 1</annotation></semantics></math>
+mrad</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2,667</td>
+<td style="text-align: center;">−16,0</td>
+<td style="text-align: center;">−10,667</td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Die erste Zeile ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>−</mi><mi>E</mi><mi>A</mi><mo>⋅</mo><mi mathvariant="normal">Δ</mi><mi>u</mi><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">N = -EA\cdot\Delta u/L</annotation></semantics></math>,
+die zweite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>−</mi><mn>12</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>w</mi><mi>/</mi><msup><mi>L</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">V = -12\,EI\,\Delta w/L^3</annotation></semantics></math>.
+Im statisch bestimmten System entstehen keine Schnittgrößen, der Stab
+bewegt sich nur in zwei geraden Teilen. Ein Gelenk an derselben Stelle
+macht den zugehörigen Anteil der Versetzung wirkungslos, d2beam weist
+darauf hin.</p>
+<p><strong>Wozu?</strong> Du kannst damit eine ungenaue Montage oder
+einen Knick aus einer Schweißnaht erfassen. In der Statik ist die
+Versetzung vor allem das Werkzeug für <strong>Einflusslinien</strong>:
+Ein Sprung 1 an der Stelle einer Schnittgröße erzeugt eine Biegelinie,
+die zugleich die Einflusslinie dieser Schnittgröße für Lasten in
+Richtung der Verschiebung ist (Satz von Betti).</p>
+<p><strong>Grenzen.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\Delta w</annotation></semantics></math>
+gibt es nur nach Theorie I. Ordnung, weil am Versatz sonst ein
+zusätzliches Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>⋅</mo><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">N\cdot\Delta w</annotation></semantics></math>
+entsteht. Beim Fachwerkstab gibt es nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\Delta u</annotation></semantics></math>,
+die Stelle ist dort ohne Bedeutung. Bei Schichtenstäben, mit
+Bauzuständen, mit Kriechen und Schwinden, in Stäben mit Spannglied ohne
+Verbund und als Last im Zeitverlauf gibt es keine Versetzung.</p>
 <h1 data-number="8" id="elementteilung"><span class="header-section-number">8</span> Elementteilung</h1>
 <h2 data-number="8.1" id="warum-teilen"><span class="header-section-number">8.1</span> Warum teilen?</h2>
 <p>Ein Timoshenko-Element mit den Ansatzfunktionen aus Abschnitt 4.4
@@ -4830,7 +5008,8 @@ wird so geteilt (<code>stab_teilen</code> in
 <code>cad_netz.ts</code>):</p>
 <ol type="1">
 <li><strong>Feste Punkte</strong> sind die Stabenden, die Angriffspunkte
-der Einzellasten und die Grenzen von Teilstreckenlasten.</li>
+der Einzellasten, die Stellen von Versetzungen und die Grenzen von
+Teilstreckenlasten.</li>
 <li>Liegen zwei feste Punkte näher als eine Fangtoleranz beieinander,
 werden sie zusammengefasst. Einzellasten haben dabei Vorrang. Die
 Ausgabe meldet zusammengefasste Punkte.</li>
@@ -4866,6 +5045,10 @@ Normalkraftgelenk an diesem Ende ist ein Längsanteil nicht möglich.</li>
 <li><strong>Temperatur</strong> und <strong>Vorspannung</strong> wirken
 auf alle Elemente, ein <strong>Spannschloss</strong> nur auf das
 mittlere.</li>
+<li>Eine <strong>Versetzung</strong> wirkt am Anfang des Elements rechts
+von der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+(Abschnitt 7.9).</li>
 </ul>
 <h1 data-number="9" id="schnittgrößen-und-verformungen-entlang-des-stabes"><span class="header-section-number">9</span> Schnittgrößen und Verformungen
 entlang des Stabes</h1>

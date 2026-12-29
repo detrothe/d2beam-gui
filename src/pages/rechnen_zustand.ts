@@ -48,6 +48,8 @@ export let nvorspannungen = 0;
 export function set_nvorspannungen(wert: number) { nvorspannungen = wert; }
 export let nspannschloesser = 0;
 export function set_nspannschloesser(wert: number) { nspannschloesser = wert; }
+export let nversetzungen = 0;
+export function set_nversetzungen(wert: number) { nversetzungen = wert; }
 
 // Felder des Eingabemodells
 export let node = [] as TNode[]

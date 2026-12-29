@@ -25,6 +25,7 @@ import { kombiTabelle, stabvorverformung_komb } from './rechnen_system';
 import { drehmasse } from './rechnen_optionen';
 import { THIIO_flag, matprop_flag, P_delta } from './rechnen_optionen';
 import { eload, neloads, stabvorverformung, nstabvorverfomungen } from './rechnen_zustand';
+import { ist_weglast } from './rechnen_typen';
 import { TAnsatz, ansatzfunktionen, integrationspunkte, p_wert } from './schicht_rechnen';
 
 export const GAUSS_LAST = integrationspunkte(0, 8);   // Lasten: Polynome bis Grad 15 exakt
@@ -321,7 +322,7 @@ export class CBernoulliStab extends CTimoshenko_beam {
     berechneElementlasten(ieload: number) {
 
         const art = eload[ieload].art
-        if (art === 8) {                         // Knotenverformung: re = K d0, innen K_ib d0
+        if (ist_weglast(art)) {                  // Knotenverformung, Versetzung: re = K d0, innen K_ib d0
             super.berechneElementlasten(ieload)
             const d0 = eload[ieload].dispL0
             for (let i = 0; i < this.nfg - 6; i++) {
@@ -369,7 +370,7 @@ export class CBernoulliStab extends CTimoshenko_beam {
         if (THIIO_flag === 0 && matprop_flag === 0) {
             for (let ie = 0; ie < neloads; ie++) {
                 const l = eload[ie]
-                if (l.element === ctx.ielem && l.lf - 1 === ctx.iLastf && l.art === 8) for (let i = 0; i < 6; i++) d[i] += l.dispL0[i]
+                if (l.element === ctx.ielem && l.lf - 1 === ctx.iLastf && ist_weglast(l.art)) for (let i = 0; i < 6; i++) d[i] += l.dispL0[i]
             }
         }
         return [...d, ...(ctx.innen ?? new Array(this.nfg - 6).fill(0.0))]

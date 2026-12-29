@@ -8,6 +8,7 @@ import {
 import { nelTeilungen, drehmasse } from "./rechnen_optionen"
 import { THIIO_flag, P_delta, stadyn, matprop_flag } from "./rechnen_optionen"
 import { node, element, eload, neloads, ntotalEloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
+import { ist_weglast } from "./rechnen_typen"
 import { bau_gelenk_auf, bau_gelenk_zu } from "./kombination_nl"
 
 import { BubbleSort } from "./lib"
@@ -896,7 +897,7 @@ export class CTimoshenko_beam extends CElement {
         if (sl_alt > 0.0) for (let i = 0; i < this.x_.length; i++) this.x_[i] *= this.sl / sl_alt
         this.berechneLokaleElementsteifigkeitmatrix()
         for (let ieload = 0; ieload < neloads; ieload++) {
-            if (eload[ieload].element === this.ielem && eload[ieload].art !== 8) this.berechneElementlasten(ieload)
+            if (eload[ieload].element === this.ielem && !ist_weglast(eload[ieload].art)) this.berechneElementlasten(ieload)
         }
     }
 
@@ -1988,6 +1989,15 @@ export class CTimoshenko_beam extends CElement {
             }
         }
 
+        else if (eload[ieload].art === 11) {             // Versetzung: Sprung dispL0 zwischen Knoten und elastischem Stabende
+
+            for (let j = 0; j < 6; j++) {
+                let sum = 0.0
+                for (let k = 0; k < 6; k++) sum += this.estmL2[j][k] * eload[ieload].dispL0[k]
+                eload[ieload].re[j] = sum
+            }
+        }
+
         else if (eload[ieload].art === 9 && this.spann_ideell) {   // Vorspannung über Spannglieder (ideell.ts)
 
             const ez = this.vorspann_einspannung(ieload)
@@ -2474,7 +2484,7 @@ export class CTimoshenko_beam extends CElement {
                     const index = eload[ieload].lf - 1
                     if (kombiTabelle[iLastf][index] !== 0.0) {
 
-                        if (eload[ieload].art === 8) {         // Knotenverformung
+                        if (ist_weglast(eload[ieload].art)) {         // Knotenverformung, Versetzung
                             wL += eload[ieload].dispL0[1] * kombiTabelle[iLastf][index];
                             for (let i = 0; i < 6; i++)  edisp[i] += eload[ieload].dispL0[i] * kombiTabelle[iLastf][index];
                             wLG += eload[ieload].dispL0[1] * kombiTabelle[iLastf][index];
@@ -2491,7 +2501,7 @@ export class CTimoshenko_beam extends CElement {
             const ed = edisp.slice()
             if (THIIO_flag === 0 && matprop_flag === 0) {    // Th. II enthält die Knotenverformungen schon
                 for (let ieload = 0; ieload < neloads; ieload++) {
-                    if (eload[ieload].element === ielem && eload[ieload].lf - 1 === iLastf && eload[ieload].art === 8) {
+                    if (eload[ieload].element === ielem && eload[ieload].lf - 1 === iLastf && ist_weglast(eload[ieload].art)) {
                         for (let i = 0; i < 6; i++) ed[i] += eload[ieload].dispL0[i]
                     }
                 }
@@ -2861,7 +2871,7 @@ export class CTimoshenko_beam extends CElement {
                         const f = this.vorspann_einspannung(ieload).feld(x)
                         ux += f.u; wx += f.w; phix += f.phi
                     }
-                    else if (eload[ieload].art === 8) {         // Knotenverformung
+                    else if (ist_weglast(eload[ieload].art)) {         // Knotenverformung, Versetzung
 
                         let edisp0 = Array(6)
                         for (let i = 0; i < 6; i++) edisp0[i] = eload[ieload].dispL0[i];
@@ -3129,7 +3139,7 @@ export class CTimoshenko_beam extends CElement {
                             wx += f.w * fact; wxG += f.w * fact
                             phix += f.phi * fact; phixG += f.phi * fact
                         }
-                        else if (eload[ieload].art === 8) {         // Knotenverformung
+                        else if (ist_weglast(eload[ieload].art)) {         // Knotenverformung, Versetzung
 
                             //     //console.log("ART=8,edisp0", edisp0)
 

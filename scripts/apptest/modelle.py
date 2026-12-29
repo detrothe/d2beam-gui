@@ -3937,3 +3937,66 @@ rahmen112("t112d", True, 32).save("t112d_ref_timoshenko_th2.d2beam"); rubin104(r
 m = dyn107("t112e", (1, 1, 1), None); bewehrt112(m, m.d["elements"][:1]).save("t112e_rubin_bewehrt_eigenfrequenz.d2beam")
 m = stab109("t112f", (30, 40), (30, 60), (1, 1, 1), None, 3); m.d["stadyn"] = "0"; del m.d["apptest"]
 v = m.d["version"]; bewehrt112(m, [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"]); m.d["version"] = v; m.save("t112f_rubin_voute_bewehrung_meldung.d2beam")
+# t113: Elementlast Versetzung (V4.5.0): Sprung Δu, Δw [mm] bzw. Knick Δφ [mrad], rechtes minus linkes Schnittufer. L = 6 m, EI = 48000,
+#       EA = 3,6e6. a) beidseitig eingespannt, Schnitt bei 2 m: Timoshenko-, Rubin-, Bernoulli-Stab, schubweich, Kombinationspfad (nichtlinear) und
+#       Laststeigerung, b) Einfeldträger: keine Schnittgrößen, c) Δu gegen Spannschloss, d) an den Stabenden gegen Knotenverformungen,
+#       e) Satz von Betti: Rahmen mit starren Enden, Federgelenk und gedrehtem Lager, Rubin-Stab mit Bettung bzw. Voute, f) Th. II. O.: Druckstab mit
+#       Knick, g) Fachwerkstab, h) Gelenk an der Schnittstelle, i) Meldungen
+def versetzung(m, st, lf, x, du=0.0, dw=0.0, dphi=0.0):
+    m.d["version"] = 17
+    st["elast"].append({"seq": m.s(), "className": "TCAD_Versetzung", "lastfall": lf, "isActive": True, "isSelected": False,
+                        "multiSelected": False, "typ": 6, "xv": x, "du": du, "dw": dw, "dphi": dphi})
+def stab113(name, lager_a, lager_b, typ=0, nlf=3, th2=False, kombis=None, x=2.0, nTeil=1, schub=0.0):
+    m = M(name, nlf=nlf, th2=th2, kombis=kombis); m.d["qswerte"][0][9] = schub
+    a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b, nTeil=nTeil); st["stabTyp"] = typ; m.lager(a, lager_a); m.lager(b, lager_b)
+    if x is not None:
+        versetzung(m, st, 1, x, du=10.0); versetzung(m, st, 2, x, dw=10.0); versetzung(m, st, 3, x, dphi=10.0)
+    return m, a, b, st
+_F113 = (1, 1, 1)
+for _n, _t, _s, _nt in (("t113a1_timoshenko", 0, 0.0, 1), ("t113a2_rubin", 8, 0.0, 1), ("t113a3_bernoulli", 4, 0.0, 3), ("t113a4_schubweich", 0, 5.0 / 6.0, 2)):
+    m, a, b, st = stab113(_n[:6], _F113, _F113, typ=_t, schub=_s, nTeil=_nt); m.d["apptest"] = {"pdf": _t == 0}; m.save(_n + ".d2beam")
+m, a, b, st = stab113("t113a5", _F113, _F113, kombis=[["K1", "1", "", ""], ["K2", "", "1", ""], ["K3", "", "", "1"], ["K4", "", "", "1"]])
+m.d["matprop_flag"] = "1"; m.d["kombination_nl"] = [knl(), knl(), knl(), knl(aufbringen="steigern", dl=0.5, lmax=1.0)]; m.save("t113a5_nichtlinear.d2beam")
+m, a, b, st = stab113("t113b", (1, 1, 0), (0, 1, 0)); m.save("t113b_einfeldtraeger.d2beam")
+m, a, b, st = stab113("t113c", _F113, _F113, nlf=2, x=None); versetzung(m, st, 1, 2.0, du=10.0); m.save("t113c_versetzung.d2beam")
+m, a, b, st = stab113("t113c", _F113, _F113, nlf=2, x=None)
+st["elast"].append({"seq": m.s(), "className": "TCAD_Spannschloss", "lastfall": 1, "isActive": True, "isSelected": False, "multiSelected": False, "typ": 4, "ds": -10.0})
+m.save("t113c_ref_spannschloss.d2beam")
+for _n, _t in (("t113d1_enden_timoshenko", 0), ("t113d2_enden_rubin", 8)):
+    m, a, b, st = stab113(_n[:6], _F113, _F113, typ=_t, nlf=4, x=None)
+    versetzung(m, st, 1, 0.0, 1.0, 5.0, 3.0); m.knotenverformung(a, 2, "1.0", "5.0", "3.0")
+    versetzung(m, st, 3, 6.0, 1.0, 5.0, 3.0); m.knotenverformung(b, 4, "-1.0", "-5.0", "-3.0"); m.save(_n + ".d2beam")
+def rahmen113(name, typ):
+    m = M(name, nlf=4); m.d["qswerte"][0][9] = 5.0 / 6.0
+    a = m.knoten(0, 0); b = m.knoten(1, -4); c = m.knoten(7, -4); d = m.knoten(7, 0); m.federkennlinie("Dreh", "M", 20000.0)
+    s1 = m.stab(a, b, aR=0.3, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Dreh", None, None, None)); s2 = m.stab(b, c, aL=0.2, aR=0.4); s3 = m.stab(c, d)
+    for s in (s1, s2, s3): s["stabTyp"] = typ
+    m.lager(a, (1, 1, 1)); m.lager(d, (0, 1, 0)); m.d["elements"][-1]["node"]["phi"] = 30
+    m.einzellast(s2, 1, 3.4, 1000.0); versetzung(m, s1, 2, 1.5, du=10.0); versetzung(m, s1, 3, 1.5, dw=10.0); versetzung(m, s1, 4, 1.5, dphi=10.0)
+    return m
+rahmen113("t113e1", 0).save("t113e1_betti_rahmen.d2beam"); rahmen113("t113e2", 8).save("t113e2_betti_rahmen_rubin.d2beam")
+rahmen113("t113e3", 4).save("t113e3_betti_rahmen_bernoulli.d2beam")
+def betti113(name):
+    m, a, b, st = stab113(name, (1, 1, 1), (0, 1, 0), typ=8, nlf=4, x=None)
+    m.einzellast(st, 1, 4.0, 1000.0, 1000.0); versetzung(m, st, 2, 2.0, du=10.0); versetzung(m, st, 3, 2.0, dw=10.0); versetzung(m, st, 4, 2.0, dphi=10.0)
+    return m, st
+m, st = betti113("t113e4"); st["k_0"] = 20000.0; m.save("t113e4_betti_rubin_bettung.d2beam")
+m, st = betti113("t113e5"); querschnitte108(m, [qs108("A", 30, 60), qs108("E", 20, 30)]); voute108(st, "A", "E"); m.d["version"] = 17
+m.save("t113e5_betti_rubin_voute.d2beam")
+for _n, _t, _nt in (("t113f1_th2_rubin", 8, 1), ("t113f2_th2_timoshenko", 0, 16), ("t113f3_th2_bernoulli", 5, 8)):
+    m, a, b, st = stab113(_n[:6], (1, 1, 0), (0, 1, 0), typ=_t, nlf=2, th2=True, kombis=[["K1", "1", "1"], ["K2", "1", "-0.5"]], x=None, nTeil=_nt)
+    m.d["n_iter"] = 50; m.knotenlast(b, 1, -5000.0, 0.0); versetzung(m, st, 2, 3.0, du=4.0, dphi=10.0); m.save(_n + ".d2beam")
+m, a, b, st = stab113("t113g", _F113, _F113, nlf=1, x=None); st["stabTyp"] = 1; versetzung(m, st, 1, 0.0, du=10.0); m.save("t113g_fachwerkstab.d2beam")
+m, a, b, st = stab113("t113h", _F113, _F113, x=None, nlf=1); st["gelenk"] = [0, 0, 1, 0, 0, 0]; st["nGelenke"] = 1
+versetzung(m, st, 1, 0.0, dphi=10.0); m.save("t113h_gelenk_hinweis.d2beam")
+m, a, b, st = stab113("t113i1", _F113, _F113, th2=True, kombis=[["K1", "1", "1", "1"]]); m.save("t113i1_meldung_dw_th2.d2beam")
+m, a, b, st = stab113("t113i2", _F113, _F113, x=7.0); m.save("t113i2_meldung_stelle.d2beam")
+m, a, b, st = stab113("t113i3", _F113, _F113); st["stabTyp"] = 1; m.save("t113i3_meldung_fachwerkstab.d2beam")
+def dazu113(quelle, name):
+    d = json.load(open(quelle + ".d2beam")); d["version"] = 17
+    st = next(e for e in d["elements"] if e["className"] == "TCAD_Stab")
+    st["elast"].append({"seq": 9999, "className": "TCAD_Versetzung", "lastfall": 1, "isActive": True, "isSelected": False, "multiSelected": False,
+                        "typ": 6, "xv": 1.0, "du": 1.0, "dw": 0.0, "dphi": 0.0})
+    json.dump(d, open(name + ".d2beam", "w"), indent=1)
+dazu113("t59a_spann_gerade", "t113i4_meldung_schichtenstab"); dazu113("t30a_bau_stiel_riegel_soll", "t113i5_meldung_bauphase")
+dazu113("t31a_kriechen_einfeldtraeger", "t113i6_meldung_kriechen"); dazu113("t28a_zv_sprung", "t113i7_meldung_zeitverlauf")

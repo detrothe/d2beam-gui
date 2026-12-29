@@ -8567,6 +8567,62 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung. Nimm einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
   <target>Barre <x id="0" equiv-text="${obj.ID}"/> : barre de Rubin à section variable uniquement sans armature. Utilise une barre de Bernoulli avec section à couches.</target>
 </trans-unit>
+<trans-unit id="sfcf5f9b936b0dad4">
+  <source>Versetzung</source>
+  <target>Dislocation</target>
+</trans-unit>
+<trans-unit id="sa214617fd743d22e">
+  <source>Versetzung: Sprung oder Knick an der Stelle x</source>
+  <target>Dislocation : saut ou cassure à la position x</target>
+</trans-unit>
+<trans-unit id="s5b394c1cab2125d4">
+  <source>x ab Beginn des elastischen Stabteils. Die Werte sind Weg bzw. Drehung rechts minus links vom Schnitt, in den lokalen Richtungen des Stabes. Ein Spannschloss Δs entspricht Δu = −Δs. Beim Fachwerkstab gibt es nur Δu, x ist dort ohne Bedeutung.</source>
+  <target>x depuis le début de la partie élastique de la barre. Les valeurs sont le déplacement ou la rotation à droite moins à gauche de la coupure, dans les directions locales de la barre. Un ridoir Δs correspond à Δu = −Δs. Pour la barre de treillis, il n’y a que Δu, x n’y a pas de signification.</target>
+</trans-unit>
+<trans-unit id="scffee39792d7da03">
+  <source>Die Stelle x muss größer gleich null sein</source>
+  <target>La position x doit être supérieure ou égale à zéro</target>
+</trans-unit>
+<trans-unit id="s033df704cb686e49">
+  <source>Mindestens einer der Werte Δu, Δw, Δφ muss ungleich null sein</source>
+  <target>Au moins une des valeurs Δu, Δw, Δφ doit être différente de zéro</target>
+</trans-unit>
+<trans-unit id="sdab3c078209cac2e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : pas de dislocation dans les barres multicouches. Prends la barre de Timoshenko, de Rubin ou une barre de Bernoulli avec une section normale.</target>
+</trans-unit>
+<trans-unit id="se03cbf7744785db3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Bauphasen</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : pas de dislocation avec des phases de construction</target>
+</trans-unit>
+<trans-unit id="s64ea268904c81f09">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Kriechen und Schwinden</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : pas de dislocation avec fluage et retrait</target>
+</trans-unit>
+<trans-unit id="sfbf939e58a6256a4">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: beim Fachwerkstab gibt es nur die Versetzung Δu, Δw und Δφ müssen null sein</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : pour la barre de treillis, il n’y a que la dislocation Δu, Δw et Δφ doivent être nuls</target>
+</trans-unit>
+<trans-unit id="sc089d9e8d926c864">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung Δw nur nach Theorie I. Ordnung</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : dislocation Δw uniquement au premier ordre</target>
+</trans-unit>
+<trans-unit id="s2a4d0af8416d5cb8">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht in Stäben mit Spannglied ohne Verbund</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : pas de dislocation dans les barres avec câble sans adhérence</target>
+</trans-unit>
+<trans-unit id="s5e8911a2ffbfe317">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Stelle der Versetzung x=<x id="1" equiv-text="${v.xv}"/> liegt nicht im elastischen Stabteil (0 bis <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
+  <target>Barre <x id="0" equiv-text="${obj.elNo}"/> : la position de la dislocation x=<x id="1" equiv-text="${v.xv}"/> n’est pas dans la partie élastique de la barre (0 à <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
+</trans-unit>
+<trans-unit id="s036901237bf13a17">
+  <source>Hinweis Stab <x id="0" equiv-text="${obj.elNo}"/>: an der Stelle der Versetzung <x id="1" equiv-text="${namen[i]}"/> ist ein Gelenk, sie erzeugt dort keine Schnittgrößen</source>
+  <target>Remarque barre <x id="0" equiv-text="${obj.elNo}"/> : il y a une articulation à la position de la dislocation <x id="1" equiv-text="${namen[i]}"/>, elle n’y produit pas d’efforts intérieurs</target>
+</trans-unit>
+<trans-unit id="s55099365eb2aa540">
+  <source>Zeitverlauf: Lastfall <x id="0" equiv-text="${iLastfall}"/> enthält eine Versetzung, sie geht nur in der Statik</source>
+  <target>Analyse temporelle : le cas de charge <x id="0" equiv-text="${iLastfall}"/> contient une dislocation, elle ne fonctionne qu’en statique</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

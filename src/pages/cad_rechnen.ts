@@ -20,7 +20,7 @@ import { CAD_BEMASSUNG, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTEN, CAD_KNOTVERFORMUNG,
 import { TCAD_Bemassung } from "./cad_bemassung";
 import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_lastfaelle";
 import { CADNodes } from "./cad_node";
-import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenmasse, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
+import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Versetzung, TCAD_Knotenmasse, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
 import { matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
 import {
     element,
@@ -54,6 +54,7 @@ import {
     set_nstreckenlasten,
     set_ntemperaturlasten,
     set_ntotalEloads,
+    set_nversetzungen,
     set_nvorspannungen,
     stabvorverformung
 } from "./rechnen_zustand";
@@ -175,6 +176,17 @@ export function cad_rechnen(nur_pruefen = false) {
             if (ql && !(ql.height > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} eine Höhe h`))
             if (ql && !(ql.emodul > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} einen E-Modul`))
         }
+        const versetzung_pruefen = (obj: TCAD_Stab, last: TCAD_Versetzung, ist_schicht: boolean) => {
+            if (ist_schicht) fehler(msg(str`Stab ${obj.ID}: Versetzung nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.`))
+            if (hat_bauphasen(nkombinationen)) fehler(msg(str`Stab ${obj.ID}: Versetzung nicht mit Bauphasen`))
+            if (hat_zeiteffekte(nkombinationen)) fehler(msg(str`Stab ${obj.ID}: Versetzung nicht mit Kriechen und Schwinden`))
+            if (System === FACHWERK || !ist_biegestab(obj.get_stabtyp())) {
+                if (last.dw !== 0.0 || last.dphi !== 0.0) fehler(msg(str`Stab ${obj.ID}: beim Fachwerkstab gibt es nur die Versetzung Δu, Δw und Δφ müssen null sein`))
+            } else {
+                if (last.dw !== 0.0 && THIIO_flag === 1) fehler(msg(str`Stab ${obj.ID}: Versetzung Δw nur nach Theorie I. Ordnung`))
+                if (spannglieder_im_stab(obj).some((s) => spannglied_ohne_verbund(s.g))) fehler(msg(str`Stab ${obj.ID}: Versetzung nicht in Stäben mit Spannglied ohne Verbund`))
+            }
+        }
         let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false, ideell_bew = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
@@ -191,6 +203,9 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (!(h0_eingabe > 0) && !(h0_querschnitt(ql_name) > 0)) {
                     fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt ${ql_name.name} lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.`))
                 }
+            }
+            for (const last of obj.elast) {
+                if (last.typ === 6) versetzung_pruefen(obj, last as TCAD_Versetzung, ist_schicht)
             }
             if (!ist_schicht && !ist_bernoulli && !ist_rubin && !ist_biege) continue
             const sg = spannglieder_im_stab(obj)
@@ -447,6 +462,7 @@ export function cad_rechnen(nur_pruefen = false) {
                 const p_einzel: number[] = [], p_strecke: number[] = []
                 for (const last of obj.elast) {
                     if (last.typ === 1) p_einzel.push((last as TCAD_Einzellast).xe)
+                    else if (last.typ === 6) p_einzel.push((last as TCAD_Versetzung).xv)
                     else if (last.typ === 0) {
                         p_strecke.push((last as TCAD_Streckenlast).xa)
                         if ((last as TCAD_Streckenlast).xb >= 0.0) p_strecke.push((last as TCAD_Streckenlast).xb)
@@ -923,6 +939,7 @@ export function cad_rechnen(nur_pruefen = false) {
 
         const z_strecke: number[][] = [], z_einzel: number[][] = [], z_temp: number[][] = []
         const z_vorsp: number[][] = [], z_spann: number[][] = [], z_vorverf: number[][] = []
+        const z_versetz: number[][] = []
 
         stabvorverformung.length = 0
 
@@ -1039,6 +1056,51 @@ export function cad_rechnen(nur_pruefen = false) {
                         z_vorverf.push([plan.elem0 + k + 1, lf, w0a, w0e, w0m])
                     }
                 }
+                else if (typ === 6) {                                // Versetzung: Sprung an einem Teilungspunkt
+                    const v = obj.elast[j] as TCAD_Versetzung
+                    const last = new TElLoads()
+                    last.lf = lf
+                    last.versetzung = [v.du, v.dw, v.dphi]
+                    if (!plan.teilbar) {
+                        // Fachwerkstab: nur Δu, wie ein Spannschloss mit δ_s = −Δu
+                        last.element = plan.elem0
+                        last.art = 10
+                        last.delta_s = -v.du / 1000.0  // von mm in m
+                    } else {
+                        if (!(v.xv >= -eps && v.xv <= plan.L_el + eps)) {
+                            write_fehler(msg(str`Stab ${obj.elNo}: Stelle der Versetzung x=${v.xv} liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
+                            fatal_error = true; anzahl_fehler_cad++;
+                            continue
+                        }
+                        const x = fange_punkt(Math.min(Math.max(v.xv, 0.0), plan.L_el), plan.feste, plan.tol)
+                        const sprung = [v.du / 1000.0, v.dw / 1000.0, v.dphi / 1000.0]   // von mm in m, mrad in rad
+                        last.art = 11
+                        last.dispL0.fill(0.0)
+                        if (x >= plan.L_el - eps) {                  // Stabende: der Knoten ist das rechte Ufer
+                            last.element = plan.elem0 + n - 1
+                            for (let i = 0; i < 3; i++) last.dispL0[3 + i] = -sprung[i]
+                        } else {                                     // der Knoten ist das linke Ufer (am Stabanfang das Lager)
+                            let k = 0
+                            if (x > eps) k = plan.xs.indexOf(x)
+                            last.element = plan.elem0 + k
+                            for (let i = 0; i < 3; i++) last.dispL0[i] = sprung[i]
+                        }
+                        // Gelenk an derselben Stelle: der Sprung geht in das Gelenk
+                        let ende = -1
+                        if (x <= eps) ende = 0
+                        else if (x >= plan.L_el - eps) ende = 3
+                        if (ende >= 0) {
+                            const namen = ['Δu', 'Δw', 'Δφ']
+                            for (let i = 0; i < 3; i++) {
+                                if (sprung[i] === 0.0 || obj.gelenk[ende + i] !== 1 || obj.feder?.[ende + i]) continue
+                                write_hinweis(msg(str`Hinweis Stab ${obj.elNo}: an der Stelle der Versetzung ${namen[i]} ist ein Gelenk, sie erzeugt dort keine Schnittgrößen`))
+                            }
+                        }
+                        last.x = x
+                    }
+                    eload.push(last)
+                    z_versetz.push([last.element + 1, lf, last.x, v.du, v.dw, v.dphi])
+                }
                 // typ 1 (Einzellast) ist bei der Elementteilung schon verteilt worden
             }
         }
@@ -1057,12 +1119,16 @@ export function cad_rechnen(nur_pruefen = false) {
         }
 
         // Elementlasten nach der Art ordnen (stabil, hinter dem Eigengewicht): Streckenlasten, Einzellasten, Temperatur,
-        // Vorspannung, Spannschloss. Die Prüfung in rechnen.ts und das PDF lesen eload in dieser Reihenfolge; in der
+        // Vorspannung, Spannschloss, Versetzung. Die Prüfung in rechnen.ts und das PDF lesen eload in dieser Reihenfolge; in der
         // Schleife oben kommen sie in der Reihenfolge der Eingabe je Stab
         {
-            const rang = (art: number) => art <= 4 ? 0 : art === 6 ? 1 : art === 5 ? 2 : art === 9 ? 3 : 4
+            const rang = (last: TElLoads) => {
+                if (last.versetzung) return 5             // auch beim Fachwerkstab (art 10)
+                const art = last.art
+                return art <= 4 ? 0 : art === 6 ? 1 : art === 5 ? 2 : art === 9 ? 3 : 4
+            }
             const rest = eload.slice(nelem_Balken).map((e, i) => ({ e, i }))
-            rest.sort((a, b) => rang(a.e.art) - rang(b.e.art) || a.i - b.i)
+            rest.sort((a, b) => rang(a.e) - rang(b.e) || a.i - b.i)
             rest.forEach((r, i) => { eload[nelem_Balken + i] = r.e })
         }
 
@@ -1087,6 +1153,7 @@ export function cad_rechnen(nur_pruefen = false) {
         fuelle("id_button_ntemperaturlasten", "id_temperaturlasten_tabelle", z_temp)
         fuelle("id_button_nvorspannungen", "id_vorspannungen_tabelle", z_vorsp)
         fuelle("id_button_nspannschloesser", "id_spannschloesser_tabelle", z_spann)
+        fuelle("id_button_nversetzungen", "id_versetzungen_tabelle", z_versetz)
         fuelle("id_button_nstabvorverformungen", "id_stabvorverfomungen_tabelle", z_vorverf)
 
         set_nstreckenlasten(z_strecke.length);
@@ -1094,6 +1161,7 @@ export function cad_rechnen(nur_pruefen = false) {
         set_ntemperaturlasten(z_temp.length);
         set_nvorspannungen(z_vorsp.length);
         set_nspannschloesser(z_spann.length);
+        set_nversetzungen(z_versetz.length);
         set_nstabvorverfomungen(z_vorverf.length);
 
         set_neloads(eload.length);

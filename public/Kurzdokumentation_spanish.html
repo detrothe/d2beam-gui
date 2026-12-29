@@ -265,6 +265,7 @@
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Cargas sobre la barra</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Carga repartida, temperatura, tensor</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Carga puntual, carga repartida parcial</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Dislocación (salto, quiebro)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Pretensado centrado σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Estática</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Teoría de segundo orden, factor crítico α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td></tr>
@@ -464,6 +465,14 @@
 			class="icon">
 		Botón Carga de elemento: Introduce las cargas de las barras. Nota: Las cargas
 		de barra solo pueden actuar sobre barras existentes.
+	</p>
+	<p>
+		<b>Dislocación:</b> esta carga de elemento impone en el punto x de una barra un salto Δu, Δw [mm] o un quiebro Δφ [mrad],
+		siempre lado derecho menos lado izquierdo del corte, en las direcciones locales de la barra. x se mide desde el inicio de la parte
+		elástica. Con Δφ &gt; 0 la punta del quiebro apunta hacia la fibra discontinua. Un tensor δ<sub>s</sub> equivale a
+		Δu = −δ<sub>s</sub>. En la barra de celosía solo existe Δu. Δw solo es posible según la teoría de primer orden, y no hay
+		dislocación en barras por capas, con fases constructivas, con fluencia ni en la historia temporal. La teoría está en el manual de
+		teoría, sección 7.9 (en alemán).
 	</p>
 	<p>
 		<img src="/assets/gui-icons/knotenmasse.png" name="knotenmasse" title="knotenmasse button"

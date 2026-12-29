@@ -116,6 +116,7 @@ THEMEN = [
         ("t110", "Laststeigerung nach Th. II. O. mit linearem Material"),
         ("t111", "Laststeigerung: Neigung und Durchbiegung im Stab"),
         ("t112", "Rubin-Stab mit Bewehrung"),
+        ("t113", "Elementlast Versetzung"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t84", "Überschrift der Zeitverlaufseingabe im PDF"),
         ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),

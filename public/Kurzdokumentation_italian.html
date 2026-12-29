@@ -260,6 +260,7 @@
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Carichi sull’asta</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Carico distribuito, temperatura, tenditore</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Carico concentrato, carico distribuito parziale</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Distorsione (salto, rotazione relativa)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Precompressione centrata σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statica</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Teoria del secondo ordine, fattore critico α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td></tr>
@@ -487,6 +488,14 @@
 					class="icon">
 				Pulsante Carico sull'elemento: inserimento dei carichi sulle aste. Nota: i carichi
 				sulle aste possono agire solo su aste esistenti.
+			</p>
+			<p>
+				<b>Distorsione:</b> questo carico d’elemento impone nel punto x di un’asta un salto Δu, Δw [mm] o una rotazione relativa
+				Δφ [mrad], sempre lato destro meno lato sinistro del taglio, nelle direzioni locali dell’asta. x si misura dall’inizio della
+				parte elastica. Con Δφ &gt; 0 la punta dello spigolo è rivolta verso la fibra tratteggiata. Un tenditore δ<sub>s</sub>
+				corrisponde a Δu = −δ<sub>s</sub>. Nell’asta reticolare c’è solo Δu. Δw è possibile solo secondo la teoria del I ordine, e non
+				c’è distorsione nelle aste a strati, con fasi costruttive, con la viscosità e nella storia temporale. La teoria si trova nel
+				manuale teorico, sezione 7.9 (in tedesco).
 			</p>
 			<p>
 				<img

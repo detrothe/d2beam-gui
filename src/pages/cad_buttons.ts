@@ -78,7 +78,7 @@ import { stadyn } from "./rechnen_optionen";
 import { TLoads, TMass, TNode } from "./rechnen_typen";
 import { abstandPunktGerade_2D, test_point_inside_area_2D } from "./lib";
 import { drawStab, draw_knotenlast, draw_knotenmasse, draw_lager } from "./cad_draw_elemente";
-import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Element, TCAD_ElLast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Einzellast, TCAD_Knotenmasse, TCAD_Knotenverformung } from "./CCAD_element";
+import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Element, TCAD_ElLast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Versetzung, TCAD_Einzellast, TCAD_Knotenmasse, TCAD_Knotenverformung } from "./CCAD_element";
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
 import { change_def_querschnitt } from "./querschnitte";
 import { cad_boxen_erzeugen, cad_boxen_sprache } from "./cad_boxen";
@@ -943,7 +943,7 @@ export async function delete_element(xc: number, zc: number) {
         for (let j = 0; j < obj.elast.length; j++) {
           let typ = obj.elast[j].typ
           if (show_lastfall > 0 && obj.elast[j].lastfall !== show_lastfall) continue;   // nicht angezeigte Lastfälle nicht picken
-          if (typ === 0 || typ === 2 || typ === 3 || typ === 4 || typ === 5) { // Streckenlast, Temperatur, Vorspannung, Spannschloss, Stabvorverformung
+          if (typ === 0 || typ === 2 || typ === 3 || typ === 4 || typ === 5 || typ === 6) { // Streckenlast, Temperatur, Vorspannung, Spannschloss, Stabvorverformung, Versetzung
 
             let x = Array(4)
             let z = Array(4);
@@ -1406,7 +1406,7 @@ export function select_element(xc: number, zc: number) {
             let typ = obj.elast[j].typ
             if (show_lastfall > 0 && obj.elast[j].lastfall !== show_lastfall) continue;   // nicht angezeigte Lastfälle nicht picken
 
-            if (typ === 0 || typ === 2 || typ === 3 || typ === 4 || typ === 5) { // Streckenlast, Temperatur, Vorspannung, Spannschloss, Stabvorverformung
+            if (typ === 0 || typ === 2 || typ === 3 || typ === 4 || typ === 5 || typ === 6) { // Streckenlast, Temperatur, Vorspannung, Spannschloss, Stabvorverformung, Versetzung
 
               let x = Array(4)
               let z = Array(4);
@@ -1779,6 +1779,9 @@ export function add_elementlast(xc: number, zc: number) {
         }
         else if (typ === 5) {
           obj.add_stabvorverformung(lf, ele.get_w0a(), ele.get_w0m(), ele.get_w0e(), ele.get_w0_eingabeart())
+        }
+        else if (typ === 6) {
+          obj.add_versetzung(lf, ele.get_vx(), ele.get_du(), ele.get_dw(), ele.get_dphi())
         }
 
         two.remove(obj.two_obj);
@@ -2651,6 +2654,13 @@ export function write_elementlast_dialog(elast: TCAD_ElLast) {
     ele.set_w0e(last.w0e)
     ele.set_w0_eingabeart(last.eingabeart)
   }
+  else if (elast.typ === 6) {
+    const last = elast as TCAD_Versetzung
+    ele.set_vx(last.xv)
+    ele.set_du(last.du)
+    ele.set_dw(last.dw)
+    ele.set_dphi(last.dphi)
+  }
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -2941,6 +2951,21 @@ function update_elementlast() {
             (obj_ellast.elast[index_ellast] as TCAD_Stabvorverformung).w0e = w0e;
             (obj_ellast.elast[index_ellast] as TCAD_Stabvorverformung).eingabeart = ele.get_w0_eingabeart();
             (obj_ellast.elast[index_ellast] as TCAD_Stabvorverformung).lastfall = lf;
+          }
+        }
+        else if (typ === 6) {    // Versetzung
+          const text = ele.versetzung_pruefen();
+
+          if (text !== '') {
+            ok = false;
+            alertdialog('ok', text);
+          } else {
+            const last = obj_ellast.elast[index_ellast] as TCAD_Versetzung;
+            last.xv = ele.get_vx();
+            last.du = ele.get_du();
+            last.dw = ele.get_dw();
+            last.dphi = ele.get_dphi();
+            last.lastfall = lf;
           }
         }
       }
@@ -3252,7 +3277,7 @@ export function show_selected_element(xc: number, zc: number) {
           let typ = obj.elast[j].typ
           if (show_lastfall > 0 && obj.elast[j].lastfall !== show_lastfall) continue;   // nicht angezeigte Lastfälle nicht picken
 
-          if (typ === 0 || typ === 2 || typ === 3 || typ === 4 || typ === 5) { // Streckenlast, Temperatur, Vorspannung, Spannschloss, Stabvorverformung
+          if (typ === 0 || typ === 2 || typ === 3 || typ === 4 || typ === 5 || typ === 6) { // Streckenlast, Temperatur, Vorspannung, Spannschloss, Stabvorverformung, Versetzung
 
             let x = Array(4)
             let z = Array(4);

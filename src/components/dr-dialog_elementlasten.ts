@@ -153,6 +153,7 @@ export class drDialogElementlasten extends LitElement {
         <sl-radio value="3">${msg('Vorspannung')}</sl-radio>
         <sl-radio value="4">${msg('Spannschloss')}</sl-radio>
         <sl-radio value="5">${msg('Vorverformungen')}</sl-radio>
+        <sl-radio value="6">${msg('Versetzung')}</sl-radio>
       </sl-radio-group>
 
       <hr />
@@ -297,6 +298,35 @@ export class drDialogElementlasten extends LitElement {
         </table>
       </div>
 
+      <div id="id_versetzung" style="display:none;">
+        <p>${msg('Versetzung: Sprung oder Knick an der Stelle x')}</p>
+        <table>
+          <tbody>
+            <tr>
+              <td>x</td>
+              <td><input type="number" step="any" id="id_vx" name="vx" value="" /></td>
+              <td>[m]</td>
+            </tr>
+            <tr>
+              <td>&Delta;u</td>
+              <td><input type="number" step="any" id="id_du" name="du" value="" /></td>
+              <td>[mm]</td>
+            </tr>
+            <tr>
+              <td>&Delta;w</td>
+              <td><input type="number" step="any" id="id_dw" name="dw" value="" /></td>
+              <td>[mm]</td>
+            </tr>
+            <tr>
+              <td>&Delta;&phi;</td>
+              <td><input type="number" step="any" id="id_dphi" name="dphi" value="" /></td>
+              <td>[mrad]</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="hinweis">${msg('x ab Beginn des elastischen Stabteils. Die Werte sind Weg bzw. Drehung rechts minus links vom Schnitt, in den lokalen Richtungen des Stabes. Ein Spannschloss Δs entspricht Δu = −Δs. Beim Fachwerkstab gibt es nur Δu, x ist dort ohne Bedeutung.')}</p>
+      </div>
+
       <form method="dialog">
         <sl-button id="OK" value="ok" @click="${this._dialog_ok}">${msg('ok')}</sl-button>
         <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">${msg('Abbrechen')}</sl-button>
@@ -323,6 +353,12 @@ export class drDialogElementlasten extends LitElement {
     } else if (typ === 1) {
       if (this.get_Px() === 0 && this.get_P() === 0 && this.get_M() === 0) {
         alertdialog("ok", msg('Einzellasten dürfen nicht null sein'));
+        return;
+      }
+    } else if (typ === 6) {
+      const text = this.versetzung_pruefen();
+      if (text !== '') {
+        alertdialog("ok", text);
         return;
       }
     }
@@ -470,6 +506,42 @@ export class drDialogElementlasten extends LitElement {
     let wert = Number((shadow?.getElementById("id_ds") as HTMLInputElement).value.replace(/,/g, ".").trim());
     return wert;
   }
+  // Versetzung: Stelle x [m], Sprünge Δu, Δw [mm] und Knick Δφ [mrad]
+  versetzung_pruefen(): string {
+    const x = this.get_vx();
+    if (!isFinite(x) || x < 0) return msg('Die Stelle x muss größer gleich null sein');
+    const du = this.get_du();
+    const dw = this.get_dw();
+    const dphi = this.get_dphi();
+    if (!isFinite(du) || !isFinite(dw) || !isFinite(dphi)) return msg('Ungültige Eingabe');
+    if (du === 0 && dw === 0 && dphi === 0) return msg('Mindestens einer der Werte Δu, Δw, Δφ muss ungleich null sein');
+    return '';
+  }
+  get_vx() {
+    return Number((this.shadowRoot?.getElementById("id_vx") as HTMLInputElement).value.replace(/,/g, ".").trim());
+  }
+  set_vx(wert: number) {
+    (this.shadowRoot?.getElementById("id_vx") as HTMLInputElement).value = String(wert);
+  }
+  get_du() {
+    return Number((this.shadowRoot?.getElementById("id_du") as HTMLInputElement).value.replace(/,/g, ".").trim());
+  }
+  set_du(wert: number) {
+    (this.shadowRoot?.getElementById("id_du") as HTMLInputElement).value = String(wert);
+  }
+  get_dw() {
+    return Number((this.shadowRoot?.getElementById("id_dw") as HTMLInputElement).value.replace(/,/g, ".").trim());
+  }
+  set_dw(wert: number) {
+    (this.shadowRoot?.getElementById("id_dw") as HTMLInputElement).value = String(wert);
+  }
+  get_dphi() {
+    return Number((this.shadowRoot?.getElementById("id_dphi") as HTMLInputElement).value.replace(/,/g, ".").trim());
+  }
+  set_dphi(wert: number) {
+    (this.shadowRoot?.getElementById("id_dphi") as HTMLInputElement).value = String(wert);
+  }
+
   get_w0a() {
     const shadow = this.shadowRoot;
     let wert = Number((shadow?.getElementById("id_w0a") as HTMLInputElement).value.replace(/,/g, ".").trim());
@@ -560,6 +632,8 @@ export class drDialogElementlasten extends LitElement {
     el.style.display = "none";
     el = this.shadowRoot?.getElementById("id_vorverformungen") as HTMLDivElement;
     el.style.display = "none";
+    el = this.shadowRoot?.getElementById("id_versetzung") as HTMLDivElement;
+    el.style.display = "none";
 
     let wert = (this.shadowRoot?.getElementById("id_typ") as SlRadioGroup).value;
     console.log("id_radio_group ", wert);
@@ -582,6 +656,9 @@ export class drDialogElementlasten extends LitElement {
       el.style.display = "block";
     } else if (wert === "5") {
       el = this.shadowRoot?.getElementById("id_vorverformungen") as HTMLDivElement;
+      el.style.display = "block";
+    } else if (wert === "6") {
+      el = this.shadowRoot?.getElementById("id_versetzung") as HTMLDivElement;
       el.style.display = "block";
     }
 

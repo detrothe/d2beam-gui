@@ -102,6 +102,7 @@ const TABELLEN: [string, string][] = [
   ['id_button_nstabvorverformungen', 'id_stabvorverfomungen_tabelle'],
   ['id_button_nvorspannungen', 'id_vorspannungen_tabelle'],
   ['id_button_nspannschloesser', 'id_spannschloesser_tabelle'],
+  ['id_button_nversetzungen', 'id_versetzungen_tabelle'],
   ['id_button_nlastfaelle', 'id_lastfaelle_tabelle'],
   ['id_button_nbauphasen', 'id_bauablauf_tabelle'],
   ['id_button_nkombinationen', 'id_kombinationen_tabelle'],
@@ -276,6 +277,9 @@ export function clearTables() {
     el?.setAttribute('clear', '0');
 
     el = shadow.getElementById('id_spannschloesser_tabelle');
+    el?.setAttribute('clear', '0');
+
+    el = shadow.getElementById('id_versetzungen_tabelle');
     el?.setAttribute('clear', '0');
 
     el = shadow.getElementById('id_lastfaelle_tabelle');

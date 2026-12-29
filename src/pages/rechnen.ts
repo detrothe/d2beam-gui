@@ -55,7 +55,7 @@ import { msg, str } from '@lit/localize';
 import { TFArray2D, TFArray3D, TFArray3D_0 } from "./TFArray"
 
 import { berechnungErfolgreich, berechnungErforderlich, berechnung_erfolgreich, System, set_System, STABWERK } from './globals'
-import { TElLoads, TStabvorverformung_komb, TMaxValues, TMaxU0, TLaststeigerung, TBauZustand, type TStabVerformung } from './rechnen_typen'
+import { TElLoads, TStabvorverformung_komb, TMaxValues, TMaxU0, TLaststeigerung, TBauZustand, ist_weglast, type TStabVerformung } from './rechnen_typen'
 import { verformung_im_stab } from './verformung_im_stab'
 import {
     nnodes,
@@ -1492,7 +1492,7 @@ async function calculate() {
                 for (ielem = 0; ielem < nelem; ielem++) {
                     if (el[ielem].isActive) {
                         for (let ieload = 0; ieload < neloads; ieload++) {
-                            if ((eload[ieload].element === ielem) && (eload[ieload].art !== 8)) el[ielem].berechneElementlasten(ieload)
+                            if ((eload[ieload].element === ielem) && !ist_weglast(eload[ieload].art)) el[ielem].berechneElementlasten(ieload)
                         }
                     }
                 }
@@ -1564,7 +1564,7 @@ async function calculate() {
                                         const index = eload[ieload].lf - 1
                                         if (kombiTabelle[iKomb - 1][index] !== 0.0) {
 
-                                            if (eload[ieload].art === 8 || el[ielem].lasten_haengen_von_N()) el[ielem].berechneElementlasten(ieload)
+                                            if (ist_weglast(eload[ieload].art) || el[ielem].lasten_haengen_von_N()) el[ielem].berechneElementlasten(ieload)
 
                                             for (j = 0; j < el[ielem].neqeG; j++) {
                                                 lmj = el[ielem].lm[j]
@@ -3701,6 +3701,19 @@ function lastvektor_lastfall(iLastfall: number): { R: number[], mit_verformung: 
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function lastfall_hat_versetzung(iLastfall: number): boolean {
+    //-----------------------------------------------------------------------------------------------------------
+    // Versetzungen gibt es nur in der Statik, nicht als zeitabhängige Last und nicht als Anfangsverformung: Meldung
+    for (let ieload = 0; ieload < neloads; ieload++) {
+        if (eload[ieload].lf === iLastfall && eload[ieload].versetzung) {
+            write_fehler(msg(str`Zeitverlauf: Lastfall ${iLastfall} enthält eine Versetzung, sie geht nur in der Statik`))
+            return true
+        }
+    }
+    return false
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function lastsumme_lastfall(iLastfall: number): { x: number, z: number } {
     //-----------------------------------------------------------------------------------------------------------
     // Summe der Knoten- und Elementlasten eines Lastfalls in globaler x- und z-Richtung, auch der Lasten an
@@ -4613,6 +4626,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     // Kraftanregung
     let P: number[] | null = null, f: Float64Array | null = null
     if (z.kraft_lf > 0) {
+        if (lastfall_hat_versetzung(z.kraft_lf)) return
         const lv = lastvektor_lastfall(z.kraft_lf)
         if (lv.mit_verformung) write_hinweis(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.kraft_lf} werden nicht berücksichtigt`))
         P = lv.R
@@ -4626,6 +4640,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     if (ausschwingen_aktiv(z)) {
         let u0: number[]
         if (z.anfang_lf > 0) {
+            if (lastfall_hat_versetzung(z.anfang_lf)) return
             const lv = lastvektor_lastfall(z.anfang_lf)
             if (lv.mit_verformung) write_hinweis(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.anfang_lf} werden nicht berücksichtigt`))
             u0 = lv.R
@@ -6855,7 +6870,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     for (ielem = 0; ielem < nelem; ielem++) {
         if (el[ielem].isActive) {
             for (let ieload = 0; ieload < neloads; ieload++) {
-                if ((eload[ieload].element === ielem) && (eload[ieload].art !== 8)) el[ielem].berechneElementlasten(ieload)
+                if ((eload[ieload].element === ielem) && !ist_weglast(eload[ieload].art)) el[ielem].berechneElementlasten(ieload)
             }
         }
     }
@@ -7142,7 +7157,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                         if (Array.isArray(x_) && sl_vor > 0.0 && sl_neu > 0.0 && sl_neu !== sl_vor) for (let i = 0; i < x_.length; i++) x_[i] *= sl_neu / sl_vor
                         if (sl_neu !== sl_vor || [e.x1, e.z1, e.x2, e.z2].some((v, i) => v !== geo_vor[i])) {
                             for (let ieload = 0; ieload < neloads; ieload++) {
-                                if (eload[ieload].element === ie && eload[ieload].art !== 8) e.berechneElementlasten(ieload)
+                                if (eload[ieload].element === ie && !ist_weglast(eload[ieload].art)) e.berechneElementlasten(ieload)
                             }
                         }
                     }
@@ -7226,7 +7241,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                         const index = eload[ieload].lf - 1
                         if (kombiTabelle[iKomb - 1][index] !== 0.0) {
 
-                            if (eload[ieload].art === 8 || el[ielem].lasten_haengen_von_N()) el[ielem].berechneElementlasten(ieload)
+                            if (ist_weglast(eload[ieload].art) || el[ielem].lasten_haengen_von_N()) el[ielem].berechneElementlasten(ieload)
 
                             for (j = 0; j < el[ielem].neqeG; j++) {
                                 lmj = el[ielem].lm[j]

@@ -271,6 +271,12 @@ export class TCAD_Stab extends TCAD_Element {
         console.log("add_spannschloss, lf,art= ", lf, ds)
     }
     //―――――――――――――――――――――――――――――――――――――――――――――
+    add_versetzung(lf: number, x: number, du: number, dw: number, dphi: number): void {
+        this.elast.push(new TCAD_Versetzung(lf, x, du, dw, dphi))
+        berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.append
+        console.log("add_versetzung, lf= ", lf, x, du, dw, dphi)
+    }
+    //―――――――――――――――――――――――――――――――――――――――――――――
     add_stabvorverformung(lf: number, w0a: number, w0m: number, w0e: number, eingabeart = 0): void {
         this.elast.push(new TCAD_Stabvorverformung(lf, w0a, w0m, w0e, eingabeart))
         berechnungErforderlich(true);   // Elementlasten gehen nicht über LinkedList.append
@@ -567,6 +573,28 @@ export class TCAD_Spannschloss extends TCAD_ElLast {
         super(lf, 4)
         this.ds = ds
         this.className = 'TCAD_Spannschloss'
+    }
+
+}
+
+//―――――――――――――――――――――――――――――――――――――――――――――
+export class TCAD_Versetzung extends TCAD_ElLast {
+    //―――――――――――――――――――――――――――――――――――――――――
+
+    // Sprung zwischen den Schnittufern an der Stelle xv (ab Beginn des elastischen Stabteils): rechts minus links,
+    // positiv in den lokalen Richtungen des Stabes
+    xv = 0.0
+    du = 0.0      // [mm] längs
+    dw = 0.0      // [mm] quer
+    dphi = 0.0    // [mrad] Knick
+
+    constructor(lf: number, x: number, du: number, dw: number, dphi: number) {
+        super(lf, 6)
+        this.xv = x
+        this.du = du
+        this.dw = dw
+        this.dphi = dphi
+        this.className = 'TCAD_Versetzung'
     }
 
 }

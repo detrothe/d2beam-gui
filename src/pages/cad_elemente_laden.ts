@@ -104,6 +104,16 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
                         elements[i].elast[j].ds
                     );
                 } else if (
+                    elements[i].elast[j].className === 'TCAD_Versetzung'         // ab Version 17
+                ) {
+                    obj.add_versetzung(
+                        elements[i].elast[j].lastfall,
+                        elements[i].elast[j].xv,
+                        elements[i].elast[j].du,
+                        elements[i].elast[j].dw,
+                        elements[i].elast[j].dphi
+                    );
+                } else if (
                     elements[i].elast[j].className === 'TCAD_Stabvorverformung'
                 ) {
                     obj.add_stabvorverformung(

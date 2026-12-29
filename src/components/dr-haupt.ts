@@ -86,6 +86,7 @@ const nkombinationen_init = '0';
 const nstabvorverfomungen_init = '0';
 const nvorspannungen_init = '0';
 const nspannschloesser_init = '0';
+const nversetzungen_init = '0';
 const nnodalmass_init = '0';
 let column_string_kombitabelle: string;
 let typs_string_kombitabelle: string;
@@ -119,7 +120,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.4.0, 29-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.5.0, 29-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -919,6 +920,27 @@ export class drHaupt extends LitElement {
           nzeilen="${nspannschloesser_init}"
           nspalten="3"
           columns='["No", "Element", "Lastfall", "&Delta;s [mm]"]'
+        ></dr-tabelle>
+
+        <p>
+          <br />
+          <b>Eingabe der Versetzungen</b><br /><br />
+        </p>
+        <p>
+          Anzahl Versetzungen:
+          <dr-button-pm disabled
+            id="id_button_nversetzungen"
+            nel="${nversetzungen_init}"
+            inputid="nversetzungen"
+            @change=${() => berechnungErforderlich()}
+          ></dr-button-pm>
+        </p>
+
+        <dr-tabelle
+          id="id_versetzungen_tabelle"
+          nzeilen="${nversetzungen_init}"
+          nspalten="6"
+          columns='["No", "Element", "Lastfall", "x [m]", "&Delta;u [mm]", "&Delta;w [mm]", "&Delta;&phi; [mrad]"]'
         ></dr-tabelle>
 
 

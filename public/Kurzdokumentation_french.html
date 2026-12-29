@@ -260,6 +260,7 @@
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Charges sur la barre</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Charge répartie, température, tendeur</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Charge ponctuelle, charge répartie partielle</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Dislocation (saut, cassure)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">seulement Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Précontrainte centrée σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statique</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Théorie du second ordre, facteur critique α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td></tr>
@@ -488,6 +489,14 @@
 					class="icon">
 				Bouton Charge sur élément : saisie des charges sur les barres. Remarque : les
 				charges sur barres ne peuvent agir que sur des barres existantes.
+			</p>
+			<p>
+				<b>Dislocation :</b> cette charge sur élément impose à la position x d’une barre un saut Δu, Δw [mm] ou une cassure
+				Δφ [mrad], chaque fois lèvre droite moins lèvre gauche de la coupure, dans les directions locales de la barre. x se compte
+				depuis le début de la partie élastique. Pour Δφ &gt; 0, la pointe de la cassure est dirigée vers la fibre en pointillés. Un
+				ridoir δ<sub>s</sub> correspond à Δu = −δ<sub>s</sub>. Pour la barre de treillis, il n’y a que Δu. Δw n’est possible qu’au
+				premier ordre, et il n’y a pas de dislocation dans les barres multicouches, avec des phases de construction, avec le
+				fluage ni dans l’analyse temporelle. La théorie se trouve dans le manuel théorique, section 7.9 (en allemand).
 			</p>
 			<p>
 				<img

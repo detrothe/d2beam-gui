@@ -1,6 +1,6 @@
 import Two from "two.js"
 import { CTrans } from "./trans"
-import { TCAD_Einzellast, TCAD_Spannschloss, TCAD_Stab, TCAD_Stabvorverformung, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Vorspannung } from "./CCAD_element"
+import { TCAD_Einzellast, TCAD_Spannschloss, TCAD_Stab, TCAD_Stabvorverformung, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_Versetzung, TCAD_Vorspannung } from "./CCAD_element"
 import { myFormat } from "./utility"
 import {
     multiselect_color,
@@ -24,6 +24,112 @@ const style_pfeil_knotenlast_element = {
     h: 16,
     linewidth: 7,
     color: '#ba0000'
+}
+
+//--------------------------------------------------------------------------------------------------------
+function versetzung_werte(last: TCAD_Versetzung): number[] {
+    //----------------------------------------------------------------------------------------------------
+    return [last.du, last.dw, last.dphi]
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_versetzung(tr: CTrans, last: TCAD_Versetzung, x1: number, z1: number, co: number, si: number, ebene: number, element_selected: boolean) {
+    //----------------------------------------------------------------------------------------------------
+    // Marke am Stab an der Stelle x, darunter (Seite der gestrichelten Faser) je Wert ein Symbol mit Beschriftung.
+    // x1, z1: Anfang des elastischen Stabteils
+
+    const einheit = slmax_cad / 60                  // halbe Größe eines Symbols
+    const grp = new Two.Group();
+
+    let farbe = '#ba0000'
+    if (element_selected) farbe = select_color
+    else if (last.multiSelected) farbe = multiselect_color
+
+    // steiler Stab: die Symbole stehen längs statt quer zum Stab untereinander, sonst überdecken sich die Texte
+    const steil = Math.abs(si) > Math.abs(co)
+    let l0 = 0.0                                    // Mitte des Symbols längs zum Stab
+
+    // Punkt längs und quer zum Stab, von der Stelle x aus
+    const px = (laengs: number, quer: number) => x1 + co * (last.xv + l0 + laengs) - si * quer
+    const pz = (laengs: number, quer: number) => z1 + si * (last.xv + l0 + laengs) + co * quer
+
+    const strich = (l1: number, q1: number, l2: number, q2: number) => {
+        const line = new Two.Line(tr.xPix(px(l1, q1)), tr.zPix(pz(l1, q1)), tr.xPix(px(l2, q2)), tr.zPix(pz(l2, q2)));
+        line.linewidth = 5 / devicePixelRatio;
+        line.stroke = farbe
+        grp.add(line);
+    }
+    const stil_pfeil = { b: 12, h: 10, linewidth: 4, color: farbe }
+    const pfeil = (l1: number, q1: number, l2: number, q2: number) => {
+        grp.add(draw_arrow(tr, px(l1, q1), pz(l1, q1), px(l2, q2), pz(l2, q2), element_selected, stil_pfeil))
+    }
+
+    strich(0.0, -0.5 * einheit, 0.0, 0.5 * einheit)
+
+    const namen = ['Δu= ', 'Δw= ', 'Δφ= ']
+    const einheiten = [' mm', ' mm', ' mrad']
+    const werte = versetzung_werte(last)
+    let nr = ebene
+    for (let i = 0; i < 3; i++) {
+        const wert = werte[i]
+        if (wert === 0.0) continue
+        let q = (2.0 + 2.6 * nr) * einheit          // Mitte des Symbols quer zum Stab
+        if (steil) {
+            q = 2.0 * einheit
+            l0 = 3.2 * nr * einheit
+            if (si < 0.0) l0 = -l0                  // auf dem Bildschirm immer nach unten
+        }
+        const v = Math.sign(wert)
+        nr++
+
+        if (i === 0) {                              // zwei Striche quer, Pfeile auseinander (+) bzw. zusammen (−)
+            const s = 0.3 * einheit, a = 1.5 * einheit
+            strich(-s, q - 0.7 * einheit, -s, q + 0.7 * einheit)
+            strich(s, q - 0.7 * einheit, s, q + 0.7 * einheit)
+            if (v > 0.0) {
+                pfeil(-s, q, -a, q)
+                pfeil(s, q, a, q)
+            } else {
+                pfeil(-a, q, -s, q)
+                pfeil(a, q, s, q)
+            }
+        } else if (i === 1) {                       // zwei versetzte Striche, das rechte Ufer liegt bei + tiefer
+            const h = 0.45 * v * einheit
+            strich(-1.3 * einheit, q - h, 0.0, q - h)
+            strich(0.0, q + h, 1.3 * einheit, q + h)
+            strich(0.0, q - h, 0.0, q + h)
+        } else {                                    // Knick, bei + Spitze zur gestrichelten Faser
+            const h = 0.5 * v * einheit
+            strich(-1.3 * einheit, q - h, 0.0, q + h)
+            strich(0.0, q + h, 1.3 * einheit, q - h)
+        }
+
+        let str = namen[i] + myFormat(wert, 0, 3) + einheiten[i]
+        if (max_Lastfall > 1) str = last.lastfall + '|' + str
+        let lt = 1.9 * einheit, qt = q              // Text rechts neben dem Symbol
+        let ausrichtung = 'left'
+        if (steil) {
+            lt = 0.0
+            qt = q + 1.1 * einheit
+            if (si > 0.0) ausrichtung = 'right'
+        } else if (co < 0.0) {
+            lt = -lt
+        }
+        const txt = new Two.Text(str, tr.xPix(px(lt, qt)), tr.zPix(pz(lt, qt)), style_txt_knotenlast_element)
+        if (ausrichtung === 'right') txt.alignment = 'right'
+        else txt.alignment = 'left'
+        txt.baseline = 'middle'
+        grp.add(txt)
+    }
+
+    // Koordinaten merken für Picken
+    const rect = grp.getBoundingClientRect()
+    const x = [tr.xWorld(rect.left), tr.xWorld(rect.left), tr.xWorld(rect.left + rect.width), tr.xWorld(rect.left + rect.width)]
+    const z = [tr.zWorld(rect.top), tr.zWorld(rect.bottom), tr.zWorld(rect.bottom), tr.zWorld(rect.top)]
+    last.set_drawLast_xz(x, z)
+    if (buttons_control.show_boundingRect) grp.add(draw_BoundingClientRect_xz(tr, x, z))
+
+    return grp
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -861,6 +967,18 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                     }
                     ae_x[j] += plength + delta + shift
 
+                }
+                else if (typ === 6) {      // Versetzung
+                    const last = obj.elast[j] as TCAD_Versetzung
+                    // mehrere Versetzungen an derselben Stelle untereinander
+                    let ebene = 0
+                    for (let i = 0; i < j; i++) {
+                        const andere = obj.elast[i]
+                        if (andere.typ !== 6 || Math.abs((andere as TCAD_Versetzung).xv - last.xv) > 0.001) continue
+                        if (show_lastfall > 0 && andere.lastfall !== show_lastfall) continue
+                        for (const wert of versetzung_werte(andere as TCAD_Versetzung)) if (wert !== 0.0) ebene++
+                    }
+                    group.add(draw_versetzung(tr, last, x1, z1, co, si, ebene, element_selected))
                 }
                 else if (typ === 5) {      // Stabvorverformung
 

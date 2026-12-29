@@ -34,7 +34,7 @@ import { draw_knotenlast, draw_knotenmasse, draw_lager, drawStab } from "./cad_d
 import { find_max_Lastfall, find_maxValues_eloads, set_max_lastfall } from "./cad_lastfaelle";
 import { CNodeDisp, draw_knotenverformung, showDialog_knotenverformung, write_knotenverformung_dialog } from "./cad_knotenverformung"
 import { add_cad_node, add_element_nodes, find_nearest_stab_node, get_cad_node_X, get_cad_node_Z } from "./cad_node"
-import { TCAD_Element, TCAD_ElLast, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
+import { TCAD_Element, TCAD_ElLast, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Versetzung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
 import { berechnungErforderlich, System } from "./globals"
 import { querschnittset, rechteckquerschnitte } from "./querschnitte"
 import { federkennlinie_in_staeben_ersetzen, federkennlinien, get_federkennlinie } from "./federkennlinien"
@@ -284,6 +284,9 @@ export function copy_selected(dx0: number, dz0: number) {
                                 } else if ((obj as TCAD_Stab).elast[j].className === "TCAD_Stabvorverformung") {
                                     let ob = (obj as TCAD_Stab).elast[j] as TCAD_Stabvorverformung
                                     stab_obj.add_stabvorverformung(ob.lastfall, ob.w0a, ob.w0m, ob.w0e, ob.eingabeart);
+                                } else if ((obj as TCAD_Stab).elast[j].className === "TCAD_Versetzung") {
+                                    let ob = (obj as TCAD_Stab).elast[j] as TCAD_Versetzung
+                                    stab_obj.add_versetzung(ob.lastfall, ob.xv, ob.du, ob.dw, ob.dphi);
                                 }
                             }
                         }
@@ -877,6 +880,14 @@ function update_multi_selected_elementlast() {
                     alertdialog('ok', 'mind. eine Stabverformung muss ungleich null sein');
                 }
             }
+            else if (typ === 6) {
+                const text = el.versetzung_pruefen();
+
+                if (text !== '') {
+                    ok = false;
+                    alertdialog('ok', text);
+                }
+            }
 
         }
 
@@ -934,6 +945,14 @@ function update_multi_selected_elementlast() {
                                 (obj.elast[j] as TCAD_Stabvorverformung).w0m = el.get_w0m();
                                 (obj.elast[j] as TCAD_Stabvorverformung).w0e = el.get_w0e();
                                 (obj.elast[j] as TCAD_Stabvorverformung).eingabeart = el.get_w0_eingabeart();
+                            }
+                            else if (typ === 6 && obj.elast[j].typ === typ) {  // Versetzung
+                                obj.elast[j].lastfall = lf;
+                                set_max_lastfall(lf);
+                                (obj.elast[j] as TCAD_Versetzung).xv = el.get_vx();
+                                (obj.elast[j] as TCAD_Versetzung).du = el.get_du();
+                                (obj.elast[j] as TCAD_Versetzung).dw = el.get_dw();
+                                (obj.elast[j] as TCAD_Versetzung).dphi = el.get_dphi();
                             }
                         }
 

@@ -5348,6 +5348,65 @@ for _n, _w in enumerate(sorted(_f112)[:5]):
 PRUEFUNGEN.append(('t112f_rubin_voute_bewehrung_meldung', 'Meldung „mit veränderlichem Querschnitt nur ohne Bewehrung“', 1.0, 0.0,
                    lambda z: float(any('Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung' in r for r in z))))
 
+# T113: Elementlast Versetzung (V4.5.0), Vorzeichen: rechtes minus linkes Schnittufer in den lokalen Richtungen, w' = −φ
+def zeile113(z, ue, element, x):
+    """[x, N, V, M, u, w, β] an der Stelle x des Elements im Lastfall bzw. in der Kombination"""
+    name = f'## Element {element}'
+    for i, r in enumerate(z2 := ab_ueberschrift(z, ue)):
+        if r.strip() != name: continue
+        for r2 in tabelle(z2[i:], None, element=element):
+            if abs(zahl(r2[0]) - x) < 0.006: return [zahl(v) for v in r2[:7]]
+    raise ValueError(f'{ue}, Element {element}, x = {x} fehlt')
+def _lf113(k): return f'## Lastfall {k}'
+def _ko113(k): return f'## Kombination {k}'
+_phi113 = 12.0 * 48000.0 / (30.0e6 / 2.6 * 0.12 * 5.0 / 6.0 * 36.0)
+for _m, _ue, _e6, _x6, _P in (('t113a1_timoshenko', _lf113, '1.2', 4.0, 0.0), ('t113a2_rubin', _lf113, '1.2', 4.0, 0.0), ('t113a3_bernoulli', _lf113, '1.3', 2.0, 0.0),
+                              ('t113a4_schubweich', _lf113, '1.3', 2.0, _phi113), ('t113a5_nichtlinear', _ko113, '1.2', 4.0, 0.0)):
+    # Schnitt bei a = 2 m: V = −12 EI Δw/(L³(1+Φ)) bzw. 12 EI Δφ (L/2 − a)/(L³(1+Φ)), M = M_m + V (x − L/2), M_m = −EI Δφ/L
+    _V113 = 12.0 * 48000.0 * 0.01 / (216.0 * (1.0 + _P))
+    for _nr, _N, _V, _Mm in ((1, -6000.0, 0.0, 0.0), (2, 0.0, -_V113, 0.0), (3, 0.0, _V113, -80.0)):
+        for _x, _e, _xe in ((0.0, '1.1', 0.0), (2.0, '1.1', 2.0), (2.0, '1.2', 0.0), (6.0, _e6, _x6)):
+            for _sp, _was, _soll in ((1, 'N', _N), (2, 'V', _V), (3, 'M', _Mm + _V * (_x - 3.0))):
+                PRUEFUNGEN.append((_m, f'eingespannt, {("Δu", "Δw", "Δφ")[_nr - 1]}: {_was} bei x = {_x:.0f}, Element {_e}', _soll, 0.0051, lambda z, u=_ue(_nr), e=_e, x=_xe, s=_sp: zeile113(z, u, e, x)[s]))
+for _nr, _sp, _soll in ((1, 4, 10.0), (2, 5, 10.0), (3, 6, -10.0)):      # β = −φ
+    for _m, _ue in (('t113a1_timoshenko', _lf113), ('t113a2_rubin', _lf113), ('t113a5_nichtlinear', _ko113)):
+        PRUEFUNGEN.append((_m, f'Sprung der Verformung am Schnitt, {("Δu [mm]", "Δw [mm]", "β [mrad]")[_nr - 1]}', _soll, 0.0011,
+                           lambda z, u=_ue(_nr), s=_sp: zeile113(z, u, '1.2', 0.0)[s] - zeile113(z, u, '1.1', 2.0)[s]))
+PRUEFUNGEN.append(('t113a5_nichtlinear', 'Laststeigerung bis λ = 1: M am Anfang wie in einem Schritt', 0.0, 0.0051, lambda z: zeile113(z, _ko113(4), '1.1', 0.0)[3] - zeile113(z, _ko113(3), '1.1', 0.0)[3]))
+for _nr, _e, _x, _sp, _soll, _t in ((1, '1.2', 0.0, 4, 10.0, 'Δu: rechter Teil verschoben'), (2, '1.1', 2.0, 5, -10.0 / 3.0, 'Δw: w links'), (2, '1.2', 0.0, 5, 20.0 / 3.0, 'Δw: w rechts'),
+                                    (3, '1.1', 2.0, 5, 40.0 / 3.0, 'Δφ: Spitze nach unten, links'), (3, '1.2', 0.0, 5, 40.0 / 3.0, 'Δφ: Spitze nach unten, rechts')):
+    PRUEFUNGEN.append(('t113b_einfeldtraeger', _t + ' [mm]', _soll, 0.0011, lambda z, n=_nr, e=_e, x=_x, s=_sp: zeile113(z, _lf113(n), e, x)[s]))
+for _nr in (1, 2, 3):
+    PRUEFUNGEN.append(('t113b_einfeldtraeger', f'Lastfall {_nr}: keine Schnittgrößen', 0.0, 0.0051, lambda z, n=_nr: max(abs(v) for e, x in (('1.1', 0.0), ('1.1', 2.0), ('1.2', 4.0)) for v in zeile113(z, _lf113(n), e, x)[1:4])))
+PRUEFUNGEN.append(('t113c_versetzung', 'N wie beim Spannschloss Δs = −Δu [kN]', 0.0, 0.0, lambda z: zeile113(z, _lf113(1), '1.1', 0.0)[1] - zeile113(zwilling('t113c_ref_spannschloss'), _lf113(1), '1', 0.0)[1]))
+for _m in ('t113d1_enden_timoshenko', 't113d2_enden_rubin'):
+    for _nr, _t in ((1, 'Stabanfang'), (3, 'Stabende')):
+        PRUEFUNGEN.append((_m, f'Versetzung am {_t} wie Knotenverformung: größte Abweichung N, V, M, u, w, β', 0.0, 0.0011,
+                           lambda z, n=_nr: max(abs(p - q) for x in (0.0, 3.0, 6.0) for p, q in zip(zeile113(z, _lf113(n), '1', x), zeile113(z, _lf113(n + 1), '1', x)))))
+        PRUEFUNGEN.append((_m, f'Versetzung am {_t}: N ist nicht null', 600.0, 0.0051, lambda z, n=_nr: abs(zeile113(z, _lf113(n), '1', 0.0)[1])))
+# Betti: Schnittgröße S_r aus der Last 1000 kN = Weg am Lastangriffspunkt aus dem Sprung 10 mm bzw. mrad, S_r = 100·w [mm]
+for _m, _er, _xr, _es, _xs, _tol in (('t113e1_betti_rahmen', '1.1', 1.5, '2.1', 3.4, 0.06), ('t113e2_betti_rahmen_rubin', '1.1', 1.5, '2.1', 3.4, 0.06), ('t113e3_betti_rahmen_bernoulli', '1.1', 1.5, '2.1', 3.4, 0.06)):
+    for _nr, _sp, _was in ((2, 1, 'N'), (3, 2, 'V'), (4, 3, 'M')):
+        PRUEFUNGEN.append((_m, f'Satz von Betti: {_was} am Schnitt minus Weg an der Last', 0.0, _tol, lambda z, n=_nr, s=_sp, a=(_er, _xr, _es, _xs): zeile113(z, _lf113(1), a[0], a[1])[s] - 100.0 * zeile113(z, _lf113(n), a[2], a[3])[5]))
+        PRUEFUNGEN.append((_m, f'Satz von Betti: {_was} am Schnitt ist nicht null', 1.0, 0.0, lambda z, s=_sp, a=(_er, _xr): float(abs(zeile113(z, _lf113(1), a[0], a[1])[s]) > 5.0)))
+for _m in ('t113e4_betti_rubin_bettung', 't113e5_betti_rubin_voute'):        # Last längs und quer, darum Summe u + w
+    for _nr, _sp, _was in ((2, 1, 'N'), (3, 2, 'V'), (4, 3, 'M')):
+        PRUEFUNGEN.append((_m, f'Satz von Betti: {_was} am Schnitt minus Weg an der Last', 0.0, 0.11,
+                           lambda z, n=_nr, s=_sp: zeile113(z, _lf113(1), '1.1', 2.0)[s] - 100.0 * sum(zeile113(z, _lf113(n), '1.2', 2.0)[4:6])))
+_k113 = math.sqrt(5000.0 / 48000.0); _w113 = 10.0 / (2.0 * _k113) * math.tan(3.0 * _k113)
+for _m, _e, _x, _tol in (('t113f1_th2_rubin', '1.1', 3.0, 0.0011), ('t113f2_th2_timoshenko', '1.8', 0.38, 0.05), ('t113f3_th2_bernoulli', '1.4', 0.75, 0.01)):
+    for _nr, _f in ((1, 1.0), (2, -0.5)):
+        PRUEFUNGEN.append((_m, f'Th. II. O. K{_nr}: w = Δφ/(2k)·tan(kL/2) [mm]', _f * _w113, _tol, lambda z, n=_nr, e=_e, x=_x: zeile113(z, _ko113(n), e, x)[5]))
+        PRUEFUNGEN.append((_m, f'Th. II. O. K{_nr}: M = P·w [kNm]', 5.0 * _f * _w113, 5.0 * _tol + 0.005, lambda z, n=_nr, e=_e, x=_x: zeile113(z, _ko113(n), e, x)[3]))
+    PRUEFUNGEN.append((_m, 'α_cr = π² EI/(L² P), der Knick ändert nichts', math.pi ** 2 * 48000.0 / 36.0 / 5000.0, 0.006, lambda z: alpha105(z, 1)))
+PRUEFUNGEN.append(('t113g_fachwerkstab', 'N = −EA·Δu/L [kN]', -6000.0, 0.0051, lambda z: zeile113(z, _lf113(1), '1', 0.0)[1]))
+PRUEFUNGEN.append(('t113h_gelenk_hinweis', 'Knick im Gelenk: keine Schnittgrößen', 0.0, 0.0051, lambda z: max(abs(v) for x in (0.0, 6.0) for v in zeile113(z, _lf113(1), '1', x)[1:4])))
+for _m, _text in (('t113h_gelenk_hinweis', 'an der Stelle der Versetzung Δφ ist ein Gelenk'), ('t113i1_meldung_dw_th2', 'Versetzung Δw nur nach Theorie I. Ordnung'),
+                  ('t113i2_meldung_stelle', 'Stelle der Versetzung x=7 liegt nicht'), ('t113i3_meldung_fachwerkstab', 'beim Fachwerkstab gibt es nur die Versetzung Δu'),
+                  ('t113i4_meldung_schichtenstab', 'Versetzung nicht bei Schichtenstäben'), ('t113i5_meldung_bauphase', 'Versetzung nicht mit Bauphasen'),
+                  ('t113i6_meldung_kriechen', 'Versetzung nicht mit Kriechen und Schwinden'), ('t113i7_meldung_zeitverlauf', 'enthält eine Versetzung, sie geht nur in der Statik')):
+    PRUEFUNGEN.append((_m, f'Meldung „{_text}“', 1.0, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

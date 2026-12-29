@@ -3596,6 +3596,8 @@ export function drawsystem(svg_id = 'artboard') {
                     figur_starr?.push([ielem + 1, 2, xx1, zz1, xx2, zz2])
                 }
 
+                versetzung_verbinden(two, ielem, lf_index + loop, uL, wL, scalefactor)
+
                 xx2 = 0.0; zz2 = 0.0
                 for (let i = 0; i < nelTeilungen; i++) {
 
@@ -5509,6 +5511,41 @@ function starre_enden_punkte(ielem: number, verschiebung: (ik: number) => number
 }
 
 //--------------------------------------------------------------------------------------------------------
+function versetzung_verbinden(two: Two, ielem: number, lf_index: number, u: number[], w: number[], sf: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Versetzung: gestrichelte Verbindung der beiden Schnittufer in der Biegelinie (u, w an den Ausgabestellen des Elements).
+    // Der Knoten liegt am anderen Ufer, sein Weg ist der des Stabendes ohne den Sprung dispL0
+    const sprung = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    for (let ieload = 0; ieload < neloads; ieload++) {
+        const last = eload[ieload]
+        if (last.element !== ielem || last.art !== 11) continue
+        let faktor: number
+        if (THIIO_flag === 0 && matprop_flag === 0) {
+            if (lf_index < nlastfaelle) faktor = last.lf - 1 === lf_index ? 1.0 : 0.0
+            else faktor = kombiTabelle[lf_index - nlastfaelle][last.lf - 1]
+        } else {
+            faktor = kombiTabelle[lf_index][last.lf - 1]
+        }
+        for (let i = 0; i < 6; i++) sprung[i] += faktor * last.dispL0[i]
+    }
+    const e = element[ielem]
+    const co = stab[ielem].cosinus, si = stab[ielem].sinus
+    for (let ende = 0; ende < 2; ende++) {
+        const du = sprung[3 * ende], dw = sprung[3 * ende + 1]
+        if (du === 0.0 && dw === 0.0) continue
+        const i = ende === 0 ? 0 : e.nTeilungen - 1
+        const s = stab[ielem].aL + e.x_[i]
+        const x0 = stab[ielem].x1 + co * s, z0 = stab[ielem].z1 + si * s
+        const punkt = (ul: number, wl: number) => [tr.xPix(x0 + (co * ul - si * wl) * sf), tr.zPix(z0 + (si * ul + co * wl) * sf)]
+        const [xa, za] = punkt(u[i], w[i])
+        const [xb, zb] = punkt(u[i] - du, w[i] - dw)
+        const line = two.makeLine(xa, za, xb, zb)
+        line.linewidth = 2 / devicePixelRatio
+        line.dashes = [6, 4]
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
 function draw_starre_enden(two: Two, ielem: number, verschiebung: (ik: number) => number[], sf: number, breite: number) {
     //----------------------------------------------------------------------------------------------------
     for (const [ende, , , , , xa, za, xe, ze] of starre_enden_punkte(ielem, verschiebung, sf)) {
@@ -6363,6 +6400,7 @@ function draw_elementlasten(two: Two) {
                         let str: string;
                         if (eload[ieload].art === 5) str = "Tu= " + eload[ieload].Tu * fact[iLoop] + "°/To= " + eload[ieload].To * fact[iLoop] + "°";
                         else if (eload[ieload].art === 9) str = "σv= " + eload[ieload].sigmaV * fact[iLoop] / 1000 + " N/mm²";
+                        else if (eload[ieload].versetzung) str = "Δu= " + myFormat(eload[ieload].versetzung![0] * fact[iLoop], 0, 3) + " mm";
                         else str = "Δs= " + eload[ieload].delta_s * fact[iLoop] * 1000 + " mm";
                         let txt = two.makeText(str, xpix, zpix, style_txt_knotenlast)
                         txt.alignment = 'center'
@@ -6371,6 +6409,24 @@ function draw_elementlasten(two: Two) {
 
                         dp = pMax // - pMin
                         a = a + dp + a_spalt
+                    }
+                    else if (eload[ieload].art === 11) {      // Versetzung: Marke am Stab und Werte
+                        const werte_v = eload[ieload].versetzung!
+                        const am_ende = eload[ieload].dispL0[3] !== 0.0 || eload[ieload].dispL0[4] !== 0.0 || eload[ieload].dispL0[5] !== 0.0
+                        let xl = x1, zl = z1
+                        if (am_ende) { xl = x2; zl = z2 }
+                        const marke = tr.World0(20 / devicePixelRatio)
+                        const line = two.makeLine(tr.xPix(xl + si * marke), tr.zPix(zl - co * marke), tr.xPix(xl - si * marke), tr.zPix(zl + co * marke))
+                        line.linewidth = 5 / devicePixelRatio
+                        line.stroke = '#ba0000'
+                        const namen = ['Δu= ', 'Δw= ', 'Δφ= '], einheiten = [' mm', ' mm', ' mrad']
+                        const texte: string[] = []
+                        for (let i = 0; i < 3; i++) {
+                            if (werte_v[i] !== 0.0) texte.push(namen[i] + myFormat(werte_v[i] * fact[iLoop], 0, 3) + einheiten[i])
+                        }
+                        const txt = two.makeText(texte.join('; '), tr.xPix(xl - si * marke) + 5, tr.zPix(zl + co * marke) + 4, style_txt_knotenlast_element)
+                        txt.alignment = 'left'
+                        txt.baseline = 'top'
                     }
                     else if (eload[ieload].art === 6) {      // Einzellast oder/und Moment
 

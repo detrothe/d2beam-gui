@@ -126,6 +126,8 @@ gebraucht wird.
 | $N_0$ | Normalkraft aus Vorspannung oder Spannschloss im festgehaltenen Stab | 7.7 |
 | $\delta_s$ | Verkürzung durch ein Spannschloss | 7.7 |
 | $\boldsymbol{\delta}_0$ | vorgegebene Knotenverformungen bzw. Vorverformungen, lokal | 7.8, 11.4 |
+| $\Delta u$, $\Delta w$, $\Delta\varphi$ | Versetzung: Sprung in $u$, $w$ und Knick an der Stelle $x$, rechts minus links | 7.9 |
+| $\boldsymbol{\delta}_\Delta$ | Vektor der Versetzung am Elementrand, lokal | 7.9 |
 | $u_p$, $w_p$, $\beta_p$ | Partikulärlösung im eingespannten Stab | 7.3, 7.4 |
 
 ## Elementteilung und Zustandslinien {-}
@@ -413,6 +415,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 | Streckenlast, Temperatur, Spannschloss | ja | ja | ja | ja | ja |
 | Einzellast, Teilstreckenlast | ja | ja | ja | ja | – |
 | zentrische Vorspannung $\sigma_V$ | ja | ja ^1^ | ja | ja ^4^ | ja |
+| Versetzung (Sprung, Knick) | ja ^10^ | ja ^10^ | ja ^10^ | – | nur $\Delta u$ ^10^ |
 | **Statik** | | | | | |
 | Theorie II. Ordnung, Knicklast $\alpha_{cr}$ | ja | ja | ja | ja | ja |
 | Theorie II. Ordnung ohne Elementteilung genau | – | ja | ja ^5^ | ja ^5^ | – |
@@ -437,6 +440,7 @@ Anmerkungen:
 7. als „nur Zug“ oder „nur Druck“
 8. nicht mit Bewehrung oder Spanngliedern; beim Fachwerkstab nur für „Zug + Druck“
 9. Zeitintegration nur mit linearem Material
+10. nur in der Statik, $\Delta w$ nur nach Theorie I. Ordnung; nicht mit Bauzuständen, Kriechen und Spanngliedern ohne Verbund
 
 Verschiedene Stabarten darfst du in einem System mischen. Bei der Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
 schließt den Zeitverlauf und das Antwortspektrum aus.
@@ -1779,6 +1783,57 @@ Im Gleichungssystem wird der vorgegebene Freiheitsgrad festgehalten (Zeile und S
 nötig ist, um ihn auf dem vorgegebenen Wert zu halten, gibt d2beam als „erforderliche Knotenkraft“ aus. Eine
 Vorgabe darf auch an einem Knoten ohne Lager stehen; sie gilt nur in Kombinationen, die ihren Lastfall enthalten.
 
+## Versetzung
+
+Eine **Versetzung** ist ein Sprung im Inneren des Stabes. An der Stelle $x$ liegen die beiden Schnittufer nicht mehr aufeinander, der
+Unterschied ist vorgegeben (rechtes minus linkes Ufer, in den lokalen Richtungen des Stabes):
+
+$$
+\Delta u = u_r - u_l , \qquad \Delta w = w_r - w_l , \qquad \Delta\varphi = \varphi_r - \varphi_l .
+$$
+
+Du gibst $\Delta u$ und $\Delta w$ in mm und $\Delta\varphi$ in mrad ein. $x$ zählt wie bei den Einzellasten ab Beginn des elastischen
+Stabteils.
+
+- $\Delta u > 0$ schiebt die Ufer auseinander. Im festgehaltenen Stab entsteht Druck. Ein Spannschloss mit $\delta_s$ ist dasselbe wie
+  $\Delta u = -\delta_s$.
+- $\Delta w > 0$ versetzt das rechte Ufer in Richtung $z_L$, beim waagerechten Stab also nach unten.
+- $\Delta\varphi > 0$ ist ein Knick, dessen Spitze zur gestrichelten Faser zeigt. Ausgegeben wird die Querschnittsdrehung
+  $\beta = -\varphi$, sie springt darum um $-\Delta\varphi$.
+
+**Rechnung.** Der Stab wird bei $x$ geteilt (Kapitel 8). Der neue Knoten gehört zum linken Ufer. Der Anfang des rechten Elements liegt
+um den Sprung daneben. Mit $\boldsymbol{\delta}_\Delta = [\Delta u,\ \Delta w,\ \Delta\varphi,\ 0,\ 0,\ 0]^T$ sind seine Stabendkräfte
+
+$$
+\mathbf{f} = \mathbf{k}\,(\boldsymbol{\delta} + \boldsymbol{\delta}_\Delta) , \qquad\text{also}\qquad
+\mathbf{p} = \mathbf{k}\,\boldsymbol{\delta}_\Delta .
+$$
+
+Das ist derselbe Weg wie bei den vorgegebenen Knotenverformungen in Abschnitt 7.8. Auch in den Zustandslinien wird
+$\boldsymbol{\delta}_\Delta$ zu den Stabendverformungen addiert. Der Sprung gehört aber zum elastischen Stab und nicht zum Knoten: Er wirkt auf
+der Stabseite eines Gelenks und am Ende des starren Stabteils. Liegt die Stelle am Stabende ($x = L$), ist der Knoten das rechte Ufer, und das
+letzte Element bekommt den Sprung mit umgekehrtem Vorzeichen an seinem Ende.
+
+**Beispiel.** Stab mit $L = 6$ m, $EI = 48000$ kNm², $EA = 3{,}6\cdot 10^6$ kN, schubstarr, beidseitig eingespannt, Versetzung bei $x = 2$ m:
+
+| Versetzung | $N$ [kN] | $V$ [kN] | $M$ am Stabanfang | $M$ bei $x = 2$ m | $M$ am Stabende [kNm] |
+|:------------------|:------:|:------:|:------:|:------:|:------:|
+| $\Delta u = 1$ mm | −600 | 0 | 0 | 0 | 0 |
+| $\Delta w = 1$ mm | 0 | −2,667 | 8,0 | 2,667 | −8,0 |
+| $\Delta\varphi = 1$ mrad | 0 | 2,667 | −16,0 | −10,667 | 0 |
+
+Die erste Zeile ist $N = -EA\cdot\Delta u/L$, die zweite $V = -12\,EI\,\Delta w/L^3$. Im statisch bestimmten System entstehen keine
+Schnittgrößen, der Stab bewegt sich nur in zwei geraden Teilen. Ein Gelenk an derselben Stelle macht den zugehörigen Anteil
+der Versetzung wirkungslos, d2beam weist darauf hin.
+
+**Wozu?** Du kannst damit eine ungenaue Montage oder einen Knick aus einer Schweißnaht erfassen. In der Statik ist die Versetzung
+vor allem das Werkzeug für **Einflusslinien**: Ein Sprung 1 an der Stelle einer Schnittgröße erzeugt eine Biegelinie, die zugleich die
+Einflusslinie dieser Schnittgröße für Lasten in Richtung der Verschiebung ist (Satz von Betti).
+
+**Grenzen.** $\Delta w$ gibt es nur nach Theorie I. Ordnung, weil am Versatz sonst ein zusätzliches Moment $N\cdot\Delta w$ entsteht. Beim
+Fachwerkstab gibt es nur $\Delta u$, die Stelle ist dort ohne Bedeutung. Bei Schichtenstäben, mit Bauzuständen, mit Kriechen und
+Schwinden, in Stäben mit Spannglied ohne Verbund und als Last im Zeitverlauf gibt es keine Versetzung.
+
 # Elementteilung
 
 ## Warum teilen?
@@ -1795,7 +1850,7 @@ denen gerechnet wird. Bei der Eingabe gibst du je Stab eine Zielteilung $n_{Teil
 
 Der elastische Bereich $0 \le x \le L$ wird so geteilt (`stab_teilen` in `cad_netz.ts`):
 
-1. **Feste Punkte** sind die Stabenden, die Angriffspunkte der Einzellasten und die Grenzen von
+1. **Feste Punkte** sind die Stabenden, die Angriffspunkte der Einzellasten, die Stellen von Versetzungen und die Grenzen von
    Teilstreckenlasten.
 2. Liegen zwei feste Punkte näher als eine Fangtoleranz beieinander, werden sie zusammengefasst. Einzellasten
    haben dabei Vorrang. Die Ausgabe meldet zusammengefasste Punkte.
@@ -1817,6 +1872,7 @@ ersten bzw. letzten Element.
   Hebelarm des starren Endes. Der Längsanteil wird als Knotenlast am Endknoten angesetzt, weil der starre Arm in
   Stabrichtung liegt. Bei einem Normalkraftgelenk an diesem Ende ist ein Längsanteil nicht möglich.
 - **Temperatur** und **Vorspannung** wirken auf alle Elemente, ein **Spannschloss** nur auf das mittlere.
+- Eine **Versetzung** wirkt am Anfang des Elements rechts von der Stelle $x$ (Abschnitt 7.9).
 
 # Schnittgrößen und Verformungen entlang des Stabes
 

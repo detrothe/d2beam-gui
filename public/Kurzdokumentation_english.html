@@ -264,6 +264,7 @@
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Loads on the member</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Line load, temperature, turnbuckle</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Point load, partial line load</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Dislocation (jump, kink)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">only Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Centric prestress σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statics</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Second-order theory, critical load factor α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td></tr>
@@ -459,6 +460,13 @@
 			class="icon">
 		Element load button: Entering member loads. Note: Member loads can only act
 		on existing members.
+	</p>
+	<p>
+		<b>Dislocation:</b> this element load prescribes a jump Δu, Δw [mm] or a kink Δφ [mrad] at the position x of a member, in each
+		case right minus left side of the cut in the local directions of the member. x is measured from the start of the elastic part. For
+		Δφ &gt; 0 the kink points towards the dashed fibre. A turnbuckle δ<sub>s</sub> corresponds to Δu = −δ<sub>s</sub>. A truss member
+		only has Δu. Δw is only possible with first-order theory, and there is no dislocation in layered members, with construction stages,
+		with creep or in the time history. The theory is given in the theory manual, section 7.9 (in German).
 	</p>
 	<p>
 		<img src="/assets/gui-icons/knotenmasse.png" name="knotenmasse" title="knotenmasse button"

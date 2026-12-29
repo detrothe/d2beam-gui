@@ -8567,6 +8567,62 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung. Nimm einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: asta di Rubin con sezione variabile solo senza armatura. Usa un’asta di Bernoulli con sezione a strati.</target>
 </trans-unit>
+<trans-unit id="sfcf5f9b936b0dad4">
+  <source>Versetzung</source>
+  <target>Distorsione</target>
+</trans-unit>
+<trans-unit id="sa214617fd743d22e">
+  <source>Versetzung: Sprung oder Knick an der Stelle x</source>
+  <target>Distorsione: salto o rotazione relativa nel punto x</target>
+</trans-unit>
+<trans-unit id="s5b394c1cab2125d4">
+  <source>x ab Beginn des elastischen Stabteils. Die Werte sind Weg bzw. Drehung rechts minus links vom Schnitt, in den lokalen Richtungen des Stabes. Ein Spannschloss Δs entspricht Δu = −Δs. Beim Fachwerkstab gibt es nur Δu, x ist dort ohne Bedeutung.</source>
+  <target>x dall'inizio della parte elastica dell'asta. I valori sono lo spostamento o la rotazione a destra meno a sinistra del taglio, nelle direzioni locali dell'asta. Un tenditore Δs corrisponde a Δu = −Δs. Nell'asta reticolare c'è solo Δu, lì x non ha significato.</target>
+</trans-unit>
+<trans-unit id="scffee39792d7da03">
+  <source>Die Stelle x muss größer gleich null sein</source>
+  <target>Il punto x deve essere maggiore o uguale a zero</target>
+</trans-unit>
+<trans-unit id="s033df704cb686e49">
+  <source>Mindestens einer der Werte Δu, Δw, Δφ muss ungleich null sein</source>
+  <target>Almeno uno dei valori Δu, Δw, Δφ deve essere diverso da zero</target>
+</trans-unit>
+<trans-unit id="sdab3c078209cac2e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione non possibile nelle aste a strati. Usa l'asta di Timoshenko, quella di Rubin o un'asta di Bernoulli con sezione normale.</target>
+</trans-unit>
+<trans-unit id="se03cbf7744785db3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Bauphasen</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione non possibile con fasi costruttive</target>
+</trans-unit>
+<trans-unit id="s64ea268904c81f09">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Kriechen und Schwinden</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione non possibile con viscosità e ritiro</target>
+</trans-unit>
+<trans-unit id="sfbf939e58a6256a4">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: beim Fachwerkstab gibt es nur die Versetzung Δu, Δw und Δφ müssen null sein</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: nell'asta reticolare c'è solo la distorsione Δu, Δw e Δφ devono essere zero</target>
+</trans-unit>
+<trans-unit id="sc089d9e8d926c864">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung Δw nur nach Theorie I. Ordnung</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione Δw solo secondo la teoria del I ordine</target>
+</trans-unit>
+<trans-unit id="s2a4d0af8416d5cb8">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht in Stäben mit Spannglied ohne Verbund</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione non possibile nelle aste con cavo senza aderenza</target>
+</trans-unit>
+<trans-unit id="s5e8911a2ffbfe317">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Stelle der Versetzung x=<x id="1" equiv-text="${v.xv}"/> liegt nicht im elastischen Stabteil (0 bis <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
+  <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: il punto della distorsione x=<x id="1" equiv-text="${v.xv}"/> non è nella parte elastica dell'asta (0 a <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
+</trans-unit>
+<trans-unit id="s036901237bf13a17">
+  <source>Hinweis Stab <x id="0" equiv-text="${obj.elNo}"/>: an der Stelle der Versetzung <x id="1" equiv-text="${namen[i]}"/> ist ein Gelenk, sie erzeugt dort keine Schnittgrößen</source>
+  <target>Nota asta <x id="0" equiv-text="${obj.elNo}"/>: nel punto della distorsione <x id="1" equiv-text="${namen[i]}"/> c'è una cerniera, lì non produce sollecitazioni</target>
+</trans-unit>
+<trans-unit id="s55099365eb2aa540">
+  <source>Zeitverlauf: Lastfall <x id="0" equiv-text="${iLastfall}"/> enthält eine Versetzung, sie geht nur in der Statik</source>
+  <target>Storia temporale: il caso di carico <x id="0" equiv-text="${iLastfall}"/> contiene una distorsione, funziona solo in statica</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

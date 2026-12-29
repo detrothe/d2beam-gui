@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 29. Dezember 2026, V4.4.0 (Branch `federgelenke` und main). Zusammengestellt aus den Entwürfen
+Stand 29. Dezember 2026, V4.5.0 (Branch `federgelenke`, main auf V4.4.0). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (29.12.2026):** V4.4.0: **Rubin-Stab mit Bewehrung** über ideelle Querschnittswerte wie beim Timoshenko-Stab
+- **Stand beim Sichern (29.12.2026):** V4.5.0: **Elementlast Versetzung** (Sprung Δu, Δw oder Knick Δφ an der Stelle x, `TCAD_Versetzung`,
+  Lastart 11, `ist_weglast` in `rechnen_typen.ts`, Dateiversion 17, Handbuch 7.9, Tests t113), Grundlage für die Einflusslinien (V4.6.0).
+- **Davor (29.12.2026):** V4.4.0: **Rubin-Stab mit Bewehrung** über ideelle Querschnittswerte wie beim Timoshenko-Stab
   (`ist_ideell_bewehrbar` in `stabtypen.ts`, Handbuch 11.6, Tests t112), geteilt nur am Ende einer Bewehrung, immer ungerissen. Mit Voute
   und mit Spannglied kommt weiter eine Meldung. Handbuch, Literatur [33]: Link zum Herunterladen von Rubeam.
 - **Davor (29.12.2026):** V4.3.0: **farbiges Ausgabefeld** im Tab Haupt (`div` statt `textarea`), in `utility.ts`: `write`
@@ -126,8 +128,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  0. **Elementlast Versetzung (V4.5.0) und Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026,
-     Vorschläge vom Nutzer angenommen, noch nichts programmiert.
+  0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Teile B bis D, Entscheidungen des Nutzers
+     stehen am Ende. Die Versetzung (Teil A) ist fertig, für die Einflusslinien ist noch nichts programmiert.
   1. Rubin-Stab: Vergleich mit
      Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe

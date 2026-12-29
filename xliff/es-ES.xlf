@@ -8568,6 +8568,62 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung. Nimm einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: barra de Rubin con sección variable solo sin armadura. Usa una barra de Bernoulli con sección por capas.</target>
 </trans-unit>
+<trans-unit id="sfcf5f9b936b0dad4">
+  <source>Versetzung</source>
+  <target>Dislocación</target>
+</trans-unit>
+<trans-unit id="sa214617fd743d22e">
+  <source>Versetzung: Sprung oder Knick an der Stelle x</source>
+  <target>Dislocación: salto o quiebro en el punto x</target>
+</trans-unit>
+<trans-unit id="s5b394c1cab2125d4">
+  <source>x ab Beginn des elastischen Stabteils. Die Werte sind Weg bzw. Drehung rechts minus links vom Schnitt, in den lokalen Richtungen des Stabes. Ein Spannschloss Δs entspricht Δu = −Δs. Beim Fachwerkstab gibt es nur Δu, x ist dort ohne Bedeutung.</source>
+  <target>x desde el inicio de la parte elástica de la barra. Los valores son el desplazamiento o el giro a la derecha menos a la izquierda del corte, en las direcciones locales de la barra. Un tensor Δs equivale a Δu = −Δs. En la barra de celosía solo existe Δu, allí x no tiene significado.</target>
+</trans-unit>
+<trans-unit id="scffee39792d7da03">
+  <source>Die Stelle x muss größer gleich null sein</source>
+  <target>El punto x debe ser mayor o igual a cero</target>
+</trans-unit>
+<trans-unit id="s033df704cb686e49">
+  <source>Mindestens einer der Werte Δu, Δw, Δφ muss ungleich null sein</source>
+  <target>Al menos uno de los valores Δu, Δw, Δφ debe ser distinto de cero</target>
+</trans-unit>
+<trans-unit id="sdab3c078209cac2e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación no disponible en barras por capas. Usa la barra de Timoshenko, la de Rubin o una de Bernoulli con sección normal.</target>
+</trans-unit>
+<trans-unit id="se03cbf7744785db3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Bauphasen</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación no disponible con fases constructivas</target>
+</trans-unit>
+<trans-unit id="s64ea268904c81f09">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Kriechen und Schwinden</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación no disponible con fluencia y retracción</target>
+</trans-unit>
+<trans-unit id="sfbf939e58a6256a4">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: beim Fachwerkstab gibt es nur die Versetzung Δu, Δw und Δφ müssen null sein</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: en la barra de celosía solo existe la dislocación Δu, Δw y Δφ deben ser cero</target>
+</trans-unit>
+<trans-unit id="sc089d9e8d926c864">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung Δw nur nach Theorie I. Ordnung</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación Δw solo según la teoría de primer orden</target>
+</trans-unit>
+<trans-unit id="s2a4d0af8416d5cb8">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht in Stäben mit Spannglied ohne Verbund</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación no disponible en barras con tendón sin adherencia</target>
+</trans-unit>
+<trans-unit id="s5e8911a2ffbfe317">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Stelle der Versetzung x=<x id="1" equiv-text="${v.xv}"/> liegt nicht im elastischen Stabteil (0 bis <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
+  <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: el punto de la dislocación x=<x id="1" equiv-text="${v.xv}"/> no está en la parte elástica de la barra (0 a <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
+</trans-unit>
+<trans-unit id="s036901237bf13a17">
+  <source>Hinweis Stab <x id="0" equiv-text="${obj.elNo}"/>: an der Stelle der Versetzung <x id="1" equiv-text="${namen[i]}"/> ist ein Gelenk, sie erzeugt dort keine Schnittgrößen</source>
+  <target>Aviso barra <x id="0" equiv-text="${obj.elNo}"/>: en el punto de la dislocación <x id="1" equiv-text="${namen[i]}"/> hay una articulación, allí no produce esfuerzos</target>
+</trans-unit>
+<trans-unit id="s55099365eb2aa540">
+  <source>Zeitverlauf: Lastfall <x id="0" equiv-text="${iLastfall}"/> enthält eine Versetzung, sie geht nur in der Statik</source>
+  <target>Historia temporal: el caso de carga <x id="0" equiv-text="${iLastfall}"/> contiene una dislocación, solo funciona en estática</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

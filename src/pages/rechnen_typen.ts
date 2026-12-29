@@ -113,6 +113,9 @@ export class TMass {
     theta = 0.0
 }
 
+// Knotenverformung (8) und Versetzung (11): der Lastvektor k·dispL0 hängt von der Steifigkeit ab und wird in jedem Schritt neu gerechnet
+export function ist_weglast(art: number): boolean { return art === 8 || art === 11; }
+
 export class TElLoads {
     element: number = 0
     lf: number = 0
@@ -135,7 +138,8 @@ export class TElLoads {
     dispz0 = 0.0
     phi0 = 0.0
     node0 = 0
-    dispL0: number[] = Array(6)
+    dispL0: number[] = Array(6)         // Sprung an den elastischen Stabenden: Knotenverformung (art 8), Versetzung (art 11)
+    versetzung: number[] | null = null  // Versetzung: Eingabe Δu, Δw [mm], Δφ [mrad]; beim Fachwerkstab als Spannschloss (art 10)
     ieq0 = [-1, -1, -1]                 // Gleichungsnummern für vordefinierte Knotenverformungen
 
     C1: number = 0.0                    // Integrationskonstante C1 für beidseitig eingespannt
