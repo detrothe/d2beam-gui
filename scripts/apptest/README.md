@@ -16,10 +16,12 @@ python3 scripts/apptest/katalog.py neu      # Katalog als PDF -> scripts/apptest
 Neuer Test: Zeile in der Tabelle unten **und** Eintrag in `THEMEN` in `katalog.py`. Fehlt eins davon, bricht `katalog.py`
 mit einer Meldung ab.
 
-- `lauf.sh` braucht `google-chrome`, Node ≥ 22 und freie Ports 5199 (vite; mit `VPORT=5299 scripts/apptest/lauf.sh …` ein anderer) und 9333 … 9333+J−1 (Chrome).
-- Die Modelle werden auf J Chrome-Instanzen verteilt (Standard: halbe Zahl der Prozessoren, auf 12 Kernen 6;
-  alle 600 Modelle mit `J=5` in rund 37 Minuten, Stand V3.21.0). `J=1 scripts/apptest/lauf.sh neu` rechnet nacheinander. Der
-  Runner wartet feste Zeiten; falls bei voller Last eine lange Rechnung nicht fertig wird, J verkleinern.
+- `lauf.sh` braucht `google-chrome`, Node ≥ 22 und freie Ports 5199 (vite; mit `VPORT=5299 scripts/apptest/lauf.sh …` ein anderer) und 9333 … 9333+J−1 (Chrome,
+  mit `CPORT=9433` andere). Ist ein Port belegt, bricht er ab: Zwei Läufe dürfen sich Chrome nicht teilen.
+- Die Modelle werden auf J Chrome-Instanzen verteilt (Standard: 3; alle 832 Modelle in rund
+  15 Minuten, Stand V4.7.0). `J=1 scripts/apptest/lauf.sh neu` rechnet nacheinander. Der
+  Runner wartet auf Ereignisse (App bereit, Datei gelesen, Rechnung fertig). Mit `J=5` ging bei 16 GB der Arbeitsspeicher
+  aus. Sind weniger als 2,5 GB frei (`SPEICHER_MIN`), bricht der Lauf mit einer Meldung ab.
   In der Claude-Code-Sandbox nur ohne Sandbox lauffähig (Chrome braucht Sockets).
 - Die Modelle werden per simuliertem Drag & Drop geladen; das automatische Speichern der Eingabe im
   localStorage wird im Testbrowser abgeschaltet.

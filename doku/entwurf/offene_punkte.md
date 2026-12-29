@@ -112,8 +112,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
-- **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
-  als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
+- **Tests:** `python3 scripts/apptest/modelle.py`, dann `scripts/apptest/lauf.sh neu` (ganz, ca. 15 min mit 3 Instanzen;
+  mit 5 Instanzen ging am 29.12.2026 der Arbeitsspeicher aus, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
   (V4.4.0, 29.12.2026): 3578/3578 Prüfungen bestanden, 755 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
@@ -364,7 +364,7 @@ Entwurf: `schichtenstab_entwurf.md`.
   animiert, Theorie-Handbuch Abschnitt 6.5. Aufruf: weniger als drei Festhaltungen, singuläres Gleichungssystem nach Th. I. und II. O., sonst nach der Rechnung (bis 1000
   Freiheitsgrade), falls der Löser wegen Rundungsfehlern nichts gemerkt hat. Nicht bei „Materialeigenschaften nichtlinear“ und
   Bauzuständen; Bewegung linearisiert.
-- **Portkonflikt beim Testen:** `doku/tutorial_stoss/screenshots.sh` nimmt Port 9336, die Regression mit J=5 die Ports 9333–9337. Nicht
+- **Portkonflikt beim Testen:** `doku/tutorial_stoss/screenshots.sh` nimmt Port 9336, die Regression die Ports 9333–9335 (mit J=5 bis 9337). Nicht
   gleichzeitig laufen lassen.
 - **Animation des Stoßkörpers und Diagrammachsen: fertig (V3.14.12, t83).** Körper und Tragwerk im selben Maßstab; der größte Abstand bis
   zum letzten Kontakt begrenzt ihn auf 0,3 slmax. Vorher fiel die Kugel im Maßstab 1, der Träger schwang rund hundertfach überhöht. Pfeile

@@ -23,21 +23,36 @@ ws.onmessage = ev => {
 };
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) return 'EXC: ' + JSON.stringify(r.result.exceptionDetails).slice(0, 500); return r.result?.result?.value; };
+const APP = `http://localhost:${process.env.VPORT ?? 5199}`;
+// wartet, bis der Ausdruck in der Seite wahr ist (höchstens grenze ms), statt eine feste Zeit
+const warte_bis = async (ausdruck, grenze) => {
+  const ende = Date.now() + grenze;
+  while (Date.now() < ende) {
+    if (await ev(ausdruck) === true) return true;
+    await sleep(50);
+  }
+  return false;
+};
 await send('Page.enable'); await send('Runtime.enable');
 for (const f of files) {
-  await send('Page.navigate', { url: `http://localhost:${process.env.VPORT ?? 5199}/` });
-  await sleep(3000);
-  await ev('Storage.prototype.setItem = function () {}; localStorage.clear(); true');
-  await send('Page.navigate', { url: `http://localhost:${process.env.VPORT ?? 5199}/` });
-  await sleep(5000);
-  // bei ausgelastetem Rechner dauert das Laden länger: warten, bis die Oberfläche steht (höchstens eine Minute)
-  for (let versuch = 0; versuch < 120; versuch++) {
-    if (await ev(`!!document.getElementById('id_haupt')?.shadowRoot?.querySelector('sl-tab[panel="tab-haupt"]')`) === true) break;
-    await sleep(500);
-  }
+  // vorige Seite verlassen, localStorage leeren, App frisch laden
+  await send('Page.navigate', { url: 'about:blank' });
+  await warte_bis(`location.href === 'about:blank'`, 10000);
+  await send('Storage.clearDataForOrigin', { origin: APP, storageTypes: 'local_storage' });
+  await send('Page.navigate', { url: `${APP}/` });
+  // bereit: alle Module geladen, Oberfläche aufgebaut, WebAssembly gestartet
+  const bereit = await warte_bis(`location.href.startsWith('${APP}') && document.readyState === 'complete' && typeof Module !== 'undefined' && Module.HEAPF64 !== undefined
+    && !!document.getElementById('id_haupt')?.shadowRoot?.querySelector('sl-tab[panel="tab-haupt"]')`, 60000);
+  if (!bereit) console.log('  Oberfläche nach 60 s nicht bereit:', f);
+  await sleep(500);
   const inhalt = fs.readFileSync(f, 'utf8');
   const res = await ev(`(async () => {
     const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const warte_bis = async (bedingung, grenze) => {
+      const ende = performance.now() + grenze;
+      while (performance.now() < ende) { if (bedingung()) return true; await sleep(50); }
+      return false;
+    };
     const haupt = document.getElementById('id_haupt');
     const walk = (root) => { for (const d of root.querySelectorAll('dialog[open]')) d.close(); for (const e of root.querySelectorAll('*')) if (e.shadowRoot) walk(e.shadowRoot); };
     walk(document);
@@ -46,7 +61,11 @@ for (const f of files) {
     const file = new File([${JSON.stringify(inhalt)}], ${JSON.stringify(f.split('/').pop())}, { type: 'application/json' });
     const dt = new DataTransfer(); dt.items.add(file);
     window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
-    await sleep(2500);
+    // eingelesen: der Dateiname steht im Tab Haupt (wird als Letztes gesetzt); abgelehnte Datei: Meldung offen
+    const eingelesen = await warte_bis(() => haupt.shadowRoot.getElementById('id_current_filename').textContent.includes(file.name)
+      || document.querySelector('dialog.confirm-dialog[open]') !== null, 30000);
+    if (!eingelesen) console.log('DBG Datei nach 30 s nicht eingelesen: ' + file.name);
+    await sleep(500);
     walk(document);
     // Schichtenstab nichtlinear: Optionen im Element (Modell-Felder apptest.schicht_formulierung: 'weg' | 'gemischt',
     // apptest.schicht_gedaechtnis: 'zustand' | 'wachsend'); ohne Feld die Voreinstellung
@@ -216,8 +235,8 @@ for (const f of files) {
       haupt.shadowRoot.querySelector('sl-tab[panel="tab-haupt"]').click();
       await sleep(500);
     }
-    haupt.shadowRoot.getElementById('rechnen').click();
-    await sleep(6000);
+    haupt.shadowRoot.getElementById('rechnen').click();                  // setzt __d2beam_rechnet sofort, außer bei Eingabefehlern
+    await sleep(100);
     // nichtlineare Rechnung läuft asynchron (Verlaufsdialog): warten, bis sie fertig ist; Fehlermeldungen am Ende
     // (AlertDialog, dialog.confirm-dialog) schließen, sonst wartet rechnen() darauf (Schließen gilt wie „ok“)
     // Ihr Text kommt als Zeile ##DIALOG an das Ende der Ergebnisse
@@ -246,7 +265,7 @@ for (const f of files) {
         kin.querySelector('#kin_ok').click();
       }
       for (const d of document.querySelectorAll('dialog.confirm-dialog[open]')) { dialoge.push(d.textContent.trim().replace(/\\s+/g, ' ')); d.close(); }
-      await sleep(200);
+      await sleep(50);
     }
     await sleep(500);
     walk(document);
@@ -486,7 +505,9 @@ for (const f of files) {
       };
       txt += lfe() + dump('LFE1');
       haupt.shadowRoot.getElementById('rechnen').click();
-      await sleep(6000);
+      await sleep(100);
+      while (globalThis.__d2beam_rechnet) await sleep(50);
+      await sleep(500);
       walk(document);
       txt += 'LFE2MELDUNG' + tab + (resEl.innerText.includes('enthält schon diese Ersatzkräfte') ? 1 : 0) + nl + lfe() + dump('LFE2');
       // statisch + Erdbeben: die Statik mit dem Lastfall E steht schon in den Ergebnissen
@@ -730,6 +751,9 @@ for (const f of files) {
     }
     // Aufwärmen der Eigenwertlöser (Modell-Feld apptest.aufwaermen): Stand je Löser
     if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).aufwaermen)}) {
+      // das Aufwärmen läuft im Leerlauf in Stücken: warten, bis 0,7 s lang kein Lauf mehr dazukommt
+      const laeufe = () => JSON.stringify(Object.values(globalThis.__d2beam_aufgewaermt ?? {}).map((a) => a.laeufe));
+      for (let vorher = ''; vorher !== laeufe();) { vorher = laeufe(); await sleep(700); }
       for (const [name, a] of Object.entries(globalThis.__d2beam_aufgewaermt ?? {})) txt += '##AUFWAERMEN ' + name + ' ' + a.laeufe + ' ' + a.omega.join(' ') + nl;
     }
     // PDF-Ausdruck (Modell-Feld apptest.pdf): Speichern-Dialog abfangen, PDF als base64 zurückgeben
