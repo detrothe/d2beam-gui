@@ -29,6 +29,9 @@ export function ist_rubinstab(typ: number) { return typ === STABTYP_RUBIN; }
 // alle Stäbe mit Biegung: Timoshenko, Bernoulli, Rubin
 export function ist_biegestab(typ: number) { return typ === STABTYP_BIEGESTAB || ist_bernoullistab(typ) || ist_rubinstab(typ); }
 
+// Bewehrung mit ideellen Querschnittswerten (ideell.ts), der Rubin-Stab nur ohne Voute und ohne Spannglied
+export function ist_ideell_bewehrbar(typ: number) { return typ === STABTYP_BIEGESTAB || ist_rubinstab(typ); }
+
 // Grad p der Dehnungs- und Krümmungsverläufe eines Bernoulli-Stabes (1 linear … 4 x⁴)
 export function schicht_grad(typ: number) { return typ - STABTYP_SCHICHT_1 + 1; }
 

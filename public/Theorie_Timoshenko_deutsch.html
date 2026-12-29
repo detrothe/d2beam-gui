@@ -2358,7 +2358,7 @@ Zahl dabei, gilt die Anmerkung unter der Tabelle.</p>
 <tr>
 <td style="text-align: left;">Bewehrung</td>
 <td style="text-align: center;">ja</td>
-<td style="text-align: center;">–</td>
+<td style="text-align: center;">ja <sup>1</sup></td>
 <td style="text-align: center;">–</td>
 <td style="text-align: center;">ja</td>
 <td style="text-align: center;">–</td>
@@ -6756,9 +6756,84 @@ Verfahren steht in Abschnitt 12.3.</li>
 <li><strong>Eigenfrequenzen und Eigenformen</strong> sind exakt, auch
 bei mehreren Wellen in einem Stab (Abschnitt 13.10). Zeitverlauf und
 Antwortspektrum gibt es mit Rubin-Stäben nicht.</li>
-<li><strong>Ohne</strong> Bewehrung, Spannglieder, Kriechen und
-Bauphasen.</li>
+<li><strong>Bewehrung</strong> geht über ideelle Querschnittswerte ein,
+siehe unten. <strong>Spannglieder, Kriechen und Bauphasen</strong> gibt
+es beim Rubin-Stab nicht.</li>
 </ul>
+<p><strong>Rubin-Stab mit Bewehrung.</strong> Die Bewehrung legst du im
+Dialog Stab-Eigenschaften auf den Stab. d2beam rechnet dann wie beim
+Timoshenko-Stab mit den ideellen Werten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>i</mi></msub><annotation encoding="application/x-tex">I_i</annotation></semantics></math>
+(Kapitel 20, „Timoshenko-Stab mit Bewehrung und Spannglied“). Sie sind
+entlang der Bewehrung konstant, die Lösung bleibt darum exakt. Endet
+eine Bewehrung im Stab, teilt d2beam ihn an dieser Stelle. Der Beton
+gilt immer als <strong>ungerissen</strong>, auch wenn du im Tab Haupt
+nichtlineare Materialeigenschaften wählst. Einen gerissenen Querschnitt
+rechnet nur der Schichtenstab. Eigengewicht und Masse kommen aus dem
+Betonquerschnitt. Bei einer Voute ist keine Bewehrung möglich, weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">EI_i(x)</annotation></semantics></math>
+dann im Allgemeinen kein Polynom mehr ist.</p>
+<p>Beispiel: Kragstütze,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">L = 9</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>/</mi><mi>h</mi><mo>=</mo><mn>30</mn><mi>/</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">b/h = 30/40</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>30000</mn></mrow><annotation encoding="application/x-tex">E = 30000</annotation></semantics></math>
+N/mm², am Kopf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">H = 10</annotation></semantics></math>
+kN und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">P = 1000</annotation></semantics></math>
+kN, oben und unten je
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_s = 10</annotation></semantics></math>
+cm² im Abstand 5 cm vom Rand. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>200000</mn><mi>/</mi><mn>30000</mn><mo>=</mo><mn>6</mn><mo>,</mo><mn>667</mn></mrow><annotation encoding="application/x-tex">n = 200000/30000 = 6{,}667</annotation></semantics></math>
+ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>30</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0016</mn><mo>+</mo><mn>2</mn><mo>⋅</mo><mn>5</mn><mo>,</mo><mn>667</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>001</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><msup><mn>15</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>55650</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi><msup><mi mathvariant="normal">m</mi><mn mathvariant="normal">2</mn></msup></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+EI_i = 30\cdot 10^6\cdot\left(0{,}0016 + 2\cdot 5{,}667\cdot 0{,}001\cdot 0{,}15^2\right) = 55650\ \mathrm{kNm^2} .
+</annotation></semantics></math></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Kragstütze, ein Rubin-Stab</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">EI</annotation></semantics></math>
+[kNm²]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+am Kopf [mm]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+am Fuß [kNm]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{cr}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ohne Bewehrung</td>
+<td style="text-align: center;">48000</td>
+<td style="text-align: center;">158,63</td>
+<td style="text-align: center;">−248,63</td>
+<td style="text-align: center;">1,46</td>
+</tr>
+<tr>
+<td style="text-align: left;">mit Bewehrung</td>
+<td style="text-align: center;">55650</td>
+<td style="text-align: center;">105,61</td>
+<td style="text-align: center;">−195,61</td>
+<td style="text-align: center;">1,70</td>
+</tr>
+</tbody>
+</table>
+<p>Die Biegesteifigkeit wächst nur um 16 %, die Verschiebung sinkt aber
+um ein Drittel, weil die Last nahe an der Knicklast liegt. Rechne
+dieselbe Stütze mit einem nichtlinearen Schichtenstab: Dort reißt der
+Beton, und du siehst, wie viel Steifigkeit wirklich übrig bleibt.</p>
 <p><strong>Veränderliche Normalkraft.</strong> Eine Längslast
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>x</mi></msub><annotation encoding="application/x-tex">p_x</annotation></semantics></math>,
 die trapezförmig verläuft, macht
@@ -7043,8 +7118,8 @@ Eigenwertproblem (Kapitel 12), darum rechnet d2beam
 bei Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für
 Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3).
 Nachgerechnet mit dem Skript <code>rubin_kontrolle.py</code> (Anhang A),
-die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106
-und t108 (Rubin-Stab).</p>
+die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106,
+t108 und t112 (Rubin-Stab).</p>
 <h2 data-number="11.7" id="grenze-der-kleinen-verformungen"><span class="header-section-number">11.7</span> Grenze der kleinen
 Verformungen</h2>
 <p>Theorie II. Ordnung setzt
@@ -12458,7 +12533,9 @@ Biegung, die ein Spannglied außerhalb der Achse eigentlich bringt
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>S</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">ES_y</annotation></semantics></math>),
 fehlt hier; der Schichtenstab hat sie. Eigengewicht und Masse kommen
 weiter aus der Bruttofläche
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.
+Für die Bewehrung gilt das alles auch beim Rubin-Stab mit konstantem
+Querschnitt (Abschnitt 11.6), Spannglieder gibt es dort nicht.</p>
 <p><strong>Vorspannung.</strong> Die Elementlast Vorspannung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
 wirkt wie beim Schichtenstab als Vordehnung
@@ -16909,7 +16986,8 @@ Ordnung mit Polynomkoeffizienten und Anwendung auf ein baustatisches
 Problem. Zeitschrift für Angewandte Mathematik und Mechanik (ZAMM) 76
 (1996), Nr. 2, S. 105–117.</p>
 <p>[33] Rothe, D.; Schmidt, T.: Rubeam, Ebenes Stabwerk. Excel-Programm
-mit der Übertragungsmatrix nach Rubin, Version 2.11.</p>
+mit der Übertragungsmatrix nach Rubin, Version 2.11. Zum Herunterladen
+auf <a href="https://statikverstehen.de/excel.html" class="uri">https://statikverstehen.de/excel.html</a>.</p>
 <p>[34] Rubin, H.: Analytische Berechnung von Stäben und Stabwerken mit
 stetig veränderlichen Systemgrößen nach Theorie I. und II. Ordnung.
 Bautechnik 76 (1999), Heft 4, S. 316–327.</p>

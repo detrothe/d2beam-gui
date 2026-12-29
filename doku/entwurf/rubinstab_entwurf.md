@@ -151,7 +151,7 @@ die Konvergenz steuert und nicht das Ergebnis.
 
 Mit einer Meldung, die den Ausweg nennt („Timoshenko- oder Bernoulli-Stab nehmen“):
 
-- Schichtquerschnitt, Bewehrung, Spannglied
+- Schichtquerschnitt, Spannglied, Bewehrung bei einer Voute (Bewehrung bei konstantem Querschnitt geht seit V4.4.0 mit ideellen Werten)
 - Kriechen und Schwinden, Bauphasen
 - Dynamik, Zeitverlauf und Antwortspektrum (siehe Entscheidungen)
 

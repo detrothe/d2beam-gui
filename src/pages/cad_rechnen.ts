@@ -4,7 +4,7 @@ import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv, starre_
 import { stoss_fehler } from './stoss';
 import { antwortspektrum } from './antwortspektrum';
 import { el_name, set_elementnamen } from './elementnamen';
-import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
+import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { beton_aktiv, h0_querschnitt } from './kriechen_ec2';
 import { bewehrung_grenzen, bezugsachse, hat_schichtquerschnitt, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
@@ -171,6 +171,10 @@ export function cad_rechnen(nur_pruefen = false) {
     {
         let fehler_schicht = 0
         const fehler = (t: string) => { write_fehler(t); fehler_schicht++ }
+        const bewehrung_querschnitt_pruefen = (obj: TCAD_Stab, ql: (typeof querschnittset)[number] | undefined) => {
+            if (ql && !(ql.height > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} eine Höhe h`))
+            if (ql && !(ql.emodul > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} einen E-Modul`))
+        }
         let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false, ideell_bew = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
@@ -192,7 +196,11 @@ export function cad_rechnen(nur_pruefen = false) {
             const sg = spannglieder_im_stab(obj)
             if (ist_rubin) {
                 hat_rubin = true
-                if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Rubin-Stab nur ohne Bewehrung. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.`))
+                if ((obj.bewehrung ?? []).length > 0) {
+                    // ideelle Querschnittswerte (ideell.ts) wie beim Timoshenko-Stab, EA und EI müssen im Element konstant sein
+                    if (obj.get_querschnitt_ende() !== '') fehler(msg(str`Stab ${obj.ID}: Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung. Nimm einen Bernoulli-Stab mit Schichtenquerschnitt.`))
+                    bewehrung_querschnitt_pruefen(obj, ql_name)
+                }
                 if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Rubin-Stab nur ohne Spannglied. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.`))
                 if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Rubin-Stab. Nimm den Timoshenko-Stab.`))
                 if (obj.get_querschnitt_ende() !== '') {
@@ -211,9 +219,7 @@ export function cad_rechnen(nur_pruefen = false) {
             } else if (sg.length > 0 || (obj.bewehrung ?? []).length > 0) {
                 // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
                 ideell_bew = true
-                const ql = ql_name
-                if (ql && !(ql.height > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} eine Höhe h`))
-                if (ql && !(ql.emodul > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} einen E-Modul`))
+                bewehrung_querschnitt_pruefen(obj, ql_name)
                 if (sg.length > 0 && obj.elast.some((l) => l.typ === 3)) ideell_vorsp = true
             }
             for (const s of sg) if (s.richtung !== 1)
@@ -446,7 +452,7 @@ export function cad_rechnen(nur_pruefen = false) {
                         if ((last as TCAD_Streckenlast).xb >= 0.0) p_strecke.push((last as TCAD_Streckenlast).xb)
                     }
                 }
-                if (bernoulli || obj.get_stabtyp() === STABTYP_BIEGESTAB) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
+                if (bernoulli || ist_ideell_bewehrbar(obj.get_stabtyp())) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
                 if (bernoulli || obj.get_stabtyp() === STABTYP_BIEGESTAB) for (const s of spannglieder_im_stab(obj)) p_strecke.push(...spannglied_teilung(s.g, s.s0, L_el))   // Verlauf je Teilelement ein Polynom
                 teilung = stab_teilen(L_el, obj.nTeil, tol, p_einzel, p_strecke)
                 for (const h of teilung.hinweise) write_hinweis(msg(str`Stab ${obj.elNo}: Lastpunkt zusammengefasst (Abstand kleiner ${myFormat(tol, 1, 4)} m): ${h}`))
@@ -744,8 +750,8 @@ export function cad_rechnen(nur_pruefen = false) {
                 element[ielem].schicht = null
                 element[ielem].ideell = null
                 element[ielem].voute = voute_teil(obj, plan.xs[k] / plan.L_el, plan.xs[k + 1] / plan.L_el)
-                if (obj.get_stabtyp() === STABTYP_BIEGESTAB) {
-                    // Biegestab mit Bewehrung bzw. Spannglied: Lagen des Teilelements für die ideellen Querschnittswerte
+                if (ist_ideell_bewehrbar(obj.get_stabtyp())) {
+                    // Biegestab (auch Rubin-Stab, dort ohne Spannglied) mit Bewehrung bzw. Spannglied: Lagen des Teilelements für die ideellen Querschnittswerte
                     const x0 = plan.xs[k], x1 = plan.xs[k + 1]
                     const lagen = lagen_im_bereich(obj.bewehrung ?? [], plan.L_el, x0, x1, plan.tol)
                     const sg = spannglieder_im_stab(obj)

@@ -1,5 +1,5 @@
 import Two from 'two.js'
-import { ist_bernoullistab, ist_biegestab } from './stabtypen';
+import { ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar } from './stabtypen';
 import { polygon_bei, satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
 import { bezugsachse, hat_schichtquerschnitt } from './schicht_rechnen';
 import { kurve_wert, spannglied_kurve, spannglied_pruefen, spannglieder, stab_auf_gerade, type TSpannglied } from './spannglied';
@@ -122,7 +122,7 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
     line2.dashes = [10, 4];
     group.add(line2);
 
-    if (show_bewehrung && (ist_bernoullistab(obj.stabTyp) || obj.stabTyp === 0) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
+    if (show_bewehrung && (ist_bernoullistab(obj.stabTyp) || ist_ideell_bewehrbar(obj.stabTyp)) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
 
 
     // mit Stab-ID wie im Tab Ergebnisse: ID im Kreis auf der Stabmitte, Querschnittsname daneben

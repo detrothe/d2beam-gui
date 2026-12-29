@@ -4922,6 +4922,17 @@ PRUEFUNGEN.append(('t103b_rubin_turm_eigenfrequenz', 'Periode mit Th. II. O. [s]
 
 # T104: Rubin-Stab mit einem Element je Stab (V3.25.0). a), b) Sollwerte aus doku/theorie/sympy/rubin_kontrolle.py, c), d), d2), e) alle
 # Schnittgrößentabellen gegen das zweite Modell, f) Einfeldträger mit Zug: M = q/k² (1 - 1/cosh(kL/2)), k² = N/EI
+def teil_anfang104(laenge, n, t):
+    """Anfang des Teils t (ab 0) von n Teilen; laenge = Stablänge oder Liste der Abschnitte zwischen festen Punkten (Einzellast, Bewehrung)"""
+    if not isinstance(laenge, list): return laenge * t / n
+    for ziel in range(1, n + 1):           # wie stab_teilen in cad_netz.ts
+        teile = [math.ceil(a * ziel / sum(laenge) - 1e-6) for a in laenge]
+        if sum(teile) == n: break
+    xs = [0.0]
+    for a, k in zip(laenge, teile): xs += [xs[-1] + a * (i + 1) / k for i in range(k)]
+    return xs[t]
+
+
 def verlauf104(name, laengen):
     """{(Lastfall bzw. Kombination, Stab): [(x, [N, V, M, u, w, phi])]}, Teile eines Stabes aneinandergehängt"""
     erg, abschnitt, stab, teil, n_teile = {}, '', None, 0, {}
@@ -4937,7 +4948,7 @@ def verlauf104(name, laengen):
         elif stab and z.strip() and not z.startswith('x '):
             w = [zahl(r) for r in z.split('\t')[:7]]
             erg.setdefault((abschnitt, stab), []).append((teil - 1, w[0], w[1:]))
-    return {k: [(laengen[k[1]] * t / n_teile[k[1]] + x, w) for t, x, w in l] for k, l in erg.items()}
+    return {k: [(teil_anfang104(laengen[k[1]], n_teile[k[1]], t) + x, w) for t, x, w in l] for k, l in erg.items()}
 
 
 def abweichung104(name, vergleich, laengen, spalten, gleich=0.006):
@@ -4973,7 +4984,7 @@ for _x, _u in ((50, 116.216), (100, 436.039), (150, 899.301)):
     PRUEFUNGEN.append(('t104h_rubin_turm', f'u bei x = {_x} m [mm]', _u, 0.45, lambda z, k=str(_x // 5 + 1): wert(z, 'Knotenverformungen', k, 1)))
 PRUEFUNGEN.append(('t104h_rubin_turm', 'M am Fuß [kNm]', -237406.0, 35.0, lambda z: wert(z, 'Stabendkräfte', '1', 3)))
 _KNICKT104, _SCHUB104 = 'Die Druckkraft ist größer als die Knicklast des Stabes', 'Die Druckkraft erreicht fast die Schubsteifigkeit GA_s'
-for _m, _t, _da in (('t104i_rubin_bewehrung_meldung', 'Rubin-Stab nur ohne Bewehrung', 1), ('t104i_rubin_bewehrung_meldung', 'Rubin-Stab nur ohne Spannglied', 1),
+for _m, _t, _da in (('t104i_rubin_bewehrung_meldung', 'nur ohne Bewehrung', 0), ('t104i_rubin_bewehrung_meldung', 'Rubin-Stab nur ohne Spannglied', 1),
                     ('t104j_rubin_kriechen_meldung', 'Kriechen und Schwinden gehen nicht beim Rubin-Stab', 1), ('t104k_rubin_bauphase_meldung', 'Rubin-Stab: nicht mit Bauphasen', 1),
                     ('t104l_rubin_dynamik_meldung', 'Rubin-Stab: In der Dynamik nur Eigenfrequenzen und Eigenformen', 1), ('t104m_rubin_schubknicken_meldung', _SCHUB104, 1),
                     ('t104m2_rubin_knickt_im_stab', _KNICKT104, 1), ('t104m3_rubin_kein_knicken', _KNICKT104, 0),
@@ -5295,6 +5306,47 @@ PRUEFUNGEN.append(('t111d_seilwirkung', 'ohne freien Knoten: w = q·L⁴/(384·E
 _w111 = 2000.0 * 1296.0 / 384.0 / 48000.0      # w = 16 w0 ξ²(1-ξ)²: ∫ w'² dx = 512/105 · w0²/L
 PRUEFUNGEN.append(('t111d_seilwirkung', 'Seilkraft EA/(2L)·∫w\'² dx, Verhältnis', 1.0, 0.04, lambda z: float(re.search(r'Zugkraft von etwa ([\d.]+)', '\n'.join(z)).group(1).replace('.', '')) / (3.6e6 * 512.0 / 105.0 * _w111 ** 2 / 36.0 / 2.0)))
 PRUEFUNGEN.append(('t111a_eingespannt_rubin', 'keine Meldung zur Seilwirkung', 0.0, 0.0, lambda z: float(any('Seilwirkung' in r for r in z))))
+
+# T112: Rubin-Stab mit Bewehrung (V4.4.0), Kragstütze 9 m mit H = 10 kN, P = 1000 kN. A_i, I_i mit (n − 1)·A_s, unten bzw. überall
+_n112 = 200000.0 / 30000.0 - 1.0
+_EI112 = 30.0e6 * (0.0016 + 2.0 * _n112 * 1.0e-3 * 0.15 ** 2)
+_EA112 = 30.0e6 * (0.12 + 2.0 * _n112 * 1.0e-3)
+def kragstuetze112(a, EI1, EI2, H=10.0, P=1000.0, L=9.0):
+    """Kopfverschiebung δ [m]: unten EI1 auf der Länge a, darüber EI2. P·(δ − w) + H·(L − x) = EI·w'' """
+    k1, k2, b = math.sqrt(P / EI1), math.sqrt(P / EI2), L - a
+    # y = δ − w: unten y = A cos + B sin − H/P·(L − x), oben y = C sin k2(L − x) − H/P·(L − x); y'(0) = 0
+    B = -H / P / k1
+    c, s = math.cos(k1 * a), math.sin(k1 * a)
+    # A c + B s = C sin k2b;  −A k1 s + B k1 c = −C k2 cos k2b
+    C = (B * k1 * c + B * k1 * s * s / c) / (k1 * s / c * math.sin(k2 * b) - k2 * math.cos(k2 * b))
+    A = (C * math.sin(k2 * b) - B * s) / c
+    return A - H / P * L
+_d112a, _d112b = kragstuetze112(3.0, _EI112, _EI112), kragstuetze112(3.0, _EI112, 48000.0)
+_al112a = math.pi ** 2 * _EI112 / (4.0 * 81.0 * 1000.0)
+def _knick112(al):
+    k1, k2 = math.sqrt(1000.0 * al / _EI112), math.sqrt(1000.0 * al / 48000.0)
+    return k1 * math.sin(3.0 * k1) * math.sin(6.0 * k2) - k2 * math.cos(3.0 * k1) * math.cos(6.0 * k2)
+_al112b = nullstelle105(_knick112, 1.0, 2.0)
+_L112 = {'1': [3.8, 3.8], '2': [3.0, 4.6], '3': 8.0}
+def stahl112(z, x):
+    return zahl([r for r in tabelle(ab_ueberschrift(ab_ueberschrift(z, '## Kombination 1'), '## Schichtspannungen σ [N/mm²]'), 'Element 1 ') if r[1].startswith('Stahl')][x][2])
+for _m, _d, _al, _kn in (('t112a_rubin_bewehrt', _d112a, _al112a, '2'), ('t112b_rubin_teilweise_bewehrt', _d112b, _al112b, '2'), ('t112c_rubin_bewehrt_nl', _d112a, _al112a, '2')):
+    PRUEFUNGEN.append((_m, 'u Kopf mit EI_i [mm]', _d * 1000.0, 0.0051, lambda z, k=_kn: wert(z, 'Knotenverformungen', k, 1)))
+    PRUEFUNGEN.append((_m, 'M Fuß = −(H·L + P·u) [kNm]', -(90.0 + 1000.0 * _d), 0.0051, lambda z: wert(z, 'Lagerreaktionen', '1', 3)))
+    PRUEFUNGEN.append((_m, 'α_cr', _al, 0.0051, lambda z: alpha105(z, 1)))
+PRUEFUNGEN.append(('t112a_rubin_bewehrt', 'Stab bleibt ungeteilt', 1.0, 0.0, lambda z: float(any(r.strip() == '## Element 1' for r in z))))
+for _i, _v in ((0, -1.0), (1, 1.0)):       # Moment am Fuß negativ: Zug oben
+    PRUEFUNGEN.append(('t112a_rubin_bewehrt', f'σ_s am Fuß, Lage {_i + 1} [N/mm²]', 200.0e3 * (-1000.0 / _EA112 - _v * (90.0 + 1000.0 * _d112a) * 0.15 / _EI112), 0.0051,
+                       lambda z, i=_i: stahl112(z, i)))
+for _m, _v, _text, _tol_S, _tol_u in (('t112d_rubin_th1', 't112d_ref_timoshenko_th1', 'bewehrt, Th. I. O. wie Timoshenko', 0.0101, 0.0011),
+                                     ('t112d_rubin_th2', 't112d_ref_timoshenko_th2', 'bewehrt, Th. II. O. wie 32 Timoshenko-Elemente', 0.0201, 0.01)):
+    PRUEFUNGEN.append((_m, _text + ': größte Abweichung N, V, M', 0.0, _tol_S, lambda z, m=_m, v=_v: abweichung104(m, v, _L112, (0, 1, 2))))
+    PRUEFUNGEN.append((_m, _text + ': größte Abweichung u, w, φ', 0.0, _tol_u, lambda z, m=_m, v=_v: abweichung104(m, v, _L112, (3, 4, 5))))
+_f112 = [(x / 6.0) ** 2 * math.sqrt(_EI112 / _MU107) / (2.0 * math.pi) for x in _kr107] + [n * math.sqrt(_EA112 / _MU107) / 24.0 for n in (1, 3)]
+for _n, _w in enumerate(sorted(_f112)[:5]):
+    PRUEFUNGEN.append(('t112e_rubin_bewehrt_eigenfrequenz', f'Frequenz {_n + 1} [Hz], Masse aus dem Betonquerschnitt', _w, 0.0051, lambda z, n=_n: frequenzen(z)[n]))
+PRUEFUNGEN.append(('t112f_rubin_voute_bewehrung_meldung', 'Meldung „mit veränderlichem Querschnitt nur ohne Bewehrung“', 1.0, 0.0,
+                   lambda z: float(any('Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung' in r for r in z))))
 
 
 def main():

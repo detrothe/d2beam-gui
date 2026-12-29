@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 29. Dezember 2026, V4.3.0 (Branch `federgelenke`; main steht auf V4.3.0). Zusammengestellt aus den Entwürfen
+Stand 29. Dezember 2026, V4.4.0 (Branch `federgelenke` und main). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (29.12.2026):** V4.3.0: **farbiges Ausgabefeld** im Tab Haupt (`div` statt `textarea`), in `utility.ts`: `write`
+- **Stand beim Sichern (29.12.2026):** V4.4.0: **Rubin-Stab mit Bewehrung** über ideelle Querschnittswerte wie beim Timoshenko-Stab
+  (`ist_ideell_bewehrbar` in `stabtypen.ts`, Handbuch 11.6, Tests t112), geteilt nur am Ende einer Bewehrung, immer ungerissen. Mit Voute
+  und mit Spannglied kommt weiter eine Meldung. Handbuch, Literatur [33]: Link zum Herunterladen von Rubeam.
+- **Davor (29.12.2026):** V4.3.0: **farbiges Ausgabefeld** im Tab Haupt (`div` statt `textarea`), in `utility.ts`: `write`
   (normale Schrift), `write_farbig(text, farbe, fett)`, `write_fehler` (rot, fett), `write_hinweis` (blau), `write_erfolg` (grün), `output_text`, `output_loeschen`.
   Die Ausgaben von WebAssembly (`printf`) gehen nur in die Browser-Konsole; dafür ist `Module['print']` in
   `d2beam_wasm.js` von Hand geändert. Vor dem nächsten Übersetzen des C-Codes `myprint.js` ebenso ändern.
@@ -90,25 +93,25 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Zeitverlauf (modal, FNA, Zeitintegration, zentrale Differenzen) und beim multimodalen Antwortspektrum; vorher blieb am gelenkigen Lager ein
   Moment stehen, und N, V, M sprangen zwischen den Elementen. Tests t88, t89, t69i jetzt mit 8 Elementen je Stab, Handbuch 13.9 (dazu
   16.4, 20.9, 21.5, 22.11), Zahlen und Bilder im Tutorial „Stoß“. `dist/` aktuell gebaut.
-- **Stand von main:** V3.25.2 (28.12.2026 per Fast-Forward von `federgelenke`, gepusht; vorher V3.23.3 vom 27.12.).
+- **Stand von main:** V4.4.0 (29.12.2026 per Fast-Forward von `federgelenke`, gepusht).
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `J=5 scripts/apptest/lauf.sh neu` (ganz, ca. 20 min; nicht mehr
   als 5 Instanzen, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V4.2.0, 29.12.2026): 3556/3556 Prüfungen bestanden, 746 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V4.4.0, 29.12.2026): 3578/3578 Prüfungen bestanden, 755 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 179 Seiten, Stand 28.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 181 Seiten, Stand 29.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 28.12.2026, nicht bestätigt):** ganzes `dist/` von V3.27.0 (federgelenke) auf
+- **Hochladen ausstehend (Stand 29.12.2026, nicht bestätigt):** ganzes `dist/` von V4.4.0 (enthält V4.2.0 und V4.3.0) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -123,6 +126,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
+  0. **Elementlast Versetzung (V4.5.0) und Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026,
+     Vorschläge vom Nutzer angenommen, noch nichts programmiert.
   1. Rubin-Stab: Vergleich mit
      Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe

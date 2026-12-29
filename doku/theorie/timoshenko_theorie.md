@@ -405,7 +405,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 | **Querschnitt und Stab** | | | | | |
 | Schubverformung | ja | ja ^1^ | – | – | – |
 | veränderlicher Querschnitt (Voute) | – | ja | – | ja | – |
-| Bewehrung | ja | – | – | ja | – |
+| Bewehrung | ja | ja ^1^ | – | ja | – |
 | Spannglieder | ja ^2,3^ | – | – | ja ^3^ | – |
 | Gelenke, Federgelenke, starre Enden | ja | ja | ja | ja | – |
 | Bettung und Schubbettung | ja | ja | ja | ja | – |
@@ -2774,7 +2774,31 @@ Diese Unterschiede zum Timoshenko-Stab solltest du kennen:
 - **Knicklast und Knickfigur** sind ebenfalls exakt, das Verfahren steht in Abschnitt 12.3.
 - **Eigenfrequenzen und Eigenformen** sind exakt, auch bei mehreren Wellen in einem Stab (Abschnitt 13.10). Zeitverlauf und
   Antwortspektrum gibt es mit Rubin-Stäben nicht.
-- **Ohne** Bewehrung, Spannglieder, Kriechen und Bauphasen.
+- **Bewehrung** geht über ideelle Querschnittswerte ein, siehe unten. **Spannglieder, Kriechen und Bauphasen** gibt es beim
+  Rubin-Stab nicht.
+
+**Rubin-Stab mit Bewehrung.** Die Bewehrung legst du im Dialog Stab-Eigenschaften auf den Stab. d2beam rechnet dann wie beim
+Timoshenko-Stab mit den ideellen Werten $A_i$ und $I_i$ (Kapitel 20, „Timoshenko-Stab mit Bewehrung und Spannglied“). Sie sind
+entlang der Bewehrung konstant, die Lösung bleibt darum exakt. Endet eine Bewehrung im Stab, teilt d2beam ihn an dieser Stelle.
+Der Beton gilt immer als **ungerissen**, auch wenn du im Tab Haupt nichtlineare Materialeigenschaften wählst. Einen gerissenen
+Querschnitt rechnet nur der Schichtenstab. Eigengewicht und Masse kommen aus dem Betonquerschnitt. Bei einer Voute ist keine
+Bewehrung möglich, weil $EI_i(x)$ dann im Allgemeinen kein Polynom mehr ist.
+
+Beispiel: Kragstütze, $L = 9$ m, $b/h = 30/40$ cm, $E = 30000$ N/mm², am Kopf $H = 10$ kN und $P = 1000$ kN, oben und unten je
+$A_s = 10$ cm² im Abstand 5 cm vom Rand. Mit $n = 200000/30000 = 6{,}667$ ist
+
+$$
+EI_i = 30\cdot 10^6\cdot\left(0{,}0016 + 2\cdot 5{,}667\cdot 0{,}001\cdot 0{,}15^2\right) = 55650\ \mathrm{kNm^2} .
+$$
+
+| Kragstütze, ein Rubin-Stab | $EI$ [kNm²] | $u$ am Kopf [mm] | $M$ am Fuß [kNm] | $\alpha_{cr}$ |
+|:-----------------------------|:--------:|:--------:|:--------:|:--------:|
+| ohne Bewehrung | 48000 | 158,63 | −248,63 | 1,46 |
+| mit Bewehrung | 55650 | 105,61 | −195,61 | 1,70 |
+
+Die Biegesteifigkeit wächst nur um 16 %, die Verschiebung sinkt aber um ein Drittel, weil die Last nahe an der Knicklast liegt.
+Rechne dieselbe Stütze mit einem nichtlinearen Schichtenstab: Dort reißt der Beton, und du siehst, wie viel Steifigkeit wirklich
+übrig bleibt.
 
 **Veränderliche Normalkraft.** Eine Längslast $p_x$, die trapezförmig verläuft, macht $N(x)$ zu einem Polynom höchstens zweiten
 Grades und damit auch $D(x) = -N(x) - k_1$. Die Funktionen $b_j$ gibt es dann nicht mehr. Rubin [34] setzt die Lösung trotzdem als
@@ -2887,7 +2911,7 @@ Rechtecke ersetzt, die an den Stabenden dieselben Werte $A$ und $I_y$ haben. „
 damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Determinante. Mit der geometrischen
 Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam $\alpha_{cr}$ bei
 Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
-Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106 und t108 (Rubin-Stab).
+Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108 und t112 (Rubin-Stab).
 
 ## Grenze der kleinen Verformungen
 
@@ -5644,7 +5668,8 @@ $$
 $e(x) = \bar z_p(x) - \bar z_i$ ist der Abstand des Spannglieds von der Systemlinie (nach unten positiv) und
 $\overline{e^2}$ sein quadratisches Mittel über das Teilelement. Der Timoshenko-Stab hat je Teilelement konstante Werte. Die
 Kopplung von Normalkraft und Biegung, die ein Spannglied außerhalb der Achse eigentlich bringt ($ES_y$), fehlt hier;
-der Schichtenstab hat sie. Eigengewicht und Masse kommen weiter aus der Bruttofläche $A$.
+der Schichtenstab hat sie. Eigengewicht und Masse kommen weiter aus der Bruttofläche $A$. Für die Bewehrung gilt das alles auch
+beim Rubin-Stab mit konstantem Querschnitt (Abschnitt 11.6), Spannglieder gibt es dort nicht.
 
 **Vorspannung.** Die Elementlast Vorspannung $\sigma_{p0}$ wirkt wie beim Schichtenstab als Vordehnung
 $\varepsilon_{p0} = \sigma_{p0}/E_p$ des Spannstahls (sofortiger Verbund). Im Querschnitt sind das die Schnittgrößen
@@ -7678,6 +7703,7 @@ Dynamics 19 (1990), Nr. 1, S. 77–90.
 ein baustatisches Problem. Zeitschrift für Angewandte Mathematik und Mechanik (ZAMM) 76 (1996), Nr. 2, S. 105–117.
 
 \[33\] Rothe, D.; Schmidt, T.: Rubeam, Ebenes Stabwerk. Excel-Programm mit der Übertragungsmatrix nach Rubin, Version 2.11.
+Zum Herunterladen auf <https://statikverstehen.de/excel.html>.
 
 \[34\] Rubin, H.: Analytische Berechnung von Stäben und Stabwerken mit stetig veränderlichen Systemgrößen nach Theorie I.
 und II. Ordnung. Bautechnik 76 (1999), Heft 4, S. 316–327.

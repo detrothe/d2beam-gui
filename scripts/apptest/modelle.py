@@ -3909,3 +3909,31 @@ stab111("t111b", typ=0, nTeil=8).save("t111b_eingespannt_timoshenko_8.d2beam")
 stab111("t111c", q=2000.0, dl=2.0).save("t111c_neigung_zu_gross.d2beam")
 m = stab111("t111d", laengs_fest=True, q=200.0, achse="knoten"); m.d["combination"] = [["K1", "", "1"], ["K2", "1", ""]]
 m.d["kombination_nl"] = [knl(), knl(aufbringen="steigern", dl=2.0, lmax=10.0)]; m.save("t111d_seilwirkung.d2beam")
+# t112: Rubin-Stab mit Bewehrung, ideelle Querschnittswerte wie beim Timoshenko-Stab (V4.4.0). Rechteck 30/40, E = 30000, Bewehrung
+#       oben und unten je 10 cm² im Abstand 5 cm vom Rand (E_s = 200000), Kragstütze 9 m mit H = 10 kN und P = 1000 kN:
+#       a) ein Element gegen die geschlossene Lösung mit EI_i, Stahlspannung am Fuß, b) Bewehrung nur in den unteren 3 m (zwei Elemente),
+#       c) wie a mit „Materialeigenschaften nichtlinear“: bleibt ungerissen, d) Rahmen wie t104c/d mit Bewehrung nur unten, im Stiel nur
+#       auf der halben Höhe, gegen Timoshenko-Stäbe (Th. I. O. ungeteilt, Th. II. O. 32 Teile), e) Eigenfrequenzen, f) Voute: Meldung
+def bewehrt112(m, staebe, satz="beidseits", xe=-1):
+    m.d["version"] = 15
+    lage = lambda z, bezug: {"n": None, "d": None, "As": 10, "z": z, "bezug": bezug}
+    m.d["bewehrungssaetze"] = [{"name": "beidseits", "sorte": "", "Es": 200000, "lagen": [lage(5, "o"), lage(5, "u")]},
+                               {"name": "unten", "sorte": "", "Es": 200000, "lagen": [lage(5, "u")]}]
+    for st in staebe:
+        st["bewehrung"] = [{"satz": satz, "xa": 0, "xe": xe, "vom_ende": False, "verankert_a": False, "verankert_e": False}]
+    return m
+def stuetze112(name, xe=-1, nl=False):
+    m = kragstuetze104(name, 1000.0); m.d["elements"][-1]["knlast"].update({"Px": 10.0, "Px_org": 10.0, "p": [10.0, 1000.0, 0]})
+    if nl: m.d["matprop_flag"] = "1"
+    return rubin104(bewehrt112(m, m.d["elements"][:1], xe=xe))
+stuetze112("t112a").save("t112a_rubin_bewehrt.d2beam")
+stuetze112("t112b", xe=3.0).save("t112b_rubin_teilweise_bewehrt.d2beam")
+stuetze112("t112c", nl=True).save("t112c_rubin_bewehrt_nl.d2beam")
+def rahmen112(name, th2, nTeil=1):
+    m = rahmen104(name, th2, nTeil); staebe = [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"]
+    bewehrt112(m, staebe[1:], "unten"); return bewehrt112(m, staebe[:1], "unten", 3.8)
+rahmen112("t112d", False).save("t112d_ref_timoshenko_th1.d2beam"); rubin104(rahmen112("t112d", False)).save("t112d_rubin_th1.d2beam")
+rahmen112("t112d", True, 32).save("t112d_ref_timoshenko_th2.d2beam"); rubin104(rahmen112("t112d", True)).save("t112d_rubin_th2.d2beam")
+m = dyn107("t112e", (1, 1, 1), None); bewehrt112(m, m.d["elements"][:1]).save("t112e_rubin_bewehrt_eigenfrequenz.d2beam")
+m = stab109("t112f", (30, 40), (30, 60), (1, 1, 1), None, 3); m.d["stadyn"] = "0"; del m.d["apptest"]
+v = m.d["version"]; bewehrt112(m, [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"]); m.d["version"] = v; m.save("t112f_rubin_voute_bewehrung_meldung.d2beam")

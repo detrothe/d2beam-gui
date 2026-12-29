@@ -119,7 +119,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.3.0, 29-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.4.0, 29-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -612,7 +612,7 @@ export class drHaupt extends LitElement {
           <h3 class="abschnitt">${msg('Bewehrungssätze')}</h3>
           <p>
             &nbsp;&nbsp;
-            <sl-button @click="${click_neuer_bewehrungssatz}" title=${msg('Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt')}>${msg('neuer Bewehrungssatz')}</sl-button>
+            <sl-button @click="${click_neuer_bewehrungssatz}" title=${msg('Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko- und Rubin-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt')}>${msg('neuer Bewehrungssatz')}</sl-button>
           </p>
           <sl-tree id="id_liste_bewehrung"></sl-tree>
           <h3 class="abschnitt">${msg('Spannglieder')}</h3>

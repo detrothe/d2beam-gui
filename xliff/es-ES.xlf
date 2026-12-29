@@ -8000,10 +8000,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.</source>
   <target>Rígida a cortante, el factor de cortante de la sección no actúa. Esta barra también tiene dos nudos, los grados de libertad adicionales están en su interior.</target>
 </trans-unit>
-<trans-unit id="sd405c1a2e7780ae5">
-  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
-  <target>x en m desde el inicio de la parte elástica de la barra, medido desde el inicio o el final de la barra; x_e vacío = hasta el otro extremo. Conjunto „—“ = fila sin armadura. anclado: extremo con gancho o placa de anclaje, solo actúa con material no lineal. En las barras de Timoshenko las capas entran en la sección homogeneizada con n = E_s / E.</target>
-</trans-unit>
 <trans-unit id="s0198aa3a7ab04730">
   <source>Für diese Art des Stabes gibt es noch keinen Querschnitt.</source>
   <target>Todavía no hay ninguna sección para este tipo de barra.</target>
@@ -8011,10 +8007,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sef16c46a5a54801b">
   <source>Der Querschnitt <x id="0" equiv-text="${this.q_gewuenscht}"/> passt nicht zu dieser Art des Stabes, gewählt ist jetzt <x id="1" equiv-text="${name}"/>.</source>
   <target>La sección <x id="0" equiv-text="${this.q_gewuenscht}"/> no es adecuada para este tipo de barra, ahora está seleccionada <x id="1" equiv-text="${name}"/>.</target>
-</trans-unit>
-<trans-unit id="sb76fd69ce471ddb1">
-  <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
-  <target>Capas de armadura para barras de Bernoulli con sección por capas y barras de Timoshenko (allí sección homogeneizada), se colocan después sobre las barras como cargas repartidas</target>
 </trans-unit>
 <trans-unit id="sb7a642ad290ab661">
   <source>Neues Spannglied: Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
@@ -8428,10 +8420,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
   <target>Con este tipo de barra y esta sección no es posible la armadura. La armadura existente se elimina con ok.</target>
 </trans-unit>
-<trans-unit id="sd9915078dd0dd0ad">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab nur ohne Bewehrung. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: barra de Rubin solo sin armadura. Usa la barra de Timoshenko o una barra de Bernoulli con sección por capas.</target>
-</trans-unit>
 <trans-unit id="s0f539956bd4ae667">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab nur ohne Spannglied. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: barra de Rubin solo sin tendón. Usa la barra de Timoshenko o una barra de Bernoulli con sección por capas.</target>
@@ -8567,6 +8555,18 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s39f6a722fe08f5f0">
   <source>Durchbiegung im Stab</source>
   <target>Flecha en la barra</target>
+</trans-unit>
+<trans-unit id="sbf4a9ea6b5519a51">
+  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko- und beim Rubin-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein, der Beton gilt dort immer als ungerissen.</source>
+  <target>x en m desde el inicio de la parte elástica de la barra, medido desde el inicio o el final de la barra; x_e vacío = hasta el otro extremo. Conjunto „—“ = fila sin armadura. anclado: extremo con gancho o placa de anclaje, solo actúa con material no lineal. En las barras de Timoshenko y de Rubin las capas entran en la sección homogeneizada con n = E_s / E, el hormigón se considera allí siempre no fisurado.</target>
+</trans-unit>
+<trans-unit id="s6ea98b7b2f64a865">
+  <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko- und Rubin-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
+  <target>Capas de armadura para barras de Bernoulli con sección por capas y para barras de Timoshenko y de Rubin (allí sección homogeneizada), se colocan después sobre las barras como cargas repartidas</target>
+</trans-unit>
+<trans-unit id="s66576979d745ab32">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung. Nimm einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: barra de Rubin con sección variable solo sin armadura. Usa una barra de Bernoulli con sección por capas.</target>
 </trans-unit>
 </body>
 </file>

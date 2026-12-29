@@ -7999,10 +7999,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.</source>
   <target>Rigida a taglio, il fattore di taglio della sezione non ha effetto. Anche quest’asta ha due nodi, i gradi di libertà aggiuntivi sono all’interno.</target>
 </trans-unit>
-<trans-unit id="sd405c1a2e7780ae5">
-  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein.</source>
-  <target>x in m dall’inizio della parte elastica dell’asta, misurato dall’inizio o dalla fine dell’asta; x_e vuoto = fino all’altra estremità. Set „—“ = riga senza armatura. ancorato: estremità con uncino o piastra di ancoraggio, agisce solo con materiale non lineare. Per le aste di Timoshenko gli strati entrano nella sezione omogeneizzata con n = E_s / E.</target>
-</trans-unit>
 <trans-unit id="s0198aa3a7ab04730">
   <source>Für diese Art des Stabes gibt es noch keinen Querschnitt.</source>
   <target>Non esiste ancora una sezione per questo tipo di asta.</target>
@@ -8010,10 +8006,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sef16c46a5a54801b">
   <source>Der Querschnitt <x id="0" equiv-text="${this.q_gewuenscht}"/> passt nicht zu dieser Art des Stabes, gewählt ist jetzt <x id="1" equiv-text="${name}"/>.</source>
   <target>La sezione <x id="0" equiv-text="${this.q_gewuenscht}"/> non è adatta a questo tipo di asta, ora è selezionata <x id="1" equiv-text="${name}"/>.</target>
-</trans-unit>
-<trans-unit id="sb76fd69ce471ddb1">
-  <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
-  <target>Strati di armatura per aste di Bernoulli con sezione a strati e aste di Timoshenko (lì sezione omogeneizzata), posati poi sulle aste come carichi distribuiti</target>
 </trans-unit>
 <trans-unit id="sb7a642ad290ab661">
   <source>Neues Spannglied: Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.</source>
@@ -8427,10 +8419,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.</source>
   <target>Con questo tipo di asta e questa sezione non è possibile l’armatura. L’armatura esistente viene rimossa con ok.</target>
 </trans-unit>
-<trans-unit id="sd9915078dd0dd0ad">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab nur ohne Bewehrung. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: asta di Rubin solo senza armatura. Usa l’asta di Timoshenko o un’asta di Bernoulli con sezione a strati.</target>
-</trans-unit>
 <trans-unit id="s0f539956bd4ae667">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab nur ohne Spannglied. Nimm den Timoshenko-Stab oder einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: asta di Rubin solo senza cavo. Usa l’asta di Timoshenko o un’asta di Bernoulli con sezione a strati.</target>
@@ -8566,6 +8554,18 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s39f6a722fe08f5f0">
   <source>Durchbiegung im Stab</source>
   <target>Freccia nell’asta</target>
+</trans-unit>
+<trans-unit id="sbf4a9ea6b5519a51">
+  <source>x in m ab Beginn des elastischen Stabteils, gemessen ab Stabanfang oder Stabende; x_e leer = bis zum anderen Ende. Satz „—“ = Zeile ohne Bewehrung. verankert: Ende mit Haken oder Ankerkörper, wirkt erst bei nichtlinearem Material. Beim Timoshenko- und beim Rubin-Stab gehen die Lagen mit n = E_s / E in die ideellen Querschnittswerte ein, der Beton gilt dort immer als ungerissen.</source>
+  <target>x in m dall’inizio della parte elastica dell’asta, misurato dall’inizio o dalla fine dell’asta; x_e vuoto = fino all’altra estremità. Set „—“ = riga senza armatura. ancorato: estremità con uncino o piastra di ancoraggio, agisce solo con materiale non lineare. Per le aste di Timoshenko e di Rubin gli strati entrano nella sezione omogeneizzata con n = E_s / E, il calcestruzzo lì è sempre considerato non fessurato.</target>
+</trans-unit>
+<trans-unit id="s6ea98b7b2f64a865">
+  <source>Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko- und Rubin-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt</source>
+  <target>Strati di armatura per aste di Bernoulli con sezione a strati e per aste di Timoshenko e di Rubin (lì sezione omogeneizzata), posati poi sulle aste come carichi distribuiti</target>
+</trans-unit>
+<trans-unit id="s66576979d745ab32">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung. Nimm einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: asta di Rubin con sezione variabile solo senza armatura. Usa un’asta di Bernoulli con sezione a strati.</target>
 </trans-unit>
 </body>
 </file>
