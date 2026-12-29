@@ -206,7 +206,7 @@ await ev(`(async () => { await __tab('tab-kombinationen'); const k = __H.querySe
 await bild(B4('gerissen_dialog_kombination'), await ev(`(() => __rect(__H.querySelector('dr-kombination-nl').shadowRoot.getElementById('dialog_kombination_nl'), 14))()`));
 await ev(`(async () => { __H.querySelector('dr-kombination-nl').shadowRoot.getElementById('dialog_kombination_nl').close(); await __sleep(400); return true })()`);
 await rechnen();
-console.log(await ev(`(document.getElementById('id_haupt').shadowRoot.getElementById('output')?.value ?? '').split('\\n').filter((t) => /Spannglied|Hinweis/.test(t)).join(' | ')`));
+console.log(await ev(`(document.getElementById('id_haupt').shadowRoot.getElementById('output')?.textContent ?? '').split('\\n').filter((t) => /Spannglied|Hinweis/.test(t)).join(' | ')`));
 await fenster(760);
 await grafik('Kombination 2', ['id_spannglieder'], B4('gerissen_grafik_sp_k2'), GANZ);
 }

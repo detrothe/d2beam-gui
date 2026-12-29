@@ -226,7 +226,7 @@ import {
     maxValue_komb
 } from './rechnen_system'
 
-import { testNumber, myFormat, write } from './utility'
+import { testNumber, myFormat, write, write_fehler, write_hinweis, write_erfolg, output_loeschen } from './utility'
 // @ts-ignore
 import { drButtonPM } from "../components/dr-button-pm";
 
@@ -482,10 +482,7 @@ export function alte_ergebnisse_loeschen() {
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (!shadow) return;
 
-    const el_output = shadow.getElementById('output') as HTMLTextAreaElement | null;   // Tab Haupt
-    if (el_output !== null) {
-        el_output.value = '';
-    }
+    output_loeschen();   // Tab Haupt
 
     const el_ausdruck = shadow.getElementById('id_newDiv');   // Tab Ausdruck
     if (el_ausdruck !== null) {
@@ -509,7 +506,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
     let shadow = elHaupt?.shadowRoot;
     if (shadow) {
 
-        (shadow.getElementById('output') as HTMLTextAreaElement).value = ''; // Textarea output löschewn
+        output_loeschen();
 
         fatal_error = false;
         set_dyn_el_aus([]);
@@ -645,7 +642,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
             let fehler = check_input();
             if (fatal_error || fehler > 0) {
-                write('\n' + msg('Eingabefehler bitte erst beheben'))
+                write_fehler('\n' + msg('Eingabefehler bitte erst beheben'))
             } else {
                 init_panel();
                 kinematik_gezeigt = false
@@ -723,44 +720,44 @@ function check_input() {
     // Schichtenstäbe haben ihren Querschnitt in der Liste der Schichtenquerschnitte
     let nur_schicht = nelem_Balken > 0
     for (let ielem = 0; ielem < nelem_Balken; ielem++) if (!element[ielem].schicht) nur_schicht = false
-    if (nQuerschnittSets === 0 && !nur_schicht) { write(msg('Es muss mindestens 1 Querschnitt definiert sein') + '\n'); fehler++; }
-    if (nelem < 1) { write(msg('Es muss mindestens 1 Element definiert sein')); fehler++; }
-    if (nnodes < 2) { write(msg('Es müssen mindestens 2 Knoten definiert sein')); fehler++; }
+    if (nQuerschnittSets === 0 && !nur_schicht) { write_fehler(msg('Es muss mindestens 1 Querschnitt definiert sein') + '\n'); fehler++; }
+    if (nelem < 1) { write_fehler(msg('Es muss mindestens 1 Element definiert sein')); fehler++; }
+    if (nnodes < 2) { write_fehler(msg('Es müssen mindestens 2 Knoten definiert sein')); fehler++; }
 
     if (THIIO_flag === 1) {
-        if (nkombinationen < 1) { write(msg('Es muss mindestens 1 Kombination definiert sein')); fehler++; }
+        if (nkombinationen < 1) { write_fehler(msg('Es muss mindestens 1 Kombination definiert sein')); fehler++; }
     }
 
     if (fehler > 0) write(' ')
     for (let ielem = 0; ielem < nelem_Balken; ielem++) {
-        if (element[ielem].qname === "") { write(msg('Dem Element') + " " + (+ielem + 1) + ' ' + msg('ist kein Querschnitt zugeordnet')); fehler++; }
+        if (element[ielem].qname === "") { write_fehler(msg('Dem Element') + " " + (+ielem + 1) + ' ' + msg('ist kein Querschnitt zugeordnet')); fehler++; }
 
         for (let i = 0; i < 6; i++) {
             if (!(element[ielem].gelenk[i] === 0 || element[ielem].gelenk[i] === 1)) {
-                write(msg(str`Element ${+ielem + 1}: für Gelenke nur 1 zulässig, kein Gelenk: 0 oder leere Zelle`)); fehler++;
+                write_fehler(msg(str`Element ${+ielem + 1}: für Gelenke nur 1 zulässig, kein Gelenk: 0 oder leere Zelle`)); fehler++;
             }
         }
     }
     if (fehler > 0) write(' ')
 
     for (let i = 0; i < nloads; i++) {
-        if (load[i].node < 0) { write(msg(str`Knotenlast ${+i + 1}: Knotennummer muss größer 0 sein`)); fehler++; }
-        if (load[i].node > (nnodes - 1)) { write(msg(str`Knotenlast ${+i + 1}: Knotennummer muss <= Anzahl Knoten sein`)); fehler++; }
-        if (load[i].lf < 1) { write(msg(str`Knotenlast ${+i + 1}: Nummer des Lastfalls muss größer 0 sein`)); fehler++; }
-        if (load[i].lf > nlastfaelle) { write(msg(str`Knotenlast ${+i + 1}: Nummer des Lastfalls muss <= Anzahl Lastfälle sein`)); fehler++; }
+        if (load[i].node < 0) { write_fehler(msg(str`Knotenlast ${+i + 1}: Knotennummer muss größer 0 sein`)); fehler++; }
+        if (load[i].node > (nnodes - 1)) { write_fehler(msg(str`Knotenlast ${+i + 1}: Knotennummer muss <= Anzahl Knoten sein`)); fehler++; }
+        if (load[i].lf < 1) { write_fehler(msg(str`Knotenlast ${+i + 1}: Nummer des Lastfalls muss größer 0 sein`)); fehler++; }
+        if (load[i].lf > nlastfaelle) { write_fehler(msg(str`Knotenlast ${+i + 1}: Nummer des Lastfalls muss <= Anzahl Lastfälle sein`)); fehler++; }
     }
     if (fehler > 0) write(' ')
 
     for (let i = 0; i < nstreckenlasten; i++) {
-        if (eload[i].art < 0 || eload[i].art > 4) { write(msg(str`Streckenlast ${+i + 1}: Lastart muss zwischen 0 und 4 sein`)); fehler++; }
+        if (eload[i].art < 0 || eload[i].art > 4) { write_fehler(msg(str`Streckenlast ${+i + 1}: Lastart muss zwischen 0 und 4 sein`)); fehler++; }
     }
     if (fehler > 0) write(' ')
 
     for (let i = 0; i < neloads; i++) {
-        if (eload[i].element < 0) { write(msg(str`Elementlast ${+i + 1}: Elementnummer muss größer 0 sein`)); fehler++; }
-        if (eload[i].element > (nelem - 1)) { write(msg(str`Elementlast ${+i + 1}: Elementnummer muss <= Anzahl Elemente sein`)); fehler++; }
-        if (eload[i].lf < 1) { write(msg(str`Elementlast ${+i + 1}: Nummer des Lastfalls muss größer 0 sein`)); fehler++; }
-        if (eload[i].lf > nlastfaelle) { write(msg(str`Elementlast ${+i + 1}: Nummer des Lastfalls muss <= Anzahl Lastfälle sein`)); fehler++; }
+        if (eload[i].element < 0) { write_fehler(msg(str`Elementlast ${+i + 1}: Elementnummer muss größer 0 sein`)); fehler++; }
+        if (eload[i].element > (nelem - 1)) { write_fehler(msg(str`Elementlast ${+i + 1}: Elementnummer muss <= Anzahl Elemente sein`)); fehler++; }
+        if (eload[i].lf < 1) { write_fehler(msg(str`Elementlast ${+i + 1}: Nummer des Lastfalls muss größer 0 sein`)); fehler++; }
+        if (eload[i].lf > nlastfaelle) { write_fehler(msg(str`Elementlast ${+i + 1}: Nummer des Lastfalls muss <= Anzahl Lastfälle sein`)); fehler++; }
     }
 
     if (fehler > 0) write(' ')
@@ -772,29 +769,34 @@ function check_input() {
         }
         // Bauphase ohne Lasten (nur Systemänderung, z. B. Sprieße ausbauen) ist erlaubt, ebenso eine Kombination mit
         // Ausgangszustand (z. B. Bauablauf mit Faktor, Kriechen nach dem Bauablauf)
-        if (anzahl === 0 && !get_komb_r(i).bauphase && !(get_komb_r(i).ausgangszustand > 0)) { write(msg(str`An ${komb_titel(i)} ist kein Lastfall beteiligt`)); fehler++; }
+        if (anzahl === 0 && !get_komb_r(i).bauphase && !(get_komb_r(i).ausgangszustand > 0)) { write_fehler(msg(str`An ${komb_titel(i)} ist kein Lastfall beteiligt`)); fehler++; }
     }
 
-    if (maxU_node < 0) { write(msg('Tab Vorverformungen, Schiefstellung: Knotennummer muss >= 0 sein')) }
-    if (maxU_node > nnodes) { write(msg('Tab Vorverformungen, Schiefstellung: Knotennummer muss <= Anzahl Knoten sein')) }
+    if (maxU_node < 0) { write_fehler(msg('Tab Vorverformungen, Schiefstellung: Knotennummer muss >= 0 sein')) }
+    if (maxU_node > nnodes) { write_fehler(msg('Tab Vorverformungen, Schiefstellung: Knotennummer muss <= Anzahl Knoten sein')) }
 
     for (let i = 0; i < nstabvorverfomungen; i++) {
-        if (stabvorverformung[i].lf < 1) { write(msg(str`Stabvorverformung ${+i + 1}: Nummer des Lastfalls muss größer 0 sein`)); fehler++; }
-        if (stabvorverformung[i].lf > nlastfaelle) { write(msg(str`Stabvorverformung ${+i + 1}: Nummer des Lastfalls muss <= Anzahl Lastfälle sein`)); fehler++; }
+        if (stabvorverformung[i].lf < 1) { write_fehler(msg(str`Stabvorverformung ${+i + 1}: Nummer des Lastfalls muss größer 0 sein`)); fehler++; }
+        if (stabvorverformung[i].lf > nlastfaelle) { write_fehler(msg(str`Stabvorverformung ${+i + 1}: Nummer des Lastfalls muss <= Anzahl Lastfälle sein`)); fehler++; }
 
-        if (stabvorverformung[i].element < 0) { write(msg(str`Stabvorverformung ${+i + 1}: Elementnummer muss größer 0 sein`)); fehler++; }
-        if (stabvorverformung[i].element > (nelem - 1)) { write(msg(str`Stabvorverformung ${+i + 1}: Elementnummer muss <= Anzahl Elemente sein`)); fehler++; }
+        if (stabvorverformung[i].element < 0) { write_fehler(msg(str`Stabvorverformung ${+i + 1}: Elementnummer muss größer 0 sein`)); fehler++; }
+        if (stabvorverformung[i].element > (nelem - 1)) { write_fehler(msg(str`Stabvorverformung ${+i + 1}: Elementnummer muss <= Anzahl Elemente sein`)); fehler++; }
     }
 
     for (let i = 0; i < nNodeDisps; i++) {
-        if (nodeDisp0[i].node < 0) { write(msg(str`(Tab Knoten) Knotenverformung ${+i + 1}: Knotennummer muss größer 0 sein`)); fehler++; }
-        if (nodeDisp0[i].node > (nnodes - 1)) { write(msg(str`(Tab Knoten) Knotenverformung ${+i + 1}: Knotennummer muss <= Anzahl Knoten sein`)); fehler++; }
-        if (nodeDisp0[i].lf < 1) { write(msg(str`(Tab Knoten) Knotenverformung ${+i + 1}: Nummer des Lastfalls muss größer 0 sein`)); fehler++; }
-        if (nodeDisp0[i].lf > nlastfaelle) { write(msg(str`(Tab Knoten) Knotenverformung ${+i + 1}: Nummer des Lastfalls muss <= Anzahl Lastfälle sein`)); fehler++; }
+        if (nodeDisp0[i].node < 0) { write_fehler(msg(str`(Tab Knoten) Knotenverformung ${+i + 1}: Knotennummer muss größer 0 sein`)); fehler++; }
+        if (nodeDisp0[i].node > (nnodes - 1)) { write_fehler(msg(str`(Tab Knoten) Knotenverformung ${+i + 1}: Knotennummer muss <= Anzahl Knoten sein`)); fehler++; }
+        if (nodeDisp0[i].lf < 1) { write_fehler(msg(str`(Tab Knoten) Knotenverformung ${+i + 1}: Nummer des Lastfalls muss größer 0 sein`)); fehler++; }
+        if (nodeDisp0[i].lf > nlastfaelle) { write_fehler(msg(str`(Tab Knoten) Knotenverformung ${+i + 1}: Nummer des Lastfalls muss <= Anzahl Lastfälle sein`)); fehler++; }
     }
 
     write('_________________________________________________________')
-    write(msg('Anzahl Fehler in Eingabe:') + ' ' + fehler);
+    const text_anzahl = msg('Anzahl Fehler in Eingabe:') + ' ' + fehler
+    if (fehler > 0) {
+        write_fehler(text_anzahl)
+    } else {
+        write(text_anzahl)
+    }
 
     return fehler;
 
@@ -1039,7 +1041,7 @@ function calc_neq_and_springs() {
             }
         } else {
             for (j = 0; j < 3; j++) node[i].L[j] = -1;
-            write('\n' + msg(str`Warnung: An Knoten ${+i + 1} hängt kein Element`))
+            write_hinweis('\n' + msg(str`Warnung: An Knoten ${+i + 1} hängt kein Element`))
         }
     }
 
@@ -1429,7 +1431,7 @@ async function calculate() {
         // zu wenige Lager: nicht rechnen, nur zeigen, wie sich das System bewegen kann
         if (lagerung_zu_wenig) {
             const text = msg('Es gibt keine ausreichende Lagerung')
-            write('\nꚚ ' + text)
+            write_fehler('\nꚚ ' + text)
             if (!(await kinematik_zeigen(text))) alertdialog('ok', text)
             return 1
         }
@@ -1887,14 +1889,14 @@ async function calculate() {
                     if (eps_disp < epsDisp_tol) {
                         write(msg('Konvergenz bei den Verformungen erreicht') + ', iter = ' + iter)
                     } else {
-                        write(msg('++++ keine Konvergenz bei den Verformungen erreicht, Anzahl der Iterationen erhöhen ++++'))
+                        write_fehler(msg('++++ keine Konvergenz bei den Verformungen erreicht, Anzahl der Iterationen erhöhen ++++'))
                         keineKonvergenzErreicht = true
                     }
 
                     if (eps_force < epsForce_tol) {
                         write(msg('Konvergenz bei den Kräften erreicht') + ', iter = ' + iter)
                     } else {
-                        write(msg('++++ keine Konvergenz bei den Kräften erreicht, Anzahl der Iterationen erhöhen ++++'))
+                        write_fehler(msg('++++ keine Konvergenz bei den Kräften erreicht, Anzahl der Iterationen erhöhen ++++'))
                         keineKonvergenzErreicht = true
                     }
 
@@ -1921,7 +1923,7 @@ async function calculate() {
                 const z = zeitverlauf
                 const anzahl = z.ausgang_art === 'lastfall' ? nlastfaelle : z.ausgang_art === 'bauablauf' ? nbau_r : nkombinationen - nbau_r
                 if (!(z.ausgang_nr >= 1 && z.ausgang_nr <= anzahl)) {
-                    write(msg(str`Zeitverlauf: den Ausgangszustand ${zv_ausgang_name()} gibt es nicht`))
+                    write_fehler(msg(str`Zeitverlauf: den Ausgangszustand ${zv_ausgang_name()} gibt es nicht`))
                     statik_ok = false
                 } else {
                     const st = Array.from(Array(neq), () => new Array(neq).fill(0.0))
@@ -1940,7 +1942,7 @@ async function calculate() {
                 } else {
                     statik_N = await dyn_N_zustand(R, u, newDiv)
                     if (statik_N === null) {
-                        write(msg('Ꚛ FEHLER - Eigenwerte ohne K − K_G gerechnet'))
+                        write_fehler(msg('Ꚛ FEHLER - Eigenwerte ohne K − K_G gerechnet'))
                         keineKonvergenzErreicht = true
                         statik_ok = false
                     }
@@ -1962,8 +1964,8 @@ async function calculate() {
                 const ohne_eigenformen = zeitintegration && zeitverlauf.daempfung === 'rayleigh'
                 // ohne Masse geht nur die Zeitintegration ohne modale Dämpfung (z. B. Stoß auf einen masselosen Träger)
                 const ohne_masse_moeglich = zeitintegration && !daempfung_werte(zeitverlauf, dyn_omega).some((xi) => xi !== 0.0)
-                if (dyn_keine_masse && !ohne_eigenformen && !ohne_masse_moeglich) write(msg('Zeitverlauf: nicht gerechnet, das System hat keine Masse'))
-                else if (keineKonvergenzErreicht_eigv && !ohne_eigenformen) write(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
+                if (dyn_keine_masse && !ohne_eigenformen && !ohne_masse_moeglich) write_fehler(msg('Zeitverlauf: nicht gerechnet, das System hat keine Masse'))
+                else if (keineKonvergenzErreicht_eigv && !ohne_eigenformen) write_fehler(msg('Zeitverlauf: wegen der nicht konvergierten Eigenwertberechnung nicht gerechnet'))
                 else dyn_zeitverlauf(stiff, mass_matrix, Mphi, statik, statik_N, nl);
             }
             dyn_ausgabe(newDiv)
@@ -1990,7 +1992,7 @@ async function calculate() {
 
         write('______________________________')
         if (keineKonvergenzErreicht && (THIIO_flag === 0) && (matprop_flag === 0)) {    // TH I. Ordnung linear
-            write(msg('Ꚛ FEHLER - In mindestens einem Lastfall wurde die Krafttoleranz nicht eingehalten'))
+            write_fehler(msg('Ꚛ FEHLER - In mindestens einem Lastfall wurde die Krafttoleranz nicht eingehalten'))
 
             const dialogAlert = new AlertDialog({
                 trueButton_Text: "ok",
@@ -2010,7 +2012,7 @@ async function calculate() {
             }
 
             if (keineKonvergenzErreicht) {
-                write('Ꚛ ' + msg('FEHLER - Es gab in mindestens einer Kombination keine Konvergenz der Verformungen/Kräfte'))
+                write_fehler('Ꚛ ' + msg('FEHLER - Es gab in mindestens einer Kombination keine Konvergenz der Verformungen/Kräfte'))
 
                 const dialogAlert = new AlertDialog({
                     trueButton_Text: "ok",
@@ -2022,7 +2024,7 @@ async function calculate() {
             }
 
             if (keineKonvergenzErreicht_eigv) {
-                write(msg('Ꚛ FEHLER - Es gab in mindestens einer Kombination keine Konvergenz der Eigenwerte'))
+                write_fehler(msg('Ꚛ FEHLER - Es gab in mindestens einer Kombination keine Konvergenz der Eigenwerte'))
 
                 const dialogAlert = new AlertDialog({
                     trueButton_Text: "ok",
@@ -2033,7 +2035,7 @@ async function calculate() {
                 await dialogAlert.confirm();
             }
             if (alpha_cr_2_low) {
-                write(msg('Ꚛ FEHLER - In mindestens einer Kombination war alpha_cr') + ' < 1')
+                write_fehler(msg('Ꚛ FEHLER - In mindestens einer Kombination war alpha_cr') + ' < 1')
 
                 const dialogAlert = new AlertDialog({
                     trueButton_Text: "ok",
@@ -2047,8 +2049,8 @@ async function calculate() {
             berechnungErforderlich(true);
 
         } else {
-            if (alpha_cr_erreicht_unter_1) write(msg('Hinweis: α_cr < 1 im erreichten Zustand (Schichtenstäbe nichtlinear, Th. II. O.): der Zustand liegt hinter dem Höchstwert der Last-Verformungs-Kurve, unter Laststeuerung wäre er nicht stabil'))
-            write(msg('Berechnung erfolgreich beendet') + ' ✔')
+            if (alpha_cr_erreicht_unter_1) write_hinweis(msg('Hinweis: α_cr < 1 im erreichten Zustand (Schichtenstäbe nichtlinear, Th. II. O.): der Zustand liegt hinter dem Höchstwert der Last-Verformungs-Kurve, unter Laststeuerung wäre er nicht stabil'))
+            write_erfolg(msg('Berechnung erfolgreich beendet') + ' ✔')
             berechnungErfolgreich(true);
         }
     }
@@ -2296,7 +2298,7 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
             if ((el[ie] as CRubinStab).dyn_fest(0.0) > 0) instabil = true
         }
         if (instabil) {
-            write(msg('Ꚛ FEHLER - Mit dieser Normalkraft ist das System instabil (K − K_G nicht positiv definit, über der Knicklast)'))
+            write_fehler(msg('Ꚛ FEHLER - Mit dieser Normalkraft ist das System instabil (K − K_G nicht positiv definit, über der Knicklast)'))
             keineKonvergenzErreicht_eigv = true
             for (i = 0; i < dyn_neigv; i++) dyn_omega[i] = NaN
             set_eigenform_dyn(Array.from(Array(dyn_neigv), () => new Array(neq).fill(0.0)));
@@ -2311,7 +2313,7 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
         if (mass_matrix[i][i] !== 0.0) masse_vorhanden = true
     }
     if (!masse_vorhanden) {
-        write('Ꚛ ' + keine_masse_text())
+        write_fehler('Ꚛ ' + keine_masse_text())
         set_dyn_keine_masse(true)
         for (i = 0; i < dyn_neigv; i++) dyn_omega[i] = Infinity
         set_eigenform_dyn(Array.from(Array(dyn_neigv), () => new Array(neq).fill(0.0)));
@@ -2328,7 +2330,7 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
         set_dyn_neigv(n_masse)
         set_dyn_omega(new Array(dyn_neigv));
         set_eigenform_print(new TFArray3D_0(nnodesTotal, 3, dyn_neigv));
-        write(zu_viele_eigenformen_text())
+        write_hinweis(zu_viele_eigenformen_text())
     }
     // ARPACK findet höchstens einen Eigenwert weniger, als es Freiheitsgrade mit Masse gibt (sonst alle Werte 0)
     let loeser = eig_solver
@@ -2336,7 +2338,7 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
         loeser = 3
     } else if (eig_solver === 2 && dyn_neigv >= n_masse) {
         loeser = 0
-        write(msg('Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht; gerechnet mit dem Löser GSL'))
+        write_hinweis(msg('Hinweis: alle Eigenwerte des Systems verlangt, das kann ARPACK nicht; gerechnet mit dem Löser GSL'))
     }
 
     let kstiff_array = new Float64Array(neq * neq);
@@ -2380,7 +2382,7 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
         const omega_iter = new Float64Array(Module.HEAPF64.buffer, omega_ptr, dyn_neigv)
         const formen_iter = new Float64Array(Module.HEAPF64.buffer, eigenform_ptr, neq * dyn_neigv)
         if (status !== 0 || !eigenwerte_richtig(stiff, mass_matrix, omega_iter, formen_iter, dyn_neigv, neq)) {
-            write(eigen_hinweis_text(loeser))
+            write_hinweis(eigen_hinweis_text(loeser))
             Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);          // der Löser hat die Matrizen überschrieben
             Module.HEAPF64.set(mass_array, mass_ptr / bytes_8);
             zeit_beginn = performance.now()
@@ -2536,7 +2538,7 @@ async function kinematik_zeigen(einleitung: string): Promise<boolean> {
     const kin: TKinematik = { lager: kinematik_lager(), knoten: [], figuren: [] }
     for (let i = 0; i < nnodes; i++) kin.knoten.push({ x: node[i].x, z: node[i].z })
 
-    write('\nꚚ ' + msg(str`Das System ist kinematisch: ${formen.length}-fach verschieblich`))
+    write_fehler('\nꚚ ' + msg(str`Das System ist kinematisch: ${formen.length}-fach verschieblich`))
     for (let n = 0; n < formen.length; n++) {
         const form = formen[n]
         const figur = kinematik_figur(form)
@@ -2672,8 +2674,8 @@ async function verschiebungen_hinweis(knoten: number, weg_m: number, ort: string
 async function hinweis_zeigen(texte: string[]) {
     //-----------------------------------------------------------------------------------------------------------
     // Hinweis ins Protokoll und als Dialog
-    write('\nꚚ ' + texte[0])
-    for (let i = 1; i < texte.length; i++) write(texte[i])
+    write_fehler('\nꚚ ' + texte[0])
+    for (let i = 1; i < texte.length; i++) write_fehler(texte[i])
 
     const dialogAlert = new AlertDialog({
         trueButton_Text: "ok",
@@ -2877,7 +2879,7 @@ function spannglieder_ohne_verbund_rechnen(stiff: number[][]) {
             write(msg(str`Spannglied ${liste[g].name} ohne Verbund, Lastfall ${lf}: ΔP = ${myFormat(dP[g], 3, 3)} kN, Δσ_p = ${myFormat(dP[g] / Ap[g] / 1000.0, 3, 3)} N/mm²`))
         }
     }
-    write(msg('Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.'))
+    write_hinweis(msg('Hinweis: Beim Spannglied ohne Verbund gibt auch das Eigengewicht ein ΔP, obwohl es beim Spannen meist schon wirkt (kleine Näherung der linearen Rechnung). Die Reibung ist vernachlässigt.'))
 }
 
 // läuft das Spannglied durch das Element (name '' = irgendeines)?
@@ -3006,7 +3008,7 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
             if (eps_force < Math.max(1.0e-5, epsForce_tol)) {
                 write(msg('Toleranz bei den Kräften eingehalten'))
             } else {
-                write(msg('++++ geforderte Genauigkeit bei den Kräften nicht erreicht, das System auf mögliche Kinematiken überprüfen'))
+                write_fehler(msg('++++ geforderte Genauigkeit bei den Kräften nicht erreicht, das System auf mögliche Kinematiken überprüfen'))
                 keineKonvergenzErreicht = true
             }
         }
@@ -3176,14 +3178,14 @@ async function dyn_N_zustand(R: number[], u: number[], newDiv: HTMLDivElement): 
     if (art === 'lastfall') anzahl = nlastfaelle
     else if (art === 'bauablauf') anzahl = nbau_r
     if (!(nr >= 1 && nr <= anzahl)) {
-        write(msg(str`Normalkraft für K − K_G: den Zustand ${zv_ausgang_name(art, nr)} gibt es nicht`))
+        write_fehler(msg(str`Normalkraft für K − K_G: den Zustand ${zv_ausgang_name(art, nr)} gibt es nicht`))
         return null
     }
     if (!zv_kette_nl) {
         for (let k = 0; k < nNodeDisps; k++) {
             const sa = node[nodeDisp0[k].node].starr_aus
             if (sa.some((starr: boolean, j: number) => starr && nodeDisp0[k].dispL[j])) {
-                write(msg('Normalkraft für K − K_G: eine vorgegebene Knotenverformung an einem starren Lager mit Ausfall geht nur mit einer Kombination als Ausgangszustand des Zeitverlaufs'))
+                write_fehler(msg('Normalkraft für K − K_G: eine vorgegebene Knotenverformung an einem starren Lager mit Ausfall geht nur mit einer Kombination als Ausgangszustand des Zeitverlaufs'))
                 return null
             }
         }
@@ -3308,7 +3310,7 @@ async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv
     // Starre Lager mit Ausfall können nur bei der Zeitintegration abheben, modal bleiben sie starr (calc_neq_and_springs).
     // art, nr: anderer Zustand als der des Zeitverlaufs (Normalkraft für K − K_G, dann ohne Federn in nl)
     if (art !== 'kombination' && art !== 'bauablauf') {
-        write(msg('Zeitverlauf nichtlinear: der Ausgangszustand muss eine Kombination sein (ein Lastfall geht nur linear)'))
+        write_fehler(msg('Zeitverlauf nichtlinear: der Ausgangszustand muss eine Kombination sein (ein Lastfall geht nur linear)'))
         return null
     }
     const alt: (() => void)[] = []
@@ -3332,7 +3334,7 @@ async function zv_ausgangszustand_nl(nl: TZVNL, R: number[], u: number[], newDiv
     try {
         await nonlinear(st, R, u, newDiv, zv_ausgang_intern(art, nr))
         if (nl_ausgang_text !== '') {
-            write(msg(str`Zeitverlauf: der nichtlineare Ausgangszustand ${zv_ausgang_name(art, nr)} wurde nicht erreicht (${nl_ausgang_text}), nicht gerechnet`))
+            write_fehler(msg(str`Zeitverlauf: der nichtlineare Ausgangszustand ${zv_ausgang_name(art, nr)} wurde nicht erreicht (${nl_ausgang_text}), nicht gerechnet`))
             keineKonvergenzErreicht = true
         } else {
             nl.federn.forEach((fe, j) => {
@@ -3937,7 +3939,7 @@ function zv_dargestellte_kraft(z: TZeitverlauf, f: Float64Array | null, F_stoss:
             else if (z.kraft_richtung === 1) groesse += load[i].Pz
             else groesse += load[i].p[2]
         }
-        if (groesse === 0.0) write(msg(str`Hinweis Zeitverlauf: im Lastfall ${z.kraft_lf} gibt es am Knoten ${z.kraft_knoten} keine Last in der Richtung, die dargestellt werden soll`))
+        if (groesse === 0.0) write_hinweis(msg(str`Hinweis Zeitverlauf: im Lastfall ${z.kraft_lf} gibt es am Knoten ${z.kraft_knoten} keine Last in der Richtung, die dargestellt werden soll`))
     }
     const werte = new Float64Array(f.length)
     for (let i = 0; i < f.length; i++) werte[i] = groesse * f[i]
@@ -4491,13 +4493,17 @@ async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
     //-----------------------------------------------------------------------------------------------------------
     // Berechnungsart „statisch + Erdbeben“, nach der Statik: Ausgabe der Eigenwerte, des Ersatzkraftverfahrens
     // und des multimodalen Verfahrens mit dem Grundzustand (bei Th. II. O. bzw. nichtlinear aus der Kette)
-    if (erdbeben_endsystem_text) write(erdbeben_endsystem_text)
+    if (erdbeben_endsystem_text) write_hinweis(erdbeben_endsystem_text)
     dyn_ausgabe(newDiv)
 
     if (ersatz_erg) {
         ausgabe_ersatzkraft(newDiv, ersatz_erg, meldung)
         if (!ersatz_erg.fehler) ausgabe_verschiebung(newDiv, ersatz_erg.verschiebung, msg('Ersatzkraftverfahren: Verschiebungen und Stockwerksverschiebung'))
-        write(msg('Ersatzkraftverfahren') + ': ' + (ersatz_erg.fehler || 'F_b = ' + myFormat(ersatz_erg.Fb, 2, 3) + ' kN. ' + meldung))
+        if (ersatz_erg.fehler) {
+            write_fehler(msg('Ersatzkraftverfahren') + ': ' + ersatz_erg.fehler)
+        } else {
+            write(msg('Ersatzkraftverfahren') + ': F_b = ' + myFormat(ersatz_erg.Fb, 2, 3) + ' kN. ' + meldung)
+        }
     }
 
     let as_statik: TZVStatik | null = null
@@ -4511,13 +4517,13 @@ async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
         // ist dann das Ergebnis der Kombination bzw. Bauphase selbst. E bleibt linear nach Th. I. O.
         const kette = THIIO_flag !== 0 || matprop_flag !== 0
         if (!(am.modal_grund_nr >= 1 && am.modal_grund_nr <= anzahl)) {
-            write(msg(str`Antwortspektrum: den Grundzustand ${name} gibt es nicht, gerechnet ohne Grundzustand`))
+            write_fehler(msg(str`Antwortspektrum: den Grundzustand ${name} gibt es nicht, gerechnet ohne Grundzustand`))
         } else if (kette && art === 'lastfall') {
-            write(msg('Antwortspektrum: bei Theorie II. Ordnung, nichtlinearen Materialeigenschaften oder Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand'))
+            write_fehler(msg('Antwortspektrum: bei Theorie II. Ordnung, nichtlinearen Materialeigenschaften oder Bauablauf ist der Grundzustand eine Kombination oder das Ende einer Bauphase, kein Lastfall; gerechnet ohne Grundzustand'))
         } else if (kette) {
             as_statik = grundzustand_kette(art === 'bauablauf' ? am.modal_grund_nr : nbau_r + am.modal_grund_nr, name)
             if (THIIO_flag !== 0 || !bauphasen_erzwungen)
-                write(msg('Antwortspektrum: Grundzustand nach Theorie II. Ordnung bzw. nichtlinear, E linear nach Theorie I. Ordnung; max/min = Grundzustand ± E ist eine Näherung (P-Δ für E über den Beiwert θ, EN 1998-1, 4.4.2.2)'))
+                write_hinweis(msg('Antwortspektrum: Grundzustand nach Theorie II. Ordnung bzw. nichtlinear, E linear nach Theorie I. Ordnung; max/min = Grundzustand ± E ist eine Näherung (P-Δ für E über den Beiwert θ, EN 1998-1, 4.4.2.2)'))
         } else {
             as_statik = zv_ausgangszustand(false, art, am.modal_grund_nr)
         }
@@ -4526,7 +4532,11 @@ async function erdbeben_nachlauf(newDiv: HTMLDivElement, meldung: string) {
     const mm = mm_erg as TMMErgebnis | null
     if (mm) {
         ausgabe_multimodal(newDiv)
-        write(msg('Multimodales Antwortspektrumverfahren') + ': ' + (mm.fehler || 'E(ΣA_x) = ' + myFormat(mm.Vx, 2, 3) + ' kN'))
+        if (mm.fehler) {
+            write_fehler(msg('Multimodales Antwortspektrumverfahren') + ': ' + mm.fehler)
+        } else {
+            write(msg('Multimodales Antwortspektrumverfahren') + ': E(ΣA_x) = ' + myFormat(mm.Vx, 2, 3) + ' kN')
+        }
     }
     antwortspektrum_anzeige_aktualisieren()
 }
@@ -4550,9 +4560,9 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     for (let n = 0; n < nm; n++) {
         const xi_frei = zeitintegration && z.daempfung === 'rayleigh'      // C geht direkt ein, auch überkritisch
         if (xi_frei) continue
-        if (!(omega[n] > 0.0)) { write(msg(str`Zeitverlauf: Eigenform ${n + 1} hat keine positive Eigenkreisfrequenz`)); return }
+        if (!(omega[n] > 0.0)) { write_fehler(msg(str`Zeitverlauf: Eigenform ${n + 1} hat keine positive Eigenkreisfrequenz`)); return }
         if (!(xi[n] >= 0.0 && xi[n] < 1.0)) {
-            write(msg(str`Zeitverlauf: der Dämpfungsgrad der Eigenform ${n + 1} muss zwischen 0 und 100 % liegen (ist ${myFormat(xi[n] * 100.0, 1, 2)} %)`))
+            write_fehler(msg(str`Zeitverlauf: der Dämpfungsgrad der Eigenform ${n + 1} muss zwischen 0 und 100 % liegen (ist ${myFormat(xi[n] * 100.0, 1, 2)} %)`))
             return
         }
     }
@@ -4571,7 +4581,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     if (explizit) dt = explizit.dt
     let nt = Math.round(z.dauer / dt) + 1
     if (!(dt > 0) || !(nt >= 2) || nt > 1000001) {
-        write(msg('Zeitverlauf: Zeitschritt bzw. Dauer ungültig (höchstens 1 000 000 Zeitschritte)'))
+        write_fehler(msg('Zeitverlauf: Zeitschritt bzw. Dauer ungültig (höchstens 1 000 000 Zeitschritte)'))
         return
     }
     let t: Float64Array = new Float64Array(nt)
@@ -4586,7 +4596,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     } else if (z.boden === 'datei' || z.boden === 'spektrum') {
         const a = z.akzelerogramm
         if (z.boden === 'spektrum' && !beben_passt_zum_antwortspektrum(z.beben)) {
-            write(msg('Hinweis Zeitverlauf: die Standortwerte im Dialog Antwortspektrum wurden geändert, das künstliche Beben gehört noch zu den alten Werten. Erzeuge es im Dialog Zeitverlauf neu'))
+            write_hinweis(msg('Hinweis Zeitverlauf: die Standortwerte im Dialog Antwortspektrum wurden geändert, das künstliche Beben gehört noch zu den alten Werten. Erzeuge es im Dialog Zeitverlauf neu'))
         }
         if (a.ax.length > 0) agx = interpolieren(a.t, a.ax, t, z.faktor)
         if (a.az.length > 0) agz = interpolieren(a.t, a.az, t, z.faktor)
@@ -4595,16 +4605,16 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         if (a.t.length >= 2) {
             let dt_min = Infinity
             for (let i = 1; i < a.t.length; i++) dt_min = Math.min(dt_min, a.t[i] - a.t[i - 1])
-            if (dt > dt_min * (1.0 + 1e-6)) write(msg(str`Hinweis Zeitverlauf: der Zeitschritt ${dt} s ist größer als der Abtastschritt der Aufzeichnung (${myFormat(dt_min, 3, 5)} s), Spitzen der Bodenbeschleunigung gehen verloren`))
+            if (dt > dt_min * (1.0 + 1e-6)) write_hinweis(msg(str`Hinweis Zeitverlauf: der Zeitschritt ${dt} s ist größer als der Abtastschritt der Aufzeichnung (${myFormat(dt_min, 3, 5)} s), Spitzen der Bodenbeschleunigung gehen verloren`))
         }
-        if (agx === null && agz === null) write(msg('Hinweis Zeitverlauf: in der Aufzeichnung ist keine Bodenbeschleunigung zugeordnet'))
+        if (agx === null && agz === null) write_hinweis(msg('Hinweis Zeitverlauf: in der Aufzeichnung ist keine Bodenbeschleunigung zugeordnet'))
     }
 
     // Kraftanregung
     let P: number[] | null = null, f: Float64Array | null = null
     if (z.kraft_lf > 0) {
         const lv = lastvektor_lastfall(z.kraft_lf)
-        if (lv.mit_verformung) write(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.kraft_lf} werden nicht berücksichtigt`))
+        if (lv.mit_verformung) write_hinweis(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.kraft_lf} werden nicht berücksichtigt`))
         P = lv.R
         f = zeitfunktion_werte(z.kraft_f, t)
     }
@@ -4617,13 +4627,13 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         let u0: number[]
         if (z.anfang_lf > 0) {
             const lv = lastvektor_lastfall(z.anfang_lf)
-            if (lv.mit_verformung) write(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.anfang_lf} werden nicht berücksichtigt`))
+            if (lv.mit_verformung) write_hinweis(msg(str`Hinweis Zeitverlauf: vorgegebene Knotenverformungen in Lastfall ${z.anfang_lf} werden nicht berücksichtigt`))
             u0 = lv.R
         } else {
             // ohne Lastfall: Einheitskraft (bzw. -moment) am Knoten in der gewählten Richtung, unten skaliert
             const ieq = zv_index.anfang >= 0 ? node[zv_index.anfang].L[z.anfang_richtung] : -1
             if (ieq < 0) {
-                write(msg('Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung gehalten'))
+                write_fehler(msg('Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung gehalten'))
                 return
             }
             u0 = new Array(neq).fill(0.0)
@@ -4631,7 +4641,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
         }
         const K = stiff.map((zeile) => zeile.slice())
         if (gauss(neq, K, u0) !== 0) {
-            write(msg('Zeitverlauf: die Anfangsverformung lässt sich nicht berechnen (Steifigkeitsmatrix singulär)'))
+            write_fehler(msg('Zeitverlauf: die Anfangsverformung lässt sich nicht berechnen (Steifigkeitsmatrix singulär)'))
             return
         }
         let k_ref = -1, j_ref = 0
@@ -4640,7 +4650,7 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
             const ieq = node[k_ref].L[j_ref]
             if (z.anfang_wert !== 0.0) {
                 if (ieq < 0 || u0[ieq] === 0.0) {
-                    write(msg('Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung null bzw. gehalten, sie lässt sich nicht skalieren'))
+                    write_fehler(msg('Zeitverlauf: am gewählten Knoten ist die Anfangsverformung in dieser Richtung null bzw. gehalten, sie lässt sich nicht skalieren'))
                     return
                 }
                 const s = z.anfang_wert / 1000.0 / u0[ieq]
@@ -4713,9 +4723,9 @@ function dyn_zeitverlauf(stiff: number[][], mass: number[][], Mphi: number[][], 
     }
     const loes = verfahren.rechnen(sys, t)
     if (typeof loes === 'string') {
-        if (loes === 'instabil' && explizit) write(msg('Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern.'))
-        else if (loes === 'instabil') write(msg('Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern oder β ≥ γ/2 wählen.'))
-        else write(msg('Zeitverlauf: nicht gerechnet') + ' (' + loes + ')')
+        if (loes === 'instabil' && explizit) write_fehler(msg('Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern.'))
+        else if (loes === 'instabil') write_fehler(msg('Zeitverlauf: nicht gerechnet, die Lösung wächst über alle Grenzen (instabil). Zeitschritt verkleinern oder β ≥ γ/2 wählen.'))
+        else write_fehler(msg('Zeitverlauf: nicht gerechnet') + ' (' + loes + ')')
         return
     }
     if (explizit) loes.hinweise.push(...explizit.hinweise)
@@ -5197,7 +5207,7 @@ function stoss_hinweise(st: TStosskoerper, w: TStossLoesung, starr: boolean, dt_
         hinweise.push(msg('Die Werte der Vorlagen Pkw und Lkw sind Lehrbeispiele, keine Bemessungswerte nach DIN EN 1991-1-7.'))
     }
     for (const text of hinweise) {
-        write(msg('Zeitverlauf') + ': ' + text)
+        write_hinweis(msg('Zeitverlauf') + ': ' + text)
         direkt.hinweise.push(text)
     }
 }
@@ -5207,6 +5217,7 @@ function pdelta_hinweise(direkt: TZVDirekt, knoten: TExtrem[][], mit_ausgangszus
     //-----------------------------------------------------------------------------------------------------------
     // Zeitintegration mit P-Δ bzw. mit Lagern, die abheben können: Hinweise für Ausdruck und Protokoll
     const hinweise: string[] = []
+    let text_warnung = ''                       // zu große Verschiebungen, steht rot im Protokoll
     if (dyn_N_art !== 'keiner') {
         if (dyn_N_veraenderlich) hinweise.push(msg('P-Δ mit veränderlicher Normalkraft N(t) (nur Druck), in jedem Zeitschritt iteriert.'))
         else hinweise.push(msg('P-Δ mit konstanter Normalkraft des gewählten Zustands (nur Druck).'))
@@ -5230,10 +5241,15 @@ function pdelta_hinweise(direkt: TZVDirekt, knoten: TExtrem[][], mit_ausgangszus
     }
     if (groesste > VERSCHIEBUNG_GRENZE * slmax && slmax > 0.0) {
         zv_verschiebung_gemeldet = true
-        hinweise.push(msg(str`Warnung: Knoten ${nr} verschiebt sich um ${myFormat(groesste, 2, 2)} m, das ganze System ist nur ${myFormat(slmax, 2, 2)} m groß. Die Rechnung gilt nur für kleine Verformungen, vermutlich kippt das Tragwerk um.`))
+        text_warnung = msg(str`Warnung: Knoten ${nr} verschiebt sich um ${myFormat(groesste, 2, 2)} m, das ganze System ist nur ${myFormat(slmax, 2, 2)} m groß. Die Rechnung gilt nur für kleine Verformungen, vermutlich kippt das Tragwerk um.`)
+        hinweise.push(text_warnung)
     }
     for (const text of hinweise) {
-        write(msg('Zeitverlauf') + ': ' + text)
+        if (text === text_warnung) {
+            write_fehler(msg('Zeitverlauf') + ': ' + text)
+        } else {
+            write_hinweis(msg('Zeitverlauf') + ': ' + text)
+        }
         direkt.hinweise.push(text)
     }
 }
@@ -5335,7 +5351,7 @@ function zv_explizit(z: TZeitverlauf, stiff: number[][], Mphi: number[][], phi: 
         const stellen = kritisch.ohne_masse.slice(0, max_stellen).map(gleichung_text)
         let liste = stellen.join(', ')
         if (kritisch.ohne_masse.length > max_stellen) liste += ', …'
-        write(msg(str`Zeitverlauf: nicht gerechnet, zentrale Differenzen brauchen an jedem Freiheitsgrad eine Masse. Ohne Masse: ${liste}. Gib dort eine Masse ein oder im Tab Dynamik einen Mindestwert auf der Diagonalen der Massenmatrix.`))
+        write_fehler(msg(str`Zeitverlauf: nicht gerechnet, zentrale Differenzen brauchen an jedem Freiheitsgrad eine Masse. Ohne Masse: ${liste}. Gib dort eine Masse ein oder im Tab Dynamik einen Mindestwert auf der Diagonalen der Massenmatrix.`))
         return null
     }
 
@@ -5355,12 +5371,12 @@ function zv_explizit(z: TZeitverlauf, stiff: number[][], Mphi: number[][], phi: 
         teile = Math.ceil(teile / k) * k
         dt = ganzes / teile
     } else if (dt > dt_cr) {
-        write(msg(str`Zeitverlauf: nicht gerechnet, der Zeitschritt ${myFormat(dt, 0, 9)} s ist größer als der kritische Zeitschritt Δt_cr = ${dt_cr_text} (maßgebend: ${stelle}). Wähle Δt kleiner oder „Δt automatisch“.`))
+        write_fehler(msg(str`Zeitverlauf: nicht gerechnet, der Zeitschritt ${myFormat(dt, 0, 9)} s ist größer als der kritische Zeitschritt Δt_cr = ${dt_cr_text} (maßgebend: ${stelle}). Wähle Δt kleiner oder „Δt automatisch“.`))
         return null
     }
     const schritte = Math.round(z.dauer / dt)
     if (schritte > max_schritte) {
-        write(msg(str`Zeitverlauf: nicht gerechnet, der kritische Zeitschritt Δt_cr = ${dt_cr_text} (maßgebend: ${stelle}) ist zu klein für die Dauer: ${schritte} Zeitschritte, möglich sind 1 000 000. Ursache sind sehr steife oder sehr leichte Teile, z. B. kurze Elemente, steife Federn oder kleine Drehmassen. Newmark und HHT-α haben diese Grenze nicht.`))
+        write_fehler(msg(str`Zeitverlauf: nicht gerechnet, der kritische Zeitschritt Δt_cr = ${dt_cr_text} (maßgebend: ${stelle}) ist zu klein für die Dauer: ${schritte} Zeitschritte, möglich sind 1 000 000. Ursache sind sehr steife oder sehr leichte Teile, z. B. kurze Elemente, steife Federn oder kleine Drehmassen. Newmark und HHT-α haben diese Grenze nicht.`))
         return null
     }
 
@@ -5417,7 +5433,7 @@ function zv_direkt_angaben(name: string, loes: TDynLoesung, dt: number, ausgabe_
     const rest = (loes.energie.rest ?? 0.0) * 100.0
     if (rest > 5.0) hinweise.push(msg('Warnung: in der Energiebilanz fehlen mehr als 5 %. Zeitschritt verkleinern.'))
     else if (rest > 1.0) hinweise.push(msg('Hinweis: in der Energiebilanz fehlt mehr als 1 %. Bei HHT-α ist darin die numerische Dämpfung enthalten, ein kleinerer Zeitschritt verringert sie.'))
-    for (const text of hinweise) write(msg('Zeitverlauf') + ': ' + text)
+    for (const text of hinweise) write_hinweis(msg('Zeitverlauf') + ': ' + text)
     return { verfahren: name, dt: dt, ausgabe_k: ausgabe_k, hinweise: hinweise }
 }
 
@@ -5535,7 +5551,7 @@ function eigenwertberechnung(iKomb: number, stiff: number[][], stiff_sig: number
                 formen_iter.fill(0.0)
                 status = 0
             } else if (status !== 0 || !eigenwerte_richtig(stiff, stiff_sig, omega_iter, formen_iter, neigv, neq)) {
-                write(msg('Kombination') + ' ' + iKomb + ': ' + eigen_hinweis_text(eig_solver))
+                write_hinweis(msg('Kombination') + ' ' + iKomb + ': ' + eigen_hinweis_text(eig_solver))
                 Module.HEAPF64.set(kstiff_array, kstiff_ptr / bytes_8);      // der Löser hat die Matrizen überschrieben
                 Module.HEAPF64.set(kstiff_sig_array, kstiff_sig_ptr / bytes_8);
                 zeit_beginn = performance.now()
@@ -5642,7 +5658,7 @@ function rubin_eigenformen(rubin_nr: number[], K: number[][], S: number[][], fes
             else if (m === 0) staebe[s].form0 = figur
         }
         if (flag === 1 && form.schub) {
-            write(msg(str`Hinweis: α_cr[${m + 1}] ist die Grenze, an der die Druckkraft in einem Rubin-Stab 99 % der Schubsteifigkeit GA_s erreicht (Schubknicken). Die Knickfigur dazu ist nicht brauchbar.`))
+            write_hinweis(msg(str`Hinweis: α_cr[${m + 1}] ist die Grenze, an der die Druckkraft in einem Rubin-Stab 99 % der Schubsteifigkeit GA_s erreicht (Schubknicken). Die Knickfigur dazu ist nicht brauchbar.`))
         }
     }
 }
@@ -5692,11 +5708,11 @@ function rubin_meldungen() {
         else if (e.knickt_im_stab()) knickt.push(el_name(ie))
     }
     if (versagt.length > 0) {
-        write('++++ ' + msg(str`Rubin-Stab ${versagt.join(', ')}: Die Druckkraft erreicht fast die Schubsteifigkeit GA_s, der Stab versagt durch Schubknicken. Die Ergebnisse sind nicht brauchbar.`) + ' ++++')
+        write_fehler('++++ ' + msg(str`Rubin-Stab ${versagt.join(', ')}: Die Druckkraft erreicht fast die Schubsteifigkeit GA_s, der Stab versagt durch Schubknicken. Die Ergebnisse sind nicht brauchbar.`) + ' ++++')
         keineKonvergenzErreicht = true
     }
     if (knickt.length > 0) {
-        write('++++ ' + msg(str`Rubin-Stab ${knickt.join(', ')}: Die Druckkraft ist größer als die Knicklast des Stabes, selbst wenn beide Enden eingespannt wären. Die Ergebnisse sind nicht brauchbar.`) + ' ++++')
+        write_fehler('++++ ' + msg(str`Rubin-Stab ${knickt.join(', ')}: Die Druckkraft ist größer als die Knicklast des Stabes, selbst wenn beide Enden eingespannt wären. Die Ergebnisse sind nicht brauchbar.`) + ' ++++')
         keineKonvergenzErreicht = true
     }
 }
@@ -7231,7 +7247,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     const schicht_nl = el.some((e: any, ie: number) => ie < nelemTotal && e.isActive && e instanceof CSchichtStab && e.nl)
     const n_iter_max = schicht_nl ? Math.max(n_iterationen, 50) : n_iterationen
     verlauf.n_iter_max = n_iter_max
-    if (schicht_nl && n_iterationen < 50 && nur_komb === 0) write(msg('Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt'))
+    if (schicht_nl && n_iterationen < 50 && nur_komb === 0) write_hinweis(msg('Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt'))
 
     // Wegsteuerung nach Th. II. O.: gibt es Stäbe, bei denen der Einfluss der Normalkraft in der Tangente fehlt?
     const normalkraft_koppelt = el.some((e: any, ie: number) => ie < nelem && e.isActive && !(e instanceof CSchichtStab && e.nl))
@@ -7701,7 +7717,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
     nl_ausgang_text = ''
     if (bauphasen_erzwungen && nur_komb === 0) {
-        write(msg('Hinweis: Bauphasen werden immer über die nichtlineare Rechnung der Kombinationen gerechnet (wie „Materialeigenschaften nichtlinear“), nichtlineare Federkennlinien wirken dabei nichtlinear.'))
+        write_hinweis(msg('Hinweis: Bauphasen werden immer über die nichtlineare Rechnung der Kombinationen gerechnet (wie „Materialeigenschaften nichtlinear“), nichtlineare Federkennlinien wirken dabei nichtlinear.'))
     }
     for (let iKomb = 1; iKomb <= nkombinationen; iKomb++) {
 
@@ -7766,7 +7782,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 // Schichtenstäbe mit nichtlinearem Material: die volle Last in einem Schritt reißt so viel auf einmal,
                 // dass der Newton nicht konvergiert oder die Tangente nicht positiv definit wird -> vom unbelasteten
                 // Zustand aus in Laststufen (Start Δλ = 1/8, Halbieren und Verdoppeln wie bei der Laststeigerung)
-                if (!still) write(msg('Volle Last in einem Schritt nicht erreicht (Schichtenstäbe nichtlinear), Rechnung in Laststufen'))
+                if (!still) write_hinweis(msg('Volle Last in einem Schritt nicht erreicht (Schichtenstäbe nichtlinear), Rechnung in Laststufen'))
                 u.fill(0.0); u_gesamt.fill(0.0); u_last.fill(0.0); U_total.fill(0.0)
                 for (ielem = 0; ielem < nelemTotal; ielem++) if (el[ielem].isActive) el[ielem].reset_element()
                 setze(new Array(nlastfaelle).fill(0.0))
@@ -7778,7 +7794,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             } else {
                 if (r.abgebrochen) {
                     if (still) nl_ausgang_text = abbruch_grund()
-                    else write('++++ ' + msg(str`${komb_titel(iKomb - 1)}: vom Benutzer abgebrochen`) + ' ++++')
+                    else write_fehler('++++ ' + msg(str`${komb_titel(iKomb - 1)}: vom Benutzer abgebrochen`) + ' ++++')
                 }
                 if (r.singulaer) { det_melden = true; if (still) nl_ausgang_text = msg('Gleichungssystem singulär'); bau_ende(); return 1; }
                 if (still && !(eps_disp < epsDisp_tol && eps_force < epsForce_tol)) nl_ausgang_text = msg('keine Konvergenz')
@@ -7840,15 +7856,19 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         if (!trivial) {
             const ls = laststeigerung[iKomb - 1]
             if (ls) write(msg('Laststeigerung') + ': ' + ls.schritte.length + ' ' + msg('Schritte') + ', λ = ' + myFormat(ls.lambda_ende, 3, 4))
-            if (ls?.n_ohne_konvergenz) write(msg(str`davon ${ls.n_ohne_konvergenz} Schritte ohne Konvergenz übernommen (siehe Ereignisse)`))
+            if (ls?.n_ohne_konvergenz) write_hinweis(msg(str`davon ${ls.n_ohne_konvergenz} Schritte ohne Konvergenz übernommen (siehe Ereignisse)`))
             if (faktor_bau_q !== faktor_bau) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3) + ', ' + msg('veränderliche Lastfälle mit Faktor') + ' ' + myFormat(faktor_bau_q, 2, 3))
             else if (faktor_bau !== 1.0) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3))
             if (ls && (ls.linear_aus ?? -1) >= 0) write(msg(str`Linear überlagert: Zustand am Ende von ${komb_titel(ls.linear_aus!)} und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)`))
-            if (abbruch_text !== '') write(abbruch_text)
+            if (abbruch_text.startsWith('++++')) {
+                write_fehler(abbruch_text)
+            } else if (abbruch_text !== '') {
+                write(abbruch_text)               // Traglastfaktor
+            }
         } else if (eps_disp < epsDisp_tol) {
             write(msg('Konvergenz bei den Verformungen erreicht, iter =') + ' ' + iter)
         } else {
-            write('++++ ' + msg('keine Konvergenz bei den Verformungen erreicht, Anzahl der Iterationen erhöhen') + ' ++++')
+            write_fehler('++++ ' + msg('keine Konvergenz bei den Verformungen erreicht, Anzahl der Iterationen erhöhen') + ' ++++')
             keineKonvergenzErreicht = true
         }
 
@@ -7857,7 +7877,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         } else if (eps_force < epsForce_tol) {
             write(msg('Konvergenz bei den Kräften erreicht, iter =') + ' ' + iter)
         } else {
-            write('++++ ' + msg('keine Konvergenz bei den Kräften erreicht, Anzahl der Iterationen erhöhen') + ' ++++')
+            write_fehler('++++ ' + msg('keine Konvergenz bei den Kräften erreicht, Anzahl der Iterationen erhöhen') + ' ++++')
             keineKonvergenzErreicht = true
         }
 

@@ -6760,7 +6760,7 @@ function draw_lagerkraefte(two: Two, wert_zv: ((k: number, j: number) => number)
             }
 
             xpix = tr.xPix(x + (delta + plength) * Math.cos(-alpha)) + 5
-            zpix = tr.zPix(z + (delta + plength) * Math.sin(-alpha)) - 5
+            zpix = tr.zPix(z + (delta + plength) * Math.sin(-alpha)) + 8      // unter der Stablinie eines horizontalen Stabes
             const str = text_huelle ? text_huelle(i, 0) : myFormat(Math.abs(wert * faktor_einheit_kraft), 1, 2) + unit_force_grafik
             const txt = two.makeText(str, xpix, zpix, style_txt_lager)
             txt.alignment = 'left'

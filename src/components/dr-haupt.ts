@@ -57,6 +57,7 @@ import { init_haupt3 } from '../pages/haupt3';
 import { enableTouchHints } from '../pages/touch_hint';
 import { verbinde_doku_iframe } from '../pages/dokument_overlay';
 import { alertdialog } from '../pages/confirm_dialog';
+import { output_taste } from '../pages/utility';
 import { global_css } from '../styles/global-css';
 import { willkommen_ist_ausgeblendet, willkommen_ausblenden, drDialogWillkommen } from './dr-dialog_willkommen';
 import { lastfall_columns, lastfall_zelle_geaendert, set_psi_norm } from '../pages/lastfall_kategorien';
@@ -118,7 +119,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.2.0, 29-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.3.0, 29-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -496,7 +497,7 @@ export class drHaupt extends LitElement {
         </table>
 
         <div class="output_container">
-          <textarea id="output" rows="40" readonly spellcheck=false></textarea>
+          <div id="output" tabindex="0" @keydown=${output_taste}></div>
         </div>
 
         <dr-dialog_neue_eingabe id="id_dialog_neue_eingabe"></dr-dialog_neue_eingabe>

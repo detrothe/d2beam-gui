@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 29. Dezember 2026, V4.2.0 (Branch `federgelenke`; main steht auf V4.2.0). Zusammengestellt aus den Entwürfen
+Stand 29. Dezember 2026, V4.3.0 (Branch `federgelenke`; main steht auf V4.3.0). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (29.12.2026):** V4.2.0: Laststeigerung mit **Kriterium für kleine Verformungen** (größte Neigung der Biegelinie
+- **Stand beim Sichern (29.12.2026):** V4.3.0: **farbiges Ausgabefeld** im Tab Haupt (`div` statt `textarea`), in `utility.ts`: `write`
+  (normale Schrift), `write_farbig(text, farbe, fett)`, `write_fehler` (rot, fett), `write_hinweis` (blau), `write_erfolg` (grün), `output_text`, `output_loeschen`.
+  Die Ausgaben von WebAssembly (`printf`) gehen nur in die Browser-Konsole; dafür ist `Module['print']` in
+  `d2beam_wasm.js` von Hand geändert. Vor dem nächsten Übersetzen des C-Codes `myprint.js` ebenso ändern.
+- **Davor (29.12.2026):** V4.2.0: Laststeigerung mit **Kriterium für kleine Verformungen** (größte Neigung der Biegelinie
   > 0,1 rad: Kurve gestrichelt, Hinweis) und **größter Durchbiegung im Stab** als Achse der Kurve, Hinweis auf die Seilwirkung
   (`verformung_im_stab.ts`, Handbuch 11.7, Tests t111). Alle Diagramme im Kurvenkasten und im PDF haben Teilstriche mit runden Zahlen
   (`achs_marken` in `ausgabe.ts`), Punkte dunkelgrau und bei kleinem Δλ ausgedünnt. Kurzdokus en, fr, it, es haben jetzt alle Abschnitte der deutschen.

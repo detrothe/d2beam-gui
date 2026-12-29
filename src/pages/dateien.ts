@@ -20,7 +20,7 @@ import {
     set_verwerfen_bestaetigt_hook
 } from './haupt_2';
 import { saveAs } from 'file-saver';
-import { myFormat, write } from './utility';
+import { myFormat, write, write_hinweis } from './utility';
 import { reset_gui } from '../components/dr-control-panel';
 import { reset_controlpanel_grafik } from './grafik';
 
@@ -524,7 +524,7 @@ export function read_daten(eingabedaten: string): boolean {
                 }
             }
         }
-        if (bau_umgewandelt) write(msg('Hinweis: die Bauphasen der Datei wurden in den Bauablauf (Tabelle im Register Kombinationen) übernommen.'));
+        if (bau_umgewandelt) write_hinweis(msg('Hinweis: die Bauphasen der Datei wurden in den Bauablauf (Tabelle im Register Kombinationen) übernommen.'));
 
         // vom Benutzer gezogene Spaltenbreiten (ältere Dateien ohne Eintrag: Standardbreiten)
         if (shadow) spaltenbreiten_setzen(shadow, jobj.spaltenbreiten);

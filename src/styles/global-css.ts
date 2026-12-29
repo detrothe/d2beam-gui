@@ -171,7 +171,14 @@ export const global_css = css`
 
    #output {
       width: 100%;
-      height: 100%;
+      height: 47.5rem;               /* 40 Zeilen */
+      background-color: Field;       /* wie ein Textfeld, auch im dunklen Design */
+      color: FieldText;
+      box-sizing: border-box;
+      overflow: auto;
+      resize: vertical;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
       font-size: 0.875rem;
       font-family:
          'd2beam-phi',

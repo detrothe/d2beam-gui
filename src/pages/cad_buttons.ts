@@ -1,4 +1,5 @@
 import { lastfall_columns, lastfall_tabelle_init } from './lastfall_kategorien';
+import { output_text } from './utility';
 import { msg, str } from '@lit/localize';
 import { getLocale } from './localization';
 import { enableTouchHints } from './touch_hint';
@@ -661,7 +662,7 @@ async function Rechnen_button() {
   } else if (status === 'fehler') {
     // Meldungen stehen sonst nur im Ausgabefenster des Tab Haupt
     // nur die eigentlichen Meldungen: ohne Leerzeilen, Trennstrich und die abschließende Zusammenfassung
-    const zeilen = ((shadow.getElementById('output') as HTMLTextAreaElement | null)?.value ?? '')
+    const zeilen = output_text()
       .split('\n').map(z => z.trim())
       .filter(z => z !== '' && !/^_+$/.test(z) && z !== msg('Eingabefehler bitte erst beheben'));
     const text = zeilen.map(z => z.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('<br>');

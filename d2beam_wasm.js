@@ -27,12 +27,8 @@ var ENVIRONMENT_IS_SHELL = false;
 // include: myprint.js
 
 Module['print'] = function(text) {
-    //console.log("> ", text)
-    const element = document.getElementById('output');
-    if (element) {
-       element.value += text + "\n";
-       element.scrollTop = element.scrollHeight; // focus on bottom
-    }
+    // Ausgaben (printf) der Löser nur in die Browser-Konsole, nicht ins Ausgabefeld
+    console.log("> ", text)
 
     //alert('stdout: ' + text)
 };

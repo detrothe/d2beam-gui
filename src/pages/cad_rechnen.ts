@@ -59,7 +59,7 @@ import {
 } from "./rechnen_zustand";
 import { FACHWERK, System } from "./globals";
 import { TElement, TElLoads, TLoads, TMass, TNode, TNodeDisp, TStabvorverformung, type TVoute } from "./rechnen_typen";
-import { myFormat, myFormat_en, write } from "./utility";
+import { myFormat, myFormat_en, write, write_fehler, write_hinweis } from "./utility";
 import { fange_punkt, stab_teilen, vorverformung_teil } from "./cad_netz";
 
 // Teilung eines CAD-Stabes in FE-Elemente (siehe cad_netz.ts)
@@ -170,7 +170,7 @@ export function cad_rechnen(nur_pruefen = false) {
     // nichtlineares Material nach Th. I. O.; ohne Bettung, Vorspannung, Spannschloss, Bauphasen und Kriechen; Querschnitt und Bewehrungszuordnungen prüfen
     {
         let fehler_schicht = 0
-        const fehler = (t: string) => { write(t); fehler_schicht++ }
+        const fehler = (t: string) => { write_fehler(t); fehler_schicht++ }
         let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false, ideell_bew = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
@@ -240,7 +240,7 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (obj.elTyp !== CAD_STAB || ist_bernoullistab(obj.get_stabtyp())) continue
                 if (System !== FACHWERK && ist_biegestab(obj.get_stabtyp())) continue
                 if (spannglieder_im_stab(obj).some((s) => s.g === g))
-                    write(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, einen Fachwerkstab; dort wirkt es nicht`))
+                    write_hinweis(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, einen Fachwerkstab; dort wirkt es nicht`))
             }
         }
         spann_grenzen_hinweise()
@@ -251,7 +251,7 @@ export function cad_rechnen(nur_pruefen = false) {
             else if (matprop_flag === 1) {
                 if (ohne_verbund.biegestab) fehler(msg('Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben'))
                 for (const name of ohne_verbund.ohne_betonstahl) {
-                    write(msg(str`Hinweis: Spannglied ${name} ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.`))
+                    write_hinweis(msg(str`Hinweis: Spannglied ${name} ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.`))
                 }
             }
             if (THIIO_flag === 1 && ohne_verbund.biegestab) fehler(msg('Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben'))
@@ -352,7 +352,7 @@ export function cad_rechnen(nur_pruefen = false) {
         for (let j = i + 1; j < nnodes; j++) {
             const dx = node[i].x - node[j].x, dz = node[i].z - node[j].z;
             if (dx * dx + dz * dz < 0.01 * 0.01) {
-                write(msg(str`Am Ort (x=${node[i].x}, z=${node[i].z}) liegen zwei Knoten übereinander, die Stäbe daran sind nicht miteinander verbunden`));
+                write_fehler(msg(str`Am Ort (x=${node[i].x}, z=${node[i].z}) liegen zwei Knoten übereinander, die Stäbe daran sind nicht miteinander verbunden`));
                 fatal_error = true; anzahl_fehler_cad++;
             }
         }
@@ -368,7 +368,7 @@ export function cad_rechnen(nur_pruefen = false) {
         else continue
         const k = CADNodes[obj.index1]
         if (k.index_FE < 0) {
-            write(msg(str`${name} bei (x=${k.x}, z=${k.z}): an diesem Knoten hängt kein Stab`))
+            write_fehler(msg(str`${name} bei (x=${k.x}, z=${k.z}): an diesem Knoten hängt kein Stab`))
             fatal_error = true; anzahl_fehler_cad++;
         }
     }
@@ -411,7 +411,7 @@ export function cad_rechnen(nur_pruefen = false) {
             const eps = 1e-9 * Math.max(1.0, L)
 
             if (L > 1e-12 && L_el <= 1e-9) {
-                write(msg(str`Stab ${obj.elNo}: die starren Enden sind zusammen nicht kürzer als der Stab`))
+                write_fehler(msg(str`Stab ${obj.elNo}: die starren Enden sind zusammen nicht kürzer als der Stab`))
                 fatal_error = true; anzahl_fehler_cad++;
             }
 
@@ -424,14 +424,14 @@ export function cad_rechnen(nur_pruefen = false) {
                     const kennlinie = get_federkennlinie(name)
                     const freigabe = ['Na', 'Va', 'Ma', 'Ne', 'Ve', 'Me'][i]
                     if (!kennlinie) {
-                        write(msg(str`Stab ${obj.elNo}: die Federkennlinie ${name} am Gelenk ${freigabe} gibt es nicht`))
+                        write_fehler(msg(str`Stab ${obj.elNo}: die Federkennlinie ${name} am Gelenk ${freigabe} gibt es nicht`))
                         fatal_error = true; anzahl_fehler_cad++;
                     } else if (kennlinie.art !== art_der_freigabe(i)) {
-                        write(msg(str`Stab ${obj.elNo}: die Federkennlinie ${name} (${kennlinie.art}) passt nicht zum Gelenk ${freigabe}`))
+                        write_fehler(msg(str`Stab ${obj.elNo}: die Federkennlinie ${name} (${kennlinie.art}) passt nicht zum Gelenk ${freigabe}`))
                         fatal_error = true; anzahl_fehler_cad++;
                     } else if (kennlinie.typ !== 'linear' && matprop_flag === 0 && matprop_zv === 0 && !kennlinien_hinweis.has(name)) {
                         kennlinien_hinweis.add(name)
-                        write(msg(str`Hinweis: die Federkennlinie ${name} ist nichtlinear, wird aber mit der Steigung c linear gerechnet. Für Fließen „Materialeigenschaften nichtlinear“ wählen.`))
+                        write_hinweis(msg(str`Hinweis: die Federkennlinie ${name} ist nichtlinear, wird aber mit der Steigung c linear gerechnet. Für Fließen „Materialeigenschaften nichtlinear“ wählen.`))
                     }
                 }
             }
@@ -449,7 +449,7 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (bernoulli || obj.get_stabtyp() === STABTYP_BIEGESTAB) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
                 if (bernoulli || obj.get_stabtyp() === STABTYP_BIEGESTAB) for (const s of spannglieder_im_stab(obj)) p_strecke.push(...spannglied_teilung(s.g, s.s0, L_el))   // Verlauf je Teilelement ein Polynom
                 teilung = stab_teilen(L_el, obj.nTeil, tol, p_einzel, p_strecke)
-                for (const h of teilung.hinweise) write(msg(str`Stab ${obj.elNo}: Lastpunkt zusammengefasst (Abstand kleiner ${myFormat(tol, 1, 4)} m): ${h}`))
+                for (const h of teilung.hinweise) write_hinweis(msg(str`Stab ${obj.elNo}: Lastpunkt zusammengefasst (Abstand kleiner ${myFormat(tol, 1, 4)} m): ${h}`))
             }
 
             // FE-Knoten entlang des Stabes
@@ -478,12 +478,12 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (last.typ !== 1) continue
                 const el_last = last as TCAD_Einzellast
                 if (!teilbar) {
-                    write(msg(str`Stab ${obj.elNo}: Einzellasten sind auf Fachwerkstäben nicht möglich`))
+                    write_fehler(msg(str`Stab ${obj.elNo}: Einzellasten sind auf Fachwerkstäben nicht möglich`))
                     fatal_error = true; anzahl_fehler_cad++;
                     continue
                 }
                 if (el_last.xe < -eps || el_last.xe > L_el + eps) {
-                    write(msg(str`Stab ${obj.elNo}: Angriffspunkt der Einzellast x=${el_last.xe} liegt nicht im elastischen Stabteil (0 bis ${myFormat(L_el, 1, 3)} m)`))
+                    write_fehler(msg(str`Stab ${obj.elNo}: Angriffspunkt der Einzellast x=${el_last.xe} liegt nicht im elastischen Stabteil (0 bis ${myFormat(L_el, 1, 3)} m)`))
                     fatal_error = true; anzahl_fehler_cad++;
                     continue
                 }
@@ -502,7 +502,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     }
                     if (Math.abs(N) > 1e-12) {
                         if (obj.gelenk[links ? 0 : 3] === 1) {
-                            write(msg(str`Stab ${obj.elNo}: Einzellast mit Längsanteil am Stabende mit Normalkraftgelenk ist nicht möglich`))
+                            write_fehler(msg(str`Stab ${obj.elNo}: Einzellast mit Längsanteil am Stabende mit Normalkraftgelenk ist nicht möglich`))
                             fatal_error = true; anzahl_fehler_cad++;
                         } else {
                             const kl = new TLoads()
@@ -582,10 +582,10 @@ export function cad_rechnen(nur_pruefen = false) {
                                 node[ind].ausfall[j] = aus
                                 if (matprop_zv > 0 && !starre_lager_mit_ausfall() && !kennlinien_hinweis.has('#ausfall_starr')) {
                                     kennlinien_hinweis.add('#ausfall_starr')
-                                    write(msg('Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; abheben können sie nur bei der Zeitintegration mit HHT-α oder Newmark, sonst eine Knotenfeder mit Kennlinie und Ausfall verwenden'))
+                                    write_hinweis(msg('Hinweis Zeitverlauf: starre Lager mit Ausfall werden im Zeitverlauf als starre Lager ohne Ausfall gerechnet; abheben können sie nur bei der Zeitintegration mit HHT-α oder Newmark, sonst eine Knotenfeder mit Kennlinie und Ausfall verwenden'))
                                 } else if (matprop_flag === 0 && matprop_zv === 0 && !kennlinien_hinweis.has('#ausfall_starr')) {
                                     kennlinien_hinweis.add('#ausfall_starr')
-                                    write(msg('Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.'))
+                                    write_hinweis(msg('Hinweis: der Ausfall starrer Lager wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst bleiben sie in beiden Richtungen starr.'))
                                 }
                             }
                             continue
@@ -596,12 +596,12 @@ export function cad_rechnen(nur_pruefen = false) {
                         if (name) {
                             const kennlinie = get_federkennlinie(name)
                             if (!kennlinie) {
-                                write(msg(str`Lager an Knoten ${ind + 1}: die Federkennlinie ${name} in Richtung ${richtung} gibt es nicht`))
+                                write_fehler(msg(str`Lager an Knoten ${ind + 1}: die Federkennlinie ${name} in Richtung ${richtung} gibt es nicht`))
                                 fatal_error = true; anzahl_fehler_cad++;
                                 continue
                             }
                             if (!knotenfeder_passt(kennlinie.art, j)) {
-                                write(msg(str`Lager an Knoten ${ind + 1}: die Federkennlinie ${name} (${kennlinie.art}) passt nicht zur Richtung ${richtung}`))
+                                write_fehler(msg(str`Lager an Knoten ${ind + 1}: die Federkennlinie ${name} (${kennlinie.art}) passt nicht zur Richtung ${richtung}`))
                                 fatal_error = true; anzahl_fehler_cad++;
                                 continue
                             }
@@ -609,14 +609,14 @@ export function cad_rechnen(nur_pruefen = false) {
                             node[ind].feder[j] = name
                             if (kennlinie.typ !== 'linear' && matprop_flag === 0 && matprop_zv === 0 && !kennlinien_hinweis.has(name)) {
                                 kennlinien_hinweis.add(name)
-                                write(msg(str`Hinweis: die Federkennlinie ${name} ist nichtlinear, wird aber mit der Steigung c linear gerechnet. Für Fließen „Materialeigenschaften nichtlinear“ wählen.`))
+                                write_hinweis(msg(str`Hinweis: die Federkennlinie ${name} ist nichtlinear, wird aber mit der Steigung c linear gerechnet. Für Fließen „Materialeigenschaften nichtlinear“ wählen.`))
                             }
                         }
                         if (aus !== 0 && k_lager[j] > 0.0) {
                             node[ind].ausfall[j] = aus
                             if (matprop_flag === 0 && matprop_zv === 0 && !kennlinien_hinweis.has('#ausfall')) {
                                 kennlinien_hinweis.add('#ausfall')
-                                write(msg('Hinweis: der Ausfall von Lagerfedern wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst wirken die Federn in beiden Richtungen.'))
+                                write_hinweis(msg('Hinweis: der Ausfall von Lagerfedern wird nur bei „Materialeigenschaften nichtlinear“ berücksichtigt, sonst wirken die Federn in beiden Richtungen.'))
                             }
                         }
                     }
@@ -710,7 +710,7 @@ export function cad_rechnen(nur_pruefen = false) {
                 element[ielem].sl = Math.sqrt(dx * dx + dz * dz);      // Länge Teilelement mit starren Enden
 
                 if (element[ielem].sl < 1e-12) {
-                    write(msg('Länge von Element') + " " + String(ielem + 1) + " " + msg('ist null'))
+                    write_fehler(msg('Länge von Element') + " " + String(ielem + 1) + " " + msg('ist null'))
                     fatal_error = true; anzahl_fehler_cad++;    // Berechnung würde sonst abstürzen
                     element[ielem].cosinus = 1.0
                     element[ielem].sinus = 0.0
@@ -806,7 +806,7 @@ export function cad_rechnen(nur_pruefen = false) {
             if (v) {
                 const f = (wert: number) => myFormat(wert * 100.0, 0, 2)
                 write(msg(str`Stab ${obj.elNo}: veränderlicher Querschnitt, b/h = ${f(v.b_a)}/${f(v.h_a)} cm am Anfang und ${f(v.b_e)}/${f(v.h_e)} cm am Ende`))
-                if (voute_mit_schubfaktor(obj)) write(msg(str`Hinweis: Stab ${obj.elNo} rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.`))
+                if (voute_mit_schubfaktor(obj)) write_hinweis(msg(str`Hinweis: Stab ${obj.elNo} rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.`))
             }
             if (n > 1) write(msg(str`Stab ${obj.elNo}: Elemente ${el_name(plan.elem0)} bis ${el_name(plan.elem0 + n - 1)}`))
             if (obj.k_0 > 0.0 && (obj.k_1 ?? 0.0) > 0.0) {
@@ -936,12 +936,12 @@ export function cad_rechnen(nur_pruefen = false) {
                     const xb = sl.xb < 0.0 ? plan.L_el : sl.xb
                     const teil = xa > eps || xb < plan.L_el - eps
                     if (xa < -eps || xb > plan.L_el + eps || xb <= xa) {
-                        write(msg(str`Stab ${obj.elNo}: Streckenlast von xa=${xa} bis xe=${sl.xb} liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
+                        write_fehler(msg(str`Stab ${obj.elNo}: Streckenlast von xa=${xa} bis xe=${sl.xb} liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
                         fatal_error = true; anzahl_fehler_cad++;
                         continue
                     }
                     if (teil && !plan.teilbar) {
-                        write(msg(str`Stab ${obj.elNo}: Teilstreckenlasten sind auf Fachwerkstäben nicht möglich`))
+                        write_fehler(msg(str`Stab ${obj.elNo}: Teilstreckenlasten sind auf Fachwerkstäben nicht möglich`))
                         fatal_error = true; anzahl_fehler_cad++;
                         continue
                     }
@@ -949,7 +949,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     const xa2 = teil ? fange_punkt(xa, plan.feste, plan.tol) : 0.0
                     const xb2 = teil ? fange_punkt(xb, plan.feste, plan.tol) : plan.L_el
                     if (xb2 - xa2 <= eps) {
-                        write(msg(str`Stab ${obj.elNo}: Teilstreckenlast ist kürzer als die Fangtoleranz und wird nicht berücksichtigt`))
+                        write_hinweis(msg(str`Stab ${obj.elNo}: Teilstreckenlast ist kürzer als die Fangtoleranz und wird nicht berücksichtigt`))
                         continue
                     }
                     const f = (xb - xa) / (xb2 - xa2)
@@ -1124,12 +1124,12 @@ export function cad_rechnen(nur_pruefen = false) {
             if (id !== '') {
                 const cad = CADNodes.find((k) => k.ID === Number(id))
                 if (!cad || cad.index_FE < 0) {
-                    write(msg(str`${komb_titel(i)}: den Kontrollknoten mit der ID ${id} gibt es nicht`))
+                    write_fehler(msg(str`${komb_titel(i)}: den Kontrollknoten mit der ID ${id} gibt es nicht`))
                     fatal_error = true; anzahl_fehler_cad++;
                 } else index = cad.index_FE
             }
             if ((komb_r[i].aufbringen === 'weg' || komb_r[i].aufbringen === 'zyklisch') && id === '') {
-                write(msg(str`${komb_titel(i)}: bei Wegsteuerung muss der Kontrollknoten angegeben werden`))
+                write_fehler(msg(str`${komb_titel(i)}: bei Wegsteuerung muss der Kontrollknoten angegeben werden`))
                 fatal_error = true; anzahl_fehler_cad++;
             }
             kontrollknoten_index.push(index)
@@ -1145,19 +1145,19 @@ export function cad_rechnen(nur_pruefen = false) {
         const bau_setzen = (text: string, i: number, ziel: number[], was: string) => {
             const nummern = stabliste(text)
             if (nummern === null) {
-                write(msg(str`${komb_titel(i)}: die Stabliste „${text}“ (${was}) ist ungültig`))
+                write_fehler(msg(str`${komb_titel(i)}: die Stabliste „${text}“ (${was}) ist ungültig`))
                 fatal_error = true; anzahl_fehler_cad++; return
             }
             for (const nr of nummern) {
                 const plan = nr_zu_plan.get(nr)
                 if (!plan) {
-                    write(msg(str`${komb_titel(i)}: den Stab mit der ID ${nr} (${was}) gibt es nicht`))
+                    write_fehler(msg(str`${komb_titel(i)}: den Stab mit der ID ${nr} (${was}) gibt es nicht`))
                     fatal_error = true; anzahl_fehler_cad++; continue
                 }
                 for (let k = 0; k < plan.xs.length - 1; k++) {
                     const ie = plan.elem0 + k
                     if (ziel[ie] !== undefined && ziel[ie] >= 0 && ziel[ie] !== i) {
-                        write(msg(str`Der Stab mit der ID ${nr} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[ie])} und ${komb_titel(i)})`))
+                        write_fehler(msg(str`Der Stab mit der ID ${nr} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[ie])} und ${komb_titel(i)})`))
                         fatal_error = true; anzahl_fehler_cad++; break
                     }
                     ziel[ie] = i
@@ -1175,7 +1175,7 @@ export function cad_rechnen(nur_pruefen = false) {
         bau_lager_ein.length = 0; bau_lager_aus.length = 0; bau_gelenk_zu.length = 0; bau_gelenk_auf.length = 0
         for (let n = 0; n < nnodes; n++) { bau_lager_ein.push(-1); bau_lager_aus.push(-1) }
         for (let ie = 0; ie < nelem; ie++) { bau_gelenk_zu.push(new Array(6).fill(-1)); bau_gelenk_auf.push(new Array(6).fill(-1)) }
-        const fehler_bau = (t: string) => { write(t); fatal_error = true; anzahl_fehler_cad++ }
+        const fehler_bau = (t: string) => { write_fehler(t); fatal_error = true; anzahl_fehler_cad++ }
         const lager_setzen = (text: string, i: number, ziel: number[], was: string) => {
             const ids = stabliste(text)
             if (ids === null) { fehler_bau(msg(str`${komb_titel(i)}: die Knotenliste „${text}“ (Lager ${was}) ist ungültig`)); return }
@@ -1234,7 +1234,7 @@ export function cad_rechnen(nur_pruefen = false) {
         }
         for (let ie = 0; ie < nelem; ie++) {
             if (bau_ein_el[ie] >= 0 && bau_aus_el[ie] >= 0 && bau_aus_el[ie] <= bau_ein_el[ie]) {
-                write(msg(str`Element ${el_name(ie)}: wird in ${komb_titel(bau_aus_el[ie])} ausgebaut, aber erst in ${komb_titel(bau_ein_el[ie])} eingebaut`))
+                write_fehler(msg(str`Element ${el_name(ie)}: wird in ${komb_titel(bau_aus_el[ie])} ausgebaut, aber erst in ${komb_titel(bau_ein_el[ie])} eingebaut`))
                 fatal_error = true; anzahl_fehler_cad++
             }
         }
@@ -1243,7 +1243,7 @@ export function cad_rechnen(nur_pruefen = false) {
         const art_dyn = (shadow.getElementById("id_stadyn") as HTMLSelectElement | null)?.value
         const dynamik = art_dyn === '1' || art_dyn === '3'
         if (!dynamik && THIIO_flag === 0 && matprop_flag === 0 && komb_r.some((k) => !ist_standard(k))) {
-            write(msg('Hinweis: Ausgangszustand und Laststeigerung der Kombinationen gelten nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften, die Kombinationen werden hier überlagert.'))
+            write_hinweis(msg('Hinweis: Ausgangszustand und Laststeigerung der Kombinationen gelten nur bei Theorie II. Ordnung oder nichtlinearen Materialeigenschaften, die Kombinationen werden hier überlagert.'))
         }
     }
 
@@ -1414,7 +1414,7 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (id === '') return -1
                 const cad = CADNodes.find((k) => k.ID === Number(id))
                 if (!cad || cad.index_FE < 0) {
-                    write(msg(str`Zeitverlauf: den Knoten mit der ID ${id} (${was}) gibt es nicht`))
+                    write_fehler(msg(str`Zeitverlauf: den Knoten mit der ID ${id} (${was}) gibt es nicht`))
                     fatal_error = true; anzahl_fehler_cad++;
                     return -1
                 }
@@ -1425,39 +1425,39 @@ export function cad_rechnen(nur_pruefen = false) {
             if (z.kraft_anzeige === 'knoten' && z.kraft_lf > 0) zv_index.kraft = knoten_index(z.kraft_knoten, msg('dargestellte Kraft'))
             for (const [lf, was] of [[z.kraft_lf, msg('Kraftanregung')], [z.anfang_lf, msg('Anfangsverformung')]] as [number, string][]) {
                 if (lf > max_Lastfall) {
-                    write(msg(str`Zeitverlauf: den Lastfall ${lf} (${was}) gibt es nicht`))
+                    write_fehler(msg(str`Zeitverlauf: den Lastfall ${lf} (${was}) gibt es nicht`))
                     fatal_error = true; anzahl_fehler_cad++;
                 }
             }
             if (z.boden === 'datei' && z.akzelerogramm.t.length === 0) {
-                write(msg('Zeitverlauf: es ist keine Aufzeichnung der Bodenbeschleunigung eingelesen'))
+                write_fehler(msg('Zeitverlauf: es ist keine Aufzeichnung der Bodenbeschleunigung eingelesen'))
                 fatal_error = true; anzahl_fehler_cad++;
             }
             if (z.boden === 'spektrum' && (!z.beben.erzeugt || z.akzelerogramm.t.length === 0)) {
-                write(msg('Zeitverlauf: das künstliche Beben ist noch nicht erzeugt'))
+                write_fehler(msg('Zeitverlauf: das künstliche Beben ist noch nicht erzeugt'))
                 fatal_error = true; anzahl_fehler_cad++;
             }
             if (z.anfang_lf === 0 && (z.anfang_knoten !== '') !== (z.anfang_wert !== 0.0)) {
-                write(msg('Hinweis: für das Ausschwingen ohne Lastfall braucht der Zeitverlauf Knoten und Verformung (ungleich 0)'))
+                write_hinweis(msg('Hinweis: für das Ausschwingen ohne Lastfall braucht der Zeitverlauf Knoten und Verformung (ungleich 0)'))
             }
             if (z.stoss.aktiv && sel.value === '3') {
                 const text = stoss_fehler(z.stoss)
                 if (text !== '') {
-                    write(msg('Stoßkörper') + ': ' + text)
+                    write_fehler(msg('Stoßkörper') + ': ' + text)
                     fatal_error = true; anzahl_fehler_cad++;
                 } else {
                     zv_index.stoss = knoten_index(z.stoss.knoten, msg('Stoßkörper'))
                 }
                 if (z.boden !== 'keine') {
-                    write(msg('Stoßkörper und Bodenbeschleunigung gehen vorerst nicht zusammen, weil der Körper nicht mit dem Boden verbunden ist'))
+                    write_fehler(msg('Stoßkörper und Bodenbeschleunigung gehen vorerst nicht zusammen, weil der Körper nicht mit dem Boden verbunden ist'))
                     fatal_error = true; anzahl_fehler_cad++;
                 }
             } else if (z.stoss.aktiv) {
-                write(msg('Hinweis: der Stoßkörper wird nur mit „dynamisch (Zeitintegration)“ gerechnet'))
+                write_hinweis(msg('Hinweis: der Stoßkörper wird nur mit „dynamisch (Zeitintegration)“ gerechnet'))
             }
             const mit_stoss = z.stoss.aktiv && sel.value === '3'
             if (z.boden === 'keine' && z.kraft_lf === 0 && !ausschwingen_aktiv(z) && !mit_stoss) {
-                write(msg('Hinweis: im Zeitverlauf ist keine Anregung gewählt (Bodenbeschleunigung, Kraft oder Anfangsverformung)'))
+                write_hinweis(msg('Hinweis: im Zeitverlauf ist keine Anregung gewählt (Bodenbeschleunigung, Kraft oder Anfangsverformung)'))
             }
         }
     }
@@ -1538,11 +1538,11 @@ function spann_grenzen_hinweise() {
             if (spannglied_ohne_verbund(g)) {
                 if (spann_grenze_eingehalten(wert, grenzen.nach_spannen)) continue
                 const grenze = myFormat(grenzen.nach_spannen, 0, 1)
-                write(msg(str`Hinweis: Spannglied ${g.name}, Lastfall ${lf}: σ_p0 = ${sigma} N/mm² ist größer als die Grenze nach dem Spannen, ${grenze} N/mm² (EN 1992-1-1, 5.10.3)`))
+                write_hinweis(msg(str`Hinweis: Spannglied ${g.name}, Lastfall ${lf}: σ_p0 = ${sigma} N/mm² ist größer als die Grenze nach dem Spannen, ${grenze} N/mm² (EN 1992-1-1, 5.10.3)`))
             } else {
                 if (spann_grenze_eingehalten(wert, grenzen.spannen)) continue
                 const grenze = myFormat(grenzen.spannen, 0, 1)
-                write(msg(str`Hinweis: Spannglied ${g.name}, Lastfall ${lf}: σ_p0 = ${sigma} N/mm² ist größer als die Grenze beim Spannen, ${grenze} N/mm² (EN 1992-1-1, 5.10.2.1)`))
+                write_hinweis(msg(str`Hinweis: Spannglied ${g.name}, Lastfall ${lf}: σ_p0 = ${sigma} N/mm² ist größer als die Grenze beim Spannen, ${grenze} N/mm² (EN 1992-1-1, 5.10.2.1)`))
             }
         }
     }

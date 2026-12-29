@@ -250,7 +250,7 @@ for (const f of files) {
     }
     await sleep(500);
     walk(document);
-    const out = haupt.shadowRoot.getElementById('output').value;
+    const out = haupt.shadowRoot.getElementById('output').textContent;
     const resEl = haupt.shadowRoot.getElementById('id_results');
     const tab = String.fromCharCode(9), nl = String.fromCharCode(10);
     let txt = '';

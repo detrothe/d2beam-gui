@@ -307,6 +307,10 @@ function handleGlobalContextMenu(event: MouseEvent): void {
             istEingabefeld = true;
         }
     }
+    // Ausgabefeld im Tab Haupt ebenso (Kopieren), auch bei Klick auf eine farbige Zeile darin
+    for (const el of pfad) {
+        if ((el as HTMLElement).id === 'output') istEingabefeld = true;
+    }
 
     if (istEingabefeld === false) {
         event.preventDefault();
