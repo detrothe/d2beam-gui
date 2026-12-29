@@ -112,7 +112,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
-- **Tests:** `python3 scripts/apptest/modelle.py`, dann `scripts/apptest/lauf.sh neu` (ganz, ca. 15 min mit 3 Instanzen;
+- **Tests:** `python3 scripts/apptest/modelle.py`, dann `scripts/apptest/lauf.sh neu` (ganz, höchstens 15 min mit 4 Instanzen;
   mit 5 Instanzen ging am 29.12.2026 der Arbeitsspeicher aus, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
   (V4.4.0, 29.12.2026): 3578/3578 Prüfungen bestanden, 755 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer

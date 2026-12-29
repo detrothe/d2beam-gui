@@ -9,7 +9,7 @@
 #   scripts/apptest/lauf.sh neu 't3*'      # nur bestimmte Modelle
 #   scripts/apptest/lauf.sh neu 't3*' 't4*'  # mehrere Muster
 #   VPORT=5299 CPORT=9433 scripts/apptest/lauf.sh zwei 't3*'   # neben einem anderen Lauf (andere Ports)
-#   J=1 scripts/apptest/lauf.sh neu        # nacheinander (Standard: 3)
+#   J=1 scripts/apptest/lauf.sh neu        # nacheinander (Standard: 4)
 #   python3 scripts/apptest/pruefen.py neu
 #
 # Nach einem Lauf mit allen Modellen (ohne Muster) entsteht am Ende der Katalog katalog/App_Test_Katalog.pdf.
@@ -26,7 +26,7 @@ ALLE='t*.d2beam'
 MUSTER=${2:-$ALLE}
 VPORT=${VPORT:-5199}   # Port des vite-Servers (anderer Port, wenn 5199 schon belegt ist)
 CPORT=${CPORT:-9333}   # erster Port der Chrome-Instanzen, je Instanz einer mehr
-J=${J:-3}
+J=${J:-4}
 SPEICHER_MIN=${SPEICHER_MIN:-2500}
 OUT=$HIER/ergebnisse/$NAME; mkdir -p "$OUT"
 cd "$REPO"

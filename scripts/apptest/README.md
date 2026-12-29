@@ -18,7 +18,7 @@ mit einer Meldung ab.
 
 - `lauf.sh` braucht `google-chrome`, Node ≥ 22 und freie Ports 5199 (vite; mit `VPORT=5299 scripts/apptest/lauf.sh …` ein anderer) und 9333 … 9333+J−1 (Chrome,
   mit `CPORT=9433` andere). Ist ein Port belegt, bricht er ab: Zwei Läufe dürfen sich Chrome nicht teilen.
-- Die Modelle werden auf J Chrome-Instanzen verteilt (Standard: 3; alle 832 Modelle in rund
+- Die Modelle werden auf J Chrome-Instanzen verteilt (Standard: 4; alle 832 Modelle mit 3 Instanzen in
   15 Minuten, Stand V4.7.0). `J=1 scripts/apptest/lauf.sh neu` rechnet nacheinander. Der
   Runner wartet auf Ereignisse (App bereit, Datei gelesen, Rechnung fertig). Mit `J=5` ging bei 16 GB der Arbeitsspeicher
   aus. Sind weniger als 2,5 GB frei (`SPEICHER_MIN`), bricht der Lauf mit einer Meldung ab.
@@ -148,9 +148,3 @@ Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in
 `modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den
 Formeln des Theorie-Handbuchs: `python3 nachrechnung/t12_nachrechnung.py [n] [fix]` (n = Elemente je Stababschnitt,
 1 wie in der App; mit 8 oder mehr praktisch exakt).
-
-Den Rubin-Stab rechnet `python3 scripts/apptest/nachrechnung/t108_tschebyscheff.py <name>` unabhängig mit
-Tschebyscheff-Polynomen nach: Knicklasten und Zustandslinien nach Th. II. O. (t108a, c, c2, e), Eigenfrequenzen,
-Beteiligungsfaktoren und Eigenformen am Stabende (t109a, c–f), dazu statische und dynamische Steifigkeitsmatrizen des
-Rechenkerns mit voller Stellenzahl. Vorher `lauf.sh <name> 't10[89]*'`. Braucht numpy und Node ab 22.6, läuft nicht über
-`pruefen.py`.

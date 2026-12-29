@@ -7,7 +7,7 @@ Programmname immer klein: „d2beam“, nie „D2Beam“.
   `noUnusedLocals`, letzteres seit V3.9.16: ungenutzte Importe und Variablen gleich mit entfernen).
 - `npm run build` muss durchlaufen.
 - Bei Änderungen am Rechenkern oder beim Verschieben von Code: volle Regression mit
-  `scripts/apptest/lauf.sh <name>` (3 Instanzen, rund 15 Minuten) und `python3 scripts/apptest/pruefen.py <name>`.
+  `scripts/apptest/lauf.sh <name>` (4 Instanzen, höchstens 15 Minuten) und `python3 scripts/apptest/pruefen.py <name>`.
   Erwartet: 4236 Zeilen ` ok`, 832 Ergebnisdateien, keine FEHLER. t12c schwankt in der letzten Stelle, das ist
   kein Fehler. `pruefen.py` zählt fehlende Ergebnisdateien als bestanden, darum die ` ok`-Zeilen zählen.
 - Bedienwege, die die Regression nicht abdeckt (Undo/Redo, Dialoge, Mehrfachauswahl), zusätzlich headless in
