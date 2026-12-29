@@ -272,6 +272,7 @@ Dazu:
 | V4.5.0 | Elementlast Versetzung | 17 | t113 |
 | V4.6.0 | Berechnungsart Einflusslinien | 18 | t114 |
 | V4.6.1 | Lastrichtung horizontal, Einflusslinien über ihr Textfeld ändern und löschen | 18 | t114 |
+| V4.6.2 | Tab Ergebnisse: Bild mit wandernder Last und Mechanismus | 18 | – |
 | V4.7.0 | Auswertung mit Gleichlast und Lastzug | 19 | t115 |
 | V4.8.0 | wandernde Last, Verformungen, Tutorial | – | t116 |
 

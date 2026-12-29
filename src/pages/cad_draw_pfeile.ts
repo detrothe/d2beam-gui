@@ -213,3 +213,36 @@ export function draw_BoundingClientRect_xz(tr: CTrans, x: number[], z: number[])
 
     return group;
 }
+
+//--------------------------------------------------------------------------------------------------------
+export function draw_gelenksymbol(art: number, x: number, z: number, co: number, si: number, farbe: string) {
+    //----------------------------------------------------------------------------------------------------
+    // Mechanismus bei Versetzung und Einflusslinie, Symbole wie bei den Gelenken: 0 = Normalkraft (Hülse),
+    // 1 = Querkraft (zwei Parallelen), 2 = Moment (Kreis). Mitte x, z in Bildpunkten, Stabrichtung co, si
+
+    const group = new Two.Group()
+    const strich = (l1: number, q1: number, l2: number, q2: number, dicke: number, strichfarbe: string) => {
+        const line = new Two.Line(x + co * l1 - si * q1, z + si * l1 + co * q1, x + co * l2 - si * q2, z + si * l2 + co * q2)
+        line.linewidth = dicke
+        line.stroke = strichfarbe
+        group.add(line)
+    }
+    if (art === 0) {
+        strich(-11, 0, 11, 0, 10, '#ffffff')
+        strich(-11, 0, 0, 0, 5, farbe)
+        strich(11, -7, 11, 7, 3, farbe)
+        strich(-11, -7, 12, -7, 4, farbe)
+        strich(-11, 7, 12, 7, 4, farbe)
+    } else if (art === 1) {
+        strich(0, -14, 0, 14, 5, '#ffffff')
+        strich(-3, -14, -3, 14, 2, farbe)
+        strich(3, -14, 3, 14, 2, farbe)
+    } else {
+        const kreis = new Two.Circle(x, z, 7, 20)
+        kreis.fill = '#ffffff'
+        kreis.stroke = farbe
+        kreis.linewidth = 2.5
+        group.add(kreis)
+    }
+    return group
+}

@@ -8827,6 +8827,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Last „vertikal“: nach unten. Last „horizontal“: nach rechts. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.</source>
   <target>Charge « verticale » : vers le bas. Charge « horizontale » : vers la droite. Charge « perpendiculaire à la barre » : vers la fibre en tirets. x est compté depuis le début de la partie élastique de la barre ; dans l’extrémité rigide au début de la barre, x est négatif. À un saut, il y a deux lignes avec le même x.</target>
 </trans-unit>
+<trans-unit id="s388ddfdbe41fb68b">
+  <source>Ohne Häkchen bei Schnittgrößen und Verformungen siehst du die wandernde Last und den Mechanismus.</source>
+  <target>Si ni les efforts intérieurs ni les déformations ne sont cochés, tu vois la charge mobile et le mécanisme.</target>
+</trans-unit>
+<trans-unit id="sb87a78ebbd243d2d">
+  <source>Schnittgrößen</source>
+  <target>Efforts intérieurs</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

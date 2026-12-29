@@ -20,6 +20,7 @@ export const draw_sg = {
     T: false,       // Schubspannung τ(z) im Spannungsschnitt
     HS: false,      // Hauptspannungen und Risse im Schichtenstab
     SP: false,      // Spannglieder: σ_p über die Lauflänge
+    EL: true,       // Einflusslinien: Schnittgröße (sonst Verformungen oder das Bild mit Last und Mechanismus)
 }
 
 export let draw_group = false;
@@ -260,6 +261,15 @@ export class drControlPanel extends LitElement {
                ></sl-checkbox>
             </div>
 
+            <div class="item1 zeile zeile_EL" title="${msg('Ohne Häkchen bei Schnittgrößen und Verformungen siehst du die wandernde Last und den Mechanismus.')}">${msg('Schnittgrößen')}</div>
+            <div class="zeile zeile_EL">
+               <sl-checkbox
+                  checked
+                  id="id_einflusslinie"
+                  @sl-change="${this._checkbox_einflusslinie}"
+               ></sl-checkbox>
+            </div>
+
             <div class="item1 zeile zeile_disp">${msg('Verformungen')}</div>
             <div class="zeile zeile_disp">
                <sl-checkbox
@@ -478,6 +488,7 @@ export class drControlPanel extends LitElement {
                 this.showController(false, 'M');
             }
 
+            this.showController(false, 'EL');
             if (einflusslinien && !this.show_main) this.nur_einflusslinien();
             this.show_main = !this.show_main;
         }
@@ -494,6 +505,9 @@ export class drControlPanel extends LitElement {
         }
         this.showHeader_optionen(false);
         this.showHeader_dynamik(false);
+        this.showController(true, 'EL');
+        const el = this.shadowRoot?.getElementById('id_verformungen') as SlCheckbox;
+        if (el.checked) this._setController_EL(false);
     }
 
 
@@ -543,7 +557,21 @@ export class drControlPanel extends LitElement {
     _checkbox_verformungen() {
         let el = this.shadowRoot?.getElementById('id_verformungen') as SlCheckbox;
         if (el) {
+            if (einflusslinien && el.checked) this._setController_EL(false);
             window.dispatchEvent(new Event('draw_verformungen_grafik'));
+        }
+    }
+
+    _checkbox_einflusslinie() {
+        // Einflusslinien: Schnittgrößen und Verformungen schließen sich aus
+        const el = this.shadowRoot?.getElementById('id_einflusslinie') as SlCheckbox;
+        draw_sg.EL = el.checked;
+        const el_verformungen = this.shadowRoot?.getElementById('id_verformungen') as SlCheckbox;
+        if (el.checked && el_verformungen.checked) {
+            el_verformungen.checked = false;
+            window.dispatchEvent(new Event('draw_verformungen_grafik'));      // schaltet um und zeichnet
+        } else {
+            window.dispatchEvent(new Event('draw_einflusslinie_grafik'));
         }
     }
 
@@ -786,6 +814,12 @@ export class drControlPanel extends LitElement {
         draw_sg.S = false;
     }
 
+    _setController_EL(wert: boolean) {
+        const el = this.shadowRoot?.getElementById('id_einflusslinie') as SlCheckbox;
+        el.checked = wert;
+        draw_sg.EL = wert;
+    }
+
     showController_thiio(wert: Boolean) {
         let elall = this.shadowRoot?.querySelectorAll('.zeile_thiio');
         if (elall) {
@@ -949,6 +983,7 @@ export class drControlPanel extends LitElement {
         this._setController_V(false);
         this._setController_M(false);
         this._setController_S(false);
+        this._setController_EL(true);
         const el_t = this.shadowRoot?.getElementById('id_schubspannungen') as SlCheckbox;
         if (el_t) el_t.checked = false;
         draw_sg.T = false;

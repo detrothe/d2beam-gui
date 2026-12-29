@@ -1808,6 +1808,10 @@ Stabteils.
 - $\Delta\varphi > 0$ ist ein Knick, dessen Spitze zur gestrichelten Faser zeigt. Ausgegeben wird die Querschnittsdrehung
   $\beta = -\varphi$, sie springt darum um $-\Delta\varphi$.
 
+In der Zeichnung steht an der Stelle $x$ das passende Gelenksymbol: Hülse für $\Delta u$, zwei Parallelen für $\Delta w$, Kreis für $\Delta\varphi$. Es zeigt
+den Mechanismus, in dem der Sprung liegt. Ein wirkliches Gelenk ist dort nicht, der Stab überträgt weiter alle Schnittgrößen.
+Liegen an derselben Stelle mehrere Sprünge, steht dort nur ein dicker Strich.
+
 **Rechnung.** Der Stab wird bei $x$ geteilt (Kapitel 8). Der neue Knoten gehört zum linken Ufer. Der Anfang des rechten Elements liegt
 um den Sprung daneben. Mit $\boldsymbol{\delta}_\Delta = [\Delta u,\ \Delta w,\ \Delta\varphi,\ 0,\ 0,\ 0]^T$ sind seine Stabendkräfte
 
@@ -7699,7 +7703,11 @@ bleibt. Dünne Rahmen zeigen dir, wo du tippen kannst, wie bei den Einzellasten.
 
 **Darstellung.** Positive Ordinaten liegen auf der Seite der gestrichelten Faser und sind blau, negative sind rot. Die violetten Pfeile zeigen die gesuchte
 Größe mit ihrer positiven Richtung, der rote Pfeil die Last 1 an der Stelle des betragsmäßig größten Wertes. Bewegst du die Maus über das Bild, liest du
-jede Ordinate ab. Mit „Verformungen“ siehst du den ganzen verschobenen Zustand 2. Im Tab Ausdruck stehen der größte und der kleinste Wert mit ihrer Stelle und die
+jede Ordinate ab. Im Bedienfeld wählst du entweder „Schnittgrößen“
+(die Einflusslinie) oder „Verformungen“ (den ganzen verschobenen Zustand 2). Ist beides aus, siehst du die Aufgabe: Grüne Kreise mit Pfeil zeigen, über
+welche Stäbe die Last 1 in der gewählten Richtung fährt, und das rote Symbol zeigt den Mechanismus, also das Gelenk an der Stelle $x$ (Kreis für $M$, zwei
+Parallelen für $V$, Hülse für $N$). Am Lager ist die Bindung gelöst, die zur gesuchten Größe gehört: ein Kreis für $M_y$, eine Hülse in Kraftrichtung für
+$A_x$ und $A_z$. Im Tab Ausdruck stehen der größte und der kleinste Wert mit ihrer Stelle und die
 Ordinaten in der Ausgabeteilung der Stäbe, auch als CSV. An einem Sprung gibt es zwei Zeilen mit gleichem $x$, links und rechts vom Schnitt.
 
 **Vorzeichen.** Es gelten dieselben Regeln wie bei der gewöhnlichen Statik, $N$, $V$ und $M$ nach Vorzeichenkonvention I (Abschnitt 2.2), die Auflagergrößen

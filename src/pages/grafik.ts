@@ -33,7 +33,7 @@ import { maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_
 import { maxValue_lf, maxValue_komb } from "./rechnen_system";
 import { THIIO_flag, einflusslinien } from "./rechnen_optionen";
 import { einfluss_liste, type TLastrichtung } from "./einflusslinien";
-import { einflusslinie_zeichnen } from "./einfluss_zeichnen";
+import { einfluss_mechanismus_zeichnen, einflusslinie_zeichnen } from "./einfluss_zeichnen";
 import { maxValue_eload } from "./rechnen_zustand";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all } from "./rechnen_ergebnisse";
 import { kombiTabelle } from "./rechnen_system";
@@ -47,6 +47,7 @@ import { nnodalMass, nodalmass } from "./rechnen_zustand";
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten, set_reset_dyn_eigenformen_hook } from '../components/dr-control-panel'
 import { saveAs } from 'file-saver';
 import { init_cad, init_two_cad } from './cad_aufrufe';
+import { draw_gelenksymbol } from './cad_draw_pfeile';
 import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, opacity, style_txt_knotenlast, style_txt_knotenlast_element, style_pfeil, style_pfeil_moment_element } from './cad_zustand';
 
 /** Timoshenko-, Bernoulli- oder Rubin-Stab (Biegelinie mit Hermite-Ansätzen) */
@@ -4577,9 +4578,9 @@ export function drawsystem(svg_id = 'artboard') {
     if (zv_sichtbar) mit_versatz(zv_versatz, () => draw_zv_zustand(two))
     if (as_aktiv && (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien)) draw_as_huelle(two)
 
-    // Einflusslinie; bei „Verformungen“ steht dort stattdessen das verformte System
+    // Einflusslinie; bei „Verformungen“ steht dort stattdessen das verformte System, ohne beides Last und Mechanismus (weiter unten)
     const el_bild = pdf_einfluss >= 0
-    if (einflusslinien && (el_bild || (show_selection && flag_eingabe !== 0 && !show_verformungen))) {
+    if (einflusslinien && (el_bild || (show_selection && flag_eingabe !== 0 && !show_verformungen && draw_sg.EL))) {
         let nr = draw_lastfall - 1
         if (el_bild) nr = pdf_einfluss
         const ew = einflusslinie_zeichnen(two, tr, nr, lastrichtung, slmax, el_bild ? 1.0 : scaleFactor_panel, show_labels || el_bild)
@@ -4858,6 +4859,10 @@ export function drawsystem(svg_id = 'artboard') {
     if (show_systemlinien || !show_selection) {
         draw_gelenke(two);
         draw_FW_gelenke(two);
+    }
+
+    if (einflusslinien && !el_bild && show_selection && flag_eingabe !== 0 && !show_verformungen && !draw_sg.EL) {
+        einfluss_mechanismus_zeichnen(two, tr, draw_lastfall - 1, lastrichtung, show_labels)
     }
 
     if (show_selection) draw_federzustaende(two);
@@ -6489,23 +6494,41 @@ function draw_elementlasten(two: Two) {
                         txt.alignment = 'center'
                         txt.baseline = 'middle'
                         txt.rotation = stab[ielem].alpha
+                        if (eload[ieload].versetzung) {      // Fachwerkstab: Mechanismus in Stabmitte
+                            two.add(draw_gelenksymbol(0, tr.xPix((x1 + x2) / 2.), tr.zPix((z1 + z2) / 2.), co, si, '#ba0000'))
+                        }
 
                         dp = pMax // - pMin
                         a = a + dp + a_spalt
                     }
-                    else if (eload[ieload].art === 11) {      // Versetzung: Marke am Stab und Werte
+                    else if (eload[ieload].art === 11) {      // Versetzung: Gelenksymbol am Stab (bei mehreren ein Strich) und Werte
                         const werte_v = eload[ieload].versetzung!
                         const am_ende = eload[ieload].dispL0[3] !== 0.0 || eload[ieload].dispL0[4] !== 0.0 || eload[ieload].dispL0[5] !== 0.0
                         let xl = x1, zl = z1
                         if (am_ende) { xl = x2; zl = z2 }
                         const marke = tr.World0(20 / devicePixelRatio)
-                        const line = two.makeLine(tr.xPix(xl + si * marke), tr.zPix(zl - co * marke), tr.xPix(xl - si * marke), tr.zPix(zl + co * marke))
-                        line.linewidth = 5 / devicePixelRatio
-                        line.stroke = '#ba0000'
                         const namen = ['Δu= ', 'Δw= ', 'Δφ= '], einheiten = [' mm', ' mm', ' mrad']
                         const texte: string[] = []
+                        const arten: number[] = []           // Mechanismus
                         for (let i = 0; i < 3; i++) {
-                            if (werte_v[i] !== 0.0) texte.push(namen[i] + myFormat(werte_v[i] * fact[iLoop], 0, 3) + einheiten[i])
+                            if (werte_v[i] === 0.0) continue
+                            texte.push(namen[i] + myFormat(werte_v[i] * fact[iLoop], 0, 3) + einheiten[i])
+                            arten.push(i)
+                        }
+                        // mehrere Mechanismen an derselben Stelle: nur ein Strich
+                        let allein = arten.length === 1
+                        for (let i = 0; i < neloads; i++) {
+                            if (i === ieload || eload[i].element !== ielem || eload[i].art !== 11) continue
+                            if (!lf_show.slice(0, nLoop).includes(eload[i].lf - 1)) continue
+                            const andere_am_ende = eload[i].dispL0[3] !== 0.0 || eload[i].dispL0[4] !== 0.0 || eload[i].dispL0[5] !== 0.0
+                            if (andere_am_ende === am_ende) allein = false
+                        }
+                        if (allein) {
+                            two.add(draw_gelenksymbol(arten[0], tr.xPix(xl), tr.zPix(zl), co, si, '#ba0000'))
+                        } else {
+                            const line = two.makeLine(tr.xPix(xl + si * marke), tr.zPix(zl - co * marke), tr.xPix(xl - si * marke), tr.zPix(zl + co * marke))
+                            line.linewidth = 5 / devicePixelRatio
+                            line.stroke = '#ba0000'
                         }
                         const txt = two.makeText(texte.join('; '), tr.xPix(xl - si * marke) + 5, tr.zPix(zl + co * marke) + 4, style_txt_knotenlast_element)
                         txt.alignment = 'left'
@@ -8423,6 +8446,7 @@ window.addEventListener('draw_label_grafik', draw_label_grafik);
 window.addEventListener('draw_dyn_huellkurve_grafik', draw_dyn_huellkurve_grafik);
 window.addEventListener('draw_systemlinien_grafik', draw_systemlinien_grafik);
 window.addEventListener('draw_verformungen_grafik', draw_verformungen_grafik);
+window.addEventListener('draw_einflusslinie_grafik', () => drawsystem());
 window.addEventListener('draw_eigenformen_grafik', draw_eigenformen_grafik);
 window.addEventListener('draw_momentenlinien_grafik', draw_momentenlinien_grafik);
 window.addEventListener('draw_querkraftlinien_grafik', draw_querkraftlinien_grafik);

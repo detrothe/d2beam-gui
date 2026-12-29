@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 29. Dezember 2026, V4.6.1 (Branch `federgelenke`, main auf V4.6.0). Zusammengestellt aus den Entwürfen
+Stand 29. Dezember 2026, V4.6.2 (Branch `federgelenke`, main ebenso). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (29.12.2026):** V4.6.1: Einflusslinien auch für die Lastrichtung **horizontal** (nach rechts, η = u_G), im Tab System
+- **Stand beim Sichern (29.12.2026):** V4.6.2: Bedienfeld bei Einflusslinien mit „Schnittgrößen“ und „Verformungen“ im Wechsel; ohne beides
+  Bild mit wandernder Last und Mechanismus (`einfluss_mechanismus_zeichnen` in `einfluss_zeichnen.ts`, Schalter `draw_sg.EL`).
+  Elementlast Versetzung im Tab System und Ergebnisse mit Gelenksymbol (`draw_gelenksymbol` in `cad_draw_pfeile.ts`).
+- **Davor (29.12.2026):** V4.6.1: Einflusslinien auch für die Lastrichtung **horizontal** (nach rechts, η = u_G), im Tab System
   lassen sie sich über ihr Textfeld (Pickfelder wie bei den Einzellasten) mit dem Auswahlknopf oder der rechten Maustaste ändern und mit dem
   Löschknopf einzeln löschen (`einfluss_marke_finden` in `cad_draw_einfluss.ts`).
 - **Davor (29.12.2026):** V4.6.0: **Einflusslinien** als Berechnungsart (`stadyn = '4'`, `einflusslinien` in `rechnen_optionen.ts`,

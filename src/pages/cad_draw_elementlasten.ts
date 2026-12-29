@@ -11,7 +11,8 @@ import {
     unit_force,
     unit_moment
 } from "./cad_zustand"
-import { draw_arrow, draw_BoundingClientRect_xz, draw_moment_arrow } from "./cad_draw_pfeile"
+import { draw_arrow, draw_BoundingClientRect_xz, draw_gelenksymbol, draw_moment_arrow } from "./cad_draw_pfeile"
+import { stab_ist_biegestab } from "./einflusslinien"
 import { opacity, style_pfeil, style_pfeil_moment_element, style_txt_knotenlast, style_txt_knotenlast_element } from "./cad_zustand"
 import { max_Lastfall, max_value_lasten } from "./cad_lastfaelle"
 import { get_cad_node_X, get_cad_node_Z } from "./cad_node"
@@ -33,10 +34,20 @@ function versetzung_werte(last: TCAD_Versetzung): number[] {
 }
 
 //--------------------------------------------------------------------------------------------------------
-function draw_versetzung(tr: CTrans, last: TCAD_Versetzung, x1: number, z1: number, co: number, si: number, ebene: number, element_selected: boolean) {
+function versetzung_arten(last: TCAD_Versetzung): number[] {
     //----------------------------------------------------------------------------------------------------
-    // Marke am Stab an der Stelle x, darunter (Seite der gestrichelten Faser) je Wert ein Symbol mit Beschriftung.
-    // x1, z1: Anfang des elastischen Stabteils
+    // Mechanismen mit einem Wert: 0 = N (Δu), 1 = V (Δw), 2 = M (Δφ)
+    const werte = versetzung_werte(last)
+    const arten: number[] = []
+    for (let i = 0; i < 3; i++) if (werte[i] !== 0.0) arten.push(i)
+    return arten
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_versetzung(tr: CTrans, last: TCAD_Versetzung, xs: number, x1: number, z1: number, co: number, si: number, ebene: number, allein: boolean, element_selected: boolean) {
+    //----------------------------------------------------------------------------------------------------
+    // Gelenksymbol am Stab an der Stelle xs, darunter (Seite der gestrichelten Faser) je Wert ein Symbol mit Beschriftung.
+    // x1, z1: Anfang des elastischen Stabteils; allein: dort liegt sonst kein Mechanismus
 
     const einheit = slmax_cad / 60                  // halbe Größe eines Symbols
     const grp = new Two.Group();
@@ -50,8 +61,8 @@ function draw_versetzung(tr: CTrans, last: TCAD_Versetzung, x1: number, z1: numb
     let l0 = 0.0                                    // Mitte des Symbols längs zum Stab
 
     // Punkt längs und quer zum Stab, von der Stelle x aus
-    const px = (laengs: number, quer: number) => x1 + co * (last.xv + l0 + laengs) - si * quer
-    const pz = (laengs: number, quer: number) => z1 + si * (last.xv + l0 + laengs) + co * quer
+    const px = (laengs: number, quer: number) => x1 + co * (xs + l0 + laengs) - si * quer
+    const pz = (laengs: number, quer: number) => z1 + si * (xs + l0 + laengs) + co * quer
 
     const strich = (l1: number, q1: number, l2: number, q2: number) => {
         const line = new Two.Line(tr.xPix(px(l1, q1)), tr.zPix(pz(l1, q1)), tr.xPix(px(l2, q2)), tr.zPix(pz(l2, q2)));
@@ -63,8 +74,6 @@ function draw_versetzung(tr: CTrans, last: TCAD_Versetzung, x1: number, z1: numb
     const pfeil = (l1: number, q1: number, l2: number, q2: number) => {
         grp.add(draw_arrow(tr, px(l1, q1), pz(l1, q1), px(l2, q2), pz(l2, q2), element_selected, stil_pfeil))
     }
-
-    strich(0.0, -0.5 * einheit, 0.0, 0.5 * einheit)
 
     const namen = ['Δu= ', 'Δw= ', 'Δφ= ']
     const einheiten = [' mm', ' mm', ' mrad']
@@ -122,11 +131,24 @@ function draw_versetzung(tr: CTrans, last: TCAD_Versetzung, x1: number, z1: numb
         grp.add(txt)
     }
 
+    // Mechanismus an der Stelle x: ein Gelenksymbol, bei mehreren an derselben Stelle nur ein Strich
+    l0 = 0.0
+    let symbol: any
+    if (allein) {
+        symbol = draw_gelenksymbol(versetzung_arten(last)[0], tr.xPix(px(0.0, 0.0)), tr.zPix(pz(0.0, 0.0)), co, si, farbe)
+    } else {
+        symbol = new Two.Line(tr.xPix(px(0.0, -0.5 * einheit)), tr.zPix(pz(0.0, -0.5 * einheit)), tr.xPix(px(0.0, 0.5 * einheit)), tr.zPix(pz(0.0, 0.5 * einheit)))
+        symbol.linewidth = 5 / devicePixelRatio
+        symbol.stroke = farbe
+    }
+    if (ebene === 0) grp.add(symbol)
+
     // Koordinaten merken für Picken
     const rect = grp.getBoundingClientRect()
     const x = [tr.xWorld(rect.left), tr.xWorld(rect.left), tr.xWorld(rect.left + rect.width), tr.xWorld(rect.left + rect.width)]
     const z = [tr.zWorld(rect.top), tr.zWorld(rect.bottom), tr.zWorld(rect.bottom), tr.zWorld(rect.top)]
     last.set_drawLast_xz(x, z)
+    if (ebene > 0) grp.add(symbol)             // nicht im Pickfeld, sonst läge es über dem der anderen Versetzungen
     if (buttons_control.show_boundingRect) grp.add(draw_BoundingClientRect_xz(tr, x, z))
 
     return grp
@@ -972,13 +994,18 @@ export function draw_elementlasten(tr: CTrans, obj: TCAD_Stab) {
                     const last = obj.elast[j] as TCAD_Versetzung
                     // mehrere Versetzungen an derselben Stelle untereinander
                     let ebene = 0
-                    for (let i = 0; i < j; i++) {
+                    let anzahl = 0                  // Mechanismen an dieser Stelle
+                    for (let i = 0; i < obj.elast.length; i++) {
                         const andere = obj.elast[i]
                         if (andere.typ !== 6 || Math.abs((andere as TCAD_Versetzung).xv - last.xv) > 0.001) continue
                         if (show_lastfall > 0 && andere.lastfall !== show_lastfall) continue
-                        for (const wert of versetzung_werte(andere as TCAD_Versetzung)) if (wert !== 0.0) ebene++
+                        const arten = versetzung_arten(andere as TCAD_Versetzung)
+                        anzahl += arten.length
+                        if (i < j) ebene += arten.length
                     }
-                    group.add(draw_versetzung(tr, last, x1, z1, co, si, ebene, element_selected))
+                    let xs = last.xv
+                    if (!stab_ist_biegestab(obj)) xs = Math.hypot(x2 - x1, z2 - z1) / 2.0       // Fachwerkstab: die Stelle ist ohne Bedeutung
+                    group.add(draw_versetzung(tr, last, xs, x1, z1, co, si, ebene, anzahl === 1, element_selected))
                 }
                 else if (typ === 5) {      // Stabvorverformung
 

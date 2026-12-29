@@ -8827,6 +8827,14 @@ The file is saved in the default download folder</target>
   <source>Last „vertikal“: nach unten. Last „horizontal“: nach rechts. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.</source>
   <target>Load “vertical”: downwards. Load “horizontal”: to the right. Load “perpendicular to member”: towards the dashed fibre. x is measured from the start of the elastic part of the member; in the rigid end at the start of the member, x is negative. At a jump there are two rows with the same x.</target>
 </trans-unit>
+<trans-unit id="s388ddfdbe41fb68b">
+  <source>Ohne Häkchen bei Schnittgrößen und Verformungen siehst du die wandernde Last und den Mechanismus.</source>
+  <target>With neither internal forces nor deformations ticked, you see the travelling load and the mechanism.</target>
+</trans-unit>
+<trans-unit id="sb87a78ebbd243d2d">
+  <source>Schnittgrößen</source>
+  <target>Internal forces</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

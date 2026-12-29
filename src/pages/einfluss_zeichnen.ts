@@ -3,6 +3,7 @@
 import Two from 'two.js'
 import type { CTrans } from './trans'
 import { get_cad_node_X, get_cad_node_Z } from './cad_node'
+import { draw_gelenksymbol } from './cad_draw_pfeile'
 import { opacity } from './cad_zustand'
 import { eta_text } from './einfluss_ausgabe'
 import { einfluss_ergebnisse, einfluss_liste, einfluss_staebe, type TEinflusslinie, type TEinflussPunkt, type TEinflussStabErgebnis, type TEinflussStabPlan, type TLastrichtung } from './einflusslinien'
@@ -12,6 +13,8 @@ const FARBE_POSITIV = '#00AEFF'
 const FARBE_NEGATIV = '#FF0000'
 const FARBE_GROESSE = '#7a00a8'
 const FARBE_LAST = '#ba0000'
+const FARBE_WANDERLAST = '#0b4d0b'
+const FARBE_MECHANISMUS = '#d00000'
 
 const style_txt = {
     family: "'d2beam-phi', system-ui, sans-serif",
@@ -297,14 +300,115 @@ export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TL
                 }
             }
         }
-        // Nummern der Stäbe wie in der Tabelle
-        for (const plan of einfluss_staebe) {
-            const [xm, zm] = stabpunkt(tr, plan, plan.L_el * 0.4)
-            const kreis = two.makeCircle(xm, zm, 11, 20)
-            kreis.fill = '#ffffff'
-            kreis.linewidth = 1
-            two.makeText(String(plan.elNo), xm, zm, style_txt)
-        }
+        stabnummern(two, tr)
     }
     return werte
+}
+
+//--------------------------------------------------------------------------------------------------------
+function stabnummern(two: any, tr: CTrans) {
+    //----------------------------------------------------------------------------------------------------
+    // Nummern der Stäbe wie in der Tabelle
+    for (const plan of einfluss_staebe) {
+        const [xm, zm] = stabpunkt(tr, plan, plan.L_el * 0.4)
+        const kreis = two.makeCircle(xm, zm, 11, 20)
+        kreis.fill = '#ffffff'
+        kreis.linewidth = 1
+        two.makeText(String(plan.elNo), xm, zm, style_txt)
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function wanderlast(two: any, x: number, z: number, ex: number, ez: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Kreis mit Pfeil: hier fährt die Last 1 in Richtung e (Bildpunkte)
+    const kreis = two.makeCircle(x, z, 6, 20)
+    kreis.fill = '#ffffff'
+    kreis.stroke = FARBE_WANDERLAST
+    kreis.linewidth = 2
+    const schaft = two.makeLine(x - ex * 24, z - ez * 24, x - ex * 4, z - ez * 4)
+    schaft.stroke = FARBE_WANDERLAST
+    schaft.linewidth = 2
+    const spitze = two.makePath([new Two.Anchor(x + ex * 4, z + ez * 4), new Two.Anchor(x - ex * 5 - ez * 4, z - ez * 5 + ex * 4),
+        new Two.Anchor(x - ex * 5 + ez * 4, z - ez * 5 - ex * 4)])
+    spitze.fill = FARBE_WANDERLAST
+    spitze.noStroke()
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function einfluss_mechanismus_zeichnen(two: any, tr: CTrans, nr: number, art: TLastrichtung, mit_text: boolean) {
+    //----------------------------------------------------------------------------------------------------
+    // Weder Einflusslinie noch Verformungen gewählt: das System mit der wandernden Last in der gewählten Richtung und dem
+    // Mechanismus, also dem Gelenk an der Stelle x bzw. der gelösten Bindung am Lager
+    const linie = einfluss_liste[nr]
+    const staebe = einfluss_ergebnisse[nr]
+    if (!linie || !staebe) return
+
+    if (mit_text) stabnummern(two, tr)
+
+    // Schnittstelle in Bildpunkten, mit etwas Abstand vom Stabende
+    let xs = 0.0
+    let zs = 0.0
+    const plan = einfluss_staebe.find((s) => s.obj === linie.obj)
+    if (plan) {
+        const px_je_m = Math.abs(tr.xPix(1.0) - tr.xPix(0.0))
+        const rand = Math.min(12 / px_je_m, plan.L_el / 2.0)
+        let x = Math.min(Math.max(linie.x, rand), plan.L_el - rand)
+        if (!plan.biegestab) x = plan.L_el / 2.0
+        const p = stabpunkt(tr, plan, x)
+        xs = p[0]
+        zs = p[1]
+    }
+
+    const knoten: [number, number][] = []               // Fachwerkstäbe: jeder Knoten nur einmal
+    for (const s of staebe) {
+        const stab = s.stab
+        let ex = 0.0
+        let ez = 1.0
+        if (art === 'horizontal') {
+            ex = 1.0
+            ez = 0.0
+        }
+        if (art === 'senkrecht') {
+            ex = -stab.si
+            ez = stab.co
+        }
+        if (stab.biegestab) {
+            // neben dem Stab, gegenüber der gestrichelten Faser, sonst läge der Pfeil bei gleicher Richtung auf dem Stab
+            let [x, z] = stabpunkt(tr, stab, stab.L_el / 2.0)
+            if (stab === plan && Math.hypot(x - xs, z - zs) < 22) [x, z] = stabpunkt(tr, stab, stab.L_el * 0.65)
+            wanderlast(two, x + stab.si * 9, z - stab.co * 9, ex, ez)
+        } else {
+            for (const x of [-stab.aL, stab.L_el + stab.aR]) {
+                const [xk, zk] = stabpunkt(tr, stab, x)
+                if (art !== 'senkrecht' && knoten.some((k) => Math.hypot(k[0] - xk, k[1] - zk) < 2)) continue
+                knoten.push([xk, zk])
+                wanderlast(two, xk - ex * 10, zk - ez * 10, ex, ez)
+            }
+        }
+    }
+
+    if (plan) {
+        two.add(draw_gelenksymbol(linie.richtung, xs, zs, plan.co, plan.si, FARBE_MECHANISMUS))
+        return
+    }
+
+    // Lager: die Bindung in Richtung der gesuchten Größe ist gelöst
+    const xk = tr.xPix(get_cad_node_X(linie.obj.index1))
+    const zk = tr.zPix(get_cad_node_Z(linie.obj.index1))
+    if (linie.richtung === 2) {
+        two.add(draw_gelenksymbol(2, xk, zk, 1.0, 0.0, FARBE_MECHANISMUS))
+    } else {
+        const phi = linie.obj.node.phi * Math.PI / 180.0
+        let ex = Math.cos(phi)
+        let ez = -Math.sin(phi)
+        if (linie.richtung === 1) {
+            ex = Math.sin(phi)
+            ez = Math.cos(phi)
+        }
+        const stange = two.makeLine(xk, zk, xk + ex * 66, zk + ez * 66)      // die Bindung als Pendelstab mit Hülse
+        stange.stroke = FARBE_MECHANISMUS
+        stange.linewidth = 2
+        two.add(draw_gelenksymbol(0, xk + ex * 44, zk + ez * 44, ex, ez, FARBE_MECHANISMUS))
+    }
 }
