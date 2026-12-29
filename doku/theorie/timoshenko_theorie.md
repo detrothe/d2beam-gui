@@ -7685,11 +7685,17 @@ ebenso die Einstellungen für Theorie II. Ordnung und nichtlineares Material. Sc
    mehrere Stäbe zugleich geht das über „Selektierte Stäbe editieren“. Der Lastweg ist dann im Tab System orange gezeichnet.
 4. Rechne, und wähle im Tab Ergebnisse die Einflusslinie über ihren Namen aus.
 
-**Lastrichtung.** Zwei Richtungen stehen zur Wahl, das Umschalten braucht keine neue Rechnung:
+**Lastrichtung.** Drei Richtungen stehen zur Wahl, das Umschalten braucht keine neue Rechnung:
 
 - **vertikal:** Die Last wirkt nach unten, $\eta$ ist die globale Verschiebung $w_G$. $x$ läuft auch bei einem Schrägstab entlang des Stabes.
+- **horizontal:** Die Last wirkt nach rechts, $\eta$ ist die globale Verschiebung $u_G$. Das brauchst du zum Beispiel für Wind oder Anprall an einer
+  Stütze. An einem waagerechten Stab ist es eine Last in Richtung der Stabachse.
 - **senkrecht zum Stab:** Die Last wirkt in Richtung der lokalen $z$-Achse, also zur gestrichelten Faser hin, $\eta$ ist $w_L$. An einem Stiel ist das
-  die horizontale Last.
+  eine horizontale Last, ihr Vorzeichen hängt aber davon ab, von welchem Ende aus du den Stab eingegeben hast. Bei „horizontal“ ist das nicht so.
+
+**Ändern und Löschen.** Drücke im Tab System den Auswahlknopf und tippe den violetten Namen der Einflusslinie an. Der Dialog öffnet sich, der Cursor steht
+schon bei dieser Einflusslinie. Mit dem Knopf zum Löschen entfernst du auf dieselbe Weise nur die angetippte Einflusslinie, der Stab oder das Lager
+bleibt. Dünne Rahmen zeigen dir, wo du tippen kannst, wie bei den Einzellasten.
 
 **Darstellung.** Positive Ordinaten liegen auf der Seite der gestrichelten Faser und sind blau, negative sind rot. Die violetten Pfeile zeigen die gesuchte
 Größe mit ihrer positiven Richtung, der rote Pfeil die Last 1 an der Stelle des betragsmäßig größten Wertes. Bewegst du die Maus über das Bild, liest du
@@ -7896,7 +7902,7 @@ Dynamics 19 (1990), Nr. 1, S. 77–90.
 \[32\] Rubin, H.: Lösung linearer Differentialgleichungen beliebiger Ordnung mit Polynomkoeffizienten und Anwendung auf
 ein baustatisches Problem. Zeitschrift für Angewandte Mathematik und Mechanik (ZAMM) 76 (1996), Nr. 2, S. 105–117.
 
-\[33\] Rothe, D.; Schmidt, T.: Rubeam, Ebenes Stabwerk. Excel-Programm mit der Übertragungsmatrix nach Rubin, Version 2.11.
+\[33\] Schmidt, T.: Rubeam, Ebenes Stabwerk. Excel-Programm mit der Übertragungsmatrix nach Rubin, Version 2.21.
 Zum Herunterladen auf <https://statikverstehen.de/excel.html>.
 
 \[34\] Rubin, H.: Analytische Berechnung von Stäben und Stabwerken mit stetig veränderlichen Systemgrößen nach Theorie I.

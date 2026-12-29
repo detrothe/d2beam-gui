@@ -18,16 +18,21 @@ export function eta_text(wert: number): string {
 export function lastrichtung_text(art: TLastrichtung): string {
     //-----------------------------------------------------------------------------------------------------------
     if (art === 'vertikal') return msg('vertikal')
+    if (art === 'horizontal') return msg('horizontal')
     return msg('senkrecht zum Stab')
 }
 
 //---------------------------------------------------------------------------------------------------------------
 function richtungen_noetig(nr: number): TLastrichtung[] {
     //-----------------------------------------------------------------------------------------------------------
-    // sind alle Stäbe waagerecht (von links nach rechts), sind beide Lastrichtungen gleich
+    // sind alle Stäbe waagerecht (von links nach rechts), ist „senkrecht zum Stab“ dasselbe wie „vertikal“, und die horizontale
+    // Last hat oft nirgends eine Wirkung
+    let horizontal = false
     for (const s of einfluss_ergebnisse[nr]) {
-        if (s.stab.co < 1.0 - 1.0e-12) return ['vertikal', 'senkrecht']
+        if (s.stab.co < 1.0 - 1.0e-12) return ['vertikal', 'horizontal', 'senkrecht']
+        if (Math.max(s.max.horizontal.wert, -s.min.horizontal.wert) > 0.00005) horizontal = true
     }
+    if (horizontal) return ['vertikal', 'horizontal']
     return ['vertikal']
 }
 
@@ -77,7 +82,7 @@ export function einfluss_erlaeuterung(): string[] {
     //-----------------------------------------------------------------------------------------------------------
     return [
         msg('Die Ordinate η ist der Wert der Größe, wenn an der Stelle x die Last 1 steht. Lineare Rechnung nach Theorie I. Ordnung, ohne die eingegebenen Lasten.'),
-        msg('Last „vertikal“: nach unten. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.'),
+        msg('Last „vertikal“: nach unten. Last „horizontal“: nach rechts. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.'),
     ]
 }
 

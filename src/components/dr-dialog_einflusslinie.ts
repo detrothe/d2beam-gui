@@ -298,6 +298,17 @@ export class drDialogEinflusslinie extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   set_fokus(nr: number) {
+      // angepickte Einflusslinie: Cursor in ihr erstes Feld, die Zahl ist markiert
+      this.updateComplete.then(() => {
+         let feld = this.shadowRoot?.querySelectorAll('input.alt_x')[nr] as HTMLInputElement | undefined;
+         if (!feld) feld = this.shadowRoot?.querySelectorAll('input.alt_name')[nr] as HTMLInputElement | undefined;
+         feld?.focus();
+         feld?.select();
+      });
+   }
+
+   //----------------------------------------------------------------------------------------------
    _dialog_ok() {
       this.fehlertext = this._lesen().fehler;
       if (this.fehlertext === '') this._dialog().close('ok');

@@ -4,6 +4,7 @@ import '../components/dr-dialog_einflusslinie'
 import type { drDialogEinflusslinie, TEinflussEintrag } from '../components/dr-dialog_einflusslinie'
 import type { TCAD_Lager, TCAD_Stab } from './CCAD_element'
 import { init_cad } from './cad_aufrufe'
+import { einfluss_marke_finden, type TEinflussMarke } from './cad_draw_einfluss'
 import { drawer_1_control, set_help_text } from './cad_hilfe'
 import { buttons_control } from './cad_modus'
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from './cad_node'
@@ -53,6 +54,11 @@ export function einflusslinie_picken(xc: number, zc: number) {
     if (gewaehltes_objekt !== null) return          // der Dialog ist schon offen
     const xpix = tr.xPix(xc)
     const zpix = tr.zPix(zc)
+    const marke = einfluss_marke_finden(xpix, zpix)
+    if (marke !== null) {
+        einflusslinie_aendern(marke)
+        return
+    }
     let lager: TCAD_Lager | null = null
     let stab: TCAD_Stab | null = null
     let min_abstand = 0.25
@@ -72,6 +78,24 @@ export function einflusslinie_picken(xc: number, zc: number) {
     }
     if (lager !== null) dialog_lager_zeigen(lager)
     else if (stab !== null) dialog_stab_zeigen(stab)
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function einflusslinie_aendern(marke: TEinflussMarke) {
+    //----------------------------------------------------------------------------------------------------
+    // Marke angepickt: Dialog des Stabes bzw. Lagers, der Cursor steht bei dieser Einflusslinie
+    if (gewaehltes_objekt !== null) return
+    if (marke.obj.elTyp === CAD_LAGER) dialog_lager_zeigen(marke.obj)
+    else dialog_stab_zeigen(marke.obj)
+    dialog_element()?.set_fokus(marke.nr)
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function einflusslinie_loeschen(marke: TEinflussMarke) {
+    //----------------------------------------------------------------------------------------------------
+    // mit dem Knopf „Löschen“ angepickt: nur diese Einflusslinie
+    marke.obj.einfluss.splice(marke.nr, 1)
+    berechnungErforderlich(true)
 }
 
 //--------------------------------------------------------------------------------------------------------

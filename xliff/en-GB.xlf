@@ -8787,10 +8787,6 @@ The file is saved in the default download folder</target>
   <source>Die Ordinate η ist der Wert der Größe, wenn an der Stelle x die Last 1 steht. Lineare Rechnung nach Theorie I. Ordnung, ohne die eingegebenen Lasten.</source>
   <target>The ordinate η is the value of the quantity when the load 1 stands at position x. Linear first-order analysis, without the loads entered.</target>
 </trans-unit>
-<trans-unit id="s44afd1f387a5d291">
-  <source>Last „vertikal“: nach unten. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.</source>
-  <target>Load “vertical”: downwards. Load “perpendicular to member”: towards the dashed fibre. x is measured from the start of the elastic part of the member; in the rigid end at the start of the member, x is negative. At a jump there are two rows with the same x.</target>
-</trans-unit>
 <trans-unit id="sad9c32d8f6e60363">
   <source>Einflusslinien</source>
   <target>Influence lines</target>
@@ -8822,6 +8818,14 @@ The file is saved in the default download folder</target>
 <trans-unit id="sfbd79b9e7a5d26e1">
   <source>Hinweis: Die Einflusslinien gelten für das Endsystem, der Bauablauf wird nicht berücksichtigt.</source>
   <target>Note: the influence lines apply to the final system, the construction sequence is not taken into account.</target>
+</trans-unit>
+<trans-unit id="s1c09217b351b5013">
+  <source>Last horizontal</source>
+  <target>Load horizontal</target>
+</trans-unit>
+<trans-unit id="s29df9fc36d186b6a">
+  <source>Last „vertikal“: nach unten. Last „horizontal“: nach rechts. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.</source>
+  <target>Load “vertical”: downwards. Load “horizontal”: to the right. Load “perpendicular to member”: towards the dashed fibre. x is measured from the start of the elastic part of the member; in the rigid end at the start of the member, x is negative. At a jump there are two rows with the same x.</target>
 </trans-unit>
 </body>
 </file>

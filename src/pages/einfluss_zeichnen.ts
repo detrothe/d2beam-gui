@@ -229,7 +229,12 @@ export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TL
             if (!plan.biegestab) {
                 for (let k = 1; k < stufen; k++) {
                     const t = k / stufen
-                    punkte.push({ x: a.x + t * (b.x - a.x), vertikal: a.vertikal + t * (b.vertikal - a.vertikal), senkrecht: a.senkrecht + t * (b.senkrecht - a.senkrecht) })
+                    punkte.push({
+                        x: a.x + t * (b.x - a.x),
+                        vertikal: a.vertikal + t * (b.vertikal - a.vertikal),
+                        horizontal: a.horizontal + t * (b.horizontal - a.horizontal),
+                        senkrecht: a.senkrecht + t * (b.senkrecht - a.senkrecht),
+                    })
                 }
             }
             punkte.push(b)
@@ -246,9 +251,17 @@ export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TL
     symbol_groesse(two, tr, linie)
 
     if (last_stab !== null) {
-        const [xl, zl] = stabpunkt(tr, last_stab, last_x)
+        let [xl, zl] = stabpunkt(tr, last_stab, last_x)
         let ex = 0.0
         let ez = 1.0
+        if (art === 'horizontal') {
+            ex = 1.0
+            ez = 0.0
+            if (Math.abs(last_stab.si) < 0.5) {         // sonst läge der Pfeil auf dem Stab
+                xl += 24
+                zl -= 16
+            }
+        }
         if (art === 'senkrecht') {
             ex = -last_stab.si
             ez = last_stab.co

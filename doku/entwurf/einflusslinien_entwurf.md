@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Elementlast Versetzung und Einflusslinien"
-subtitle: "Stand 29. Dezember 2026 – Teil A (Versetzung) mit V4.5.0 und Teil B (Einflusslinien) mit V4.6.0 umgesetzt, Teile C und D noch nicht"
+subtitle: "Stand 29. Dezember 2026 – Teil A (Versetzung) mit V4.5.0 und Teil B (Einflusslinien) mit V4.6.0/V4.6.1 umgesetzt, Teile C und D noch nicht"
 lang: de
 ---
 
@@ -271,6 +271,7 @@ Dazu:
 |:-------|:------------------------------------------------|:--------:|:------:|
 | V4.5.0 | Elementlast Versetzung | 17 | t113 |
 | V4.6.0 | Berechnungsart Einflusslinien | 18 | t114 |
+| V4.6.1 | Lastrichtung horizontal, Einflusslinien über ihr Textfeld ändern und löschen | 18 | t114 |
 | V4.7.0 | Auswertung mit Gleichlast und Lastzug | 19 | t115 |
 | V4.8.0 | wandernde Last, Verformungen, Tutorial | – | t116 |
 
@@ -279,6 +280,6 @@ Vor jedem Commit die volle Regression. Bestehende Ergebnisse dürfen sich nicht 
 # Entschieden am 29. Dezember 2026
 
 1. **Seite der positiven Ordinaten:** auf der Seite der gestrichelten Faser, wie bei den Momenten. So sieht die Einflusslinie wie die Biegelinie aus.
-2. **Lastrichtung:** nur „vertikal“ und „senkrecht zum Stab“. $x$ läuft auch bei Schrägstäben entlang des Stabes.
+2. **Lastrichtung:** „vertikal“ und „senkrecht zum Stab“, auf Wunsch des Nutzers seit V4.6.1 auch „horizontal“ (nach rechts). $x$ läuft auch bei Schrägstäben entlang des Stabes.
 3. **$\Delta w$ bei Theorie II. Ordnung:** erst nach V4.6.0, falls es jemand braucht.
 4. **Tabellenteilung:** wie die Ausgabeteilung der Stäbe, zusätzlich die Größtwerte und beide Werte am Sprung.

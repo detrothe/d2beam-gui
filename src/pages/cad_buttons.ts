@@ -75,7 +75,8 @@ import "../components/dr-dialog_bemassung";
 import "../components/dr-dialog_knotenverformung";
 
 import { einflusslinien, stadyn } from "./rechnen_optionen";
-import { Einflusslinie_button } from "./cad_einfluss";
+import { Einflusslinie_button, einflusslinie_aendern, einflusslinie_loeschen } from "./cad_einfluss";
+import { draw_einfluss_auswahl, einfluss_marke_finden } from "./cad_draw_einfluss";
 import { TLoads, TMass, TNode } from "./rechnen_typen";
 import { abstandPunktGerade_2D, test_point_inside_area_2D } from "./lib";
 import { drawStab, draw_knotenlast, draw_knotenmasse, draw_lager } from "./cad_draw_elemente";
@@ -947,6 +948,15 @@ export async function delete_element(xc: number, zc: number) {
   let xpix = tr.xPix(xc)
   let zpix = tr.zPix(zc)
 
+  if (einflusslinien) {      // Marke einer Einflusslinie: nur diese löschen, nicht den Stab oder das Lager
+    const marke = einfluss_marke_finden(xpix, zpix)
+    if (marke !== null) {
+      einflusslinie_loeschen(marke)
+      init_cad(2);
+      return;
+    }
+  }
+
   for (let i = 0; i < list.size; i++) {
     let obj = list.getNext(i) as any;
     if (obj.elTyp === CAD_STAB) {
@@ -1337,6 +1347,18 @@ export function select_element(xc: number, zc: number) {
   let zpix = tr.zPix(zc)
 
   let gefunden = false
+
+  if (einflusslinien && buttons_control.select_element) {      // Marke einer Einflusslinie: Dialog zum Ändern
+    const marke = einfluss_marke_finden(xpix, zpix)
+    if (marke !== null) {
+      if (right_mousebutton_pressed) {
+        right_mousebutton_pressed = false;
+        buttons_control.select_element = false;
+      }
+      einflusslinie_aendern(marke)
+      return;
+    }
+  }
 
   init_obj_mode();
 
@@ -3208,6 +3230,18 @@ export function show_selected_element(xc: number, zc: number) {
 
   let xpix = tr.xPix(xc)
   let zpix = tr.zPix(zc)
+
+  if (einflusslinien) {
+    const marke = einfluss_marke_finden(xpix, zpix)
+    if (marke !== null) {
+      timer.element_selected = true;
+      const group = draw_einfluss_auswahl(marke)
+      two.add(group);
+      selected_element.group = group
+      two.update();
+      return;
+    }
+  }
 
   mode_knoten_aendern = false;
   set_mode_knotenverformung_aendern(false);

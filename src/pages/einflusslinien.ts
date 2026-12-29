@@ -16,7 +16,7 @@ import { myFormat } from './utility'
 // Sprung, mit dem gerechnet wird: 1000 mm = 1 m bzw. 1000 mrad = 1
 export const EINHEITSSPRUNG = 1000.0
 
-export type TLastrichtung = 'vertikal' | 'senkrecht'
+export type TLastrichtung = 'vertikal' | 'horizontal' | 'senkrecht'      // nach unten, nach rechts, zur gestrichelten Faser
 
 export interface TEinflusslinie {
     name: string                 // eindeutig, für die Auswahl
@@ -31,6 +31,7 @@ export interface TEinflusslinie {
 export interface TEinflussPunkt {
     x: number                    // ab Beginn des elastischen Stabteils, im starren Ende am Anfang negativ
     vertikal: number             // Ordinate für die Last 1 lotrecht nach unten
+    horizontal: number           // nach rechts
     senkrecht: number            // Ordinate für die Last 1 senkrecht zum Stab (lokale z-Richtung)
 }
 export interface TEinflussExtrem { x: number, wert: number }
@@ -39,8 +40,8 @@ export interface TEinflussExtrem { x: number, wert: number }
 export interface TEinflussStabErgebnis {
     stab: TEinflussStabPlan
     punkte: TEinflussPunkt[]
-    max: { vertikal: TEinflussExtrem, senkrecht: TEinflussExtrem }
-    min: { vertikal: TEinflussExtrem, senkrecht: TEinflussExtrem }
+    max: { vertikal: TEinflussExtrem, horizontal: TEinflussExtrem, senkrecht: TEinflussExtrem }
+    min: { vertikal: TEinflussExtrem, horizontal: TEinflussExtrem, senkrecht: TEinflussExtrem }
 }
 
 // Aufteilung der Eingabestäbe in FE-Elemente, setzt cad_rechnen.ts
@@ -224,7 +225,7 @@ function groesstwert(abschnitte: TEinflussPunkt[][], art: TLastrichtung, vorzeic
 function stab_auswerten(plan: TEinflussStabPlan, lf: number): TEinflussStabErgebnis {
     //-----------------------------------------------------------------------------------------------------------
     const punkt = (x: number, u: number, w: number): TEinflussPunkt => {      // u, w global
-        return { x: x, vertikal: w, senkrecht: -plan.si * u + plan.co * w }
+        return { x: x, vertikal: w, horizontal: u, senkrecht: -plan.si * u + plan.co * w }
     }
     const abschnitte: TEinflussPunkt[][] = []
     const A = knotenweg(plan.knoten[0], lf)
@@ -266,11 +267,12 @@ function stab_auswerten(plan: TEinflussStabPlan, lf: number): TEinflussStabErgeb
     for (const punkte of abschnitte) {
         for (const p of punkte) {
             if (Math.abs(p.vertikal) < 1.0e-12) p.vertikal = 0.0
+            if (Math.abs(p.horizontal) < 1.0e-12) p.horizontal = 0.0
             if (Math.abs(p.senkrecht) < 1.0e-12) p.senkrecht = 0.0
             if (alle.length > 0) {
                 const letzter = alle[alle.length - 1]
                 const gleiche_stelle = Math.abs(letzter.x - p.x) < 1.0e-9 * Math.max(1.0, plan.L_el)
-                const sprung = Math.max(Math.abs(letzter.vertikal - p.vertikal), Math.abs(letzter.senkrecht - p.senkrecht))
+                const sprung = Math.max(Math.abs(letzter.vertikal - p.vertikal), Math.abs(letzter.horizontal - p.horizontal))
                 if (gleiche_stelle && sprung < 1.0e-7) continue
             }
             alle.push(p)
@@ -280,8 +282,8 @@ function stab_auswerten(plan: TEinflussStabPlan, lf: number): TEinflussStabErgeb
     return {
         stab: plan,
         punkte: alle,
-        max: { vertikal: groesstwert(abschnitte, 'vertikal', 1.0), senkrecht: groesstwert(abschnitte, 'senkrecht', 1.0) },
-        min: { vertikal: groesstwert(abschnitte, 'vertikal', -1.0), senkrecht: groesstwert(abschnitte, 'senkrecht', -1.0) },
+        max: { vertikal: groesstwert(abschnitte, 'vertikal', 1.0), horizontal: groesstwert(abschnitte, 'horizontal', 1.0), senkrecht: groesstwert(abschnitte, 'senkrecht', 1.0) },
+        min: { vertikal: groesstwert(abschnitte, 'vertikal', -1.0), horizontal: groesstwert(abschnitte, 'horizontal', -1.0), senkrecht: groesstwert(abschnitte, 'senkrecht', -1.0) },
     }
 }
 
@@ -333,7 +335,7 @@ export function stab_text(stab: TEinflussStabPlan): string {
 //---------------------------------------------------------------------------------------------------------------
 export function einfluss_csv(nr: number, sprache: string): string {
     //-----------------------------------------------------------------------------------------------------------
-    // eine Einflusslinie: Stab, x, η vertikal, η senkrecht. Trennzeichen wie csv_text in zv_export.ts
+    // eine Einflusslinie: Stab, x, η vertikal, η horizontal, η senkrecht. Trennzeichen wie csv_text in zv_export.ts
     const komma = (1.5).toLocaleString(sprache).includes(',')
     let trenner = ','
     if (komma) trenner = ';'
@@ -345,11 +347,11 @@ export function einfluss_csv(nr: number, sprache: string): string {
     const linie = einfluss_liste[nr]
     let einheit = '[-]'
     if (linie.einheit !== '') einheit = '[' + linie.einheit + ']'
-    const kopf = [msg('Stab'), 'x [m]', 'η ' + msg('vertikal') + ' ' + einheit, 'η ' + msg('senkrecht zum Stab') + ' ' + einheit]
+    const kopf = [msg('Stab'), 'x [m]', 'η ' + msg('vertikal') + ' ' + einheit, 'η ' + msg('horizontal') + ' ' + einheit, 'η ' + msg('senkrecht zum Stab') + ' ' + einheit]
     const zeilen: string[] = ['"' + linie.name.replace(/"/g, '""') + '"', kopf.join(trenner)]
     for (const s of einfluss_ergebnisse[nr]) {
         for (const p of s.punkte) {
-            zeilen.push([stab_text(s.stab), zahl(p.x), zahl(p.vertikal), zahl(p.senkrecht)].join(trenner))
+            zeilen.push([stab_text(s.stab), zahl(p.x), zahl(p.vertikal), zahl(p.horizontal), zahl(p.senkrecht)].join(trenner))
         }
     }
     return '\uFEFF' + zeilen.join('\r\n') + '\r\n'       // mit BOM, sonst liest Excel Umlaute falsch

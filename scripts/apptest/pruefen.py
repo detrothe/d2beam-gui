@@ -5411,23 +5411,26 @@ for _m, _text in (('t113h_gelenk_hinweis', 'an der Stelle der Versetzung Δφ is
 # T114: Einflusslinien (V4.6.0). Zu jedem System gehört ein Zwilling mit gewöhnlicher Statik und Lasten von 1000 kN: η·1000 = Größe
 def modell114(name): return json.load(open(os.path.join(HIER, 'modelle', name + '.d2beam'), encoding='utf-8'))
 def linie114(z, nr):
-    """Zeilen [Stab, x, η vertikal, η senkrecht] und die Größtwerte [max η, Stab, x, min η, Stab, x] der Einflusslinie nr (ab 0, Reihenfolge der App)"""
+    """Zeilen [Stab, x, η vertikal, η horizontal, η senkrecht] und die Größtwerte [max η, Stab, x, min η, Stab, x] der Einflusslinie nr (ab 0, Reihenfolge der App)"""
     start = [i for i, r in enumerate(z) if r.startswith('## Einflusslinie ')][nr]
     werte, extrem, art = [], [], ''
     for r in z[start + 1:]:
         if r.startswith('## Einflusslinie '): break
         t = r.split('\t')
         if t[0] == 'Last': art = 'extrem'
-        elif len(t) > 2 and t[1].startswith('x'): art = 'werte'
+        elif len(t) > 2 and t[1].startswith('x'):
+            art = 'werte'; spalte = {r: i for i, s in enumerate(t) for r in ('vertikal', 'horizontal', 'senkrecht') if r in s}
+            if 'vertikal' not in spalte: spalte['vertikal'] = 2       # nur eine Spalte: alle Stäbe waagerecht, horizontal null
+            spalte.setdefault('senkrecht', spalte['vertikal'])
         elif len(t) < 3: continue
         elif art == 'extrem': extrem.append([zahl(v) for v in t[1:]])
-        else: werte.append([t[0], zahl(t[1])] + [zahl(v) for v in (t[2:] if len(t) > 3 else [t[2], t[2]])])
+        else: werte.append([t[0], zahl(t[1])] + [zahl(t[spalte[r]]) if r in spalte else 0.0 for r in ('vertikal', 'horizontal', 'senkrecht')])
     return werte, extrem
 def eta114(z, nr, stab, x, art='v'):
     """Ordinate, an einem Sprung die letzte (rechtes Ufer)"""
     gefunden = [w for w in linie114(z, nr)[0] if w[0] == str(stab) and abs(w[1] - x) < 0.0011]
     if not gefunden: raise ValueError(f'Linie {nr}, Stab {stab}, x = {x} fehlt')
-    return gefunden[-1][2 if art == 'v' else 3]
+    return gefunden[-1][2 + 'vhs'.index(art)]
 def statik114(name, d, linie, lf):
     """gesuchte Größe im Zwilling, Lastfall lf"""
     z, nt = zwilling(name + '_last'), d['apptest']['einfluss']['nt']
@@ -5456,7 +5459,7 @@ def abweichung114(z, name, nr):
             for i, st in enumerate([e for e in d['elements'] if e['className'] == 'TCAD_Stab']):
                 if not st.get('lastgurt', True) or last[1] - 1 not in (st['index1'], st['index2']): continue
                 a, b = (d['cadNodes'][st[k]] for k in ('index1', 'index2'))
-                eta = eta114(z, nr, i + 1, 0.0 if st['index1'] == last[1] - 1 else math.hypot(b['x'] - a['x'], b['z'] - a['z']))
+                eta = eta114(z, nr, i + 1, 0.0 if st['index1'] == last[1] - 1 else math.hypot(b['x'] - a['x'], b['z'] - a['z']), last[2])
         else: eta = eta114(z, nr, *last)
         soll = statik114(name, d, linien114(d)[nr], lf)
         groesste = max(groesste, abs(1000.0 * eta - soll)); summe += abs(soll)

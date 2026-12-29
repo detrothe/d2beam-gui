@@ -120,7 +120,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.6.0, 29-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.6.1, 29-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -558,6 +558,7 @@ export class drHaupt extends LitElement {
             <div id="id_div_select_lastrichtung" style="display:none" title="${msg('Richtung der wandernden Last 1, für die die Einflusslinie gezeichnet wird')}">
               <select id="id_select_lastrichtung">
                 <option value="vertikal" selected>${msg('Last vertikal')}</option>
+                <option value="horizontal">${msg('Last horizontal')}</option>
                 <option value="senkrecht">${msg('Last senkrecht zum Stab')}</option>
               </select>
             </div>

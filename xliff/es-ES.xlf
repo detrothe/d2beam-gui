@@ -8788,10 +8788,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Die Ordinate η ist der Wert der Größe, wenn an der Stelle x die Last 1 steht. Lineare Rechnung nach Theorie I. Ordnung, ohne die eingegebenen Lasten.</source>
   <target>La ordenada η es el valor de la magnitud cuando la carga 1 está en el punto x. Cálculo lineal según la teoría de primer orden, sin las cargas introducidas.</target>
 </trans-unit>
-<trans-unit id="s44afd1f387a5d291">
-  <source>Last „vertikal“: nach unten. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.</source>
-  <target>Carga «vertical»: hacia abajo. Carga «perpendicular a la barra»: hacia la fibra discontinua. x se mide desde el inicio de la parte elástica de la barra; en el extremo rígido inicial x es negativo. En un salto hay dos filas con el mismo x.</target>
-</trans-unit>
 <trans-unit id="sad9c32d8f6e60363">
   <source>Einflusslinien</source>
   <target>Líneas de influencia</target>
@@ -8823,6 +8819,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sfbd79b9e7a5d26e1">
   <source>Hinweis: Die Einflusslinien gelten für das Endsystem, der Bauablauf wird nicht berücksichtigt.</source>
   <target>Aviso: las líneas de influencia valen para el sistema final, no se considera la secuencia constructiva.</target>
+</trans-unit>
+<trans-unit id="s1c09217b351b5013">
+  <source>Last horizontal</source>
+  <target>Carga horizontal</target>
+</trans-unit>
+<trans-unit id="s29df9fc36d186b6a">
+  <source>Last „vertikal“: nach unten. Last „horizontal“: nach rechts. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.</source>
+  <target>Carga «vertical»: hacia abajo. Carga «horizontal»: hacia la derecha. Carga «perpendicular a la barra»: hacia la fibra discontinua. x se mide desde el inicio de la parte elástica de la barra; en el extremo rígido inicial x es negativo. En un salto hay dos filas con el mismo x.</target>
 </trans-unit>
 </body>
 </file>

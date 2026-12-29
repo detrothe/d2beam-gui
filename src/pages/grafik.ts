@@ -371,7 +371,7 @@ export function select_loadcase_changed() {
 //--------------------------------------------------------------------------------------------------------
 export function select_lastrichtung_changed() {
     //----------------------------------------------------------------------------------------------------
-    // Einflusslinien: Last vertikal oder senkrecht zum Stab, ohne neue Rechnung
+    // Einflusslinien: Last vertikal, horizontal oder senkrecht zum Stab, ohne neue Rechnung
     const el_select = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_select_lastrichtung') as HTMLSelectElement | null
     if (!el_select) return
     lastrichtung = el_select.value as TLastrichtung
