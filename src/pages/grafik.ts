@@ -33,6 +33,8 @@ import { maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_
 import { maxValue_lf, maxValue_komb } from "./rechnen_system";
 import { THIIO_flag, einflusslinien } from "./rechnen_optionen";
 import { einfluss_liste, type TLastrichtung } from "./einflusslinien";
+import { einfluss_auswertungen, einfluss_mit_lasten } from "./einfluss_lasten";
+import { einfluss_wert_text } from "./einfluss_ausgabe";
 import { einfluss_mechanismus_zeichnen, einflusslinie_zeichnen } from "./einfluss_zeichnen";
 import { maxValue_eload } from "./rechnen_zustand";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all } from "./rechnen_ergebnisse";
@@ -380,13 +382,33 @@ export function select_lastrichtung_changed() {
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function einfluss_bilder(): { lastrichtung: TLastrichtung, svg: string[] } {
+export function select_laststellung_changed() {
+    //----------------------------------------------------------------------------------------------------
+    // Einflusslinien: Last 1 oder Gleichlast und Lastzug in der ungünstigsten Stellung
+    const el_select = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_select_laststellung') as HTMLSelectElement | null
+    if (!el_select) return
+    laststellung = Number(el_select.value)
+    drawsystem();
+}
+
+//--------------------------------------------------------------------------------------------------------
+function laststellung_texte() {
+    //----------------------------------------------------------------------------------------------------
+    // max und min der gewählten Einflusslinie in der Auswahl der Laststellung
+    const el_select = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_select_laststellung') as HTMLSelectElement | null
+    if (!el_select || !einfluss_mit_lasten() || !einfluss_auswertungen[draw_lastfall - 1]) return
+    el_select.options[1].textContent = einfluss_wert_text(draw_lastfall - 1, lastrichtung, 1.0)
+    el_select.options[2].textContent = einfluss_wert_text(draw_lastfall - 1, lastrichtung, -1.0)
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function einfluss_bilder(): { lastrichtung: TLastrichtung, stellung: number, svg: string[] } {
     //----------------------------------------------------------------------------------------------------
     // Bilder aller Einflusslinien für das PDF mit der gewählten Lastrichtung, ohne Zoom und Verschiebung vom Bildschirm.
     // Danach stehen im svg_artboard wieder das System und auf dem Bildschirm die Zeichnung
     const svg: string[] = []
     const elem = document.getElementById('id_haupt')?.shadowRoot?.getElementById('svg_artboard')
-    if (!elem) return { lastrichtung, svg }
+    if (!elem) return { lastrichtung, stellung: laststellung, svg }
     const system = elem.innerHTML
     const ansicht = [centerX, centerY, deltaXY]
     centerX = 0.0
@@ -408,7 +430,7 @@ export function einfluss_bilder(): { lastrichtung: TLastrichtung, svg: string[] 
     init_two();
     drawsystem();
     elem.innerHTML = system
-    return { lastrichtung, svg }
+    return { lastrichtung, stellung: laststellung, svg }
 }
 
 //--------------------------------------------------------------------------------------------------------
@@ -590,6 +612,7 @@ let draw_as = false
 // Einflusslinien: Richtung der wandernden Last; Nummer der Einflusslinie im Bild für das PDF, -1 = kein solches Bild
 let lastrichtung: TLastrichtung = 'vertikal'
 let pdf_einfluss = -1
+let laststellung = 0          // 0 = Last 1, 1 bzw. -1 = Gleichlast und Lastzug in der Stellung für max bzw. min
 
 function option_text(art: string, nr: number) {
     switch (art) {
@@ -725,6 +748,14 @@ export function init_grafik(flag: number) {
         if (einflusslinien) {
             el_lastrichtung.style.display = ''
             el_select.style.width = '15rem'         // Namen der Einflusslinien
+            const el_stellung = shadow.getElementById('id_select_laststellung') as HTMLSelectElement
+            if (flag !== 0 && einfluss_mit_lasten()) {
+                el_stellung.style.display = ''
+            } else {
+                el_stellung.style.display = 'none'
+                laststellung = 0
+                el_stellung.value = '0'
+            }
         } else {
             el_lastrichtung.style.display = 'none'
             el_select.style.width = ''
@@ -4580,10 +4611,11 @@ export function drawsystem(svg_id = 'artboard') {
 
     // Einflusslinie; bei „Verformungen“ steht dort stattdessen das verformte System, ohne beides Last und Mechanismus (weiter unten)
     const el_bild = pdf_einfluss >= 0
+    if (einflusslinien && !el_bild && show_selection && flag_eingabe !== 0) laststellung_texte()
     if (einflusslinien && (el_bild || (show_selection && flag_eingabe !== 0 && !show_verformungen && draw_sg.EL))) {
         let nr = draw_lastfall - 1
         if (el_bild) nr = pdf_einfluss
-        const ew = einflusslinie_zeichnen(two, tr, nr, lastrichtung, slmax, el_bild ? 1.0 : scaleFactor_panel, show_labels || el_bild)
+        const ew = einflusslinie_zeichnen(two, tr, nr, lastrichtung, laststellung, slmax, el_bild ? 1.0 : scaleFactor_panel, show_labels || el_bild)
         for (const w of ew) {
             werte.push(new TWerte())
             werte[index_werte].x = w.x

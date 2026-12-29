@@ -504,6 +504,14 @@ function showDialog_selekt_typ() {
 
         (el?.shadowRoot?.getElementById("dialog_selekt_typ") as HTMLDialogElement).addEventListener("close", dialog_selekt_typ_closed);
 
+        // Einflusslinien: Lasten sind ausgeblendet und nicht wählbar
+        const gruppe = el?.shadowRoot?.getElementById('id_typ') as any;
+        for (const wert of ['1', '2', '5']) {
+            const knopf = gruppe?.querySelector('sl-radio[value="' + wert + '"]') as any;
+            if (knopf) knopf.disabled = einflusslinien;
+            if (einflusslinien && gruppe?.value === wert) gruppe.value = '0';
+        }
+
         (el?.shadowRoot?.getElementById("dialog_selekt_typ") as HTMLDialogElement).showModal();
     }
 }

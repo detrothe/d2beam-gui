@@ -262,7 +262,7 @@
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Carichi sull’asta</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Carico distribuito, temperatura, tenditore</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Carico concentrato, carico distribuito parziale</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
-					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Distorsione (salto, rotazione relativa)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo Δu</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Discontinuità (salto, rotazione relativa)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Precompressione centrata σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statica</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Linee di influenza</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo N</td></tr>
@@ -493,11 +493,11 @@
 				sulle aste possono agire solo su aste esistenti.
 			</p>
 			<p>
-				<b>Distorsione:</b> questo carico d’elemento impone nel punto x di un’asta un salto Δu, Δw [mm] o una rotazione relativa
+				<b>Discontinuità:</b> questo carico d’elemento impone nel punto x di un’asta un salto Δu, Δw [mm] o una rotazione relativa
 				Δφ [mrad], sempre lato destro meno lato sinistro del taglio, nelle direzioni locali dell’asta. x si misura dall’inizio della
 				parte elastica. Con Δφ &gt; 0 la punta dello spigolo è rivolta verso la fibra tratteggiata. Un tenditore δ<sub>s</sub>
 				corrisponde a Δu = −δ<sub>s</sub>. Nell’asta reticolare c’è solo Δu. Δw è possibile solo secondo la teoria del I ordine, e non
-				c’è distorsione nelle aste a strati, con fasi costruttive, con la viscosità e nella storia temporale. La teoria si trova nel
+				c’è discontinuità nelle aste a strati, con fasi costruttive, con la viscosità e nella storia temporale. La teoria si trova nel
 				manuale teorico, sezione 7.9 (in tedesco). Lì è disegnato in rosso il simbolo di cerniera corrispondente (manicotto per Δu, due parallele per Δw, cerchio per Δφ), ma non è una vera cerniera. Con più salti nello stesso punto c’è solo un trattino.
 			</p>
 			<p>
@@ -706,10 +706,13 @@
 				La <b>direzione del carico</b> è «verticale» (verso il basso), «orizzontale» (verso destra) o «perpendicolare all’asta» (verso la fibra tratteggiata), puoi cambiarla senza un nuovo calcolo. Le ordinate positive stanno dal lato della fibra tratteggiata e sono blu, quelle negative sono rosse. Con il mouse leggi qualsiasi ordinata. Nel pannello di controllo scegli «Sollecitazioni» (la linea di influenza) o «Deformazioni». Se nessuno dei due è attivo, vedi il carico mobile e il meccanismo. I valori estremi e la tabella si trovano nella scheda Stampa e nel PDF, lì c’è anche l’esportazione in CSV.
 			</p>
 			<p>
+				<b>Valutazione:</b> nella scheda Principale puoi inserire un carico uniforme q e un treno di carichi concentrati a distanze fisse. Per ogni linea di influenza d2beam cerca la posizione più sfavorevole: per max il carico uniforme agisce solo sulle parti positive, per min solo su quelle negative, e il treno di carichi percorre per intero i percorsi rettilinei. Nella scheda Risultati scegli «Carico 1», il valore massimo o quello minimo e vedi la relativa posizione dei carichi. Aree, contributi e posizione di ogni carico si trovano nella scheda Stampa e nel PDF. Dove carico uniforme e treno di carichi si sovrappongono, agiscono entrambi.
+			</p>
+			<p>
 				Se il carico percorre solo una parte delle aste, per esempio il corrente inferiore di una travatura reticolare, togli alle altre la spunta «Il carico percorre quest’asta» nella finestra Proprietà dell’asta (più aste insieme modificando le aste selezionate).
 			</p>
 			<p>
-				Il calcolo è lineare, secondo la teoria del I ordine. I tuoi carichi, le combinazioni e le impostazioni restano salvati, ma qui non agiscono. Le linee di influenza non sono possibili con sezioni a strati, cavi senza aderenza, aste reticolari di sola trazione o sola compressione, molle non lineari e vincoli che si disattivano. La teoria si trova nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">manuale teorico, capitolo 23</a> (in tedesco).
+				Il calcolo è lineare, secondo la teoria del I ordine. I tuoi carichi, le combinazioni e le impostazioni restano salvati, ma qui non agiscono. Finché è scelto «Linee di influenza», i carichi sono nascosti nella scheda Sistema e il loro inserimento è bloccato. Le linee di influenza non sono possibili con sezioni a strati, cavi senza aderenza, aste reticolari di sola trazione o sola compressione, molle non lineari e vincoli che si disattivano. La teoria si trova nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">manuale teorico, capitolo 23</a> (in tedesco).
 			</p>
 
 			<h2 id="zeitverlauf">

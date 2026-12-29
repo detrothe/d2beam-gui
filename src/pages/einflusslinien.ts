@@ -40,6 +40,7 @@ export interface TEinflussExtrem { x: number, wert: number }
 export interface TEinflussStabErgebnis {
     stab: TEinflussStabPlan
     punkte: TEinflussPunkt[]
+    abschnitte: TEinflussPunkt[][]       // dieselben Punkte je Element bzw. starrem Ende, innerhalb verläuft η glatt
     max: { vertikal: TEinflussExtrem, horizontal: TEinflussExtrem, senkrecht: TEinflussExtrem }
     min: { vertikal: TEinflussExtrem, horizontal: TEinflussExtrem, senkrecht: TEinflussExtrem }
 }
@@ -167,6 +168,30 @@ function kubisch(xs: number[], ys: number[], x: number): number {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+export function eta_im_abschnitt(punkte: TEinflussPunkt[], art: TLastrichtung, x: number): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // Ordinate an der Stelle x zwischen den Punkten eines Abschnitts: durch die vier nächsten Punkte ein Polynom dritten Grades
+    // (ohne Bettung und Voute genau), bei zwei Punkten (starres Ende, Fachwerkstab) linear
+    let i = 0
+    while (i < punkte.length - 2 && punkte[i + 1].x < x) i++
+    if (punkte.length < 4) {
+        const a = punkte[i]
+        const b = punkte[i + 1]
+        return a[art] + (b[art] - a[art]) * (x - a.x) / (b.x - a.x)
+    }
+    const anfang = Math.min(Math.max(i - 1, 0), punkte.length - 4)
+    let summe = 0.0
+    for (let j = anfang; j < anfang + 4; j++) {
+        let anteil = punkte[j][art]
+        for (let k = anfang; k < anfang + 4; k++) {
+            if (k !== j) anteil *= (x - punkte[k].x) / (punkte[j].x - punkte[k].x)
+        }
+        summe += anteil
+    }
+    return summe
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function extremwert_zwischen(xs: number[], ys: number[], a: number, b: number, vorzeichen: number): TEinflussExtrem {
     //-----------------------------------------------------------------------------------------------------------
     // größter Wert von vorzeichen·y im Intervall a bis b, Suche mit dem Goldenen Schnitt
@@ -282,6 +307,7 @@ function stab_auswerten(plan: TEinflussStabPlan, lf: number): TEinflussStabErgeb
     return {
         stab: plan,
         punkte: alle,
+        abschnitte,
         max: { vertikal: groesstwert(abschnitte, 'vertikal', 1.0), horizontal: groesstwert(abschnitte, 'horizontal', 1.0), senkrecht: groesstwert(abschnitte, 'senkrecht', 1.0) },
         min: { vertikal: groesstwert(abschnitte, 'vertikal', -1.0), horizontal: groesstwert(abschnitte, 'horizontal', -1.0), senkrecht: groesstwert(abschnitte, 'senkrecht', -1.0) },
     }

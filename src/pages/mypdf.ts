@@ -30,7 +30,7 @@ import { dyn_omega, dyn_N_name, dyn_keine_masse, eigenform_print, ersatz_erg, mm
 import { nelem_koppelfedern } from "./rechnen_system";
 import { dyn_neigv } from "./rechnen_optionen";
 import { stadyn, matprop_flag, zeitintegration, einflusslinien } from "./rechnen_optionen";
-import { einfluss_erlaeuterung, einfluss_extremtabelle, einfluss_tabelle, lastrichtung_text } from "./einfluss_ausgabe";
+import { einfluss_auswertungstabelle, einfluss_erlaeuterung, einfluss_extremtabelle, einfluss_lasten_erlaeuterung, einfluss_lasten_text, einfluss_stellungen, einfluss_tabelle, einfluss_wert_text, lastrichtung_text } from "./einfluss_ausgabe";
 import { einfluss_liste } from "./einflusslinien";
 import { einfluss_bilder } from "./grafik";
 import { nnodes, nelem, nnodalMass, nodalmass, nelem_Balken, nelem_Balken_Bettung } from "./rechnen_zustand";
@@ -1100,7 +1100,7 @@ export async function my_jspdf() {
       if (nversetzungen > 0) {    // Versetzung
 
         yy = testSeite(yy, fs1, 1, 10);
-        doc.text(msg('Versetzung'), links, yy);
+        doc.text(msg('Unstetigkeit'), links, yy);
         yy = neueZeile(yy, fs, 2);
         doc.setFont("freesans_bold");
         doc.setFontSize(fs);
@@ -1894,6 +1894,11 @@ function pdf_einflusslinien(yy: number, links: number, fs: number): number {
   //--------------------------------------------------------------------------------------------
   // je Einflusslinie Bild, Größtwerte und Ordinaten
   for (const text of einfluss_erlaeuterung()) yy = pdf_absatz(text, yy, links, fs);
+  const lasten_text = einfluss_lasten_text();
+  if (lasten_text !== '') {
+    yy = pdf_absatz(lasten_text, yy, links, fs);
+    yy = pdf_absatz(einfluss_lasten_erlaeuterung(), yy, links, fs);
+  }
 
   const bilder = einfluss_bilder();
   for (let nr = 0; nr < einfluss_liste.length; nr++) {
@@ -1901,14 +1906,19 @@ function pdf_einflusslinien(yy: number, links: number, fs: number): number {
     yy = neueZeile(yy, fs, 1);
     if (yy + bild.hoehe + 20 > 270) yy = neueSeite();
     yy = pdf_absatz('<b>' + msg('Einflusslinie') + ' ' + einfluss_liste[nr].name + '</b>', yy, links, fs);
-    yy = pdf_absatz(msg('Bild: Last') + ' ' + lastrichtung_text(bilder.lastrichtung), yy, links, fs);
+    let bildtext = msg('Bild: Last') + ' ' + lastrichtung_text(bilder.lastrichtung);
+    if (bilder.stellung !== 0) bildtext += ', ' + einfluss_wert_text(nr, bilder.lastrichtung, bilder.stellung);
+    yy = pdf_absatz(bildtext, yy, links, fs);
     if (bild.url !== '') {
       doc.addImage(bild.url, "PNG", links, yy - 2, bild.breite, bild.hoehe, undefined, "FAST");
       yy += bild.hoehe + 5;
     }
-    for (const tabelle of [einfluss_extremtabelle(nr), einfluss_tabelle(nr)]) {
-      const kopf = tabelle.kopf.map((text): [string, string] => [text, '']);
-      yy = pdf_tabelle('', kopf, tabelle.zeilen, yy, links, fs);
+    const tabellen = [{ titel: '', tabelle: einfluss_extremtabelle(nr) }, { titel: '', tabelle: einfluss_auswertungstabelle(nr) }];
+    tabellen.push(...einfluss_stellungen(nr), { titel: '', tabelle: einfluss_tabelle(nr) });
+    for (const t of tabellen) {
+      const kopf = t.tabelle.kopf.map((text): [string, string] => [text, '']);
+      if (t.titel !== '') yy = pdf_absatz(t.titel, yy, links, fs);
+      yy = pdf_tabelle('', kopf, t.tabelle.zeilen, yy, links, fs);
     }
   }
   return yy;

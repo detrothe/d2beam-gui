@@ -60,6 +60,7 @@ import {
     set_raster_zmax,
     set_raster_zmin,
     set_show_bemassung,
+    set_lasten_ausgeblendet,
     set_show_elementlasten,
     set_show_knotenlasten,
     set_show_knotenmassen,
@@ -69,6 +70,7 @@ import {
     set_show_bewehrung
 } from './cad_zustand';
 import { set_max_lastfall, zero_max_lastfall } from './cad_lastfaelle';
+import { einfluss_lasten_aus_datei } from './einfluss_lasten';
 import { reset_cad_nodes } from './cad_node';
 import { set_current_filename } from './haupt';
 import type { drHaupt } from '../components/dr-haupt';
@@ -140,6 +142,18 @@ export function tabs_sichtbarkeit() {
     const zeile = shadow.getElementById(id);
     if (zeile) zeile.hidden = einflusslinien;
   }
+  for (const id of ['id_zeile_einfluss_q', 'id_zeile_einfluss_bezug', 'id_zeile_einfluss_F', 'id_zeile_einfluss_abstand', 'id_zeile_einfluss_umkehren']) {
+    const zeile = shadow.getElementById(id);
+    if (zeile) zeile.hidden = !einflusslinien;
+  }
+  // die Lasten der Statik bleiben gespeichert, man sieht sie bei Einflusslinien aber nicht und kann keine eingeben
+  for (const id of ['id_cad_knotenlast_button', 'id_cad_elementlast_button', 'id_cad_knotenverformung_button']) {
+    const knopf = shadow.getElementById(id) as HTMLButtonElement | null;
+    if (knopf) knopf.disabled = einflusslinien;
+  }
+  const tab_kombi = shadow.getElementById('id_tab_kombi') as SlSelect | null;
+  if (tab_kombi) tab_kombi.disabled = einflusslinien;
+  set_lasten_ausgeblendet(einflusslinien);
   const btn_einfluss = shadow.getElementById('id_cad_einflusslinie_button') as HTMLButtonElement | null;
   if (btn_einfluss) {
     if (einflusslinien) btn_einfluss.style.display = 'inline-block';
@@ -442,6 +456,8 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
       els.value = 'veraenderlich';
       eli = shadow.getElementById('id_dyn_N_nr') as HTMLInputElement;
       eli.value = '1';
+
+      einfluss_lasten_aus_datei(shadow, undefined);       // keine Gleichlast, kein Lastzug
 
       els = shadow.getElementById('id_ausgabe_SG_option') as HTMLSelectElement;
       els.value = 'true';

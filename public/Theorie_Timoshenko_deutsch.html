@@ -260,7 +260,7 @@ Feld</a></li>
 Spannschloss</a></li>
 <li><a href="#vorgegebene-knotenverformungen" id="toc-vorgegebene-knotenverformungen"><span class="toc-section-number">7.8</span> Vorgegebene
 Knotenverformungen</a></li>
-<li><a href="#versetzung" id="toc-versetzung"><span class="toc-section-number">7.9</span> Versetzung</a></li>
+<li><a href="#unstetigkeit" id="toc-unstetigkeit"><span class="toc-section-number">7.9</span> Unstetigkeit</a></li>
 </ul></li>
 <li><a href="#elementteilung" id="toc-elementteilung"><span class="toc-section-number">8</span> Elementteilung</a>
 <ul>
@@ -483,10 +483,12 @@ und abhebende Lager</a></li>
 <li><a href="#die-biegelinie-ist-die-einflusslinie" id="toc-die-biegelinie-ist-die-einflusslinie"><span class="toc-section-number">23.2</span> Die Biegelinie ist die
 Einflusslinie</a></li>
 <li><a href="#so-gehst-du-vor" id="toc-so-gehst-du-vor"><span class="toc-section-number">23.3</span> So gehst du vor</a></li>
-<li><a href="#besonderheiten-und-grenzen" id="toc-besonderheiten-und-grenzen"><span class="toc-section-number">23.4</span> Besonderheiten und
+<li><a href="#auswertung-gleichlast-und-lastzug" id="toc-auswertung-gleichlast-und-lastzug"><span class="toc-section-number">23.4</span> Auswertung: Gleichlast und
+Lastzug</a></li>
+<li><a href="#besonderheiten-und-grenzen" id="toc-besonderheiten-und-grenzen"><span class="toc-section-number">23.5</span> Besonderheiten und
 Grenzen</a></li>
-<li><a href="#beispiel-zweifeldträger" id="toc-beispiel-zweifeldträger"><span class="toc-section-number">23.5</span> Beispiel: Zweifeldträger</a></li>
-<li><a href="#beispiel-verschieblicher-rahmen" id="toc-beispiel-verschieblicher-rahmen"><span class="toc-section-number">23.6</span> Beispiel: verschieblicher
+<li><a href="#beispiel-zweifeldträger" id="toc-beispiel-zweifeldträger"><span class="toc-section-number">23.6</span> Beispiel: Zweifeldträger</a></li>
+<li><a href="#beispiel-verschieblicher-rahmen" id="toc-beispiel-verschieblicher-rahmen"><span class="toc-section-number">23.7</span> Beispiel: verschieblicher
 Rahmen</a></li>
 </ul></li>
 <li><a href="#anhang-a-nachrechnung-mit-sympy" id="toc-anhang-a-nachrechnung-mit-sympy">Anhang A: Nachrechnung mit
@@ -1142,7 +1144,7 @@ Vorverformungen, lokal</td>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\Delta u</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\Delta w</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>φ</mi></mrow><annotation encoding="application/x-tex">\Delta\varphi</annotation></semantics></math></td>
-<td style="text-align: left;">Versetzung: Sprung in
+<td style="text-align: left;">Unstetigkeit: Sprung in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
 und Knick an der Stelle
@@ -1152,7 +1154,7 @@ rechts minus links</td>
 </tr>
 <tr>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝛅</mi><mi mathvariant="normal">Δ</mi></msub><annotation encoding="application/x-tex">\boldsymbol{\delta}_\Delta</annotation></semantics></math></td>
-<td style="text-align: left;">Vektor der Versetzung am Elementrand,
+<td style="text-align: left;">Vektor der Unstetigkeit am Elementrand,
 lokal</td>
 <td style="text-align: center;">7.9</td>
 </tr>
@@ -2464,7 +2466,7 @@ Spannschloss</td>
 <td style="text-align: center;">ja</td>
 </tr>
 <tr>
-<td style="text-align: left;">Versetzung (Sprung, Knick)</td>
+<td style="text-align: left;">Unstetigkeit (Sprung, Knick)</td>
 <td style="text-align: center;">ja <sup>10</sup></td>
 <td style="text-align: center;">ja <sup>10</sup></td>
 <td style="text-align: center;">ja <sup>10</sup></td>
@@ -4879,8 +4881,8 @@ zu den Stabendverformungen addiert.</p>
 vorgegebenen Wert zu halten, gibt d2beam als „erforderliche Knotenkraft“
 aus. Eine Vorgabe darf auch an einem Knoten ohne Lager stehen; sie gilt
 nur in Kombinationen, die ihren Lastfall enthalten.</p>
-<h2 data-number="7.9" id="versetzung"><span class="header-section-number">7.9</span> Versetzung</h2>
-<p>Eine <strong>Versetzung</strong> ist ein Sprung im Inneren des
+<h2 data-number="7.9" id="unstetigkeit"><span class="header-section-number">7.9</span> Unstetigkeit</h2>
+<p>Eine <strong>Unstetigkeit</strong> ist ein Sprung im Inneren des
 Stabes. An der Stelle
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 liegen die beiden Schnittufer nicht mehr aufeinander, der Unterschied
@@ -4952,7 +4954,7 @@ m,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48000</mn></mrow><annotation encoding="application/x-tex">EI = 48000</annotation></semantics></math>
 kNm²,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">EA = 3{,}6\cdot 10^6</annotation></semantics></math>
-kN, schubstarr, beidseitig eingespannt, Versetzung bei
+kN, schubstarr, beidseitig eingespannt, Unstetigkeit bei
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x = 2</annotation></semantics></math>
 m:</p>
 <table style="width:100%;">
@@ -4966,7 +4968,7 @@ m:</p>
 </colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">Versetzung</th>
+<th style="text-align: left;">Unstetigkeit</th>
 <th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 [kN]</th>
 <th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
@@ -5017,11 +5019,11 @@ die zweite
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>−</mi><mn>12</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>w</mi><mi>/</mi><msup><mi>L</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">V = -12\,EI\,\Delta w/L^3</annotation></semantics></math>.
 Im statisch bestimmten System entstehen keine Schnittgrößen, der Stab
 bewegt sich nur in zwei geraden Teilen. Ein Gelenk an derselben Stelle
-macht den zugehörigen Anteil der Versetzung wirkungslos, d2beam weist
+macht den zugehörigen Anteil der Unstetigkeit wirkungslos, d2beam weist
 darauf hin.</p>
 <p><strong>Wozu?</strong> Du kannst damit eine ungenaue Montage oder
 einen Knick aus einer Schweißnaht erfassen. In der Statik ist die
-Versetzung vor allem das Werkzeug für <strong>Einflusslinien</strong>:
+Unstetigkeit vor allem das Werkzeug für <strong>Einflusslinien</strong>:
 Ein Sprung 1 an der Stelle einer Schnittgröße erzeugt eine Biegelinie,
 die zugleich die Einflusslinie dieser Schnittgröße für Lasten in
 Richtung der Verschiebung ist (Satz von Betti). Das übernimmt d2beam mit
@@ -5035,7 +5037,7 @@ entsteht. Beim Fachwerkstab gibt es nur
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\Delta u</annotation></semantics></math>,
 die Stelle ist dort ohne Bedeutung. Bei Schichtenstäben, mit
 Bauzuständen, mit Kriechen und Schwinden, in Stäben mit Spannglied ohne
-Verbund und als Last im Zeitverlauf gibt es keine Versetzung.</p>
+Verbund und als Last im Zeitverlauf gibt es keine Unstetigkeit.</p>
 <h1 data-number="8" id="elementteilung"><span class="header-section-number">8</span> Elementteilung</h1>
 <h2 data-number="8.1" id="warum-teilen"><span class="header-section-number">8.1</span> Warum teilen?</h2>
 <p>Ein Timoshenko-Element mit den Ansatzfunktionen aus Abschnitt 4.4
@@ -5056,7 +5058,7 @@ wird so geteilt (<code>stab_teilen</code> in
 <code>cad_netz.ts</code>):</p>
 <ol type="1">
 <li><strong>Feste Punkte</strong> sind die Stabenden, die Angriffspunkte
-der Einzellasten, die Stellen von Versetzungen und die Grenzen von
+der Einzellasten, die Stellen von Unstetigkeiten und die Grenzen von
 Teilstreckenlasten.</li>
 <li>Liegen zwei feste Punkte näher als eine Fangtoleranz beieinander,
 werden sie zusammengefasst. Einzellasten haben dabei Vorrang. Die
@@ -5093,8 +5095,8 @@ Normalkraftgelenk an diesem Ende ist ein Längsanteil nicht möglich.</li>
 <li><strong>Temperatur</strong> und <strong>Vorspannung</strong> wirken
 auf alle Elemente, ein <strong>Spannschloss</strong> nur auf das
 mittlere.</li>
-<li>Eine <strong>Versetzung</strong> wirkt am Anfang des Elements rechts
-von der Stelle
+<li>Eine <strong>Unstetigkeit</strong> wirkt am Anfang des Elements
+rechts von der Stelle
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 (Abschnitt 7.9).</li>
 </ul>
@@ -17069,7 +17071,7 @@ entsteht die gesuchte Schnittgröße
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 einen Sprung der Größe 1, der zu
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>r</mi></msub><annotation encoding="application/x-tex">S_r</annotation></semantics></math>
-gehört (Versetzung, Abschnitt 7.9).</li>
+gehört (Unstetigkeit, Abschnitt 7.9).</li>
 </ul>
 <p>Die Kräfte des einen Zustands leisten an den Wegen des anderen
 dieselbe Arbeit wie umgekehrt. Im Zustand 2 gibt es keine äußere Kraft,
@@ -17157,10 +17159,12 @@ unbestimmten System ist sie gekrümmt.</p>
 <p><strong>Rechnung in d2beam.</strong> Jede Einflusslinie ist intern
 ein eigener Lastfall, der nur ihren Sprung oder ihre Lagerverschiebung
 enthält. Eine Gleichungslösung liefert alle Einflusslinien auf einmal.
-Deine Lasten, Kombinationen und das Eigengewicht wirken dabei nicht,
-bleiben aber gespeichert, ebenso die Einstellungen für Theorie II.
-Ordnung und nichtlineares Material. Schaltest du die Berechnungsart
-zurück, ist alles wie vorher.</p>
+Deine Lasten, Kombinationen und das Eigengewicht wirken dabei nicht. Im
+Tab System sind die Lasten ausgeblendet, die Knöpfe für Knotenlasten,
+Elementlasten und Knotenverformungen sind gesperrt, und der Tab
+Kombinationen fehlt. Alles bleibt aber gespeichert, ebenso die
+Einstellungen für Theorie II. Ordnung und nichtlineares Material.
+Schaltest du die Berechnungsart zurück, ist alles wie vorher.</p>
 <h2 data-number="23.3" id="so-gehst-du-vor"><span class="header-section-number">23.3</span> So gehst du vor</h2>
 <ol type="1">
 <li>Wähle im Tab Haupt die <strong>Berechnungsart
@@ -17258,7 +17262,145 @@ Richtungen
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mtext mathvariant="normal">'</mtext></mrow><annotation encoding="application/x-tex">x\text{&#39;}</annotation></semantics></math>
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mtext mathvariant="normal">'</mtext></mrow><annotation encoding="application/x-tex">z\text{&#39;}</annotation></semantics></math>.</p>
-<h2 data-number="23.4" id="besonderheiten-und-grenzen"><span class="header-section-number">23.4</span> Besonderheiten und
+<h2 data-number="23.4" id="auswertung-gleichlast-und-lastzug"><span class="header-section-number">23.4</span> Auswertung: Gleichlast und
+Lastzug</h2>
+<p>Im Tab Haupt gibst du unter der Berechnungsart „Einflusslinien“ die
+Lasten ein, für die d2beam die Einflusslinien auswertet. Beides ist
+freigestellt, du kannst auch nur eines davon eingeben:</p>
+<ul>
+<li><strong>Gleichlast</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+in kN/m. Sie darf an jeder Stelle stehen oder fehlen.</li>
+<li><strong>Lastzug</strong> aus bis zu 50 Einzellasten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>i</mi></msub><annotation encoding="application/x-tex">F_i</annotation></semantics></math>
+mit festen Abständen, von links nach rechts, zum Beispiel „100; 100; 50“
+mit den Abständen „1,2; 3“. Es ist immer ein Abstand weniger als Lasten.
+Eine einzelne Last braucht keinen Abstand. Mit dem Häkchen „auch
+umgekehrte Reihenfolge“ probiert d2beam den Lastzug auch
+andersherum.</li>
+</ul>
+<p><strong>Gleichlast in ungünstigster Stellung.</strong> Den größten
+Wert erhältst du, wenn die Gleichlast nur dort steht, wo die Ordinaten
+positiv sind, den kleinsten, wenn sie nur auf den negativen Bereichen
+steht:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><msub><mi>S</mi><mi>q</mi></msub><mo>=</mo><mi>q</mi><mo>⋅</mo><msub><mo>∫</mo><mrow><mi>η</mi><mo>&gt;</mo><mn>0</mn></mrow></msub><mi>η</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>min</mi><mo>⁡</mo><msub><mi>S</mi><mi>q</mi></msub><mo>=</mo><mi>q</mi><mo>⋅</mo><msub><mo>∫</mo><mrow><mi>η</mi><mo>&lt;</mo><mn>0</mn></mrow></msub><mi>η</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max S_q = q\cdot\int_{\eta &gt; 0}\eta\,ds , \qquad \min S_q = q\cdot\int_{\eta &lt; 0}\eta\,ds .
+</annotation></semantics></math></p>
+<p>Die beiden Flächen stehen in der Tabelle, auch ohne Lasten. d2beam
+sucht die Nullstellen und integriert dazwischen mit drei Gauss-Punkten
+je Teilstück. Ohne Bettung und Voute ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+in jedem Element ein Polynom dritten Grades, dann ist das Ergebnis
+genau.</p>
+<p>An schrägen und lotrechten Stäben kommt es darauf an, worauf sich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+bezieht. Voreingestellt ist bei einer vertikalen Last der
+<strong>Grundriss</strong> und bei einer horizontalen Last die
+<strong>Höhe</strong>, die Fläche wird dann mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>cos</mi><mo>⁡</mo><mi>α</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|\cos\alpha|</annotation></semantics></math>
+bzw.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>sin</mi><mo>⁡</mo><mi>α</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|\sin\alpha|</annotation></semantics></math>
+verkleinert. Eine lotrechte Verkehrslast wirkt so auf einen Stiel gar
+nicht. Wählst du „Stablänge“, zählt jeder Meter Stab voll, wie beim
+Eigengewicht. Steht die Last senkrecht zum Stab, gilt immer die
+Stablänge.</p>
+<p><strong>Lastzug in ungünstigster Stellung.</strong> Steht die erste
+Last an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>0</mn></msub><annotation encoding="application/x-tex">s_0</annotation></semantics></math>
+und die Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>
+dahinter, ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>F</mi><mi>i</mi></msub><mo>⋅</mo><mi>η</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mn>0</mn></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S(s_0) = \sum_i F_i\cdot\eta(s_0 + d_i) .
+</annotation></semantics></math></p>
+<p>d2beam schiebt den Lastzug von einem Ende bis zum anderen über den
+Fahrweg. Springen oder knicken kann
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(s_0)</annotation></semantics></math>
+nur, wenn eine Last über einem Stabende, einem Lager, einem Sprung oder
+einer Elementgrenze steht. Zwischen zwei solchen Stellungen ist der
+Verlauf glatt, dort sucht d2beam mit einem Raster und verfeinert die
+beste Stelle. Darum steht im Ergebnis fast immer eine Last genau über
+einer Spitze der Einflusslinie. Beachte dabei:</p>
+<ul>
+<li>Der Lastzug bleibt ganz. Auch Lasten, die auf einem Bereich mit dem
+anderen Vorzeichen stehen und deshalb entlasten, zählen mit.</li>
+<li>Lasten, die noch nicht oder nicht mehr auf dem Fahrweg stehen,
+wirken nicht. In der Tabelle steht dort „daneben“.</li>
+<li>Ein <strong>Fahrweg</strong> ist eine Folge von Stäben auf einer
+Geraden, die sich in den Knoten berühren und das Häkchen „Last fährt
+über diesen Stab“ haben. Knickt der Weg ab, sind es zwei Fahrwege. Der
+Lastzug steht immer nur auf einem davon, d2beam nimmt den ungünstigsten.
+Ein lotrechter Lastzug fährt nicht über lotrechte Stäbe.</li>
+<li>Bei „senkrecht zum Stab“ gehören nur Stäbe zu einem Fahrweg, die in
+derselben Richtung eingegeben sind, sonst würde die Last unterwegs ihre
+Richtung wechseln.</li>
+</ul>
+<p><strong>Gleichlast und Lastzug zusammen.</strong> d2beam addiert
+beide Größtwerte. Die Gleichlast steht dabei auch unter dem Lastzug.
+Verlangt eine Norm dort eine Lücke oder eigene Beiwerte, musst du das
+selbst berücksichtigen. Fertige Lastmodelle aus Normen gibt es in d2beam
+nicht.</p>
+<p><strong>Ausgabe.</strong> Im Tab Ergebnisse steht neben der
+Lastrichtung eine zweite Auswahl mit „Last 1“, dem größten und dem
+kleinsten Wert. Bei max und min siehst du die Gleichlast als roten
+Streifen am Stab und den Lastzug als Pfeile in der ungünstigsten
+Stellung. Im Tab Ausdruck und im PDF stehen die Flächen, die Anteile und
+für jede Last des Lastzugs Stab,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>⋅</mo><mi>η</mi></mrow><annotation encoding="application/x-tex">F\cdot\eta</annotation></semantics></math>,
+damit du die Summe nachrechnen kannst.</p>
+<p><strong>Beispiel.</strong> Einfeldträger,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m und zwei Lasten von 100 kN im Abstand 2 m. Für die Querkraft an der
+Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x = 4</annotation></semantics></math>
+m springt die Einflusslinie von −0,4 auf 0,6:</p>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 21%" />
+<col style="width: 23%" />
+<col style="width: 35%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><mi>η</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">\int\eta\,ds</annotation></semantics></math>
+[m]</th>
+<th style="text-align: center;">aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></th>
+<th style="text-align: center;">aus dem Lastzug</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+[kN]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">max</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>6</mn><mo>⋅</mo><mn>6</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">0{,}6\cdot 6/2 = 1{,}8</annotation></semantics></math></td>
+<td style="text-align: center;">18</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>6</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">100\cdot(0{,}6 + 0{,}4) = 100</annotation></semantics></math></td>
+<td style="text-align: center;">118</td>
+</tr>
+<tr>
+<td style="text-align: left;">min</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>4</mn><mo>⋅</mo><mn>4</mn><mi>/</mi><mn>2</mn><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">-0{,}4\cdot 4/2 = -0{,}8</annotation></semantics></math></td>
+<td style="text-align: center;">−8</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>100</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">-100\cdot(0{,}4 + 0{,}2) = -60</annotation></semantics></math></td>
+<td style="text-align: center;">−68</td>
+</tr>
+</tbody>
+</table>
+<p>Eine Last steht jeweils unmittelbar neben dem Schnitt. d2beam liefert
+dieselben Werte (Test t115a).</p>
+<h2 data-number="23.5" id="besonderheiten-und-grenzen"><span class="header-section-number">23.5</span> Besonderheiten und
 Grenzen</h2>
 <ul>
 <li><strong>Fachwerkstäbe</strong> haben nur eine Einflusslinie für
@@ -17291,7 +17433,7 @@ Federkennlinien und mit Lagern, die ausfallen. d2beam meldet das.</li>
 <li><strong>Bauphasen</strong> werden nicht berücksichtigt, die
 Einflusslinien gelten für das Endsystem.</li>
 </ul>
-<h2 data-number="23.5" id="beispiel-zweifeldträger"><span class="header-section-number">23.5</span> Beispiel: Zweifeldträger</h2>
+<h2 data-number="23.6" id="beispiel-zweifeldträger"><span class="header-section-number">23.6</span> Beispiel: Zweifeldträger</h2>
 <p>Träger über zwei Felder mit je
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
 m, schubstarr. Steht die Last 1 im ersten Feld an der Stelle
@@ -17355,7 +17497,7 @@ Weil
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 in beiden Feldern negativ ist, wird das Stützmoment am größten, wenn
 beide Felder belastet sind.</p>
-<h2 data-number="23.6" id="beispiel-verschieblicher-rahmen"><span class="header-section-number">23.6</span> Beispiel: verschieblicher
+<h2 data-number="23.7" id="beispiel-verschieblicher-rahmen"><span class="header-section-number">23.7</span> Beispiel: verschieblicher
 Rahmen</h2>
 <p>Der Rahmen steht in [1], S. 249, und in der Dokumentation des
 Excel-Programms [36]. Drei Riegel mit je 6 m, ein eingespannter
@@ -17418,7 +17560,8 @@ und vergleicht die gesuchte Größe mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mo>⋅</mo><mi>η</mi></mrow><annotation encoding="application/x-tex">1000\cdot\eta</annotation></semantics></math>.
 Das stimmt für alle Stabarten, mit starren Enden, Federgelenken,
 gedrehten Lagern, Lagerfedern, Voute und Bettung auf 0,06 kN, das ist
-die Rundung der ausgegebenen Werte.</p>
+die Rundung der ausgegebenen Werte. Der Test t115 sucht die ungünstigste
+Stellung des Lastzugs noch einmal mit einem Raster von 5 mm.</p>
 <h1 class="unnumbered" id="anhang-a-nachrechnung-mit-sympy">Anhang A:
 Nachrechnung mit SymPy</h1>
 <p>Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem

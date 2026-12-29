@@ -1,7 +1,9 @@
 // Einflusslinien im Tab Ausdruck: je Linie die Größtwerte und eine Tabelle mit den Ordinaten, CSV.
 // Die Zeilen verwendet auch die PDF-Ausgabe (mypdf.ts).
-import { msg } from '@lit/localize'
+import { msg, str } from '@lit/localize'
 import { einfluss_csv, einfluss_ergebnisse, einfluss_extrem, einfluss_liste, stab_text, type TLastrichtung } from './einflusslinien'
+import { einfluss_auswertungen, einfluss_groesstwert, einfluss_lasten, einfluss_mit_lasten, type TEinflussStellung } from './einfluss_lasten'
+import { einheit_kraft, faktor_einheit_kraft } from './rechnen_optionen'
 import { myFormat } from './utility'
 import { text_speichern } from './zv_export'
 
@@ -61,6 +63,114 @@ export function einfluss_extremtabelle(nr: number): TEinflussTabelle {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+export function einfluss_wert_text(nr: number, art: TLastrichtung, vorzeichen: number): string {
+    //-----------------------------------------------------------------------------------------------------------
+    // „max M = 123,45 kNm“ aus Gleichlast und Lastzug
+    let text = 'max '
+    if (vorzeichen < 0.0) text = 'min '
+    const S = einfluss_groesstwert(nr, art, vorzeichen).S
+    return text + einfluss_liste[nr].groesse + ' = ' + kraft_text(S) + ' ' + einheit_kraft + einfluss_liste[nr].einheit
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function kraft_text(wert: number): string {
+    //-----------------------------------------------------------------------------------------------------------
+    wert *= faktor_einheit_kraft
+    if (Math.abs(wert) < 0.005) wert = 0.0                           // sonst steht dort −0,00
+    return myFormat(wert, 2, 2)
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function einfluss_lasten_text(): string {
+    //-----------------------------------------------------------------------------------------------------------
+    // die Lasten der Auswertung, '' = keine eingegeben
+    const teile: string[] = []
+    if (einfluss_lasten.q > 0.0) {
+        let bezug = msg('je m Stablänge')
+        if (einfluss_lasten.projektion) bezug = msg('je m Grundriss (Last vertikal) bzw. Höhe (Last horizontal)')
+        teile.push(msg('Gleichlast') + ' q = ' + myFormat(einfluss_lasten.q, 0, 3) + ' kN/m, ' + bezug)
+    }
+    if (einfluss_lasten.F.length > 0) {
+        const F = einfluss_lasten.F.map((wert) => myFormat(wert, 0, 3)).join('; ')
+        let text = msg('Lastzug') + ' F = ' + F + ' kN'
+        if (einfluss_lasten.F.length > 1) {
+            const abstaende: string[] = []
+            for (let i = 1; i < einfluss_lasten.d.length; i++) abstaende.push(myFormat(einfluss_lasten.d[i] - einfluss_lasten.d[i - 1], 0, 3))
+            text += ', ' + msg('Abstände') + ' ' + abstaende.join('; ') + ' m'
+            if (einfluss_lasten.umkehren) text += ', ' + msg('auch in umgekehrter Reihenfolge')
+        }
+        teile.push(text)
+    }
+    if (teile.length === 0) return ''
+    return msg('Auswertung für') + ': ' + teile.join('. ') + '.'
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function einfluss_auswertungstabelle(nr: number): TEinflussTabelle {
+    //-----------------------------------------------------------------------------------------------------------
+    // Flächen der positiven und negativen Bereiche, dazu max S und min S aus Gleichlast und Lastzug je Lastrichtung
+    const linie = einfluss_liste[nr]
+    let einheit_flaeche = 'm'
+    if (linie.einheit !== '') einheit_flaeche = 'm²'
+    const einheit = ' [' + einheit_kraft + linie.einheit + ']'
+    const tabelle: TEinflussTabelle = { kopf: [msg('Last'), '', msg('Fläche') + ' ∫η ds [' + einheit_flaeche + ']'], zeilen: [] }
+    const mit_lasten = einfluss_mit_lasten()
+    if (mit_lasten) tabelle.kopf.push(msg('aus Gleichlast') + einheit, msg('aus Lastzug') + einheit, linie.groesse + einheit)
+    for (const art of richtungen_noetig(nr)) {
+        for (const vorzeichen of [1.0, -1.0]) {
+            const a = einfluss_auswertungen[nr][art]
+            let name = 'max'
+            let flaeche = a.flaeche_pos
+            if (vorzeichen < 0.0) {
+                name = 'min'
+                flaeche = a.flaeche_neg
+            }
+            const zeile = [lastrichtung_text(art), name, eta_text(flaeche)]
+            if (mit_lasten) {
+                const w = einfluss_groesstwert(nr, art, vorzeichen)
+                zeile.push(kraft_text(w.q), kraft_text(w.zug), kraft_text(w.S))
+            }
+            tabelle.zeilen.push(zeile)
+        }
+    }
+    return tabelle
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function einfluss_stellungen(nr: number): { titel: string, tabelle: TEinflussTabelle }[] {
+    //-----------------------------------------------------------------------------------------------------------
+    // ungünstigste Stellungen des Lastzugs: Ort jeder Last, Ordinate und Beitrag
+    const linie = einfluss_liste[nr]
+    let einheit = '-'
+    if (linie.einheit !== '') einheit = linie.einheit
+    const liste: { titel: string, tabelle: TEinflussTabelle }[] = []
+    const dazu = (name: string, art: TLastrichtung, stellung: TEinflussStellung | null) => {
+        if (stellung === null) return
+        let titel = msg(str`Lastzug für ${name} ${linie.groesse}, Last ${lastrichtung_text(art)}, Fahrweg Stab ${stellung.weg}`)
+        if (stellung.umgekehrt) titel += ', ' + msg('umgekehrte Reihenfolge')
+        const tabelle: TEinflussTabelle = {
+            kopf: [msg('Nr.'), 'F [' + einheit_kraft + ']', msg('Stab'), 'x [m]', 'η [' + einheit + ']', 'F·η [' + einheit_kraft + linie.einheit + ']'], zeilen: []
+        }
+        for (let i = 0; i < stellung.achsen.length; i++) {
+            const a = stellung.achsen[i]
+            let ort = msg('daneben')
+            let x = '–'
+            if (a.stab !== null) {
+                ort = stab_text(a.stab)
+                x = myFormat(a.x, 3, 3)
+            }
+            tabelle.zeilen.push([String(i + 1), kraft_text(a.F), ort, x, eta_text(a.eta), kraft_text(a.F * a.eta)])
+        }
+        liste.push({ titel, tabelle })
+    }
+    for (const art of richtungen_noetig(nr)) {
+        dazu('max', art, einfluss_auswertungen[nr][art].zug_max)
+        dazu('min', art, einfluss_auswertungen[nr][art].zug_min)
+    }
+    return liste
+}
+
+//---------------------------------------------------------------------------------------------------------------
 export function einfluss_tabelle(nr: number): TEinflussTabelle {
     //-----------------------------------------------------------------------------------------------------------
     // Ordinaten der Einflusslinie nr (ab 0) aller Stäbe, an einem Sprung zwei Zeilen mit gleichem x
@@ -84,6 +194,12 @@ export function einfluss_erlaeuterung(): string[] {
         msg('Die Ordinate η ist der Wert der Größe, wenn an der Stelle x die Last 1 steht. Lineare Rechnung nach Theorie I. Ordnung, ohne die eingegebenen Lasten.'),
         msg('Last „vertikal“: nach unten. Last „horizontal“: nach rechts. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.'),
     ]
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function einfluss_lasten_erlaeuterung(): string {
+    //-----------------------------------------------------------------------------------------------------------
+    return msg('Für max steht die Gleichlast nur auf den Bereichen mit positiven, für min nur auf denen mit negativen Ordinaten. Der Lastzug steht immer als Ganzes in der ungünstigsten Stellung, auch Lasten mit entlastender Wirkung zählen mit. Lasten neben dem Fahrweg wirken nicht.')
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -124,10 +240,20 @@ export function ausgabe_einflusslinien(newDiv: HTMLDivElement) {
     }
     absatz(msg('Einflusslinien'), true)
     for (const text of einfluss_erlaeuterung()) absatz(text)
+    const lasten_text = einfluss_lasten_text()
+    if (lasten_text !== '') {
+        absatz(lasten_text)
+        absatz(einfluss_lasten_erlaeuterung())
+    }
 
     for (let nr = 0; nr < einfluss_liste.length; nr++) {
         absatz(msg('Einflusslinie') + ' ' + einfluss_liste[nr].name, true)
         tabelle_zeichnen(newDiv, einfluss_extremtabelle(nr))
+        tabelle_zeichnen(newDiv, einfluss_auswertungstabelle(nr))
+        for (const stellung of einfluss_stellungen(nr)) {
+            absatz(stellung.titel)
+            tabelle_zeichnen(newDiv, stellung.tabelle)
+        }
         const p = document.createElement('p')
         const knopf = document.createElement('button')
         knopf.type = 'button'

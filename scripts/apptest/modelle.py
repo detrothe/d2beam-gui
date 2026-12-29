@@ -4108,3 +4108,27 @@ def dazu114(quelle, name):
     next(e for e in d["elements"] if e["className"] == "TCAD_Stab")["einfluss"] = [{"name": "Mitte", "groesse": "M", "x": 1.0}]
     json.dump(d, open(name + ".d2beam", "w"), indent=1)
 dazu114("t59a_spann_gerade", "t114i10_meldung_schichtenstab"); dazu114("t30a_bau_stiel_riegel_soll", "t114i11_bauphasen_hinweis")
+# t115: Auswertung der Einflusslinien (V4.7.0): Gleichlast in ungünstigster Stellung und Lastzug. a) Einfeldträger mit Formeln, zweiter Stab
+#       andersherum eingegeben, b) Zweifeldträger, c) Rahmen aus t114a, q je m Grundriss bzw. Höhe und je m Stablänge, d) Fachwerkträger mit Lastgurt,
+#       e) starre Enden, f) Meldungen. pruefen.py sucht die ungünstigste Stellung noch einmal mit einem feinen Raster in den ausgegebenen Ordinaten
+def lasten115(d, name, q, F, abstand, bezug="projektion", umkehren=True, **felder):
+    d = json.loads(json.dumps(d)); d.update({"version": 19, "stadyn": "4", "einfluss_lasten": {"q": q, "bezug": bezug, "F": F, "abstand": abstand, "umkehren": umkehren}})
+    d.pop("apptest", None); d.update(felder); neu = M(name); neu.d = d; neu.save(name + ".d2beam")
+def traeger115(name, xs, gedreht, linien, starr=0.0):
+    m = M(name); k = [m.knoten(x, 0) for x in xs]; s = []
+    for i in range(len(xs) - 1): s.append(m.stab(k[i + 1], k[i]) if i in gedreht else m.stab(k[i], k[i + 1], aL=starr, aR=starr))
+    for i, x in enumerate(xs):
+        if x in (0, xs[-1]) or xs.count(x) and x == 6: m.lager(k[i], (int(i == 0), 1, 0))
+    for i, g, x in linien: s[i].setdefault("einfluss", []).append({"name": "", "groesse": g, "x": x})
+    m.d["elements"][-len([x for x in xs if x in (0, 6, xs[-1])])]["einfluss"] = [{"name": "", "richtung": 1}]
+    return m.d
+_t115a = traeger115("t115a", (0, 4, 10), (1,), [(0, "V", 4.0), (1, "M", 5.0)])
+lasten115(_t115a, "t115a1_traeger_zwei_lasten", "10", "100; 100", "2", nelteilungen=20); lasten115(_t115a, "t115a2_traeger_drei_lasten", "7.5", "100; 50; 20", "1,2; 3", nelteilungen=20)
+lasten115(_t115a, "t115a3_traeger_nur_vorwaerts", "", "100; 50; 20", "1,2; 3", umkehren=False, nelteilungen=20); lasten115(_t115a, "t115a4_traeger_langer_zug", "", "10; 200; 200; 10", "15; 2; 15", nelteilungen=20)
+_t115b = traeger115("t115b", (0, 6, 12), (), [(0, "M", 6.0), (0, "M", 2.4)]); _t115b["qswerte"][0][9] = 0.0
+lasten115(_t115b, "t115b1_zweifeld_einzellast", "10", "100", "", nelteilungen=24); lasten115(_t115b, "t115b2_zweifeld_lastzug", "10", "80; 120; 60", "2; 1,5", nelteilungen=24)
+_d = json.load(open("t114a_rahmen_el.d2beam"))
+lasten115(_d, "t115c1_rahmen_projektion", "5", "100; 60", "1,5"); lasten115(_d, "t115c2_rahmen_stablaenge", "5", "100; 60", "1,5", bezug="stab")
+lasten115(json.load(open("t114f2_fachwerktraeger_el.d2beam")), "t115d_fachwerktraeger", "8", "50; 70", "2,5")
+lasten115(traeger115("t115e", (0, 6, 12), (), [(0, "M", 2.5), (1, "V", 1.0)], starr=0.4), "t115e_starre_enden", "10", "80; 120; 60", "2; 1,5", nelteilungen=24)
+for _n, _q, _F, _a in (("t115f1_meldung_anzahl", "", "100; 50", ""), ("t115f2_meldung_zahl", "", "100, 50", ""), ("t115f3_meldung_negativ", "-5", "", ""), ("t115f4_meldung_abstand", "", "100; 50", "-1")): lasten115(_t115a, _n, _q, _F, _a)

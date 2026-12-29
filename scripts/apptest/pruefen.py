@@ -5401,10 +5401,10 @@ for _m, _e, _x, _tol in (('t113f1_th2_rubin', '1.1', 3.0, 0.0011), ('t113f2_th2_
     PRUEFUNGEN.append((_m, 'α_cr = π² EI/(L² P), der Knick ändert nichts', math.pi ** 2 * 48000.0 / 36.0 / 5000.0, 0.006, lambda z: alpha105(z, 1)))
 PRUEFUNGEN.append(('t113g_fachwerkstab', 'N = −EA·Δu/L [kN]', -6000.0, 0.0051, lambda z: zeile113(z, _lf113(1), '1', 0.0)[1]))
 PRUEFUNGEN.append(('t113h_gelenk_hinweis', 'Knick im Gelenk: keine Schnittgrößen', 0.0, 0.0051, lambda z: max(abs(v) for x in (0.0, 6.0) for v in zeile113(z, _lf113(1), '1', x)[1:4])))
-for _m, _text in (('t113h_gelenk_hinweis', 'an der Stelle der Versetzung Δφ ist ein Gelenk'), ('t113i1_meldung_dw_th2', 'Versetzung Δw nur nach Theorie I. Ordnung'),
-                  ('t113i2_meldung_stelle', 'Stelle der Versetzung x=7 liegt nicht'), ('t113i3_meldung_fachwerkstab', 'beim Fachwerkstab gibt es nur die Versetzung Δu'),
-                  ('t113i4_meldung_schichtenstab', 'Versetzung nicht bei Schichtenstäben'), ('t113i5_meldung_bauphase', 'Versetzung nicht mit Bauphasen'),
-                  ('t113i6_meldung_kriechen', 'Versetzung nicht mit Kriechen und Schwinden'), ('t113i7_meldung_zeitverlauf', 'enthält eine Versetzung, sie geht nur in der Statik')):
+for _m, _text in (('t113h_gelenk_hinweis', 'an der Stelle der Unstetigkeit Δφ ist ein Gelenk'), ('t113i1_meldung_dw_th2', 'Unstetigkeit Δw nur nach Theorie I. Ordnung'),
+                  ('t113i2_meldung_stelle', 'Stelle der Unstetigkeit x=7 liegt nicht'), ('t113i3_meldung_fachwerkstab', 'beim Fachwerkstab gibt es nur die Unstetigkeit Δu'),
+                  ('t113i4_meldung_schichtenstab', 'Unstetigkeit nicht bei Schichtenstäben'), ('t113i5_meldung_bauphase', 'Unstetigkeit nicht mit Bauphasen'),
+                  ('t113i6_meldung_kriechen', 'Unstetigkeit nicht mit Kriechen und Schwinden'), ('t113i7_meldung_zeitverlauf', 'enthält eine Unstetigkeit, sie geht nur in der Statik')):
     PRUEFUNGEN.append((_m, f'Meldung „{_text}“', 1.0, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
 
 
@@ -5417,12 +5417,13 @@ def linie114(z, nr):
     for r in z[start + 1:]:
         if r.startswith('## Einflusslinie '): break
         t = r.split('\t')
-        if t[0] == 'Last': art = 'extrem'
+        if t[0] == 'Last' and t[1].startswith('max'): art = 'extrem'
+        elif t[0] in ('Last', 'Nr.'): art = ''                       # Auswertung und Laststellungen (V4.7.0)
         elif len(t) > 2 and t[1].startswith('x'):
             art = 'werte'; spalte = {r: i for i, s in enumerate(t) for r in ('vertikal', 'horizontal', 'senkrecht') if r in s}
             if 'vertikal' not in spalte: spalte['vertikal'] = 2       # nur eine Spalte: alle Stäbe waagerecht, horizontal null
             spalte.setdefault('senkrecht', spalte['vertikal'])
-        elif len(t) < 3: continue
+        elif len(t) < 3 or art == '': continue
         elif art == 'extrem': extrem.append([zahl(v) for v in t[1:]])
         else: werte.append([t[0], zahl(t[1])] + [zahl(t[spalte[r]]) if r in spalte else 0.0 for r in ('vertikal', 'horizontal', 'senkrecht')])
     return werte, extrem
@@ -5504,6 +5505,90 @@ for _m, _text in (('t114h_gelenk_hinweis', 'an dieser Stelle ist ein Gelenk'), (
                   ('t114i11_bauphasen_hinweis', 'Die Einflusslinien gelten für das Endsystem'), ('t114e_bettung_el', 'gilt sie für die gesamte Querkraft V + V_G')):
     PRUEFUNGEN.append((_m, f'Meldung „{_text}“', 1.0, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
 PRUEFUNGEN.append(('t114h_gelenk_hinweis', 'Moment im Gelenk: alle Ordinaten null', 0.0, 0.00006, lambda z: max(abs(w[2]) for w in linie114(z, 0)[0])))
+
+
+# T115: Auswertung der Einflusslinien (V4.7.0)
+def auswertung115(z, nr):
+    """{(Richtung, 'max'|'min'): [Fläche, aus Gleichlast, aus Lastzug, S]} der Einflusslinie nr"""
+    start = [i for i, r in enumerate(z) if r.startswith('## Einflusslinie ')][nr]; aus = {}
+    for r in z[start + 1:]:
+        if r.startswith('## Einflusslinie '): break
+        t = r.split('\t')
+        if len(t) > 5 and t[1] in ('max', 'min'): aus[(t[0], t[1])] = [zahl(v) for v in t[2:]]
+    return aus
+def wege115(d):
+    """Fahrwege als Listen (Stab, Länge, gegen die Fahrwegrichtung, co, si) von links nach rechts bzw. von oben nach unten"""
+    staebe = []
+    for i, e in enumerate([e for e in d['elements'] if e['className'] == 'TCAD_Stab']):
+        if not e.get('lastgurt', True): continue
+        a, b = (d['cadNodes'][e[k]] for k in ('index1', 'index2')); L = math.hypot(b['x'] - a['x'], b['z'] - a['z'])
+        co, si = (b['x'] - a['x']) / L, (b['z'] - a['z']) / L; gegen = co < -1e-6 or (abs(co) < 1e-6 and si < 0)
+        von, bis = (e['index2'], e['index1']) if gegen else (e['index1'], e['index2'])
+        staebe.append([i + 1, L, gegen, co, si, von, bis, e.get('aL', 0.0)])
+    staebe.sort(key=lambda s: (d['cadNodes'][s[5]]['x'], d['cadNodes'][s[5]]['z'])); wege = []
+    for s in staebe:
+        for w in wege:
+            if w[-1][6] == s[5] and abs(w[-1][3] * s[4] - w[-1][4] * s[3]) < 1e-6: w.append(s); break
+        else: wege.append([s])
+    return wege
+def raster115(z, name, nr, art):
+    """Fläche +, −, größter und kleinster Wert des Lastzugs aus den ausgegebenen Ordinaten (lineare Interpolation, Schritt 5 mm)"""
+    d = modell114(name); e = d['einfluss_lasten']; werte = linie114(z, nr)[0]; sp = 2 + 'vhs'.index(art); flaeche = [0.0, 0.0]
+    F = [float(v.replace(',', '.')) for v in e['F'].split(';') if v.strip()]; ab = [float(v.replace(',', '.')) for v in e['abstand'].split(';') if v.strip()]
+    d0 = [sum(ab[:i]) for i in range(len(F))]; zug = [0.0, 0.0]
+    for weg in wege115(d):
+        linie, s0 = [], 0.0
+        for st in weg:
+            p = [(w[1] + st[7], w[sp]) for w in werte if w[0] == str(st[0])]
+            f = 1.0 if e['bezug'] == 'stab' or art == 's' else abs(st[3] if art == 'v' else st[4])
+            for (x1, y1), (x2, y2) in zip(p, p[1:]):
+                n = 50
+                for i in range(n):
+                    y = y1 + (y2 - y1) * (i + 0.5) / n; flaeche[y < 0] += f * y * (x2 - x1) / n
+            if st[2]: p = [(st[1] - x, y) for x, y in reversed(p)]
+            linie += [(s0 + x, y) for x, y in p]; s0 += st[1]
+        if art == 'v' and abs(weg[0][3]) < 1e-6: continue
+        def eta(s):
+            if s < linie[0][0] - 1e-9 or s > linie[-1][0] + 1e-9: return 0.0, 0.0
+            links = rechts = None
+            for (x1, y1), (x2, y2) in zip(linie, linie[1:]):
+                if x2 - x1 < 1e-9: continue
+                if x1 - 1e-6 <= s <= x2 + 1e-6:
+                    y = y1 + (y2 - y1) * (s - x1) / (x2 - x1); rechts = y
+                    if links is None: links = y
+            return links, rechts
+        tab = [eta(0.005 * i) for i in range(int(round(s0 / 0.005)) + 1)]
+        for lasten, orte in ((F, d0), (F[::-1], [d0[-1] - v for v in d0[::-1]] if d0 else [])):
+            if lasten != F and not e['umkehren']: continue
+            io = [int(round(v / 0.005)) for v in orte]
+            for i in range(-(io[-1] if io else 0), len(tab)):
+                for seite in (0, 1):
+                    S = sum(f * tab[i + o][seite] for f, o in zip(lasten, io) if 0 <= i + o < len(tab)); zug = [max(zug[0], S), min(zug[1], S)]
+    return flaeche + zug
+_CACHE115 = {}
+def abweichung115(z, name, nr, art, i):
+    if (name, nr, art) not in _CACHE115: _CACHE115[(name, nr, art)] = raster115(z, name, nr, art)
+    zeilen = auswertung115(z, nr); richtung = {'v': 'vertikal', 'h': 'horizontal', 's': 'senkrecht zum Stab'}[art]
+    return zeilen[(richtung, ('max', 'min')[i % 2])][0 if i < 2 else 2] - _CACHE115[(name, nr, art)][i]
+for _m, _tol_a, _tol_z, _arten in (('t115a2_traeger_drei_lasten', 0.002, 0.3, 'v'), ('t115a3_traeger_nur_vorwaerts', 0.002, 0.3, 'v'), ('t115a4_traeger_langer_zug', 0.002, 0.3, 'v'),
+                          ('t115b2_zweifeld_lastzug', 0.012, 0.6, 'v'), ('t115c1_rahmen_projektion', 0.004, 0.3, 'vhs'), ('t115c2_rahmen_stablaenge', 0.004, 0.3, 'vhs'),
+                          ('t115d_fachwerktraeger', 0.002, 0.3, 'v'), ('t115e_starre_enden', 0.006, 0.6, 'v')):
+    if not os.path.exists(os.path.join(HIER, 'modelle', _m + '.d2beam')): continue
+    for _nr in range(len(linien114({'elements': [dict(e, einfluss=e.get('einfluss', [])) for e in modell114(_m)['elements'] if e['className'] in ('TCAD_Stab', 'TCAD_Lager')]}))):
+        for _a in _arten:
+            for _i, _w in enumerate(('Fläche +', 'Fläche −', 'Lastzug max', 'Lastzug min')):
+                PRUEFUNGEN.append((_m, f'Linie {_nr + 1}, Last {_a}: {_w}, Abweichung vom Raster', 0.0, _tol_a if _i < 2 else _tol_z, lambda z, m=_m, n=_nr, a=_a, i=_i: abweichung115(z, m, n, a, i)))
+# Einfeldträger 10 m, 2 · 100 kN im Abstand 2 m, q = 10 kN/m: V links bei 4 m, M in der Mitte (q L²/8 = 125, negativ, weil
+# Stab 2 von rechts nach links eingegeben ist und die gestrichelte Faser oben liegt), Az links
+for _nr, _w, _soll in ((0, 'max', (1.8, 18.0, 100.0, 118.0)), (0, 'min', (-0.8, -8.0, -60.0, -68.0)), (1, 'min', (-12.5, -125.0, -400.0, -525.0)), (1, 'max', (0.0, 0.0, 0.0, 0.0)), (2, 'max', (5.0, 50.0, 180.0, 230.0))):
+    for _i, _t in enumerate(('Fläche', 'aus q', 'aus Lastzug', 'Summe')):
+        PRUEFUNGEN.append(('t115a1_traeger_zwei_lasten', f'Einfeldträger, {("V", "M", "Az")[_nr]} {_w}: {_t}', _soll[_i], 0.0051, lambda z, n=_nr, w=_w, i=_i: auswertung115(z, n)[('vertikal', w)][i]))
+# Zweifeldträger 2 · 6 m: Stützmoment −q L²/8, eine Last 100 kN bei x = L/√3
+for _i, _soll in enumerate((-4.5, -45.0, -100.0 * 6.0 / (6.0 * math.sqrt(3.0)))):
+    PRUEFUNGEN.append(('t115b1_zweifeld_einzellast', f'Stützmoment min: {("Fläche", "aus q", "Last 100 kN bei L/√3")[_i]}', _soll, 0.0051, lambda z, i=_i: auswertung115(z, 0)[('vertikal', 'min')][i]))
+for _m, _text in (('t115f1_meldung_anzahl', 'Der Lastzug hat 2 Lasten und 0 Abstände'), ('t115f2_meldung_zahl', 'Die Lasten F des Lastzugs müssen positive Zahlen sein'),
+                  ('t115f3_meldung_negativ', 'Die Gleichlast q muss eine Zahl sein und darf nicht negativ sein'), ('t115f4_meldung_abstand', 'Die Abstände des Lastzugs müssen Zahlen sein')):
+    PRUEFUNGEN.append((_m, f'Meldung „{_text}“', 1.0, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
 
 
 def main():

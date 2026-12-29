@@ -262,7 +262,7 @@
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Charges sur la barre</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Charge répartie, température, tendeur</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Charge ponctuelle, charge répartie partielle</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
-					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Dislocation (saut, cassure)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">seulement Δu</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Discontinuité (saut, cassure)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">seulement Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Précontrainte centrée σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statique</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Lignes d’influence</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">seulement N</td></tr>
@@ -494,11 +494,11 @@
 				charges sur barres ne peuvent agir que sur des barres existantes.
 			</p>
 			<p>
-				<b>Dislocation :</b> cette charge sur élément impose à la position x d’une barre un saut Δu, Δw [mm] ou une cassure
+				<b>Discontinuité :</b> cette charge sur élément impose à la position x d’une barre un saut Δu, Δw [mm] ou une cassure
 				Δφ [mrad], chaque fois lèvre droite moins lèvre gauche de la coupure, dans les directions locales de la barre. x se compte
 				depuis le début de la partie élastique. Pour Δφ &gt; 0, la pointe de la cassure est dirigée vers la fibre en pointillés. Un
 				ridoir δ<sub>s</sub> correspond à Δu = −δ<sub>s</sub>. Pour la barre de treillis, il n’y a que Δu. Δw n’est possible qu’au
-				premier ordre, et il n’y a pas de dislocation dans les barres multicouches, avec des phases de construction, avec le
+				premier ordre, et il n’y a pas de discontinuité dans les barres multicouches, avec des phases de construction, avec le
 				fluage ni dans l’analyse temporelle. La théorie se trouve dans le manuel théorique, section 7.9 (en allemand). Le symbole d’articulation correspondant y est dessiné en rouge (manchon pour Δu, deux parallèles pour Δw, cercle pour Δφ), mais ce n’est pas une vraie articulation. S’il y a plusieurs sauts à la même position, il n’y a qu’un trait.
 			</p>
 			<p>
@@ -707,10 +707,13 @@
 				La <b>direction de la charge</b> est « verticale » (vers le bas), « horizontale » (vers la droite) ou « perpendiculaire à la barre » (vers la fibre en pointillés), tu peux en changer sans nouveau calcul. Les ordonnées positives se trouvent du côté de la fibre en pointillés et sont bleues, les négatives sont rouges. Avec la souris, tu lis n’importe quelle ordonnée. Dans le panneau de commande, tu choisis « Efforts intérieurs » (la ligne d’influence) ou « Déformations ». Si aucun des deux n’est coché, tu vois la charge mobile et le mécanisme. Les valeurs extrêmes et le tableau se trouvent dans l’onglet Impression et dans le PDF, avec l’export CSV.
 			</p>
 			<p>
+				<b>Évaluation :</b> dans l’onglet Principal, tu peux saisir une charge répartie q et un convoi de charges ponctuelles à distances fixes. Pour chaque ligne d’influence, d2beam cherche la position la plus défavorable : pour max, la charge répartie n’agit que sur les parties positives, pour min que sur les parties négatives, et le convoi parcourt en entier les trajets droits. Dans l’onglet Résultats, tu choisis « Charge 1 », la plus grande ou la plus petite valeur et tu vois la position correspondante des charges. Les aires, les contributions et la position de chaque charge se trouvent dans l’onglet Impression et dans le PDF. Là où la charge répartie et le convoi se rencontrent, les deux agissent.
+			</p>
+			<p>
 				Si la charge ne parcourt qu’une partie des barres, par exemple la membrure inférieure d’un treillis, décoche pour les autres « La charge parcourt cette barre » dans le dialogue Propriétés de la barre (plusieurs barres à la fois en modifiant les barres sélectionnées).
 			</p>
 			<p>
-				Le calcul est linéaire, au premier ordre. Tes charges, combinaisons et réglages restent enregistrés, mais n’agissent pas ici. Les lignes d’influence ne sont pas possibles avec des sections multicouches, des câbles sans adhérence, des barres de treillis en traction seule ou en compression seule, des ressorts non linéaires et des appuis qui se désactivent. La théorie se trouve dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">manuel théorique, chapitre 23</a> (en allemand).
+				Le calcul est linéaire, au premier ordre. Tes charges, combinaisons et réglages restent enregistrés, mais n’agissent pas ici. Tant que « Lignes d’influence » est choisi, les charges sont masquées dans l’onglet Système et leur saisie est bloquée. Les lignes d’influence ne sont pas possibles avec des sections multicouches, des câbles sans adhérence, des barres de treillis en traction seule ou en compression seule, des ressorts non linéaires et des appuis qui se désactivent. La théorie se trouve dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">manuel théorique, chapitre 23</a> (en allemand).
 			</p>
 
 			<h2 id="zeitverlauf">

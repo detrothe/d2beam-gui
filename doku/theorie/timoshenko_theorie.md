@@ -126,8 +126,8 @@ gebraucht wird.
 | $N_0$ | Normalkraft aus Vorspannung oder Spannschloss im festgehaltenen Stab | 7.7 |
 | $\delta_s$ | Verkürzung durch ein Spannschloss | 7.7 |
 | $\boldsymbol{\delta}_0$ | vorgegebene Knotenverformungen bzw. Vorverformungen, lokal | 7.8, 11.4 |
-| $\Delta u$, $\Delta w$, $\Delta\varphi$ | Versetzung: Sprung in $u$, $w$ und Knick an der Stelle $x$, rechts minus links | 7.9 |
-| $\boldsymbol{\delta}_\Delta$ | Vektor der Versetzung am Elementrand, lokal | 7.9 |
+| $\Delta u$, $\Delta w$, $\Delta\varphi$ | Unstetigkeit: Sprung in $u$, $w$ und Knick an der Stelle $x$, rechts minus links | 7.9 |
+| $\boldsymbol{\delta}_\Delta$ | Vektor der Unstetigkeit am Elementrand, lokal | 7.9 |
 | $\eta(s)$ | Ordinate der Einflusslinie, Last 1 an der Stelle $s$ | 23.1 |
 | $u_p$, $w_p$, $\beta_p$ | Partikulärlösung im eingespannten Stab | 7.3, 7.4 |
 
@@ -419,7 +419,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 | Streckenlast, Temperatur, Spannschloss | ja | ja | ja | ja | ja |
 | Einzellast, Teilstreckenlast | ja | ja | ja | ja | – |
 | zentrische Vorspannung $\sigma_V$ | ja | ja ^1^ | ja | ja ^4^ | ja |
-| Versetzung (Sprung, Knick) | ja ^10^ | ja ^10^ | ja ^10^ | – | nur $\Delta u$ ^10^ |
+| Unstetigkeit (Sprung, Knick) | ja ^10^ | ja ^10^ | ja ^10^ | – | nur $\Delta u$ ^10^ |
 | **Statik** | | | | | |
 | Einflusslinien ^11^ | ja | ja | ja | – | nur $N$ ^12^ |
 | Theorie II. Ordnung, Knicklast $\alpha_{cr}$ | ja | ja | ja | ja | ja |
@@ -1790,9 +1790,9 @@ Im Gleichungssystem wird der vorgegebene Freiheitsgrad festgehalten (Zeile und S
 nötig ist, um ihn auf dem vorgegebenen Wert zu halten, gibt d2beam als „erforderliche Knotenkraft“ aus. Eine
 Vorgabe darf auch an einem Knoten ohne Lager stehen; sie gilt nur in Kombinationen, die ihren Lastfall enthalten.
 
-## Versetzung
+## Unstetigkeit
 
-Eine **Versetzung** ist ein Sprung im Inneren des Stabes. An der Stelle $x$ liegen die beiden Schnittufer nicht mehr aufeinander, der
+Eine **Unstetigkeit** ist ein Sprung im Inneren des Stabes. An der Stelle $x$ liegen die beiden Schnittufer nicht mehr aufeinander, der
 Unterschied ist vorgegeben (rechtes minus linkes Ufer, in den lokalen Richtungen des Stabes):
 
 $$
@@ -1825,9 +1825,9 @@ $\boldsymbol{\delta}_\Delta$ zu den Stabendverformungen addiert. Der Sprung geh�
 der Stabseite eines Gelenks und am Ende des starren Stabteils. Liegt die Stelle am Stabende ($x = L$), ist der Knoten das rechte Ufer, und das
 letzte Element bekommt den Sprung mit umgekehrtem Vorzeichen an seinem Ende.
 
-**Beispiel.** Stab mit $L = 6$ m, $EI = 48000$ kNm², $EA = 3{,}6\cdot 10^6$ kN, schubstarr, beidseitig eingespannt, Versetzung bei $x = 2$ m:
+**Beispiel.** Stab mit $L = 6$ m, $EI = 48000$ kNm², $EA = 3{,}6\cdot 10^6$ kN, schubstarr, beidseitig eingespannt, Unstetigkeit bei $x = 2$ m:
 
-| Versetzung | $N$ [kN] | $V$ [kN] | $M$ am Stabanfang | $M$ bei $x = 2$ m | $M$ am Stabende [kNm] |
+| Unstetigkeit | $N$ [kN] | $V$ [kN] | $M$ am Stabanfang | $M$ bei $x = 2$ m | $M$ am Stabende [kNm] |
 |:------------------|:------:|:------:|:------:|:------:|:------:|
 | $\Delta u = 1$ mm | −600 | 0 | 0 | 0 | 0 |
 | $\Delta w = 1$ mm | 0 | −2,667 | 8,0 | 2,667 | −8,0 |
@@ -1835,16 +1835,16 @@ letzte Element bekommt den Sprung mit umgekehrtem Vorzeichen an seinem Ende.
 
 Die erste Zeile ist $N = -EA\cdot\Delta u/L$, die zweite $V = -12\,EI\,\Delta w/L^3$. Im statisch bestimmten System entstehen keine
 Schnittgrößen, der Stab bewegt sich nur in zwei geraden Teilen. Ein Gelenk an derselben Stelle macht den zugehörigen Anteil
-der Versetzung wirkungslos, d2beam weist darauf hin.
+der Unstetigkeit wirkungslos, d2beam weist darauf hin.
 
-**Wozu?** Du kannst damit eine ungenaue Montage oder einen Knick aus einer Schweißnaht erfassen. In der Statik ist die Versetzung
+**Wozu?** Du kannst damit eine ungenaue Montage oder einen Knick aus einer Schweißnaht erfassen. In der Statik ist die Unstetigkeit
 vor allem das Werkzeug für **Einflusslinien**: Ein Sprung 1 an der Stelle einer Schnittgröße erzeugt eine Biegelinie, die zugleich die
 Einflusslinie dieser Schnittgröße für Lasten in Richtung der Verschiebung ist (Satz von Betti). Das übernimmt d2beam mit der Berechnungsart
 „Einflusslinien“ (Kapitel 23).
 
 **Grenzen.** $\Delta w$ gibt es nur nach Theorie I. Ordnung, weil am Versatz sonst ein zusätzliches Moment $N\cdot\Delta w$ entsteht. Beim
 Fachwerkstab gibt es nur $\Delta u$, die Stelle ist dort ohne Bedeutung. Bei Schichtenstäben, mit Bauzuständen, mit Kriechen und
-Schwinden, in Stäben mit Spannglied ohne Verbund und als Last im Zeitverlauf gibt es keine Versetzung.
+Schwinden, in Stäben mit Spannglied ohne Verbund und als Last im Zeitverlauf gibt es keine Unstetigkeit.
 
 # Elementteilung
 
@@ -1862,7 +1862,7 @@ denen gerechnet wird. Bei der Eingabe gibst du je Stab eine Zielteilung $n_{Teil
 
 Der elastische Bereich $0 \le x \le L$ wird so geteilt (`stab_teilen` in `cad_netz.ts`):
 
-1. **Feste Punkte** sind die Stabenden, die Angriffspunkte der Einzellasten, die Stellen von Versetzungen und die Grenzen von
+1. **Feste Punkte** sind die Stabenden, die Angriffspunkte der Einzellasten, die Stellen von Unstetigkeiten und die Grenzen von
    Teilstreckenlasten.
 2. Liegen zwei feste Punkte näher als eine Fangtoleranz beieinander, werden sie zusammengefasst. Einzellasten
    haben dabei Vorrang. Die Ausgabe meldet zusammengefasste Punkte.
@@ -1884,7 +1884,7 @@ ersten bzw. letzten Element.
   Hebelarm des starren Endes. Der Längsanteil wird als Knotenlast am Endknoten angesetzt, weil der starre Arm in
   Stabrichtung liegt. Bei einem Normalkraftgelenk an diesem Ende ist ein Längsanteil nicht möglich.
 - **Temperatur** und **Vorspannung** wirken auf alle Elemente, ein **Spannschloss** nur auf das mittlere.
-- Eine **Versetzung** wirkt am Anfang des Elements rechts von der Stelle $x$ (Abschnitt 7.9).
+- Eine **Unstetigkeit** wirkt am Anfang des Elements rechts von der Stelle $x$ (Abschnitt 7.9).
 
 # Schnittgrößen und Verformungen entlang des Stabes
 
@@ -7650,7 +7650,7 @@ Man könnte die Last 1 Stelle für Stelle über das System schieben und jedes Ma
 Rechnung. Betrachte zwei Zustände am selben System:
 
 - Zustand 1: Die Last 1 steht an der Stelle $s$. An der Stelle $r$ entsteht die gesuchte Schnittgröße $S_r$.
-- Zustand 2: Es gibt keine Last, nur an der Stelle $r$ einen Sprung der Größe 1, der zu $S_r$ gehört (Versetzung, Abschnitt 7.9).
+- Zustand 2: Es gibt keine Last, nur an der Stelle $r$ einen Sprung der Größe 1, der zu $S_r$ gehört (Unstetigkeit, Abschnitt 7.9).
 
 Die Kräfte des einen Zustands leisten an den Wegen des anderen dieselbe Arbeit wie umgekehrt. Im Zustand 2 gibt es keine äußere Kraft, also ist
 
@@ -7676,7 +7676,8 @@ Im statisch bestimmten System entstehen durch den Sprung keine Schnittgrößen, 
 dann aus geraden Stücken (Bild 23.1). Im statisch unbestimmten System ist sie gekrümmt.
 
 **Rechnung in d2beam.** Jede Einflusslinie ist intern ein eigener Lastfall, der nur ihren Sprung oder ihre Lagerverschiebung enthält. Eine
-Gleichungslösung liefert alle Einflusslinien auf einmal. Deine Lasten, Kombinationen und das Eigengewicht wirken dabei nicht, bleiben aber gespeichert,
+Gleichungslösung liefert alle Einflusslinien auf einmal. Deine Lasten, Kombinationen und das Eigengewicht wirken dabei nicht. Im Tab System sind die Lasten ausgeblendet, die Knöpfe
+für Knotenlasten, Elementlasten und Knotenverformungen sind gesperrt, und der Tab Kombinationen fehlt. Alles bleibt aber gespeichert,
 ebenso die Einstellungen für Theorie II. Ordnung und nichtlineares Material. Schaltest du die Berechnungsart zurück, ist alles wie vorher.
 
 ## So gehst du vor
@@ -7712,6 +7713,62 @@ Ordinaten in der Ausgabeteilung der Stäbe, auch als CSV. An einem Sprung gibt e
 
 **Vorzeichen.** Es gelten dieselben Regeln wie bei der gewöhnlichen Statik, $N$, $V$ und $M$ nach Vorzeichenkonvention I (Abschnitt 2.2), die Auflagergrößen
 wie in der Tabelle „Lagerreaktionen“. Bei gedrehten Lagern sind es die Richtungen $x'$ und $z'$.
+
+## Auswertung: Gleichlast und Lastzug
+
+Im Tab Haupt gibst du unter der Berechnungsart „Einflusslinien“ die Lasten ein, für die d2beam die Einflusslinien auswertet. Beides ist
+freigestellt, du kannst auch nur eines davon eingeben:
+
+- **Gleichlast** $q$ in kN/m. Sie darf an jeder Stelle stehen oder fehlen.
+- **Lastzug** aus bis zu 50 Einzellasten $F_i$ mit festen Abständen, von links nach rechts, zum Beispiel „100; 100; 50“ mit den Abständen „1,2; 3“. Es ist
+  immer ein Abstand weniger als Lasten. Eine einzelne Last braucht keinen Abstand. Mit dem Häkchen „auch umgekehrte Reihenfolge“ probiert d2beam den Lastzug auch
+  andersherum.
+
+**Gleichlast in ungünstigster Stellung.** Den größten Wert erhältst du, wenn die Gleichlast nur dort steht, wo die Ordinaten positiv sind, den kleinsten, wenn sie nur
+auf den negativen Bereichen steht:
+
+$$
+\max S_q = q\cdot\int_{\eta > 0}\eta\,ds , \qquad \min S_q = q\cdot\int_{\eta < 0}\eta\,ds .
+$$
+
+Die beiden Flächen stehen in der Tabelle, auch ohne Lasten. d2beam sucht die Nullstellen und integriert dazwischen mit drei Gauss-Punkten je Teilstück. Ohne Bettung und Voute ist $\eta$ in
+jedem Element ein Polynom dritten Grades, dann ist das Ergebnis genau.
+
+An schrägen und lotrechten Stäben kommt es darauf an, worauf sich $q$ bezieht. Voreingestellt ist bei einer vertikalen Last der **Grundriss** und bei einer horizontalen Last die
+**Höhe**, die Fläche wird dann mit $|\cos\alpha|$ bzw. $|\sin\alpha|$ verkleinert. Eine lotrechte Verkehrslast wirkt so auf einen Stiel gar nicht. Wählst du „Stablänge“, zählt jeder Meter
+Stab voll, wie beim Eigengewicht. Steht die Last senkrecht zum Stab, gilt immer die Stablänge.
+
+**Lastzug in ungünstigster Stellung.** Steht die erste Last an der Stelle $s_0$ und die Last $i$ um $d_i$ dahinter, ist
+
+$$
+S(s_0) = \sum_i F_i\cdot\eta(s_0 + d_i) .
+$$
+
+d2beam schiebt den Lastzug von einem Ende bis zum anderen über den Fahrweg. Springen oder knicken kann $S(s_0)$ nur, wenn eine Last über einem Stabende, einem Lager, einem Sprung oder
+einer Elementgrenze steht. Zwischen zwei solchen Stellungen ist der Verlauf glatt, dort sucht d2beam mit einem Raster und verfeinert die beste Stelle. Darum steht im Ergebnis fast
+immer eine Last genau über einer Spitze der Einflusslinie. Beachte dabei:
+
+- Der Lastzug bleibt ganz. Auch Lasten, die auf einem Bereich mit dem anderen Vorzeichen stehen und deshalb entlasten, zählen mit.
+- Lasten, die noch nicht oder nicht mehr auf dem Fahrweg stehen, wirken nicht. In der Tabelle steht dort „daneben“.
+- Ein **Fahrweg** ist eine Folge von Stäben auf einer Geraden, die sich in den Knoten berühren und das Häkchen „Last fährt über diesen Stab“ haben. Knickt der Weg ab, sind es zwei Fahrwege. Der Lastzug steht immer
+  nur auf einem davon, d2beam nimmt den ungünstigsten. Ein lotrechter Lastzug fährt nicht über lotrechte Stäbe.
+- Bei „senkrecht zum Stab“ gehören nur Stäbe zu einem Fahrweg, die in derselben Richtung eingegeben sind, sonst würde die Last unterwegs ihre Richtung wechseln.
+
+**Gleichlast und Lastzug zusammen.** d2beam addiert beide Größtwerte. Die Gleichlast steht dabei auch unter dem Lastzug. Verlangt eine Norm dort eine Lücke oder eigene Beiwerte, musst du das
+selbst berücksichtigen. Fertige Lastmodelle aus Normen gibt es in d2beam nicht.
+
+**Ausgabe.** Im Tab Ergebnisse steht neben der Lastrichtung eine zweite Auswahl mit „Last 1“, dem größten und dem kleinsten Wert. Bei max und min siehst du die Gleichlast als roten Streifen am Stab und den Lastzug als Pfeile in der
+ungünstigsten Stellung. Im Tab Ausdruck und im PDF stehen die Flächen, die Anteile und für jede Last des Lastzugs Stab, $x$, $\eta$ und $F\cdot\eta$, damit du die Summe
+nachrechnen kannst.
+
+**Beispiel.** Einfeldträger, $L = 10$ m, $q = 10$ kN/m und zwei Lasten von 100 kN im Abstand 2 m. Für die Querkraft an der Stelle $x = 4$ m springt die Einflusslinie von −0,4 auf 0,6:
+
+| | $\int\eta\,ds$ [m] | aus $q$ | aus dem Lastzug | $V$ [kN] |
+|:-------|:-----------------:|:-------------------:|:------------------------------:|:-------:|
+| max | $0{,}6\cdot 6/2 = 1{,}8$ | 18 | $100\cdot(0{,}6 + 0{,}4) = 100$ | 118 |
+| min | $-0{,}4\cdot 4/2 = -0{,}8$ | −8 | $-100\cdot(0{,}4 + 0{,}2) = -60$ | −68 |
+
+Eine Last steht jeweils unmittelbar neben dem Schnitt. d2beam liefert dieselben Werte (Test t115a).
 
 ## Besonderheiten und Grenzen
 
@@ -7765,7 +7822,7 @@ Stiel (Stab 5), Biegesteifigkeit überall $EI = 4074$ kNm². Last vertikal:
 
 Zur Kontrolle rechnet der App-Test t114 jedes System ein zweites Mal als gewöhnliche Statik mit einer Last von 1000 kN an mehreren Stellen, und vergleicht die
 gesuchte Größe mit $1000\cdot\eta$. Das stimmt für alle Stabarten, mit starren Enden, Federgelenken, gedrehten Lagern, Lagerfedern, Voute und Bettung
-auf 0,06 kN, das ist die Rundung der ausgegebenen Werte.
+auf 0,06 kN, das ist die Rundung der ausgegebenen Werte. Der Test t115 sucht die ungünstigste Stellung des Lastzugs noch einmal mit einem Raster von 5 mm.
 
 # Anhang A: Nachrechnung mit SymPy {-}
 

@@ -8567,14 +8567,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung. Nimm einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: asta di Rubin con sezione variabile solo senza armatura. Usa un’asta di Bernoulli con sezione a strati.</target>
 </trans-unit>
-<trans-unit id="sfcf5f9b936b0dad4">
-  <source>Versetzung</source>
-  <target>Distorsione</target>
-</trans-unit>
-<trans-unit id="sa214617fd743d22e">
-  <source>Versetzung: Sprung oder Knick an der Stelle x</source>
-  <target>Distorsione: salto o rotazione relativa nel punto x</target>
-</trans-unit>
 <trans-unit id="s5b394c1cab2125d4">
   <source>x ab Beginn des elastischen Stabteils. Die Werte sind Weg bzw. Drehung rechts minus links vom Schnitt, in den lokalen Richtungen des Stabes. Ein Spannschloss Δs entspricht Δu = −Δs. Beim Fachwerkstab gibt es nur Δu, x ist dort ohne Bedeutung.</source>
   <target>x dall'inizio della parte elastica dell'asta. I valori sono lo spostamento o la rotazione a destra meno a sinistra del taglio, nelle direzioni locali dell'asta. Un tenditore Δs corrisponde a Δu = −Δs. Nell'asta reticolare c'è solo Δu, lì x non ha significato.</target>
@@ -8586,42 +8578,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s033df704cb686e49">
   <source>Mindestens einer der Werte Δu, Δw, Δφ muss ungleich null sein</source>
   <target>Almeno uno dei valori Δu, Δw, Δφ deve essere diverso da zero</target>
-</trans-unit>
-<trans-unit id="sdab3c078209cac2e">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione non possibile nelle aste a strati. Usa l'asta di Timoshenko, quella di Rubin o un'asta di Bernoulli con sezione normale.</target>
-</trans-unit>
-<trans-unit id="se03cbf7744785db3">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Bauphasen</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione non possibile con fasi costruttive</target>
-</trans-unit>
-<trans-unit id="s64ea268904c81f09">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Kriechen und Schwinden</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione non possibile con viscosità e ritiro</target>
-</trans-unit>
-<trans-unit id="sfbf939e58a6256a4">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: beim Fachwerkstab gibt es nur die Versetzung Δu, Δw und Δφ müssen null sein</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: nell'asta reticolare c'è solo la distorsione Δu, Δw e Δφ devono essere zero</target>
-</trans-unit>
-<trans-unit id="sc089d9e8d926c864">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung Δw nur nach Theorie I. Ordnung</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione Δw solo secondo la teoria del I ordine</target>
-</trans-unit>
-<trans-unit id="s2a4d0af8416d5cb8">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht in Stäben mit Spannglied ohne Verbund</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: distorsione non possibile nelle aste con cavo senza aderenza</target>
-</trans-unit>
-<trans-unit id="s5e8911a2ffbfe317">
-  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Stelle der Versetzung x=<x id="1" equiv-text="${v.xv}"/> liegt nicht im elastischen Stabteil (0 bis <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
-  <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: il punto della distorsione x=<x id="1" equiv-text="${v.xv}"/> non è nella parte elastica dell'asta (0 a <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
-</trans-unit>
-<trans-unit id="s036901237bf13a17">
-  <source>Hinweis Stab <x id="0" equiv-text="${obj.elNo}"/>: an der Stelle der Versetzung <x id="1" equiv-text="${namen[i]}"/> ist ein Gelenk, sie erzeugt dort keine Schnittgrößen</source>
-  <target>Nota asta <x id="0" equiv-text="${obj.elNo}"/>: nel punto della distorsione <x id="1" equiv-text="${namen[i]}"/> c'è una cerniera, lì non produce sollecitazioni</target>
-</trans-unit>
-<trans-unit id="s55099365eb2aa540">
-  <source>Zeitverlauf: Lastfall <x id="0" equiv-text="${iLastfall}"/> enthält eine Versetzung, sie geht nur in der Statik</source>
-  <target>Storia temporale: il caso di carico <x id="0" equiv-text="${iLastfall}"/> contiene una distorsione, funziona solo in statica</target>
 </trans-unit>
 <trans-unit id="s366b1426f620f078">
   <source>Weg der Last (Einflusslinien)</source>
@@ -8834,6 +8790,174 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sb87a78ebbd243d2d">
   <source>Schnittgrößen</source>
   <target>Sollecitazioni</target>
+</trans-unit>
+<trans-unit id="sf4b621cd651a5591">
+  <source>Unstetigkeit</source>
+  <target>Discontinuità</target>
+</trans-unit>
+<trans-unit id="sd094212658cdc305">
+  <source>Unstetigkeit: Sprung oder Knick an der Stelle x</source>
+  <target>Discontinuità: salto o rotazione relativa nel punto x</target>
+</trans-unit>
+<trans-unit id="s4495b5b87dc10716">
+  <source>steht für max nur auf den positiven, für min nur auf den negativen Bereichen der Einflusslinie, leer = keine</source>
+  <target>agisce per max solo sulle parti positive, per min solo sulle parti negative della linea di influenza, vuoto = nessuno</target>
+</trans-unit>
+<trans-unit id="sc5f6e5b8fd5ea877">
+  <source>Gleichlast q [kN/m]:</source>
+  <target>Carico uniforme q [kN/m]:</target>
+</trans-unit>
+<trans-unit id="sc249f9c2b3e49fab">
+  <source>nur bei schrägen und lotrechten Stäben ein Unterschied; bei Last senkrecht zum Stab gilt immer die Stablänge</source>
+  <target>fa differenza solo per aste inclinate e verticali; con il carico perpendicolare all’asta vale sempre la lunghezza dell’asta</target>
+</trans-unit>
+<trans-unit id="s03c1707ca4834343">
+  <source>Gleichlast bezogen auf:</source>
+  <target>Carico uniforme riferito a:</target>
+</trans-unit>
+<trans-unit id="s165098e50ffaa45c">
+  <source>Grundriss bzw. Höhe</source>
+  <target>Proiezione orizzontale o altezza</target>
+</trans-unit>
+<trans-unit id="s54bceefe2aed0735">
+  <source>Lasten von links nach rechts, getrennt durch Semikolon, leer = kein Lastzug</source>
+  <target>Carichi da sinistra a destra, separati da punto e virgola, vuoto = nessun treno di carichi</target>
+</trans-unit>
+<trans-unit id="s67c37077fd6b8d53">
+  <source>Lastzug, Lasten F [kN]:</source>
+  <target>Treno di carichi, carichi F [kN]:</target>
+</trans-unit>
+<trans-unit id="s125abf30b892bab6">
+  <source>Abstände zwischen den Lasten, einer weniger als Lasten, getrennt durch Semikolon</source>
+  <target>Distanze tra i carichi, una in meno dei carichi, separate da punto e virgola</target>
+</trans-unit>
+<trans-unit id="sc80668deddad512f">
+  <source>Lastzug, Abstände [m]:</source>
+  <target>Treno di carichi, distanze [m]:</target>
+</trans-unit>
+<trans-unit id="s6893d6d39b982193">
+  <source>auch umgekehrte Reihenfolge</source>
+  <target>anche in ordine inverso</target>
+</trans-unit>
+<trans-unit id="sedffe0aa1eea9cd6">
+  <source>Laststellung im Bild: wandernde Last 1 oder die ungünstigste Stellung von Gleichlast und Lastzug</source>
+  <target>Posizione del carico nell’immagine: carico mobile 1 o posizione più sfavorevole di carico uniforme e treno di carichi</target>
+</trans-unit>
+<trans-unit id="s95d12abb49896f3e">
+  <source>Last 1</source>
+  <target>Carico 1</target>
+</trans-unit>
+<trans-unit id="sea213d80901a09a7">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: discontinuità non possibile nelle aste a strati. Usa l'asta di Timoshenko, quella di Rubin o un'asta di Bernoulli con sezione normale.</target>
+</trans-unit>
+<trans-unit id="s69c5570bfeed6c22">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit nicht mit Bauphasen</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: discontinuità non possibile con fasi costruttive</target>
+</trans-unit>
+<trans-unit id="s0012288996007bde">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit nicht mit Kriechen und Schwinden</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: discontinuità non possibile con viscosità e ritiro</target>
+</trans-unit>
+<trans-unit id="s71aa697e8992bf13">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: beim Fachwerkstab gibt es nur die Unstetigkeit Δu, Δw und Δφ müssen null sein</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: nell'asta reticolare c'è solo la discontinuità Δu, Δw e Δφ devono essere zero</target>
+</trans-unit>
+<trans-unit id="s62c5ae970489da5f">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit Δw nur nach Theorie I. Ordnung</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: discontinuità Δw solo secondo la teoria del I ordine</target>
+</trans-unit>
+<trans-unit id="s0037e88c63e7f77d">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit nicht in Stäben mit Spannglied ohne Verbund</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: discontinuità non possibile nelle aste con cavo senza aderenza</target>
+</trans-unit>
+<trans-unit id="s59c12d436bf903c2">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Stelle der Unstetigkeit x=<x id="1" equiv-text="${v.xv}"/> liegt nicht im elastischen Stabteil (0 bis <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
+  <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: il punto della discontinuità x=<x id="1" equiv-text="${v.xv}"/> non è nella parte elastica dell'asta (0 a <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
+</trans-unit>
+<trans-unit id="s944d17ba2d06ed84">
+  <source>Hinweis Stab <x id="0" equiv-text="${obj.elNo}"/>: an der Stelle der Unstetigkeit <x id="1" equiv-text="${namen[i]}"/> ist ein Gelenk, sie erzeugt dort keine Schnittgrößen</source>
+  <target>Nota asta <x id="0" equiv-text="${obj.elNo}"/>: nel punto della discontinuità <x id="1" equiv-text="${namen[i]}"/> c'è una cerniera, lì non produce sollecitazioni</target>
+</trans-unit>
+<trans-unit id="s56036c38551d9601">
+  <source>je m Stablänge</source>
+  <target>per m di lunghezza dell’asta</target>
+</trans-unit>
+<trans-unit id="s9755161478b7348a">
+  <source>je m Grundriss (Last vertikal) bzw. Höhe (Last horizontal)</source>
+  <target>per m di proiezione orizzontale (carico verticale) o di altezza (carico orizzontale)</target>
+</trans-unit>
+<trans-unit id="s5bd768bb45bef4bb">
+  <source>Gleichlast</source>
+  <target>Carico uniforme</target>
+</trans-unit>
+<trans-unit id="s87b67f3ec2a322f9">
+  <source>Lastzug</source>
+  <target>Treno di carichi</target>
+</trans-unit>
+<trans-unit id="s364ffff0b86b00dc">
+  <source>Abstände</source>
+  <target>Distanze</target>
+</trans-unit>
+<trans-unit id="sfcc9b187255948e8">
+  <source>auch in umgekehrter Reihenfolge</source>
+  <target>anche in ordine inverso</target>
+</trans-unit>
+<trans-unit id="s3f814946bb06566e">
+  <source>Auswertung für</source>
+  <target>Valutazione per</target>
+</trans-unit>
+<trans-unit id="s44641adf8e5e100d">
+  <source>Fläche</source>
+  <target>Area</target>
+</trans-unit>
+<trans-unit id="s3aff7117c3316cae">
+  <source>aus Gleichlast</source>
+  <target>dal carico uniforme</target>
+</trans-unit>
+<trans-unit id="sbdc695c67f99c7fa">
+  <source>aus Lastzug</source>
+  <target>dal treno di carichi</target>
+</trans-unit>
+<trans-unit id="s6ed29a91ac94e0e9">
+  <source>Lastzug für <x id="0" equiv-text="${name} ${linie.groesse}"/>, Last <x id="1" equiv-text="${lastrichtung_text(art)}"/>, Fahrweg Stab <x id="2" equiv-text="${stellung.weg}"/></source>
+  <target>Treno di carichi per <x id="0" equiv-text="${name} ${linie.groesse}"/>, carico <x id="1" equiv-text="${lastrichtung_text(art)}"/>, percorso: asta <x id="2" equiv-text="${stellung.weg}"/></target>
+</trans-unit>
+<trans-unit id="sf2e393595e331e86">
+  <source>umgekehrte Reihenfolge</source>
+  <target>ordine inverso</target>
+</trans-unit>
+<trans-unit id="sa229b338a1277110">
+  <source>daneben</source>
+  <target>accanto</target>
+</trans-unit>
+<trans-unit id="s46a780aff774858d">
+  <source>Für max steht die Gleichlast nur auf den Bereichen mit positiven, für min nur auf denen mit negativen Ordinaten. Der Lastzug steht immer als Ganzes in der ungünstigsten Stellung, auch Lasten mit entlastender Wirkung zählen mit. Lasten neben dem Fahrweg wirken nicht.</source>
+  <target>Per max il carico uniforme agisce solo sulle parti con ordinate positive, per min solo su quelle con ordinate negative. Il treno di carichi sta sempre per intero nella posizione più sfavorevole, contano anche i carichi con effetto favorevole. I carichi fuori dal percorso non agiscono.</target>
+</trans-unit>
+<trans-unit id="sf8b0f9cdaf255454">
+  <source>Einflusslinien: Die Gleichlast q muss eine Zahl sein und darf nicht negativ sein</source>
+  <target>Linee di influenza: il carico uniforme q deve essere un numero e non può essere negativo</target>
+</trans-unit>
+<trans-unit id="s81823356f3c07917">
+  <source>Einflusslinien: Die Lasten F des Lastzugs müssen positive Zahlen sein, getrennt durch Semikolon, zum Beispiel 100; 100; 50</source>
+  <target>Linee di influenza: i carichi F del treno devono essere numeri positivi, separati da punto e virgola, per esempio 100; 100; 50</target>
+</trans-unit>
+<trans-unit id="sdbb1ccea0e6a6c2a">
+  <source>Einflusslinien: Die Abstände des Lastzugs müssen Zahlen sein, getrennt durch Semikolon, zum Beispiel 1,2; 3</source>
+  <target>Linee di influenza: le distanze del treno di carichi devono essere numeri, separati da punto e virgola, per esempio 1,2; 3</target>
+</trans-unit>
+<trans-unit id="s5aa969a440c92dd4">
+  <source>Einflusslinien: Der Lastzug darf höchstens <x id="0" equiv-text="${MAX_LASTEN}"/> Lasten haben</source>
+  <target>Linee di influenza: il treno di carichi può avere al massimo <x id="0" equiv-text="${MAX_LASTEN}"/> carichi</target>
+</trans-unit>
+<trans-unit id="sf03542a54b3f4e86">
+  <source>Einflusslinien: Der Lastzug hat <x id="0" equiv-text="${F.length}"/> Lasten und <x id="1" equiv-text="${abstaende.length}"/> Abstände. Es muss immer ein Abstand weniger sein als Lasten.</source>
+  <target>Linee di influenza: il treno ha <x id="0" equiv-text="${F.length}"/> carichi e <x id="1" equiv-text="${abstaende.length}"/> distanze. Deve esserci sempre una distanza in meno dei carichi.</target>
+</trans-unit>
+<trans-unit id="s8ea044ce034daa95">
+  <source>Zeitverlauf: Lastfall <x id="0" equiv-text="${iLastfall}"/> enthält eine Unstetigkeit, sie geht nur in der Statik</source>
+  <target>Storia temporale: il caso di carico <x id="0" equiv-text="${iLastfall}"/> contiene una discontinuità, funziona solo in statica</target>
 </trans-unit>
 </body>
 </file>

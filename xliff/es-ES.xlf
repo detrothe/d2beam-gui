@@ -8568,14 +8568,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Rubin-Stab mit veränderlichem Querschnitt nur ohne Bewehrung. Nimm einen Bernoulli-Stab mit Schichtenquerschnitt.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: barra de Rubin con sección variable solo sin armadura. Usa una barra de Bernoulli con sección por capas.</target>
 </trans-unit>
-<trans-unit id="sfcf5f9b936b0dad4">
-  <source>Versetzung</source>
-  <target>Dislocación</target>
-</trans-unit>
-<trans-unit id="sa214617fd743d22e">
-  <source>Versetzung: Sprung oder Knick an der Stelle x</source>
-  <target>Dislocación: salto o quiebro en el punto x</target>
-</trans-unit>
 <trans-unit id="s5b394c1cab2125d4">
   <source>x ab Beginn des elastischen Stabteils. Die Werte sind Weg bzw. Drehung rechts minus links vom Schnitt, in den lokalen Richtungen des Stabes. Ein Spannschloss Δs entspricht Δu = −Δs. Beim Fachwerkstab gibt es nur Δu, x ist dort ohne Bedeutung.</source>
   <target>x desde el inicio de la parte elástica de la barra. Los valores son el desplazamiento o el giro a la derecha menos a la izquierda del corte, en las direcciones locales de la barra. Un tensor Δs equivale a Δu = −Δs. En la barra de celosía solo existe Δu, allí x no tiene significado.</target>
@@ -8587,42 +8579,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s033df704cb686e49">
   <source>Mindestens einer der Werte Δu, Δw, Δφ muss ungleich null sein</source>
   <target>Al menos uno de los valores Δu, Δw, Δφ debe ser distinto de cero</target>
-</trans-unit>
-<trans-unit id="sdab3c078209cac2e">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación no disponible en barras por capas. Usa la barra de Timoshenko, la de Rubin o una de Bernoulli con sección normal.</target>
-</trans-unit>
-<trans-unit id="se03cbf7744785db3">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Bauphasen</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación no disponible con fases constructivas</target>
-</trans-unit>
-<trans-unit id="s64ea268904c81f09">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht mit Kriechen und Schwinden</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación no disponible con fluencia y retracción</target>
-</trans-unit>
-<trans-unit id="sfbf939e58a6256a4">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: beim Fachwerkstab gibt es nur die Versetzung Δu, Δw und Δφ müssen null sein</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: en la barra de celosía solo existe la dislocación Δu, Δw y Δφ deben ser cero</target>
-</trans-unit>
-<trans-unit id="sc089d9e8d926c864">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung Δw nur nach Theorie I. Ordnung</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación Δw solo según la teoría de primer orden</target>
-</trans-unit>
-<trans-unit id="s2a4d0af8416d5cb8">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Versetzung nicht in Stäben mit Spannglied ohne Verbund</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: dislocación no disponible en barras con tendón sin adherencia</target>
-</trans-unit>
-<trans-unit id="s5e8911a2ffbfe317">
-  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Stelle der Versetzung x=<x id="1" equiv-text="${v.xv}"/> liegt nicht im elastischen Stabteil (0 bis <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
-  <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: el punto de la dislocación x=<x id="1" equiv-text="${v.xv}"/> no está en la parte elástica de la barra (0 a <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
-</trans-unit>
-<trans-unit id="s036901237bf13a17">
-  <source>Hinweis Stab <x id="0" equiv-text="${obj.elNo}"/>: an der Stelle der Versetzung <x id="1" equiv-text="${namen[i]}"/> ist ein Gelenk, sie erzeugt dort keine Schnittgrößen</source>
-  <target>Aviso barra <x id="0" equiv-text="${obj.elNo}"/>: en el punto de la dislocación <x id="1" equiv-text="${namen[i]}"/> hay una articulación, allí no produce esfuerzos</target>
-</trans-unit>
-<trans-unit id="s55099365eb2aa540">
-  <source>Zeitverlauf: Lastfall <x id="0" equiv-text="${iLastfall}"/> enthält eine Versetzung, sie geht nur in der Statik</source>
-  <target>Historia temporal: el caso de carga <x id="0" equiv-text="${iLastfall}"/> contiene una dislocación, solo funciona en estática</target>
 </trans-unit>
 <trans-unit id="s366b1426f620f078">
   <source>Weg der Last (Einflusslinien)</source>
@@ -8835,6 +8791,174 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sb87a78ebbd243d2d">
   <source>Schnittgrößen</source>
   <target>Esfuerzos</target>
+</trans-unit>
+<trans-unit id="sf4b621cd651a5591">
+  <source>Unstetigkeit</source>
+  <target>Discontinuidad</target>
+</trans-unit>
+<trans-unit id="sd094212658cdc305">
+  <source>Unstetigkeit: Sprung oder Knick an der Stelle x</source>
+  <target>Discontinuidad: salto o quiebro en el punto x</target>
+</trans-unit>
+<trans-unit id="s4495b5b87dc10716">
+  <source>steht für max nur auf den positiven, für min nur auf den negativen Bereichen der Einflusslinie, leer = keine</source>
+  <target>actúa para max solo en las partes positivas y para min solo en las partes negativas de la línea de influencia, vacío = ninguna</target>
+</trans-unit>
+<trans-unit id="sc5f6e5b8fd5ea877">
+  <source>Gleichlast q [kN/m]:</source>
+  <target>Carga uniforme q [kN/m]:</target>
+</trans-unit>
+<trans-unit id="sc249f9c2b3e49fab">
+  <source>nur bei schrägen und lotrechten Stäben ein Unterschied; bei Last senkrecht zum Stab gilt immer die Stablänge</source>
+  <target>solo hay diferencia en barras inclinadas y verticales; con la carga perpendicular a la barra vale siempre la longitud de la barra</target>
+</trans-unit>
+<trans-unit id="s03c1707ca4834343">
+  <source>Gleichlast bezogen auf:</source>
+  <target>Carga uniforme referida a:</target>
+</trans-unit>
+<trans-unit id="s165098e50ffaa45c">
+  <source>Grundriss bzw. Höhe</source>
+  <target>Proyección horizontal o altura</target>
+</trans-unit>
+<trans-unit id="s54bceefe2aed0735">
+  <source>Lasten von links nach rechts, getrennt durch Semikolon, leer = kein Lastzug</source>
+  <target>Cargas de izquierda a derecha, separadas por punto y coma, vacío = sin tren de cargas</target>
+</trans-unit>
+<trans-unit id="s67c37077fd6b8d53">
+  <source>Lastzug, Lasten F [kN]:</source>
+  <target>Tren de cargas, cargas F [kN]:</target>
+</trans-unit>
+<trans-unit id="s125abf30b892bab6">
+  <source>Abstände zwischen den Lasten, einer weniger als Lasten, getrennt durch Semikolon</source>
+  <target>Distancias entre las cargas, una menos que cargas, separadas por punto y coma</target>
+</trans-unit>
+<trans-unit id="sc80668deddad512f">
+  <source>Lastzug, Abstände [m]:</source>
+  <target>Tren de cargas, distancias [m]:</target>
+</trans-unit>
+<trans-unit id="s6893d6d39b982193">
+  <source>auch umgekehrte Reihenfolge</source>
+  <target>también en orden inverso</target>
+</trans-unit>
+<trans-unit id="sedffe0aa1eea9cd6">
+  <source>Laststellung im Bild: wandernde Last 1 oder die ungünstigste Stellung von Gleichlast und Lastzug</source>
+  <target>Posición de la carga en la imagen: carga móvil 1 o la posición más desfavorable de la carga uniforme y el tren de cargas</target>
+</trans-unit>
+<trans-unit id="s95d12abb49896f3e">
+  <source>Last 1</source>
+  <target>Carga 1</target>
+</trans-unit>
+<trans-unit id="sea213d80901a09a7">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: discontinuidad no disponible en barras por capas. Usa la barra de Timoshenko, la de Rubin o una de Bernoulli con sección normal.</target>
+</trans-unit>
+<trans-unit id="s69c5570bfeed6c22">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit nicht mit Bauphasen</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: discontinuidad no disponible con fases constructivas</target>
+</trans-unit>
+<trans-unit id="s0012288996007bde">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit nicht mit Kriechen und Schwinden</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: discontinuidad no disponible con fluencia y retracción</target>
+</trans-unit>
+<trans-unit id="s71aa697e8992bf13">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: beim Fachwerkstab gibt es nur die Unstetigkeit Δu, Δw und Δφ müssen null sein</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: en la barra de celosía solo existe la discontinuidad Δu, Δw y Δφ deben ser cero</target>
+</trans-unit>
+<trans-unit id="s62c5ae970489da5f">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit Δw nur nach Theorie I. Ordnung</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: discontinuidad Δw solo según la teoría de primer orden</target>
+</trans-unit>
+<trans-unit id="s0037e88c63e7f77d">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Unstetigkeit nicht in Stäben mit Spannglied ohne Verbund</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: discontinuidad no disponible en barras con tendón sin adherencia</target>
+</trans-unit>
+<trans-unit id="s59c12d436bf903c2">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Stelle der Unstetigkeit x=<x id="1" equiv-text="${v.xv}"/> liegt nicht im elastischen Stabteil (0 bis <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
+  <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: el punto de la discontinuidad x=<x id="1" equiv-text="${v.xv}"/> no está en la parte elástica de la barra (0 a <x id="2" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
+</trans-unit>
+<trans-unit id="s944d17ba2d06ed84">
+  <source>Hinweis Stab <x id="0" equiv-text="${obj.elNo}"/>: an der Stelle der Unstetigkeit <x id="1" equiv-text="${namen[i]}"/> ist ein Gelenk, sie erzeugt dort keine Schnittgrößen</source>
+  <target>Aviso barra <x id="0" equiv-text="${obj.elNo}"/>: en el punto de la discontinuidad <x id="1" equiv-text="${namen[i]}"/> hay una articulación, allí no produce esfuerzos</target>
+</trans-unit>
+<trans-unit id="s56036c38551d9601">
+  <source>je m Stablänge</source>
+  <target>por m de longitud de barra</target>
+</trans-unit>
+<trans-unit id="s9755161478b7348a">
+  <source>je m Grundriss (Last vertikal) bzw. Höhe (Last horizontal)</source>
+  <target>por m de proyección horizontal (carga vertical) o de altura (carga horizontal)</target>
+</trans-unit>
+<trans-unit id="s5bd768bb45bef4bb">
+  <source>Gleichlast</source>
+  <target>Carga uniforme</target>
+</trans-unit>
+<trans-unit id="s87b67f3ec2a322f9">
+  <source>Lastzug</source>
+  <target>Tren de cargas</target>
+</trans-unit>
+<trans-unit id="s364ffff0b86b00dc">
+  <source>Abstände</source>
+  <target>Distancias</target>
+</trans-unit>
+<trans-unit id="sfcc9b187255948e8">
+  <source>auch in umgekehrter Reihenfolge</source>
+  <target>también en orden inverso</target>
+</trans-unit>
+<trans-unit id="s3f814946bb06566e">
+  <source>Auswertung für</source>
+  <target>Evaluación para</target>
+</trans-unit>
+<trans-unit id="s44641adf8e5e100d">
+  <source>Fläche</source>
+  <target>Área</target>
+</trans-unit>
+<trans-unit id="s3aff7117c3316cae">
+  <source>aus Gleichlast</source>
+  <target>de la carga uniforme</target>
+</trans-unit>
+<trans-unit id="sbdc695c67f99c7fa">
+  <source>aus Lastzug</source>
+  <target>del tren de cargas</target>
+</trans-unit>
+<trans-unit id="s6ed29a91ac94e0e9">
+  <source>Lastzug für <x id="0" equiv-text="${name} ${linie.groesse}"/>, Last <x id="1" equiv-text="${lastrichtung_text(art)}"/>, Fahrweg Stab <x id="2" equiv-text="${stellung.weg}"/></source>
+  <target>Tren de cargas para <x id="0" equiv-text="${name} ${linie.groesse}"/>, carga <x id="1" equiv-text="${lastrichtung_text(art)}"/>, recorrido: barra <x id="2" equiv-text="${stellung.weg}"/></target>
+</trans-unit>
+<trans-unit id="sf2e393595e331e86">
+  <source>umgekehrte Reihenfolge</source>
+  <target>orden inverso</target>
+</trans-unit>
+<trans-unit id="sa229b338a1277110">
+  <source>daneben</source>
+  <target>al lado</target>
+</trans-unit>
+<trans-unit id="s46a780aff774858d">
+  <source>Für max steht die Gleichlast nur auf den Bereichen mit positiven, für min nur auf denen mit negativen Ordinaten. Der Lastzug steht immer als Ganzes in der ungünstigsten Stellung, auch Lasten mit entlastender Wirkung zählen mit. Lasten neben dem Fahrweg wirken nicht.</source>
+  <target>Para max, la carga uniforme actúa solo en las partes con ordenadas positivas; para min, solo en las de ordenadas negativas. El tren de cargas está siempre completo en la posición más desfavorable, también cuentan las cargas con efecto favorable. Las cargas fuera del recorrido no actúan.</target>
+</trans-unit>
+<trans-unit id="sf8b0f9cdaf255454">
+  <source>Einflusslinien: Die Gleichlast q muss eine Zahl sein und darf nicht negativ sein</source>
+  <target>Líneas de influencia: la carga uniforme q debe ser un número y no puede ser negativa</target>
+</trans-unit>
+<trans-unit id="s81823356f3c07917">
+  <source>Einflusslinien: Die Lasten F des Lastzugs müssen positive Zahlen sein, getrennt durch Semikolon, zum Beispiel 100; 100; 50</source>
+  <target>Líneas de influencia: las cargas F del tren deben ser números positivos, separados por punto y coma, por ejemplo 100; 100; 50</target>
+</trans-unit>
+<trans-unit id="sdbb1ccea0e6a6c2a">
+  <source>Einflusslinien: Die Abstände des Lastzugs müssen Zahlen sein, getrennt durch Semikolon, zum Beispiel 1,2; 3</source>
+  <target>Líneas de influencia: las distancias del tren de cargas deben ser números, separados por punto y coma, por ejemplo 1,2; 3</target>
+</trans-unit>
+<trans-unit id="s5aa969a440c92dd4">
+  <source>Einflusslinien: Der Lastzug darf höchstens <x id="0" equiv-text="${MAX_LASTEN}"/> Lasten haben</source>
+  <target>Líneas de influencia: el tren de cargas puede tener como máximo <x id="0" equiv-text="${MAX_LASTEN}"/> cargas</target>
+</trans-unit>
+<trans-unit id="sf03542a54b3f4e86">
+  <source>Einflusslinien: Der Lastzug hat <x id="0" equiv-text="${F.length}"/> Lasten und <x id="1" equiv-text="${abstaende.length}"/> Abstände. Es muss immer ein Abstand weniger sein als Lasten.</source>
+  <target>Líneas de influencia: el tren tiene <x id="0" equiv-text="${F.length}"/> cargas y <x id="1" equiv-text="${abstaende.length}"/> distancias. Siempre debe haber una distancia menos que cargas.</target>
+</trans-unit>
+<trans-unit id="s8ea044ce034daa95">
+  <source>Zeitverlauf: Lastfall <x id="0" equiv-text="${iLastfall}"/> enthält eine Unstetigkeit, sie geht nur in der Statik</source>
+  <target>Historia temporal: el caso de carga <x id="0" equiv-text="${iLastfall}"/> contiene una discontinuidad, solo funciona en estática</target>
 </trans-unit>
 </body>
 </file>

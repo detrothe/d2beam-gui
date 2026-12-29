@@ -60,6 +60,7 @@ import { alertdialog } from '../pages/confirm_dialog';
 import { output_taste } from '../pages/utility';
 import { global_css } from '../styles/global-css';
 import { willkommen_ist_ausgeblendet, willkommen_ausblenden, drDialogWillkommen } from './dr-dialog_willkommen';
+import { filter_zahlenliste } from './eingabe_filter';
 import { lastfall_columns, lastfall_zelle_geaendert, set_psi_norm } from '../pages/lastfall_kategorien';
 
 function psi_norm_geaendert(ev: Event) {
@@ -120,7 +121,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.6.2, 29-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.7.0, 29-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -292,6 +293,9 @@ export class drHaupt extends LitElement {
   #id_tab_mass[disabled] { display: none; }
   /* Tab Vorverformungen nur bei Theorie II. Ordnung (tabs_sichtbarkeit in haupt_2.ts) */
   #id_tab_vorverformung[disabled] { display: none; }
+
+  /* Tab Kombinationen (Lastfälle, Kombinationen, Bauablauf) nicht bei Einflusslinien */
+  #id_tab_kombi[disabled] { display: none; }
 
   /* Tab ꔷꔷꔷ: ungespeicherte Änderungen, Rahmen in der Akzentfarbe (Text bleibt bei jeder Farbe lesbar) */
   #id_cb_saveLocalStorage.speichern_hinweis {
@@ -483,6 +487,38 @@ export class drHaupt extends LitElement {
               </td>
             </tr>
 
+            <!-- nur bei Einflusslinien (tabs_sichtbarkeit): Lasten für die Auswertung, einfluss_lasten.ts -->
+            <tr id="id_zeile_einfluss_q" hidden>
+              <td title="${msg('steht für max nur auf den positiven, für min nur auf den negativen Bereichen der Einflusslinie, leer = keine')}">&nbsp;&nbsp; ${msg('Gleichlast q [kN/m]:')}</td>
+              <td><input type="number" step="any" min="0" id="id_einfluss_q" class="feld_einfluss" @change=${() => berechnungErforderlich()} /></td>
+              <td></td>
+            </tr>
+            <tr id="id_zeile_einfluss_bezug" hidden>
+              <td title="${msg('nur bei schrägen und lotrechten Stäben ein Unterschied; bei Last senkrecht zum Stab gilt immer die Stablänge')}">&nbsp;&nbsp; ${msg('Gleichlast bezogen auf:')}</td>
+              <td>
+                <select id="id_einfluss_bezug" style="min-width:100%;" @change=${() => berechnungErforderlich()}>
+                  <option value="projektion" selected>${msg('Grundriss bzw. Höhe')}</option>
+                  <option value="stab">${msg('Stablänge')}</option>
+                </select>
+              </td>
+              <td></td>
+            </tr>
+            <tr id="id_zeile_einfluss_F" hidden>
+              <td title="${msg('Lasten von links nach rechts, getrennt durch Semikolon, leer = kein Lastzug')}">&nbsp;&nbsp; ${msg('Lastzug, Lasten F [kN]:')}</td>
+              <td><input type="text" id="id_einfluss_F" class="feld_einfluss" placeholder="100; 100; 50" @input=${filter_zahlenliste} @change=${() => berechnungErforderlich()} /></td>
+              <td></td>
+            </tr>
+            <tr id="id_zeile_einfluss_abstand" hidden>
+              <td title="${msg('Abstände zwischen den Lasten, einer weniger als Lasten, getrennt durch Semikolon')}">&nbsp;&nbsp; ${msg('Lastzug, Abstände [m]:')}</td>
+              <td><input type="text" id="id_einfluss_abstand" class="feld_einfluss" placeholder="1,2; 3" @input=${filter_zahlenliste} @change=${() => berechnungErforderlich()} /></td>
+              <td></td>
+            </tr>
+            <tr id="id_zeile_einfluss_umkehren" hidden>
+              <td></td>
+              <td><sl-checkbox checked id="id_einfluss_umkehren" @sl-change=${() => berechnungErforderlich()}>${msg('auch umgekehrte Reihenfolge')}</sl-checkbox></td>
+              <td></td>
+            </tr>
+
             <tr>
               <td></td>
               <td>
@@ -560,6 +596,12 @@ export class drHaupt extends LitElement {
                 <option value="vertikal" selected>${msg('Last vertikal')}</option>
                 <option value="horizontal">${msg('Last horizontal')}</option>
                 <option value="senkrecht">${msg('Last senkrecht zum Stab')}</option>
+              </select>
+              <!-- Laststellung, nur mit Gleichlast oder Lastzug; die Texte für max und min setzt grafik.ts -->
+              <select id="id_select_laststellung" style="display:none" title="${msg('Laststellung im Bild: wandernde Last 1 oder die ungünstigste Stellung von Gleichlast und Lastzug')}">
+                <option value="0" selected>${msg('Last 1')}</option>
+                <option value="1"></option>
+                <option value="-1"></option>
               </select>
             </div>
             <div id="id_div_select_eigv">
@@ -934,10 +976,10 @@ export class drHaupt extends LitElement {
 
         <p>
           <br />
-          <b>Eingabe der Versetzungen</b><br /><br />
+          <b>Eingabe der Unstetigkeiten</b><br /><br />
         </p>
         <p>
-          Anzahl Versetzungen:
+          Anzahl Unstetigkeiten:
           <dr-button-pm disabled
             id="id_button_nversetzungen"
             nel="${nversetzungen_init}"

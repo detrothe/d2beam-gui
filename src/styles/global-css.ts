@@ -488,7 +488,14 @@ export const global_css = css`
       font-size: 1rem;
    }
 
-   #id_select_lastrichtung {
+   .feld_einfluss {
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 1rem;
+   }
+
+   #id_select_lastrichtung,
+   #id_select_laststellung {
       font-size: 1rem;
       width: 15rem;
       max-width: 100%;
@@ -835,6 +842,11 @@ export const global_css = css`
    /* Rechnen-Button im Tab System: Akzentfarbe, sobald eine neue Berechnung erforderlich ist */
    .btn_cad.btn_cad_rechnen_aktiv {
       background-color: var(--user_accent, RoyalBlue);
+   }
+
+   .btn_cad:disabled {
+      opacity: 0.35;
+      cursor: default;
    }
 
    .btn_cad svg {

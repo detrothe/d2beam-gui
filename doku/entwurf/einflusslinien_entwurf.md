@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Elementlast Versetzung und Einflusslinien"
-subtitle: "Stand 29. Dezember 2026 – Teil A (Versetzung) mit V4.5.0 und Teil B (Einflusslinien) mit V4.6.0/V4.6.1 umgesetzt, Teile C und D noch nicht"
+subtitle: "Stand 29. Dezember 2026 – Teil A (Versetzung) mit V4.5.0 und Teil B (Einflusslinien) mit V4.6.0 bis V4.6.2 und Teil C (Auswertung) mit V4.7.0 umgesetzt, Teil D noch nicht"
 lang: de
 ---
 
@@ -247,6 +247,9 @@ Dazu:
 - Umschalten der Berechnungsart: Lasten, Kombinationen und Einstellungen bleiben erhalten
 
 # Teil C: Auswertung (V4.7.0)
+
+**Umgesetzt mit V4.7.0** (Handbuch 23.4, Tests t115, `einfluss_lasten.ts`). Die Lasten stehen im Tab Haupt und gelten für alle Einflusslinien. Voreinstellung für die Gleichlast ist
+der Grundriss (Last vertikal) bzw. die Höhe (Last horizontal). Einzelne feste Lasten $F_i$ an vorgegebener Stelle gibt es nicht als eigene Eingabe. Der Lastzug zählt entlastende Lasten mit, die Gleichlast steht auch unter ihm.
 
 - **Einzellasten und Gleichlast:** $S = \sum F_i\cdot\eta_i + q\cdot\int\eta\,ds$. Die Flächen der positiven und negativen Bereiche stehen in der Tabelle,
   bei der Lastrichtung „vertikal“ wahlweise je Meter Stablänge oder Grundriss.

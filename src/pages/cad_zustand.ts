@@ -158,14 +158,38 @@ export function set_show_stab_id(wert: boolean) {
    show_stab_id = wert;
    init_cad(2);
 }
+// Einflusslinien: Die Lasten der Statik sind unsichtbar und nicht pickbar, die Häkchen der Einblendungen bleiben gemerkt
+let lasten_ausgeblendet = false;
+let gewaehlt_knotenlasten = true;
+let gewaehlt_elementlasten = true;
+let gewaehlt_knotenverformung = true;
+export function set_lasten_ausgeblendet(wert: boolean) {
+   if (wert === lasten_ausgeblendet) return;
+   lasten_ausgeblendet = wert;
+   show_knotenlasten = gewaehlt_knotenlasten && !wert;
+   show_elementlasten = gewaehlt_elementlasten && !wert;
+   show_knotenverformung = gewaehlt_knotenverformung && !wert;
+   if (wert) {                                  // sonst könnte man unsichtbare Lasten mit der Mehrfachauswahl löschen
+      for (let i = 0; i < list.size; i++) {
+         const obj = list.getNext(i) as any;
+         if (obj.elTyp === CAD_KNLAST || obj.elTyp === CAD_KNOTVERFORMUNG) obj.multiSelected = false;
+         if (obj.elTyp === CAD_STAB) {
+            for (const last of obj.elast) last.multiSelected = false;
+         }
+      }
+   }
+   init_cad(2);
+}
 export let show_knotenlasten = true;
 export function set_show_knotenlasten(wert: boolean) {
-   show_knotenlasten = wert;
+   gewaehlt_knotenlasten = wert;
+   show_knotenlasten = wert && !lasten_ausgeblendet;
    init_cad(2);
 }
 export let show_elementlasten = true;
 export function set_show_elementlasten(wert: boolean) {
-   show_elementlasten = wert;
+   gewaehlt_elementlasten = wert;
+   show_elementlasten = wert && !lasten_ausgeblendet;
    init_cad(2);
 }
 export let show_knotenmassen = true;
@@ -185,7 +209,8 @@ export function set_show_lager(wert: boolean) {
 }
 export let show_knotenverformung = true;
 export function set_show_knotenverformung(wert: boolean) {
-   show_knotenverformung = wert;
+   gewaehlt_knotenverformung = wert;
+   show_knotenverformung = wert && !lasten_ausgeblendet;
    init_cad(2);
 }
 export let show_lastfall = 0;

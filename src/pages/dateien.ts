@@ -6,6 +6,7 @@ import { bau_modus, bau_modus_aus_datei, set_bau_modus, bau_versatz, bauablauf_a
 import { zeitverlauf_anzeige_aktualisieren, zeitverlauf_aus_datei, zeitverlauf_fuer_datei } from './zeitverlauf';
 import { set_dyn_omega } from './rechnen_ergebnisse';
 import { antwortspektrum_anzeige_aktualisieren, antwortspektrum_aus_datei, antwortspektrum_fuer_datei } from './antwortspektrum';
+import { einfluss_lasten_aus_datei, einfluss_lasten_fuer_datei } from './einfluss_lasten';
 import '@shoelace-style/shoelace/dist/components/select/select.js';
 
 import { alertdialog, confirmdialog } from "./confirm_dialog"
@@ -88,7 +89,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 18;
+const DATEI_VERSION = 19;
 
 let lastFileHandle = 'documents';
 
@@ -438,6 +439,7 @@ export function read_daten(eingabedaten: string): boolean {
         set_bau_modus(bau_modus_aus_datei(jobj));           // Auswahl im Tab Haupt, fehlt = aus dem Inhalt
         zeitverlauf_aus_datei(jobj.zeitverlauf);            // ab Version 7 (Stufe 5c), fehlt = Standard
         antwortspektrum_aus_datei(jobj.antwortspektrum);    // ab Version 12, fehlt = Standard
+        einfluss_lasten_aus_datei(shadow!, jobj.einfluss_lasten);    // ab Version 19, fehlt = keine
 
         // {
 
@@ -1122,6 +1124,8 @@ export function str_inputToJSON() {
                                     // 17: Elementlast TCAD_Versetzung (typ 6: xv, du, dw, dphi)
                                     // 18: stadyn '4' (Einflusslinien), Stab.einfluss (Liste {name, groesse 'N'|'V'|'M', x}),
                                     //     Stab.lastgurt (fehlt = true), Lager.einfluss (Liste {name, richtung 0|1|2})
+                                    // 19: einfluss_lasten {q, bezug 'projektion'|'stab', F, abstand (Texte wie eingegeben), umkehren} (Gleichlast
+                                    //     und Lastzug zu den Einflusslinien, fehlt = keine)
 
             system: system,
             dateiname: currentFilename,
@@ -1188,6 +1192,7 @@ export function str_inputToJSON() {
             bauzustaende: bau_modus,
             zeitverlauf: zeitverlauf_fuer_datei(),
             antwortspektrum: antwortspektrum_fuer_datei(),
+            einfluss_lasten: einfluss_lasten_fuer_datei(shadow),
             cadNodes: CADNodes,
             elements: elements,
             max_value_lasten: max_value_lasten,

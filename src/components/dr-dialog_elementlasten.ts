@@ -153,7 +153,7 @@ export class drDialogElementlasten extends LitElement {
         <sl-radio value="3">${msg('Vorspannung')}</sl-radio>
         <sl-radio value="4">${msg('Spannschloss')}</sl-radio>
         <sl-radio value="5">${msg('Vorverformungen')}</sl-radio>
-        <sl-radio value="6">${msg('Versetzung')}</sl-radio>
+        <sl-radio value="6">${msg('Unstetigkeit')}</sl-radio>
       </sl-radio-group>
 
       <hr />
@@ -299,7 +299,7 @@ export class drDialogElementlasten extends LitElement {
       </div>
 
       <div id="id_versetzung" style="display:none;">
-        <p>${msg('Versetzung: Sprung oder Knick an der Stelle x')}</p>
+        <p>${msg('Unstetigkeit: Sprung oder Knick an der Stelle x')}</p>
         <table>
           <tbody>
             <tr>

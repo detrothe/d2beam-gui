@@ -118,6 +118,7 @@ THEMEN = [
         ("t112", "Rubin-Stab mit Bewehrung"),
         ("t113", "Elementlast Versetzung"),
         ("t114", "Einflusslinien"),
+        ("t115", "Auswertung der Einflusslinien: Gleichlast und Lastzug"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t84", "Überschrift der Zeitverlaufseingabe im PDF"),
         ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),

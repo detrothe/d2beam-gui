@@ -326,7 +326,7 @@
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Lasten auf dem Stab</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Streckenlast, Temperatur, Spannschloss</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Einzellast, Teilstreckenlast</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
-					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Versetzung (Sprung, Knick)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">nur Δu</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Unstetigkeit (Sprung, Knick)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">nur Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">zentrische Vorspannung σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statik</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Einflusslinien</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">nur N</td></tr>
@@ -596,11 +596,11 @@
 				nur auf vorhandene Stäbe wirken.
 			</p>
 			<p>
-				<b>Versetzung:</b> Diese Elementlast gibt an der Stelle x eines Stabes einen Sprung Δu, Δw [mm] oder einen Knick
+				<b>Unstetigkeit:</b> Diese Elementlast gibt an der Stelle x eines Stabes einen Sprung Δu, Δw [mm] oder einen Knick
 				Δφ [mrad] vor, jeweils rechtes minus linkes Schnittufer in den lokalen Richtungen des Stabes. x zählt ab Beginn des
 				elastischen Stabteils. Bei Δφ &gt; 0 zeigt die Spitze des Knicks zur gestrichelten Faser. Ein Spannschloss
 				δ<sub>s</sub> entspricht Δu = −δ<sub>s</sub>. Beim Fachwerkstab gibt es nur Δu. Δw geht nur nach Theorie I. Ordnung,
-				und bei Schichtenstäben, mit Bauzuständen, mit Kriechen und im Zeitverlauf gibt es keine Versetzung.
+				und bei Schichtenstäben, mit Bauzuständen, mit Kriechen und im Zeitverlauf gibt es keine Unstetigkeit.
 				Die Theorie steht im Theorie-Handbuch, Abschnitt 7.9. Am Stab steht dort in Rot das passende Gelenksymbol (Hülse für Δu, zwei Parallelen für Δw, Kreis für Δφ), ein wirkliches Gelenk ist es nicht. Bei mehreren Sprüngen an derselben Stelle steht dort nur ein Strich.
 			</p>
 			<p>
@@ -868,10 +868,13 @@
 				Die <b>Lastrichtung</b> ist „vertikal“ (nach unten), „horizontal“ (nach rechts) oder „senkrecht zum Stab“ (zur gestrichelten Faser hin), umschalten kannst du sie ohne neue Rechnung. Positive Ordinaten liegen auf der Seite der gestrichelten Faser und sind blau, negative rot. Mit der Maus liest du jede Ordinate ab. Im Bedienfeld wählst du „Schnittgrößen“ (die Einflusslinie) oder „Verformungen“. Ist beides aus, siehst du die wandernde Last und den Mechanismus. Größtwerte und Tabelle stehen im Tab Ausdruck und im PDF, dort gibt es auch den Export als CSV.
 			</p>
 			<p>
+				<b>Auswertung:</b> Im Tab Haupt kannst du eine Gleichlast q und einen Lastzug aus Einzellasten mit festen Abständen eingeben. d2beam sucht für jede Einflusslinie die ungünstigste Stellung: Die Gleichlast steht für max nur auf den positiven, für min nur auf den negativen Bereichen, der Lastzug fährt als Ganzes über die geraden Fahrwege. Im Tab Ergebnisse wählst du „Last 1“, den größten oder den kleinsten Wert und siehst die zugehörige Laststellung. Flächen, Anteile und der Ort jeder Last stehen im Tab Ausdruck und im PDF. Wo Gleichlast und Lastzug zusammentreffen, wirken beide.
+			</p>
+			<p>
 				Fährt die Last nur über einen Teil der Stäbe, zum Beispiel den Untergurt eines Fachwerkträgers, entfernst du bei den anderen im Dialog Stab-Eigenschaften das Häkchen „Last fährt über diesen Stab“ (mehrere Stäbe zugleich über „Selektierte Stäbe editieren“).
 			</p>
 			<p>
-				Gerechnet wird linear nach Theorie I. Ordnung. Deine Lasten, Kombinationen und Einstellungen bleiben gespeichert, wirken hier aber nicht. Nicht möglich sind Einflusslinien mit Schichtenquerschnitten, Spanngliedern ohne Verbund, Fachwerkstäben „nur Zug“ oder „nur Druck“, nichtlinearen Federn und Lagern, die ausfallen. Die Theorie steht im <a href="Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">Theorie-Handbuch, Kapitel 23</a>.
+				Gerechnet wird linear nach Theorie I. Ordnung. Deine Lasten, Kombinationen und Einstellungen bleiben gespeichert, wirken hier aber nicht. Solange „Einflusslinien“ gewählt ist, sind die Lasten im Tab System ausgeblendet und ihre Eingabe ist gesperrt. Nicht möglich sind Einflusslinien mit Schichtenquerschnitten, Spanngliedern ohne Verbund, Fachwerkstäben „nur Zug“ oder „nur Druck“, nichtlinearen Federn und Lagern, die ausfallen. Die Theorie steht im <a href="Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">Theorie-Handbuch, Kapitel 23</a>.
 			</p>
 
 			<h2 id="zeitverlauf">

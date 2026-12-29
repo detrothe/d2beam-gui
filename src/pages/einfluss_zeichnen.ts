@@ -6,6 +6,7 @@ import { get_cad_node_X, get_cad_node_Z } from './cad_node'
 import { draw_gelenksymbol } from './cad_draw_pfeile'
 import { opacity } from './cad_zustand'
 import { eta_text } from './einfluss_ausgabe'
+import { einfluss_auswertungen, einfluss_bereiche, einfluss_lasten, q_faktor } from './einfluss_lasten'
 import { einfluss_ergebnisse, einfluss_liste, einfluss_staebe, type TEinflusslinie, type TEinflussPunkt, type TEinflussStabErgebnis, type TEinflussStabPlan, type TLastrichtung } from './einflusslinien'
 import { myFormat } from './utility'
 
@@ -13,6 +14,7 @@ const FARBE_POSITIV = '#00AEFF'
 const FARBE_NEGATIV = '#FF0000'
 const FARBE_GROESSE = '#7a00a8'
 const FARBE_LAST = '#ba0000'
+const FARBE_GLEICHLAST = '#f6c9c9'
 const FARBE_WANDERLAST = '#0b4d0b'
 const FARBE_MECHANISMUS = '#d00000'
 
@@ -191,7 +193,7 @@ function beschriftungen(ergebnis: TEinflussStabErgebnis, art: TLastrichtung, kle
 }
 
 //--------------------------------------------------------------------------------------------------------
-export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TLastrichtung, slmax: number, faktor: number, mit_text: boolean): TEinflussWert[] {
+export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TLastrichtung, stellung: number, slmax: number, faktor: number, mit_text: boolean): TEinflussWert[] {
     //----------------------------------------------------------------------------------------------------
     // Einflusslinie nr (ab 0); zurück kommen die Punkte für die Werte unter dem Cursor
     const linie = einfluss_liste[nr]
@@ -251,9 +253,10 @@ export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TL
         }
     }
 
+    if (stellung !== 0) laststellung_zeichnen(two, tr, nr, art, stellung)      // zuerst, der Streifen läge sonst über dem Symbol
     symbol_groesse(two, tr, linie)
 
-    if (last_stab !== null) {
+    if (stellung === 0 && last_stab !== null) {
         let [xl, zl] = stabpunkt(tr, last_stab, last_x)
         let ex = 0.0
         let ez = 1.0
@@ -306,6 +309,65 @@ export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TL
 }
 
 //--------------------------------------------------------------------------------------------------------
+function laststellung_zeichnen(two: any, tr: CTrans, nr: number, art: TLastrichtung, stellung: number) {
+    //----------------------------------------------------------------------------------------------------
+    // Gleichlast (Streifen neben dem Stab) und Lastzug (Pfeile) in der Stellung für max (1) bzw. min (-1)
+    if (einfluss_lasten.q > 0.0) {
+        for (const s of einfluss_ergebnisse[nr]) {
+            if (q_faktor(s.stab, art) === 0.0) continue
+            const nx = s.stab.si                            // gegenüber der gestrichelten Faser
+            const nz = -s.stab.co
+            for (const bereich of einfluss_bereiche(s, art)) {
+                if (bereich.flaeche * stellung <= 0.0) continue
+                const [x1, z1] = stabpunkt(tr, s.stab, bereich.a)
+                const [x2, z2] = stabpunkt(tr, s.stab, bereich.b)
+                const streifen = two.makePath([new Two.Anchor(x1 + nx * 6, z1 + nz * 6), new Two.Anchor(x2 + nx * 6, z2 + nz * 6),
+                    new Two.Anchor(x2 + nx * 18, z2 + nz * 18), new Two.Anchor(x1 + nx * 18, z1 + nz * 18)])
+                streifen.fill = FARBE_GLEICHLAST
+                streifen.stroke = FARBE_LAST
+                streifen.linewidth = 1
+                if (Math.hypot(x2 - x1, z2 - z1) > 24) two.makeText('q', (x1 + x2) / 2 + nx * 12, (z1 + z2) / 2 + nz * 12, { ...style_txt, fill: FARBE_LAST })
+            }
+        }
+    }
+
+    let zug = einfluss_auswertungen[nr][art].zug_max
+    if (stellung < 0) zug = einfluss_auswertungen[nr][art].zug_min
+    if (zug === null) return
+    let xt = -1000.0                                         // letzter Text, bei engem Abstand bleiben die nächsten weg
+    let zt = -1000.0
+    for (const achse of zug.achsen) {
+        if (achse.stab === null) continue
+        let [x, z] = stabpunkt(tr, achse.stab, achse.x)
+        let ex = 0.0
+        let ez = 1.0
+        if (art === 'horizontal') {
+            ex = 1.0
+            ez = 0.0
+            if (Math.abs(achse.stab.si) < 0.5) z -= 28        // sonst läge der Pfeil auf dem Stab
+        }
+        if (art === 'senkrecht') {
+            ex = -achse.stab.si
+            ez = achse.stab.co
+        }
+        pfeil(two, x - ex * 58, z - ez * 58, x, z, FARBE_LAST)
+        let xn = x - ex * 68
+        let zn = z - ez * 68
+        if (Math.abs(ex) > 0.7) {                             // liegender Pfeil: Text darüber
+            xn = x - ex * 32
+            zn = z - ez * 32 - 11
+        }
+        const text = myFormat(achse.F, 0, 2)
+        if (Math.abs(xn - xt) < 8 * text.length + 6 && Math.abs(zn - zt) < 16) continue
+        const txt = two.makeText(text, xn, zn, { ...style_txt, fill: FARBE_LAST, weight: 'bold' })
+        txt.alignment = 'center'
+        txt.baseline = 'middle'
+        xt = xn
+        zt = zn
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
 function stabnummern(two: any, tr: CTrans) {
     //----------------------------------------------------------------------------------------------------
     // Nummern der Stäbe wie in der Tabelle
@@ -322,15 +384,15 @@ function stabnummern(two: any, tr: CTrans) {
 function wanderlast(two: any, x: number, z: number, ex: number, ez: number) {
     //----------------------------------------------------------------------------------------------------
     // Kreis mit Pfeil: hier fährt die Last 1 in Richtung e (Bildpunkte)
-    const kreis = two.makeCircle(x, z, 6, 20)
+    const kreis = two.makeCircle(x, z, 12, 24)
     kreis.fill = '#ffffff'
     kreis.stroke = FARBE_WANDERLAST
     kreis.linewidth = 2
-    const schaft = two.makeLine(x - ex * 24, z - ez * 24, x - ex * 4, z - ez * 4)
+    const schaft = two.makeLine(x - ex * 34, z - ez * 34, x, z)
     schaft.stroke = FARBE_WANDERLAST
     schaft.linewidth = 2
-    const spitze = two.makePath([new Two.Anchor(x + ex * 4, z + ez * 4), new Two.Anchor(x - ex * 5 - ez * 4, z - ez * 5 + ex * 4),
-        new Two.Anchor(x - ex * 5 + ez * 4, z - ez * 5 - ex * 4)])
+    const spitze = two.makePath([new Two.Anchor(x + ex * 8, z + ez * 8), new Two.Anchor(x - ex * 4 - ez * 5, z - ez * 4 + ex * 5),
+        new Two.Anchor(x - ex * 4 + ez * 5, z - ez * 4 - ex * 5)])
     spitze.fill = FARBE_WANDERLAST
     spitze.noStroke()
 }
@@ -376,14 +438,14 @@ export function einfluss_mechanismus_zeichnen(two: any, tr: CTrans, nr: number, 
         if (stab.biegestab) {
             // neben dem Stab, gegenüber der gestrichelten Faser, sonst läge der Pfeil bei gleicher Richtung auf dem Stab
             let [x, z] = stabpunkt(tr, stab, stab.L_el / 2.0)
-            if (stab === plan && Math.hypot(x - xs, z - zs) < 22) [x, z] = stabpunkt(tr, stab, stab.L_el * 0.65)
-            wanderlast(two, x + stab.si * 9, z - stab.co * 9, ex, ez)
+            if (stab === plan && Math.hypot(x - xs, z - zs) < 32) [x, z] = stabpunkt(tr, stab, stab.L_el * 0.65)
+            wanderlast(two, x + stab.si * 15, z - stab.co * 15, ex, ez)
         } else {
             for (const x of [-stab.aL, stab.L_el + stab.aR]) {
                 const [xk, zk] = stabpunkt(tr, stab, x)
                 if (art !== 'senkrecht' && knoten.some((k) => Math.hypot(k[0] - xk, k[1] - zk) < 2)) continue
                 knoten.push([xk, zk])
-                wanderlast(two, xk - ex * 10, zk - ez * 10, ex, ez)
+                wanderlast(two, xk - ex * 16, zk - ez * 16, ex, ez)
             }
         }
     }

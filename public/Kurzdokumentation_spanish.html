@@ -267,7 +267,7 @@
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Cargas sobre la barra</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Carga repartida, temperatura, tensor</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Carga puntual, carga repartida parcial</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
-					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Dislocación (salto, quiebro)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo Δu</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Discontinuidad (salto, quiebro)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Pretensado centrado σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Estática</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Líneas de influencia</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo N</td></tr>
@@ -470,11 +470,11 @@
 		de barra solo pueden actuar sobre barras existentes.
 	</p>
 	<p>
-		<b>Dislocación:</b> esta carga de elemento impone en el punto x de una barra un salto Δu, Δw [mm] o un quiebro Δφ [mrad],
+		<b>Discontinuidad:</b> esta carga de elemento impone en el punto x de una barra un salto Δu, Δw [mm] o un quiebro Δφ [mrad],
 		siempre lado derecho menos lado izquierdo del corte, en las direcciones locales de la barra. x se mide desde el inicio de la parte
 		elástica. Con Δφ &gt; 0 la punta del quiebro apunta hacia la fibra discontinua. Un tensor δ<sub>s</sub> equivale a
 		Δu = −δ<sub>s</sub>. En la barra de celosía solo existe Δu. Δw solo es posible según la teoría de primer orden, y no hay
-		dislocación en barras por capas, con fases constructivas, con fluencia ni en la historia temporal. La teoría está en el manual de
+		discontinuidad en barras por capas, con fases constructivas, con fluencia ni en la historia temporal. La teoría está en el manual de
 		teoría, sección 7.9 (en alemán). Allí se dibuja en rojo el símbolo de articulación correspondiente (manguito para Δu, dos paralelas para Δw, círculo para Δφ), pero no es una articulación real. Con varios saltos en el mismo punto solo hay un trazo.
 	</p>
 	<p>
@@ -667,10 +667,13 @@
 		La <b>dirección de la carga</b> es «vertical» (hacia abajo), «horizontal» (hacia la derecha) o «perpendicular a la barra» (hacia la fibra discontinua); puedes cambiarla sin volver a calcular. Las ordenadas positivas están en el lado de la fibra discontinua y son azules, las negativas son rojas. Con el ratón lees cualquier ordenada. En el panel de control eliges «Esfuerzos» (la línea de influencia) o «deformación». Si no marcas ninguno, ves la carga móvil y el mecanismo. Los valores extremos y la tabla están en la pestaña Salida y en el PDF, allí también está la exportación como CSV.
 	</p>
 	<p>
+		<b>Evaluación:</b> en la pestaña Principal puedes introducir una carga uniforme q y un tren de cargas puntuales a distancias fijas. Para cada línea de influencia, d2beam busca la posición más desfavorable: para max la carga uniforme actúa solo en las partes positivas, para min solo en las negativas, y el tren de cargas recorre entero los caminos rectos. En la pestaña Resultados eliges «Carga 1», el valor máximo o el mínimo y ves la posición correspondiente de las cargas. Las áreas, las contribuciones y la posición de cada carga están en la pestaña Salida y en el PDF. Donde coinciden la carga uniforme y el tren de cargas, actúan ambos.
+	</p>
+	<p>
 		Si la carga solo recorre una parte de las barras, por ejemplo el cordón inferior de una celosía, quita en las demás la marca «La carga recorre esta barra» en el diálogo de propiedades de la barra (varias barras a la vez editando las barras seleccionadas).
 	</p>
 	<p>
-		El cálculo es lineal, según la teoría de primer orden. Tus cargas, combinaciones y ajustes quedan guardados, pero aquí no actúan. No son posibles líneas de influencia con secciones por capas, tendones sin adherencia, barras de celosía de solo tracción o solo compresión, resortes no lineales ni apoyos que se desactivan. La teoría está en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">manual de teoría, capítulo 23</a> (en alemán).
+		El cálculo es lineal, según la teoría de primer orden. Tus cargas, combinaciones y ajustes quedan guardados, pero aquí no actúan. Mientras esté elegido «Líneas de influencia», las cargas están ocultas en la pestaña Sistema y no se pueden introducir. No son posibles líneas de influencia con secciones por capas, tendones sin adherencia, barras de celosía de solo tracción o solo compresión, resortes no lineales ni apoyos que se desactivan. La teoría está en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">manual de teoría, capítulo 23</a> (en alemán).
 	</p>
 
 	<h2 id="zeitverlauf">

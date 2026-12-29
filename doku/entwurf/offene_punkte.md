@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 29. Dezember 2026, V4.6.2 (Branch `federgelenke`, main ebenso). Zusammengestellt aus den Entwürfen
+Stand 29. Dezember 2026, V4.7.0 (Branch `federgelenke`, main ebenso). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,15 +8,19 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (29.12.2026):** V4.6.2: Bedienfeld bei Einflusslinien mit „Schnittgrößen“ und „Verformungen“ im Wechsel; ohne beides
+- **Stand beim Sichern (29.12.2026):** V4.7.0: Einflusslinien, Teil C: Gleichlast in ungünstigster Stellung und Lastzug (`einfluss_lasten.ts`, Eingabe im Tab
+  Haupt, Laststellung im Tab Ergebnisse, Dateiversion 19, Handbuch 23.4, Tests t115). Die Elementlast „Versetzung“ heißt in Oberfläche und Doku jetzt „Unstetigkeit“
+  (Nutzer 29.12.2026), im Code bleibt `versetzung`. Bei Einflusslinien sind die Lasten der Statik im Tab System ausgeblendet, ihre Knöpfe
+  gesperrt und der Tab Kombinationen ausgeblendet (`set_lasten_ausgeblendet` in `cad_zustand.ts`).
+- **Davor (29.12.2026):** V4.6.2: Bedienfeld bei Einflusslinien mit „Schnittgrößen“ und „Verformungen“ im Wechsel; ohne beides
   Bild mit wandernder Last und Mechanismus (`einfluss_mechanismus_zeichnen` in `einfluss_zeichnen.ts`, Schalter `draw_sg.EL`).
   Elementlast Versetzung im Tab System und Ergebnisse mit Gelenksymbol (`draw_gelenksymbol` in `cad_draw_pfeile.ts`).
 - **Davor (29.12.2026):** V4.6.1: Einflusslinien auch für die Lastrichtung **horizontal** (nach rechts, η = u_G), im Tab System
   lassen sie sich über ihr Textfeld (Pickfelder wie bei den Einzellasten) mit dem Auswahlknopf oder der rechten Maustaste ändern und mit dem
   Löschknopf einzeln löschen (`einfluss_marke_finden` in `cad_draw_einfluss.ts`).
 - **Davor (29.12.2026):** V4.6.0: **Einflusslinien** als Berechnungsart (`stadyn = '4'`, `einflusslinien` in `rechnen_optionen.ts`,
-  Handbuch Kapitel 23, Tests t114, Dateiversion 18). Offen aus dem Entwurf `einflusslinien_entwurf.md`: Teil C (V4.7.0, Gleichlast und Lastzug in
-  ungünstigster Stellung) und Teil D (V4.8.0, wandernde Last, Verformungen, Tutorial), beide erst auf Auftrag.
+  Handbuch Kapitel 23, Tests t114, Dateiversion 18). Offen aus dem Entwurf `einflusslinien_entwurf.md`: Teil D (V4.8.0, wandernde
+  Last, Verformungen, Tutorial), erst auf Auftrag.
 - **Davor (29.12.2026):** V4.5.0: **Elementlast Versetzung** (Sprung Δu, Δw oder Knick Δφ an der Stelle x, `TCAD_Versetzung`,
   Lastart 11, `ist_weglast` in `rechnen_typen.ts`, Dateiversion 17, Handbuch 7.9, Tests t113), Grundlage für die Einflusslinien (V4.6.0).
 - **Davor (29.12.2026):** V4.4.0: **Rubin-Stab mit Bewehrung** über ideelle Querschnittswerte wie beim Timoshenko-Stab
@@ -104,7 +108,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Zeitverlauf (modal, FNA, Zeitintegration, zentrale Differenzen) und beim multimodalen Antwortspektrum; vorher blieb am gelenkigen Lager ein
   Moment stehen, und N, V, M sprangen zwischen den Elementen. Tests t88, t89, t69i jetzt mit 8 Elementen je Stab, Handbuch 13.9 (dazu
   16.4, 20.9, 21.5, 22.11), Zahlen und Bilder im Tutorial „Stoß“. `dist/` aktuell gebaut.
-- **Stand von main:** V4.4.0 (29.12.2026 per Fast-Forward von `federgelenke`, gepusht).
+- **Stand von main:** V4.7.0 (29.12.2026 per Fast-Forward von `federgelenke`, gepusht).
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
@@ -122,7 +126,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 29.12.2026, nicht bestätigt):** ganzes `dist/` von V4.4.0 (enthält V4.2.0 und V4.3.0) auf
+- **Hochladen ausstehend (Stand 29.12.2026, nicht bestätigt):** ganzes `dist/` von V4.7.0 (enthält V4.2.0 bis V4.6.2) auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -138,7 +142,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
-     stehen am Ende. Teile A (Versetzung) und B (Berechnungsart) sind fertig, Teile C (Auswertung) und D (Lehre) erst auf Auftrag.
+     stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart) und C (Auswertung) sind fertig, Teil D (Lehre) erst auf Auftrag.
   1. Rubin-Stab: Vergleich mit
      Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe

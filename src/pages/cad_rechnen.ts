@@ -4,6 +4,7 @@ import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv, starre_
 import { stoss_fehler } from './stoss';
 import { antwortspektrum } from './antwortspektrum';
 import { EINHEITSSPRUNG, einfluss_liste, einfluss_sammeln, set_einfluss_staebe, stab_ist_biegestab, type TEinflusslinie } from './einflusslinien';
+import { einfluss_lasten_lesen } from './einfluss_lasten';
 import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { beton_aktiv, h0_querschnitt } from './kriechen_ec2';
@@ -256,18 +257,20 @@ export function cad_rechnen(nur_pruefen = false) {
             if (ql && !(ql.emodul > 0)) fehler(msg(str`Stab ${obj.ID}: für Bewehrung und Spannglied braucht der Querschnitt ${ql.name} einen E-Modul`))
         }
         const versetzung_pruefen = (obj: TCAD_Stab, last: TCAD_Versetzung, ist_schicht: boolean) => {
-            if (ist_schicht) fehler(msg(str`Stab ${obj.ID}: Versetzung nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.`))
-            if (hat_bauphasen(nkombinationen)) fehler(msg(str`Stab ${obj.ID}: Versetzung nicht mit Bauphasen`))
-            if (hat_zeiteffekte(nkombinationen)) fehler(msg(str`Stab ${obj.ID}: Versetzung nicht mit Kriechen und Schwinden`))
+            if (ist_schicht) fehler(msg(str`Stab ${obj.ID}: Unstetigkeit nicht bei Schichtenstäben. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.`))
+            if (hat_bauphasen(nkombinationen)) fehler(msg(str`Stab ${obj.ID}: Unstetigkeit nicht mit Bauphasen`))
+            if (hat_zeiteffekte(nkombinationen)) fehler(msg(str`Stab ${obj.ID}: Unstetigkeit nicht mit Kriechen und Schwinden`))
             if (System === FACHWERK || !ist_biegestab(obj.get_stabtyp())) {
-                if (last.dw !== 0.0 || last.dphi !== 0.0) fehler(msg(str`Stab ${obj.ID}: beim Fachwerkstab gibt es nur die Versetzung Δu, Δw und Δφ müssen null sein`))
+                if (last.dw !== 0.0 || last.dphi !== 0.0) fehler(msg(str`Stab ${obj.ID}: beim Fachwerkstab gibt es nur die Unstetigkeit Δu, Δw und Δφ müssen null sein`))
             } else {
-                if (last.dw !== 0.0 && THIIO_flag === 1) fehler(msg(str`Stab ${obj.ID}: Versetzung Δw nur nach Theorie I. Ordnung`))
-                if (spannglieder_im_stab(obj).some((s) => spannglied_ohne_verbund(s.g))) fehler(msg(str`Stab ${obj.ID}: Versetzung nicht in Stäben mit Spannglied ohne Verbund`))
+                if (last.dw !== 0.0 && THIIO_flag === 1) fehler(msg(str`Stab ${obj.ID}: Unstetigkeit Δw nur nach Theorie I. Ordnung`))
+                if (spannglieder_im_stab(obj).some((s) => spannglied_ohne_verbund(s.g))) fehler(msg(str`Stab ${obj.ID}: Unstetigkeit nicht in Stäben mit Spannglied ohne Verbund`))
             }
         }
         if (einflusslinien) {
             einfluss_pruefen(fehler)
+            const lasten_text = einfluss_lasten_lesen(shadow)
+            if (lasten_text !== '') fehler(lasten_text)
             if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
         }
         let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false, ideell_bew = false
@@ -1188,7 +1191,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     } else {
                         if (!(v.xv >= -eps && v.xv <= plan.L_el + eps)) {
                             if (einflusslinien) write_fehler(msg(str`Einflusslinie ${einfluss_liste[lf - 1].name}: Die Stelle x liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
-                            else write_fehler(msg(str`Stab ${obj.elNo}: Stelle der Versetzung x=${v.xv} liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
+                            else write_fehler(msg(str`Stab ${obj.elNo}: Stelle der Unstetigkeit x=${v.xv} liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
                             fatal_error = true; anzahl_fehler_cad++;
                             continue
                         }
@@ -1217,7 +1220,7 @@ export function cad_rechnen(nur_pruefen = false) {
                                     write_hinweis(msg(str`Hinweis Einflusslinie ${einfluss_liste[lf - 1].name}: an dieser Stelle ist ein Gelenk, die Größe ist dort immer null`))
                                     continue
                                 }
-                                write_hinweis(msg(str`Hinweis Stab ${obj.elNo}: an der Stelle der Versetzung ${namen[i]} ist ein Gelenk, sie erzeugt dort keine Schnittgrößen`))
+                                write_hinweis(msg(str`Hinweis Stab ${obj.elNo}: an der Stelle der Unstetigkeit ${namen[i]} ist ein Gelenk, sie erzeugt dort keine Schnittgrößen`))
                             }
                         }
                         last.x = x

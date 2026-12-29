@@ -492,6 +492,7 @@ export function cad_buttons() {
     knotlast_button.addEventListener("click", Knotenlast_button);
     knotlast_button.title = msg('Eingabe Knotenlasten');
     knotlast_button.id = "id_cad_knotenlast_button";
+    knotlast_button.disabled = einflusslinien;
 
     ellast_button = document.createElement("button");
 
@@ -505,6 +506,7 @@ export function cad_buttons() {
     ellast_button.addEventListener("click", Elementlast_button);
     ellast_button.title = msg('Eingabe Elementlasten');
     ellast_button.id = "id_cad_elementlast_button";
+    ellast_button.disabled = einflusslinien;
 
 
     knotmass_button = document.createElement("button");
@@ -535,6 +537,7 @@ export function cad_buttons() {
     knotverform_button.title = msg('Eingabe Knotenverformungen');
     knotverform_button.dataset.hint = msg('Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten');
     knotverform_button.id = "id_cad_knotenverformung_button";
+    knotverform_button.disabled = einflusslinien;
 
 
     einfluss_button = document.createElement("button");

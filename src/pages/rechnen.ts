@@ -262,6 +262,7 @@ import { stufen_loeschen, stufe_merken, stufen_ende } from "./nl_stufen"
 import { ausgabe_umhuellende } from "./umhuellende"
 import { ausgabe_einflusslinien } from "./einfluss_ausgabe"
 import { einfluss_auswerten } from "./einflusslinien"
+import { einfluss_lasten_auswerten } from "./einfluss_lasten"
 import { alertdialog, AlertDialog } from "../pages/confirm_dialog";
 import { SlCheckbox } from "@shoelace-style/shoelace";
 import { cad_rechnen, get_anzahl_fehler_cad, fe_knoten_ort, lagerung_zu_wenig } from "./cad_rechnen";
@@ -1470,6 +1471,7 @@ async function calculate() {
                 if (await statik_th1(stiff, R, u, newDiv, !einflusslinien) !== 0) return 1;
                 if (einflusslinien) {
                     einfluss_auswerten()
+                    einfluss_lasten_auswerten()
                     ausgabe_einflusslinien(newDiv)
                 }
             }
@@ -3726,7 +3728,7 @@ function lastfall_hat_versetzung(iLastfall: number): boolean {
     // Versetzungen gibt es nur in der Statik, nicht als zeitabhängige Last und nicht als Anfangsverformung: Meldung
     for (let ieload = 0; ieload < neloads; ieload++) {
         if (eload[ieload].lf === iLastfall && eload[ieload].versetzung) {
-            write_fehler(msg(str`Zeitverlauf: Lastfall ${iLastfall} enthält eine Versetzung, sie geht nur in der Statik`))
+            write_fehler(msg(str`Zeitverlauf: Lastfall ${iLastfall} enthält eine Unstetigkeit, sie geht nur in der Statik`))
             return true
         }
     }

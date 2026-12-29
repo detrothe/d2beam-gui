@@ -96,7 +96,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
             ${this.mitTeilung ? html`<sl-radio value="3">${msg('nur Gelenke und Federn')}</sl-radio>` : ''}
             ${this.mitTeilung && this.nKennlinien > 0 ? html`<sl-radio value="4">${msg('Federkennlinie austauschen')}</sl-radio>` : ''}
             ${this.mitTeilung ? html`<sl-radio value="7">${msg('nur Bettung (k₀, k₁)')}</sl-radio>` : ''}
-            ${this.mitTeilung ? html`<sl-radio value="5">${msg('Stabvorverformung über alle (Strang)')}</sl-radio>` : ''}
+            ${this.mitTeilung && !this.mitEinfluss ? html`<sl-radio value="5">${msg('Stabvorverformung über alle (Strang)')}</sl-radio>` : ''}
             ${this.mitTeilung ? html`<sl-radio value="6">${msg('Spannglied anlegen (Strang)')}</sl-radio>` : ''}
             ${this.mitEinfluss ? html`<sl-radio value="8">${msg('Weg der Last (Einflusslinien)')}</sl-radio>` : ''}
          </sl-radio-group>
@@ -178,6 +178,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
       k0 = 0.0, k1 = 0.0, mitEinfluss = false, lastgurt = true) {
       this.mitEinfluss = mitEinfluss;
       if (this.option === '8' && !mitEinfluss) this.option = '1';
+      if (this.option === '5' && mitEinfluss) this.option = '1';
       this.nStaebe = nStaebe;
       this.mitTeilung = mitTeilung;
       this.nKennlinien = kennlinien.length;
