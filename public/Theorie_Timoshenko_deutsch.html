@@ -477,6 +477,18 @@ Differenzen</a></li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N(t)</annotation></semantics></math>
 und abhebende Lager</a></li>
 </ul></li>
+<li><a href="#einflusslinien" id="toc-einflusslinien"><span class="toc-section-number">23</span> Einflusslinien</a>
+<ul>
+<li><a href="#wozu-einflusslinien" id="toc-wozu-einflusslinien"><span class="toc-section-number">23.1</span> Wozu Einflusslinien?</a></li>
+<li><a href="#die-biegelinie-ist-die-einflusslinie" id="toc-die-biegelinie-ist-die-einflusslinie"><span class="toc-section-number">23.2</span> Die Biegelinie ist die
+Einflusslinie</a></li>
+<li><a href="#so-gehst-du-vor" id="toc-so-gehst-du-vor"><span class="toc-section-number">23.3</span> So gehst du vor</a></li>
+<li><a href="#besonderheiten-und-grenzen" id="toc-besonderheiten-und-grenzen"><span class="toc-section-number">23.4</span> Besonderheiten und
+Grenzen</a></li>
+<li><a href="#beispiel-zweifeldträger" id="toc-beispiel-zweifeldträger"><span class="toc-section-number">23.5</span> Beispiel: Zweifeldträger</a></li>
+<li><a href="#beispiel-verschieblicher-rahmen" id="toc-beispiel-verschieblicher-rahmen"><span class="toc-section-number">23.6</span> Beispiel: verschieblicher
+Rahmen</a></li>
+</ul></li>
 <li><a href="#anhang-a-nachrechnung-mit-sympy" id="toc-anhang-a-nachrechnung-mit-sympy">Anhang A: Nachrechnung mit
 SymPy</a></li>
 <li><a href="#literatur" id="toc-literatur">Literatur</a></li>
@@ -1143,6 +1155,13 @@ rechts minus links</td>
 <td style="text-align: left;">Vektor der Versetzung am Elementrand,
 lokal</td>
 <td style="text-align: center;">7.9</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\eta(s)</annotation></semantics></math></td>
+<td style="text-align: left;">Ordinate der Einflusslinie, Last 1 an der
+Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></td>
+<td style="text-align: center;">23.1</td>
 </tr>
 <tr>
 <td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>p</mi></msub><annotation encoding="application/x-tex">u_p</annotation></semantics></math>,
@@ -2166,6 +2185,9 @@ für die Elementmassenmatrix.</li>
 Abkürzung
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>⋅</mo><mi>η</mi><mi>/</mi><msup><mi>L</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">12\cdot\eta/L^2</annotation></semantics></math>
 (4.4); Laststeigerungsfaktor (15.6).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>:
+Schubverformungsparameter (3.3); Ordinate der Einflusslinie (Kapitel
+23).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>:
 Drehwinkel (Freiheitsgrad);
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\varphi(t,\tau)</annotation></semantics></math>
@@ -2253,6 +2275,7 @@ gemischte Formulierung für die Normalkraft.</p>
 <p>Teil 9 (Kapitel 21 und 22) behandelt das Antwortspektrum nach EC 8
 und die Zeitintegration am vollen System nach Newmark und HHT-α und mit
 zentralen Differenzen, auch mit Stoßkörper.</p>
+<p>Teil 10 (Kapitel 23) behandelt die Einflusslinien.</p>
 <h2 data-number="1.2" id="annahmen"><span class="header-section-number">1.2</span> Annahmen</h2>
 <ul>
 <li>Ebene Stabwerke in der
@@ -2459,6 +2482,16 @@ Spannschloss</td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td style="text-align: left;">Einflusslinien <sup>11</sup></td>
+<td style="text-align: center;">ja</td>
+<td style="text-align: center;">ja</td>
+<td style="text-align: center;">ja</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+<sup>12</sup></td>
+</tr>
+<tr>
 <td style="text-align: left;">Theorie II. Ordnung, Knicklast
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>c</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{cr}</annotation></semantics></math></td>
 <td style="text-align: center;">ja</td>
@@ -2571,6 +2604,9 @@ Timoshenko-Stab</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\Delta w</annotation></semantics></math>
 nur nach Theorie I. Ordnung; nicht mit Bauzuständen, Kriechen und
 Spanngliedern ohne Verbund</li>
+<li>nur Theorie I. Ordnung, linear, am Endsystem; nicht mit
+Spanngliedern ohne Verbund (Kapitel 23)</li>
+<li>nur für „Zug + Druck“; die Last steht in den Knoten</li>
 </ol>
 <p>Verschiedene Stabarten darfst du in einem System mischen. Bei der
 Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
@@ -4977,7 +5013,8 @@ einen Knick aus einer Schweißnaht erfassen. In der Statik ist die
 Versetzung vor allem das Werkzeug für <strong>Einflusslinien</strong>:
 Ein Sprung 1 an der Stelle einer Schnittgröße erzeugt eine Biegelinie,
 die zugleich die Einflusslinie dieser Schnittgröße für Lasten in
-Richtung der Verschiebung ist (Satz von Betti).</p>
+Richtung der Verschiebung ist (Satz von Betti). Das übernimmt d2beam mit
+der Berechnungsart „Einflusslinien“ (Kapitel 23).</p>
 <p><strong>Grenzen.</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\Delta w</annotation></semantics></math>
 gibt es nur nach Theorie I. Ordnung, weil am Versatz sonst ein
@@ -16984,6 +17021,361 @@ Dadurch schaukelt sich die Schwingung auf, von 10 auf fast 13 mm. Mit
 konstantem
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 bleibt die Amplitude bei 10 mm.</p>
+<h1 data-number="23" id="einflusslinien"><span class="header-section-number">23</span> Einflusslinien</h1>
+<h2 data-number="23.1" id="wozu-einflusslinien"><span class="header-section-number">23.1</span> Wozu Einflusslinien?</h2>
+<p>Eine Zustandslinie, zum Beispiel die Momentenlinie, zeigt
+<strong>eine Größe an allen Stellen für eine feste Last</strong>. Bei
+einer Einflusslinie ist es umgekehrt: Sie zeigt <strong>eine Größe an
+einer festen Stelle für alle Stellungen der Last</strong>. Die Ordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\eta(s)</annotation></semantics></math>
+ist der Wert der gesuchten Größe, wenn die Last 1 an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+steht. Du brauchst sie, wenn eine Last wandert, etwa bei Brücken und
+Kranbahnen, und wenn du wissen willst, welche Felder du belasten musst,
+damit eine Größe möglichst groß wird.</p>
+<p>Kennst du die Einflusslinie, folgt die Größe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+für beliebige Lasten in Lastrichtung aus</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>F</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>η</mi><mi>i</mi></msub><mo>+</mo><mo>∫</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>s</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S = \sum_i F_i\cdot\eta_i + \int q(s)\cdot\eta(s)\,ds .
+</annotation></semantics></math></p>
+<p>Dahinter steckt die Überlagerung. Einflusslinien gibt es darum nur
+nach <strong>Theorie I. Ordnung mit linear-elastischem
+Material</strong>.</p>
+<h2 data-number="23.2" id="die-biegelinie-ist-die-einflusslinie"><span class="header-section-number">23.2</span> Die Biegelinie ist die
+Einflusslinie</h2>
+<p>Man könnte die Last 1 Stelle für Stelle über das System schieben und
+jedes Mal neu rechnen. Mit dem <strong>Satz von Betti</strong> genügt
+eine einzige Rechnung. Betrachte zwei Zustände am selben System:</p>
+<ul>
+<li>Zustand 1: Die Last 1 steht an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.
+An der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+entsteht die gesuchte Schnittgröße
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>r</mi></msub><annotation encoding="application/x-tex">S_r</annotation></semantics></math>.</li>
+<li>Zustand 2: Es gibt keine Last, nur an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+einen Sprung der Größe 1, der zu
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>r</mi></msub><annotation encoding="application/x-tex">S_r</annotation></semantics></math>
+gehört (Versetzung, Abschnitt 7.9).</li>
+</ul>
+<p>Die Kräfte des einen Zustands leisten an den Wegen des anderen
+dieselbe Arbeit wie umgekehrt. Im Zustand 2 gibt es keine äußere Kraft,
+also ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>⋅</mo><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>S</mi><mi>r</mi></msub><mo>⋅</mo><mn>1</mn><mo>=</mo><mn>0</mn><mspace width="2.0em"></mspace><mo>⇒</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mi>r</mi></msub><mo>=</mo><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+1\cdot\eta(s) - S_r\cdot 1 = 0 \qquad\Rightarrow\qquad S_r = \eta(s) .
+</annotation></semantics></math></p>
+<p>Die Verschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\eta(s)</annotation></semantics></math>
+des Zustands 2 in Richtung der Last ist die gesuchte Ordinate. Das gilt
+auch mit Schubverformung, Dehnung der Stäbe, Bettung und linearen
+Federn.</p>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 53%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Gesuchte Größe</th>
+<th style="text-align: left;">Ansatz</th>
+<th style="text-align: center;">Einheit von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Normalkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta u = 1</annotation></semantics></math>
+an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr>
+<td style="text-align: left;">Querkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta w = 1</annotation></semantics></math>
+an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr>
+<td style="text-align: left;">Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>φ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta\varphi = 1</annotation></semantics></math>
+an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+<td style="text-align: center;">m</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auflagerkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>x</mi></msub><annotation encoding="application/x-tex">A_x</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>z</mi></msub><annotation encoding="application/x-tex">A_z</annotation></semantics></math></td>
+<td style="text-align: left;">Lagerverschiebung 1 gegen die positive
+Kraftrichtung</td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr>
+<td style="text-align: left;">Einspannmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>y</mi></msub><annotation encoding="application/x-tex">M_y</annotation></semantics></math></td>
+<td style="text-align: left;">Lagerverdrehung 1 gegen die positive
+Momentenrichtung</td>
+<td style="text-align: center;">m</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kraft in einer Lagerfeder</td>
+<td style="text-align: left;">Verschiebung 1 am Fußpunkt der Feder</td>
+<td style="text-align: center;">–</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img role="img" aria-label="Bild 23.1: Einflusslinien des Einfeldträgers für das Moment und die Querkraft an der Stelle x und für die linke Auflagerkraft" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgOTYwIDMwMCI+CjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0gNDAuMCAxMTAuMCBMIDEyMC4wIDE3Ny4yIEwgMjgwLjAgMTEwLjAgWiIgZmlsbD0iI2E2ZGNmZiIgc3Ryb2tlPSIjMmY1NTk3IiBzdHJva2Utd2lkdGg9IjEuMiIvPgo8bGluZSB4MT0iNDAuMCIgeTE9IjExMC4wIiB4Mj0iMjgwLjAiIHkyPSIxMTAuMCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+CjxsaW5lIHgxPSI1Mi4wIiB5MT0iMTE3LjAiIHgyPSIyNjguMCIgeTI9IjExNy4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNSIvPgo8cGF0aCBkPSJNIDQwIDExMCBMIDI5IDEyOCBMIDUxIDEyOCBaIiBmaWxsPSIjZGRkZGRkIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGQ9Ik0gMjgwIDExMCBMIDI2OSAxMjggTCAyOTEgMTI4IFoiIGZpbGw9IiNkZGRkZGQiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGxpbmUgeDE9IjI2Ni4wIiB5MT0iMTMzLjAiIHgyPSIyOTQuMCIgeTI9IjEzMy4wIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8bGluZSB4MT0iMTIwLjAiIHkxPSIxMDAuMCIgeDI9IjEyMC4wIiB5Mj0iMTIwLjAiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8bGluZSB4MT0iMjA1LjAiIHkxPSI0OC4wIiB4Mj0iMjA1LjAiIHkyPSI5My4wIiBzdHJva2U9IiNjMDAwMDAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBvbHlnb24gcG9pbnRzPSIyMDUuMCwxMDUuMCAyMTAuMCw5My4wIDIwMC4wLDkzLjAiIGZpbGw9IiNjMDAwMDAiLz4KPHRleHQgeD0iMjE1LjAiIHk9IjYyLjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZmlsbD0iI2MwMDAwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj4xPC90ZXh0Pgo8dGV4dCB4PSIxMjAuMCIgeT0iMTk3LjIiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+eCAoTCDiiJIgeCkvTDwvdGV4dD4KPHRleHQgeD0iMTI2LjAiIHk9IjE1MS4yIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPs6Uz4YgPSAxPC90ZXh0Pgo8bGluZSB4MT0iODAuMCIgeTE9IjI0NS4wIiB4Mj0iNDguMCIgeTI9IjI0NS4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMS4wIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8cG9seWdvbiBwb2ludHM9IjQwLjAsMjQ1LjAgNDguMCwyNDguNCA0OC4wLDI0MS42IiBmaWxsPSIjODA4MDgwIi8+CjxsaW5lIHgxPSI4MC4wIiB5MT0iMjQ1LjAiIHgyPSIxMTIuMCIgeTI9IjI0NS4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMS4wIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8cG9seWdvbiBwb2ludHM9IjEyMC4wLDI0NS4wIDExMi4wLDI0MS42IDExMi4wLDI0OC40IiBmaWxsPSIjODA4MDgwIi8+Cjx0ZXh0IHg9IjgwLjAiIHk9IjIzOS4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc3R5bGU9Iml0YWxpYyI+eDwvdGV4dD4KPHRleHQgeD0iMTYwLjAiIHk9IjI4NS4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPmEpIE1vbWVudCBNPC90ZXh0Pgo8cGF0aCBkPSJNIDM2MCAxMTAgTCA0NDAgODIuMCBMIDQ0MCAxMTAgWiIgZmlsbD0iI2ZmOTk5OSIgc3Ryb2tlPSIjYzAwMDAwIiBzdHJva2Utd2lkdGg9IjEuMiIvPgo8cGF0aCBkPSJNIDQ0MCAxMTAgTCA0NDAgMTY2LjAgTCA2MDAgMTEwIFoiIGZpbGw9IiNhNmRjZmYiIHN0cm9rZT0iIzJmNTU5NyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KPGxpbmUgeDE9IjM2MC4wIiB5MT0iMTEwLjAiIHgyPSI2MDAuMCIgeTI9IjExMC4wIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPGxpbmUgeDE9IjM3Mi4wIiB5MT0iMTE3LjAiIHgyPSI1ODguMCIgeTI9IjExNy4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNSIvPgo8cGF0aCBkPSJNIDM2MCAxMTAgTCAzNDkgMTI4IEwgMzcxIDEyOCBaIiBmaWxsPSIjZGRkZGRkIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGQ9Ik0gNjAwIDExMCBMIDU4OSAxMjggTCA2MTEgMTI4IFoiIGZpbGw9IiNkZGRkZGQiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGxpbmUgeDE9IjU4Ni4wIiB5MT0iMTMzLjAiIHgyPSI2MTQuMCIgeTI9IjEzMy4wIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8bGluZSB4MT0iNDQwLjAiIHkxPSIxMDAuMCIgeDI9IjQ0MC4wIiB5Mj0iMTIwLjAiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8bGluZSB4MT0iNTI1LjAiIHkxPSI0OC4wIiB4Mj0iNTI1LjAiIHkyPSI5My4wIiBzdHJva2U9IiNjMDAwMDAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBvbHlnb24gcG9pbnRzPSI1MjUuMCwxMDUuMCA1MzAuMCw5My4wIDUyMC4wLDkzLjAiIGZpbGw9IiNjMDAwMDAiLz4KPHRleHQgeD0iNTM1LjAiIHk9IjYyLjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZmlsbD0iI2MwMDAwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj4xPC90ZXh0Pgo8dGV4dCB4PSI0MzIuMCIgeT0iNzYuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXdlaWdodD0ibm9ybWFsIj7iiJJ4L0w8L3RleHQ+Cjx0ZXh0IHg9IjQ0Ni4wIiB5PSIxODYuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0ibm9ybWFsIj4oTCDiiJIgeCkvTDwvdGV4dD4KPHRleHQgeD0iNDQ4LjAiIHk9IjE0Mi4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+zpR3ID0gMTwvdGV4dD4KPGxpbmUgeDE9IjQwMC4wIiB5MT0iMjQ1LjAiIHgyPSIzNjguMCIgeTI9IjI0NS4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMS4wIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8cG9seWdvbiBwb2ludHM9IjM2MC4wLDI0NS4wIDM2OC4wLDI0OC40IDM2OC4wLDI0MS42IiBmaWxsPSIjODA4MDgwIi8+CjxsaW5lIHgxPSI0MDAuMCIgeTE9IjI0NS4wIiB4Mj0iNDMyLjAiIHkyPSIyNDUuMCIgc3Ryb2tlPSIjODA4MDgwIiBzdHJva2Utd2lkdGg9IjEuMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBvbHlnb24gcG9pbnRzPSI0NDAuMCwyNDUuMCA0MzIuMCwyNDEuNiA0MzIuMCwyNDguNCIgZmlsbD0iIzgwODA4MCIvPgo8dGV4dCB4PSI0MDAuMCIgeT0iMjM5LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zdHlsZT0iaXRhbGljIj54PC90ZXh0Pgo8dGV4dCB4PSI0ODAuMCIgeT0iMjg1LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+YikgUXVlcmtyYWZ0IFY8L3RleHQ+CjxwYXRoIGQ9Ik0gNjgwLjAgMTEwLjAgTCA2ODAuMCAxOTQuMCBMIDkyMC4wIDExMC4wIFoiIGZpbGw9IiNhNmRjZmYiIHN0cm9rZT0iIzJmNTU5NyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KPGxpbmUgeDE9IjY4MC4wIiB5MT0iMTEwLjAiIHgyPSI5MjAuMCIgeTI9IjExMC4wIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPGxpbmUgeDE9IjY5Mi4wIiB5MT0iMTE3LjAiIHgyPSI5MDguMCIgeTI9IjExNy4wIiBzdHJva2U9IiM4MDgwODAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNSIvPgo8cGF0aCBkPSJNIDY4MCAxMTAgTCA2NjkgMTI4IEwgNjkxIDEyOCBaIiBmaWxsPSIjZGRkZGRkIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGQ9Ik0gOTIwIDExMCBMIDkwOSAxMjggTCA5MzEgMTI4IFoiIGZpbGw9IiNkZGRkZGQiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGxpbmUgeDE9IjkwNi4wIiB5MT0iMTMzLjAiIHgyPSI5MzQuMCIgeTI9IjEzMy4wIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPgo8bGluZSB4MT0iODQ1LjAiIHkxPSI0OC4wIiB4Mj0iODQ1LjAiIHkyPSI5My4wIiBzdHJva2U9IiNjMDAwMDAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz4KPHBvbHlnb24gcG9pbnRzPSI4NDUuMCwxMDUuMCA4NTAuMCw5My4wIDg0MC4wLDkzLjAiIGZpbGw9IiNjMDAwMDAiLz4KPHRleHQgeD0iODU1LjAiIHk9IjYyLjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZmlsbD0iI2MwMDAwMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj4xPC90ZXh0Pgo8dGV4dCB4PSI2ODYuMCIgeT0iMjE0LjAiIGZvbnQtZmFtaWx5PSJEZWphVnUgU2FucywgQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzAwMDAwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+MTwvdGV4dD4KPHRleHQgeD0iNzAwLjAiIHk9IjE1MC4wIiBmb250LWZhbWlseT0iRGVqYVZ1IFNhbnMsIEFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMwMDAwMDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+dyA9IDE8L3RleHQ+Cjx0ZXh0IHg9IjgwMC4wIiB5PSIyODUuMCIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLCBBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0ibm9ybWFsIj5jKSBBdWZsYWdlcmtyYWZ0IEE8L3RleHQ+Cjwvc3ZnPgo=" style="width:100.0%" alt="Bild 23.1: Einflusslinien des Einfeldträgers für das Moment und die Querkraft an der Stelle x und für die linke Auflagerkraft" />
+<figcaption aria-hidden="true">Bild 23.1: Einflusslinien des
+Einfeldträgers für das Moment und die Querkraft an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+und für die linke Auflagerkraft</figcaption>
+</figure>
+<p>Im statisch bestimmten System entstehen durch den Sprung keine
+Schnittgrößen, die Stäbe bewegen sich nur als starre Teile. Die
+Einflusslinie besteht dann aus geraden Stücken (Bild 23.1). Im statisch
+unbestimmten System ist sie gekrümmt.</p>
+<p><strong>Rechnung in d2beam.</strong> Jede Einflusslinie ist intern
+ein eigener Lastfall, der nur ihren Sprung oder ihre Lagerverschiebung
+enthält. Eine Gleichungslösung liefert alle Einflusslinien auf einmal.
+Deine Lasten, Kombinationen und das Eigengewicht wirken dabei nicht,
+bleiben aber gespeichert, ebenso die Einstellungen für Theorie II.
+Ordnung und nichtlineares Material. Schaltest du die Berechnungsart
+zurück, ist alles wie vorher.</p>
+<h2 data-number="23.3" id="so-gehst-du-vor"><span class="header-section-number">23.3</span> So gehst du vor</h2>
+<ol type="1">
+<li>Wähle im Tab Haupt die <strong>Berechnungsart
+„Einflusslinien“</strong>. Bei einer neuen Eingabe kannst du sie gleich
+im Dialog einstellen.</li>
+<li>Drücke im Tab System den Knopf <strong>Einflusslinie</strong> und
+tippe einen Stab oder ein Lager an. Beim Stab kreuzt du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+oder
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+an und gibst die Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+ein, gezählt ab Beginn des elastischen Stabteils. Beim Lager wählst du
+unter den Richtungen, in denen es hält. Der Name ist freigestellt, sonst
+bildet d2beam ihn selbst, zum Beispiel „M Stab 3, x = 3 m“.</li>
+<li>Fährt die Last nicht über alle Stäbe, entfernst du bei den anderen
+im Dialog Stab-Eigenschaften das Häkchen <strong>„Last fährt über diesen
+Stab“</strong>. Für mehrere Stäbe zugleich geht das über „Selektierte
+Stäbe editieren“. Der Lastweg ist dann im Tab System orange
+gezeichnet.</li>
+<li>Rechne, und wähle im Tab Ergebnisse die Einflusslinie über ihren
+Namen aus.</li>
+</ol>
+<p><strong>Lastrichtung.</strong> Zwei Richtungen stehen zur Wahl, das
+Umschalten braucht keine neue Rechnung:</p>
+<ul>
+<li><strong>vertikal:</strong> Die Last wirkt nach unten,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+ist die globale Verschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>G</mi></msub><annotation encoding="application/x-tex">w_G</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+läuft auch bei einem Schrägstab entlang des Stabes.</li>
+<li><strong>senkrecht zum Stab:</strong> Die Last wirkt in Richtung der
+lokalen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Achse,
+also zur gestrichelten Faser hin,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>L</mi></msub><annotation encoding="application/x-tex">w_L</annotation></semantics></math>.
+An einem Stiel ist das die horizontale Last.</li>
+</ul>
+<p><strong>Darstellung.</strong> Positive Ordinaten liegen auf der Seite
+der gestrichelten Faser und sind blau, negative sind rot. Die violetten
+Pfeile zeigen die gesuchte Größe mit ihrer positiven Richtung, der rote
+Pfeil die Last 1 an der Stelle des betragsmäßig größten Wertes. Bewegst
+du die Maus über das Bild, liest du jede Ordinate ab. Mit „Verformungen“
+siehst du den ganzen verschobenen Zustand 2. Im Tab Ausdruck stehen der
+größte und der kleinste Wert mit ihrer Stelle und die Ordinaten in der
+Ausgabeteilung der Stäbe, auch als CSV. An einem Sprung gibt es zwei
+Zeilen mit gleichem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+links und rechts vom Schnitt.</p>
+<p><strong>Vorzeichen.</strong> Es gelten dieselben Regeln wie bei der
+gewöhnlichen Statik,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+nach Vorzeichenkonvention I (Abschnitt 2.2), die Auflagergrößen wie in
+der Tabelle „Lagerreaktionen“. Bei gedrehten Lagern sind es die
+Richtungen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mtext mathvariant="normal">'</mtext></mrow><annotation encoding="application/x-tex">x\text{&#39;}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mtext mathvariant="normal">'</mtext></mrow><annotation encoding="application/x-tex">z\text{&#39;}</annotation></semantics></math>.</p>
+<h2 data-number="23.4" id="besonderheiten-und-grenzen"><span class="header-section-number">23.4</span> Besonderheiten und
+Grenzen</h2>
+<ul>
+<li><strong>Fachwerkstäbe</strong> haben nur eine Einflusslinie für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+eine Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+gibt es dort nicht. Die Last kann nur in den Knoten stehen, dazwischen
+ist die Einflusslinie die gerade Verbindung.</li>
+<li><strong>Gelenk an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>:</strong>
+Die zugehörige Größe ist dort immer null, d2beam weist darauf hin.</li>
+<li><strong>Starre Enden:</strong> Die Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+muss im elastischen Teil liegen. Die Last fährt auch über die starren
+Enden.</li>
+<li><strong>Bettung:</strong> Genau ist die Linie nur mit dem Rubin-Stab
+ohne Elementteilung. Andere Stäbe teilst du in genügend Elemente.</li>
+<li><strong>Schubbettung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>1</mn></msub><annotation encoding="application/x-tex">k_1</annotation></semantics></math>:</strong>
+Zum Sprung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\Delta w</annotation></semantics></math>
+gehört die gesamte Querkraft im Schnitt, denn auch der Boden macht den
+Sprung mit. Die Einflusslinie gilt darum für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>+</mo><msub><mi>V</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">V + V_G</annotation></semantics></math>
+(Abschnitt 10.8).</li>
+<li><strong>Nicht möglich</strong> sind Einflusslinien mit
+Schichtenquerschnitten, mit Spanngliedern ohne Verbund, mit
+Fachwerkstäben „nur Zug“ oder „nur Druck“, mit nichtlinearen
+Federkennlinien und mit Lagern, die ausfallen. d2beam meldet das.</li>
+<li><strong>Bauphasen</strong> werden nicht berücksichtigt, die
+Einflusslinien gelten für das Endsystem.</li>
+</ul>
+<h2 data-number="23.5" id="beispiel-zweifeldträger"><span class="header-section-number">23.5</span> Beispiel: Zweifeldträger</h2>
+<p>Träger über zwei Felder mit je
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m, schubstarr. Steht die Last 1 im ersten Feld an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+ist das Stützmoment</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mfrac><mrow><mi>x</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>L</mi><mn>2</mn></msup><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>4</mn><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+M_B = -\frac{x\cdot(L^2 - x^2)}{4\cdot L^2} ,
+</annotation></semantics></math></p>
+<p>und aus dem Gleichgewicht folgen die Querkraft am Anfang und die
+mittlere Auflagerkraft:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo>+</mo><mfrac><msub><mi>M</mi><mi>B</mi></msub><mi>L</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>=</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo>−</mo><mfrac><mrow><mn>2</mn><mo>⋅</mo><msub><mi>M</mi><mi>B</mi></msub></mrow><mi>L</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V_A = 1 - \frac{x}{L} + \frac{M_B}{L} , \qquad B = \frac{x}{L} - \frac{2\cdot M_B}{L} .
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Last bei</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>B</mi></msub><annotation encoding="application/x-tex">M_B</annotation></semantics></math>
+[m]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>A</mi></msub><annotation encoding="application/x-tex">V_A</annotation></semantics></math>
+[–]</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+[–]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x = 1</annotation></semantics></math>
+m</td>
+<td style="text-align: center;">−0,2431</td>
+<td style="text-align: center;">0,7928</td>
+<td style="text-align: center;">0,2477</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x = 3</annotation></semantics></math>
+m</td>
+<td style="text-align: center;">−0,5625</td>
+<td style="text-align: center;">0,4063</td>
+<td style="text-align: center;">0,6875</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x = 4</annotation></semantics></math>
+m</td>
+<td style="text-align: center;">−0,5556</td>
+<td style="text-align: center;">0,2407</td>
+<td style="text-align: center;">0,8519</td>
+</tr>
+</tbody>
+</table>
+<p>d2beam liefert dieselben Werte, mit dem Timoshenko- und mit dem
+Rubin-Stab (Tests t114b). Eine Last von 10 kN in der Mitte des ersten
+Feldes ergibt also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mn>10</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>5625</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>5</mn><mo>,</mo><mn>63</mn></mrow><annotation encoding="application/x-tex">M_B = 10\cdot(-0{,}5625) = -5{,}63</annotation></semantics></math>
+kNm. Eine Gleichlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+in einem Feld ergibt mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mi>η</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mo>=</mo><mi>−</mi><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">\int_0^L \eta\,dx = -L^2/16</annotation></semantics></math>
+das Stützmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>q</mi><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">-q\cdot L^2/16</annotation></semantics></math>.
+Weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+in beiden Feldern negativ ist, wird das Stützmoment am größten, wenn
+beide Felder belastet sind.</p>
+<h2 data-number="23.6" id="beispiel-verschieblicher-rahmen"><span class="header-section-number">23.6</span> Beispiel: verschieblicher
+Rahmen</h2>
+<p>Der Rahmen steht in [1], S. 249, und in der Dokumentation des
+Excel-Programms [36]. Drei Riegel mit je 6 m, ein eingespannter
+lotrechter Stiel (Stab 4) mit 4 m Höhe und ein schräger Stiel (Stab 5),
+Biegesteifigkeit überall
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>4074</mn></mrow><annotation encoding="application/x-tex">EI = 4074</annotation></semantics></math>
+kNm². Last vertikal:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Einflusslinie</th>
+<th style="text-align: left;">Stelle der Last</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+aus [1], [36]</th>
+<th style="text-align: center;">d2beam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+Stab 3,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x = 3</annotation></semantics></math>
+m</td>
+<td style="text-align: left;">am Schnitt</td>
+<td style="text-align: center;">1,1514</td>
+<td style="text-align: center;">1,1514</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">kleinster Wert in Stab 2</td>
+<td style="text-align: center;">−0,0947</td>
+<td style="text-align: center;">−0,0947</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>,
+Stab 2,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x = 0</annotation></semantics></math></td>
+<td style="text-align: left;">Knoten 3</td>
+<td style="text-align: center;">0,2086</td>
+<td style="text-align: center;">0,2086</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+Stab 4</td>
+<td style="text-align: left;">Knoten 2</td>
+<td style="text-align: center;">−1</td>
+<td style="text-align: center;">−1,0000</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Knoten 3</td>
+<td style="text-align: center;">−0,1791</td>
+<td style="text-align: center;">−0,1791</td>
+</tr>
+</tbody>
+</table>
+<p>Zur Kontrolle rechnet der App-Test t114 jedes System ein zweites Mal
+als gewöhnliche Statik mit einer Last von 1000 kN an mehreren Stellen,
+und vergleicht die gesuchte Größe mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mo>⋅</mo><mi>η</mi></mrow><annotation encoding="application/x-tex">1000\cdot\eta</annotation></semantics></math>.
+Das stimmt für alle Stabarten, mit starren Enden, Federgelenken,
+gedrehten Lagern, Lagerfedern, Voute und Bettung auf 0,06 kN, das ist
+die Rundung der ausgegebenen Werte.</p>
 <h1 class="unnumbered" id="anhang-a-nachrechnung-mit-sympy">Anhang A:
 Nachrechnung mit SymPy</h1>
 <p>Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem
@@ -17177,6 +17569,8 @@ Bautechnik 76 (1999), Heft 4, S. 316–327.</p>
 <p>[35] Wittrick, W. H.; Williams, F. W.: A general algorithm for
 computing natural frequencies of elastic structures. Quarterly Journal
 of Mechanics and Applied Mathematics 24 (1971), S. 263–284.</p>
+<p>[36] Rothe, D.: Ebenes Stabwerk_EFL. Excel-Programm für
+Einflusslinien mit Kurzdokumentation, 2021. Zum Herunterladen auf <a href="https://statikverstehen.de/excel.html" class="uri">https://statikverstehen.de/excel.html</a>.</p>
 </div>
 </body>
 </html>

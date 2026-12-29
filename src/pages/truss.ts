@@ -16,7 +16,7 @@ import {
     U_total
 } from "./rechnen_system"
 import { nelTeilungen } from "./rechnen_optionen"
-import { THIIO_flag, stadyn, matprop_flag } from "./rechnen_optionen"
+import { THIIO_flag, stadyn, matprop_flag, einflusslinien } from "./rechnen_optionen"
 import { node, element, eload, neloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
 
 export class CTruss extends CElement {
@@ -280,6 +280,7 @@ export class CTruss extends CElement {
 
         // Eigengewicht
         this.stabgewicht = this.area * this.wichte
+        if (einflusslinien) this.stabgewicht = 0.0
         eload[ielem].pL = this.stabgewicht
         eload[ielem].pR = this.stabgewicht
 

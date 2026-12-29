@@ -120,7 +120,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.5.0, 29-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.6.0, 29-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -430,11 +430,12 @@ export class drHaupt extends LitElement {
                   <option value="1">${msg('dynamisch (modal)')}</option>
                   <option value="2">${msg('statisch + Erdbeben')}</option>
                   <option value="3">${msg('dynamisch (Zeitintegration)')}</option>
+                  <option value="4">${msg('Einflusslinien')}</option>
                 </select>
               </td>
               <td></td>
             </tr>
-            <tr>
+            <tr id="id_zeile_THIIO">
               <td>&nbsp;&nbsp; ${msg('Berechnung nach:')}</td>
               <td>
                 <select name="THIIO" id="id_THIIO" style="min-width:100%;" @change=${() => { tabs_sichtbarkeit(); berechnungErforderlich() }}>
@@ -446,7 +447,7 @@ export class drHaupt extends LitElement {
             </tr>
 
 
-            <tr>
+            <tr id="id_zeile_matprop">
               <td title="${msg("Option 'nichtlinear' für Fachwerkstäbe nur Zug bzw. nur Druck, nichtlineare Federkennlinien und Federn oder Lager, die ausfallen; gerechnet werden dann nur Kombinationen")}">&nbsp;&nbsp; ${msg('Materialeigenschaften:')}</td>
               <td>
                 <select name="matprop" id="id_matprop" style="min-width:100%;" @change=${() => berechnungErforderlich()}>
@@ -464,7 +465,7 @@ export class drHaupt extends LitElement {
                   </button>
               </td>
             </tr>
-            <tr>
+            <tr id="id_zeile_bauzustaende">
               <td title="${msg('Bauphasen nacheinander rechnen (Stäbe, Lager und Gelenke ein- und ausbauen), wahlweise mit Kriechen und Schwinden nach EC 2. Bei „nein“ ist der Bauablauf im Tab Kombinationen ausgeblendet.')}">&nbsp;&nbsp; ${msg('Bauzustände berücksichtigen:')}</td>
               <td>
                 <select name="bauzustaende" id="id_bauzustaende" style="min-width:100%;" @change=${bauzustaende_changed}>
@@ -531,6 +532,7 @@ export class drHaupt extends LitElement {
         <dr-dialog_knotenmasse id="id_dialog_knotenmasse"></dr-dialog_knotenmasse>
         <dr-dialog_stab_eigenschaften id="id_dialog_stab_eigenschaften"></dr-dialog_stab_eigenschaften>
         <dr-dialog_einstellungen id="id_dialog_einstellungen"></dr-dialog_einstellungen>
+        <dr-dialog_einflusslinie id="id_dialog_einflusslinie"></dr-dialog_einflusslinie>
         <dr-dialog_messen id="id_dialog_messen"></dr-dialog_messen>
         <dr-dialog_bemassung id="id_dialog_bemassung"></dr-dialog_bemassung>
         <dr-dialog_knotenverformung id="id_dialog_knotenverformung"></dr-dialog_knotenverformung>
@@ -551,6 +553,13 @@ export class drHaupt extends LitElement {
             <div id="id_div_select_lc">
               <select id="id_select_loadcase" on></select>
               <button id="id_button_copy_svg">Export</button>
+            </div>
+            <!-- nur bei Einflusslinien: Richtung der wandernden Last, grafik.ts -->
+            <div id="id_div_select_lastrichtung" style="display:none" title="${msg('Richtung der wandernden Last 1, für die die Einflusslinie gezeichnet wird')}">
+              <select id="id_select_lastrichtung">
+                <option value="vertikal" selected>${msg('Last vertikal')}</option>
+                <option value="senkrecht">${msg('Last senkrecht zum Stab')}</option>
+              </select>
             </div>
             <div id="id_div_select_eigv">
               <select id="id_select_eigenvalue" on></select>

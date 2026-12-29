@@ -70,6 +70,18 @@ export class TCAD_Knotenmasse extends TCAD_Element {
 }
 
 //―――――――――――――――――――――――――――――――――――――――――――――
+// Einflusslinie einer Schnittgröße an der Stelle x (ab Beginn des elastischen Stabteils) bzw. einer Auflagergröße
+export interface TEinflussStab {
+    name: string;                        // '' = Vorgabename aus Größe, Stab und Stelle (einflusslinien.ts)
+    groesse: 'N' | 'V' | 'M';
+    x: number;
+}
+export interface TEinflussLager {
+    name: string;
+    richtung: number;                    // 0 = Ax', 1 = Az', 2 = My, positiv wie in der Tabelle „Lagerreaktionen“
+}
+
+//―――――――――――――――――――――――――――――――――――――――――――――
 export class TCAD_Stab extends TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――
     elNo = -1                            // laufende Nummer, wird in cad_rechnen vergeben (Ergebnisse)
@@ -97,6 +109,8 @@ export class TCAD_Stab extends TCAD_Element {
     nTeil = 1                            // Anzahl FE-Elemente, in die der Stab für die Berechnung geteilt wird (Zielteilung)
 
     elast = [] as TCAD_ElLast[];
+    lastgurt = true                      // Einflusslinien: die Last fährt über diesen Stab (ab Dateiversion 18)
+    einfluss: TEinflussStab[] = []       // Einflusslinien der Schnittgrößen dieses Stabes (ab Dateiversion 18)
 
     constructor(obj: any, index1: number, index2: number, qname: string, elTyp: number) {
         super(obj, index1, elTyp);
@@ -290,6 +304,7 @@ export class TCAD_Lager extends TCAD_Element {
 
     nel: number = 0
     node: TNode                          // Anzahl der Elemente, die an dem Knoten hängen
+    einfluss: TEinflussLager[] = []      // Einflusslinien der Auflagergrößen (ab Dateiversion 18)
 
     constructor(obj: any, index1: number, node: TNode, elTyp: number) {
         super(obj, index1, elTyp);

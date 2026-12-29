@@ -102,6 +102,8 @@
 		<br>
 		<a href="#umhuellende">Envelope</a>
 		<br>
+		<a href="#einflusslinien">Influence lines</a>
+		<br>
 		<a href="#zeitverlauf">Time history</a>
 		<br>
 		<a href="#antwortspektrum">Response spectrum (earthquake according to EC 8)</a>
@@ -267,6 +269,7 @@
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Dislocation (jump, kink)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">only Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Centric prestress σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statics</th></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Influence lines</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">only N</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Second-order theory, critical load factor α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Second-order theory accurate without subdivision</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Tension stiffens the member (second-order theory)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">yes <sup>6</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
@@ -481,6 +484,10 @@
 		Node deformation button: Input of prescribed node deformations (displacements and rotation). Note: Node deformations can only be set at existing nodes.
 	</p>
 	<p>
+		<img src="/assets/gui-icons/einflusslinie.png" name="einflusslinie" title="einflusslinie button" class="icon">
+		Influence line button: Input of influence lines, only visible with the calculation method “Influence lines”. Then tap a member (N, V, M at the position x) or a support (support reactions).
+	</p>
+	<p>
 		<img src="/assets/gui-icons/rechnen.png" name="rechnen" title="rechnen button" class="icon">
 		<img src="/assets/gui-icons/rechnen_aktiv.png" name="rechnen_aktiv" title="rechnen_aktiv button" class="icon">
 		Calculation button: Starts the calculation, like the Calculation button in
@@ -637,6 +644,22 @@
 	</h2>
 	<p>
 		In the Results tab, the selection of combinations contains “All combinations”, and in the Combinations tab you can define your own envelopes under “Envelope”: one row each with a name and the combinations, e.g. “1-4; 7” or “B1-B6” for construction stages. The graphics draw the max and min lines for N, V, M, the deflection curve and the stresses σ, with the governing combination and the position x. The colour depends on the sign (blue positive, red negative). The support reactions appear with their largest and smallest values. With “Areas of all combinations” in the control panel you also see the diagrams or deflection curves of the individual combinations beneath the lines. The tables are in the Output tab and in the PDF.
+	</p>
+
+	<h2 id="einflusslinien">
+		<a href="#">Influence lines</a>
+	</h2>
+	<p>
+		An influence line shows how large an internal force or a support reaction at a fixed position becomes when the load 1 travels over the system. In the Main tab choose the <b>calculation method “Influence lines”</b> (for a new input directly in the dialog), press the button “Influence line” in the System tab and tap a member or a support. You can enter as many influence lines as you like, they are all calculated in one run. In the Results tab you select them by name.
+	</p>
+	<p>
+		The <b>load direction</b> is “vertical” (downwards) or “perpendicular to member” (towards the dashed fibre), and you can switch it without a new calculation. Positive ordinates lie on the side of the dashed fibre and are blue, negative ones are red. Move the mouse to read any ordinate. The largest and smallest values and the table are in the Output tab and in the PDF, together with the CSV export.
+	</p>
+	<p>
+		If the load only travels over some of the members, for example the bottom chord of a truss, untick “Load travels over this member” for the others in the Member properties dialog (several members at once by editing the selected members).
+	</p>
+	<p>
+		The calculation is linear and first-order. Your loads, combinations and settings remain stored but have no effect here. Influence lines are not possible with layered cross-sections, unbonded tendons, tension-only or compression-only truss members, nonlinear springs and supports that lift off. The theory is given in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">theory manual, chapter 23</a> (in German).
 	</p>
 
 	<h2 id="zeitverlauf">

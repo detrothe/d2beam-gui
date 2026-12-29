@@ -101,6 +101,8 @@
 			<br>
 			<a href="#umhuellende">Enveloppe</a>
 			<br>
+			<a href="#einflusslinien">Lignes d’influence</a>
+			<br>
 			<a href="#zeitverlauf">Analyse temporelle</a>
 			<br>
 			<a href="#antwortspektrum">Spectre de réponse (séisme selon l’EC 8)</a>
@@ -263,6 +265,7 @@
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Dislocation (saut, cassure)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">seulement Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Précontrainte centrée σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statique</th></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Lignes d’influence</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">seulement N</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Théorie du second ordre, facteur critique α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Second ordre précis sans diviser la barre</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">La traction rigidifie la barre (second ordre)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">oui <sup>6</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
@@ -515,6 +518,10 @@
 				Bouton Déplacement imposé du nœud : saisie de déplacements imposés (translations et rotation). Remarque : ils ne peuvent être placés que sur des nœuds existants.
 			</p>
 			<p>
+				<img src="/assets/gui-icons/einflusslinie.png" name="einflusslinie" title="einflusslinie button" class="icon">
+				Bouton Ligne d’influence : saisie de lignes d’influence, visible seulement avec le type de calcul « Lignes d’influence ». Touche ensuite une barre (N, V, M à la position x) ou un appui (réactions d’appui).
+			</p>
+			<p>
 				<img src="/assets/gui-icons/rechnen.png" name="rechnen" title="rechnen button" class="icon">
 				<img src="/assets/gui-icons/rechnen_aktiv.png" name="rechnen_aktiv" title="rechnen_aktiv button" class="icon">
 				Bouton Calculer : lance le calcul, comme le bouton Calculer de l'onglet
@@ -685,6 +692,22 @@
 			</h2>
 			<p>
 				Dans l’onglet Résultats, la liste des combinaisons propose « toutes les combinaisons », et dans l’onglet Combinaisons, tu peux créer tes propres enveloppes sous « Enveloppe » : par ligne un nom et les combinaisons, par exemple « 1-4; 7 » ou « B1-B6 » pour des phases de construction. Le graphique trace pour N, V, M, la déformée et les contraintes σ les lignes max et min, avec la combinaison déterminante et la position x. La couleur dépend du signe (bleu positif, rouge négatif). Les réactions d’appui apparaissent avec leurs valeurs maximale et minimale. Avec « Surfaces de toutes les combinaisons » dans le panneau de commande, tu vois en plus sous les lignes les diagrammes ou déformées de chaque combinaison. Les tableaux se trouvent dans l’onglet Impression et dans le PDF.
+			</p>
+
+			<h2 id="einflusslinien">
+				<a href="#">Lignes d’influence</a>
+			</h2>
+			<p>
+				Une ligne d’influence montre la valeur d’un effort intérieur ou d’une réaction d’appui à une position fixe lorsque la charge 1 parcourt le système. Dans l’onglet Principal, choisis le <b>type de calcul « Lignes d’influence »</b> (pour une nouvelle saisie, directement dans le dialogue), appuie dans l’onglet Système sur le bouton « Ligne d’influence » et touche une barre ou un appui. Tu peux saisir autant de lignes d’influence que tu veux, elles sont toutes calculées en une fois. Dans l’onglet Résultats, tu les choisis par leur nom.
+			</p>
+			<p>
+				La <b>direction de la charge</b> est « verticale » (vers le bas) ou « perpendiculaire à la barre » (vers la fibre en pointillés), tu peux en changer sans nouveau calcul. Les ordonnées positives se trouvent du côté de la fibre en pointillés et sont bleues, les négatives sont rouges. Avec la souris, tu lis n’importe quelle ordonnée. Les valeurs extrêmes et le tableau se trouvent dans l’onglet Impression et dans le PDF, avec l’export CSV.
+			</p>
+			<p>
+				Si la charge ne parcourt qu’une partie des barres, par exemple la membrure inférieure d’un treillis, décoche pour les autres « La charge parcourt cette barre » dans le dialogue Propriétés de la barre (plusieurs barres à la fois en modifiant les barres sélectionnées).
+			</p>
+			<p>
+				Le calcul est linéaire, au premier ordre. Tes charges, combinaisons et réglages restent enregistrés, mais n’agissent pas ici. Les lignes d’influence ne sont pas possibles avec des sections multicouches, des câbles sans adhérence, des barres de treillis en traction seule ou en compression seule, des ressorts non linéaires et des appuis qui se désactivent. La théorie se trouve dans le <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">manuel théorique, chapitre 23</a> (en allemand).
 			</p>
 
 			<h2 id="zeitverlauf">

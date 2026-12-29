@@ -88,7 +88,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 17;
+const DATEI_VERSION = 18;
 
 let lastFileHandle = 'documents';
 
@@ -1120,6 +1120,8 @@ export function str_inputToJSON() {
                                     // 15: Stab.stabTyp 8 (Rubin-Stab)
                                     // 16: Stab.name_querschnitt_ende (Rubin-Stab mit Voute, Rechteck am Stabende; fehlt bzw. '' = konstant)
                                     // 17: Elementlast TCAD_Versetzung (typ 6: xv, du, dw, dphi)
+                                    // 18: stadyn '4' (Einflusslinien), Stab.einfluss (Liste {name, groesse 'N'|'V'|'M', x}),
+                                    //     Stab.lastgurt (fehlt = true), Lager.einfluss (Liste {name, richtung 0|1|2})
 
             system: system,
             dateiname: currentFilename,

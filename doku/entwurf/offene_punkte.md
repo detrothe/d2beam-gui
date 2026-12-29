@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 29. Dezember 2026, V4.5.0 (Branch `federgelenke`, main auf V4.4.0). Zusammengestellt aus den Entwürfen
+Stand 29. Dezember 2026, V4.6.0 (Branch `federgelenke`, main auf V4.5.0). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (29.12.2026):** V4.5.0: **Elementlast Versetzung** (Sprung Δu, Δw oder Knick Δφ an der Stelle x, `TCAD_Versetzung`,
+- **Stand beim Sichern (29.12.2026):** V4.6.0: **Einflusslinien** als Berechnungsart (`stadyn = '4'`, `einflusslinien` in `rechnen_optionen.ts`,
+  Handbuch Kapitel 23, Tests t114, Dateiversion 18). Offen aus dem Entwurf `einflusslinien_entwurf.md`: Teil C (V4.7.0, Gleichlast und Lastzug in
+  ungünstigster Stellung) und Teil D (V4.8.0, wandernde Last, Verformungen, Tutorial), beide erst auf Auftrag.
+- **Davor (29.12.2026):** V4.5.0: **Elementlast Versetzung** (Sprung Δu, Δw oder Knick Δφ an der Stelle x, `TCAD_Versetzung`,
   Lastart 11, `ist_weglast` in `rechnen_typen.ts`, Dateiversion 17, Handbuch 7.9, Tests t113), Grundlage für die Einflusslinien (V4.6.0).
 - **Davor (29.12.2026):** V4.4.0: **Rubin-Stab mit Bewehrung** über ideelle Querschnittswerte wie beim Timoshenko-Stab
   (`ist_ideell_bewehrbar` in `stabtypen.ts`, Handbuch 11.6, Tests t112), geteilt nur am Ende einer Bewehrung, immer ungerissen. Mit Voute
@@ -128,8 +131,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Teile B bis D, Entscheidungen des Nutzers
-     stehen am Ende. Die Versetzung (Teil A) ist fertig, für die Einflusslinien ist noch nichts programmiert.
+  0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
+     stehen am Ende. Teile A (Versetzung) und B (Berechnungsart) sind fertig, Teile C (Auswertung) und D (Lehre) erst auf Auftrag.
   1. Rubin-Stab: Vergleich mit
      Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe

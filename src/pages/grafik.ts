@@ -31,7 +31,9 @@ import { ist_biegestab } from "./stabtypen"
 import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
 import { maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_w0 } from "./rechnen_ergebnisse";
 import { maxValue_lf, maxValue_komb } from "./rechnen_system";
-import { THIIO_flag } from "./rechnen_optionen";
+import { THIIO_flag, einflusslinien } from "./rechnen_optionen";
+import { einfluss_liste, type TLastrichtung } from "./einflusslinien";
+import { einflusslinie_zeichnen } from "./einfluss_zeichnen";
 import { maxValue_eload } from "./rechnen_zustand";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all } from "./rechnen_ergebnisse";
 import { kombiTabelle } from "./rechnen_system";
@@ -367,6 +369,48 @@ export function select_loadcase_changed() {
 }
 
 //--------------------------------------------------------------------------------------------------------
+export function select_lastrichtung_changed() {
+    //----------------------------------------------------------------------------------------------------
+    // Einflusslinien: Last vertikal oder senkrecht zum Stab, ohne neue Rechnung
+    const el_select = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_select_lastrichtung') as HTMLSelectElement | null
+    if (!el_select) return
+    lastrichtung = el_select.value as TLastrichtung
+    drawsystem();
+}
+
+//--------------------------------------------------------------------------------------------------------
+export function einfluss_bilder(): { lastrichtung: TLastrichtung, svg: string[] } {
+    //----------------------------------------------------------------------------------------------------
+    // Bilder aller Einflusslinien für das PDF mit der gewählten Lastrichtung, ohne Zoom und Verschiebung vom Bildschirm.
+    // Danach stehen im svg_artboard wieder das System und auf dem Bildschirm die Zeichnung
+    const svg: string[] = []
+    const elem = document.getElementById('id_haupt')?.shadowRoot?.getElementById('svg_artboard')
+    if (!elem) return { lastrichtung, svg }
+    const system = elem.innerHTML
+    const ansicht = [centerX, centerY, deltaXY]
+    centerX = 0.0
+    centerY = 0.0
+    deltaXY = 0.0
+    try {
+        for (let nr = 0; nr < einfluss_liste.length; nr++) {
+            pdf_einfluss = nr
+            init_two('svg_artboard');
+            drawsystem('svg_artboard');
+            svg.push(elem.innerHTML)
+        }
+    } finally {
+        pdf_einfluss = -1
+        centerX = ansicht[0]
+        centerY = ansicht[1]
+        deltaXY = ansicht[2]
+    }
+    init_two();
+    drawsystem();
+    elem.innerHTML = system
+    return { lastrichtung, svg }
+}
+
+//--------------------------------------------------------------------------------------------------------
 export function select_eigenvalue_changed() {
     //----------------------------------------------------------------------------------------------------
 
@@ -537,10 +581,14 @@ export function init_panel() {
 // und nicht von Lit gerendert. Art und Nummer werden deshalb an der Option gespeichert, damit
 // update_select_texts() sie nach einem Sprachwechsel neu beschriften kann.
 
-type TOptionArt = 'lastfall' | 'kombination' | 'alle_kombinationen' | 'umhuellende' | 'eigenform' | 'knickfigur' | 'antwortspektrum';
+type TOptionArt = 'lastfall' | 'kombination' | 'alle_kombinationen' | 'umhuellende' | 'eigenform' | 'knickfigur' | 'antwortspektrum' | 'einflusslinie';
 
 // Auswahl „Antwortspektrum“ (statisch + Erdbeben): Hüllkurven des multimodalen Verfahrens zeichnen
 let draw_as = false
+
+// Einflusslinien: Richtung der wandernden Last; Nummer der Einflusslinie im Bild für das PDF, -1 = kein solches Bild
+let lastrichtung: TLastrichtung = 'vertikal'
+let pdf_einfluss = -1
 
 function option_text(art: string, nr: number) {
     switch (art) {
@@ -551,6 +599,7 @@ function option_text(art: string, nr: number) {
         case 'eigenform': return msg('Eigenform') + ' ' + nr;
         case 'knickfigur': return msg('Knickfigur') + ' ' + nr;
         case 'antwortspektrum': return msg('Antwortspektrum (multimodal)');
+        case 'einflusslinie': return einfluss_liste[nr - 1]?.name ?? '';
     }
     return '';
 }
@@ -671,7 +720,23 @@ export function init_grafik(flag: number) {
         }
         draw_dyn_eigenform = 1
 
-        if (THIIO_flag === 0 && matprop_flag === 0) {
+        const el_lastrichtung = shadow.getElementById('id_div_select_lastrichtung') as HTMLDivElement
+        if (einflusslinien) {
+            el_lastrichtung.style.display = ''
+            el_select.style.width = '15rem'         // Namen der Einflusslinien
+        } else {
+            el_lastrichtung.style.display = 'none'
+            el_select.style.width = ''
+        }
+
+        if (einflusslinien) {
+            for (let i = 0; i < einfluss_liste.length; i++) {
+                el_select.appendChild(create_option('einflusslinie', i + 1, i + 1));
+            }
+            el_select_dyn_eigv.style.display = "none"
+            el_select_eigv.style.display = "none"
+
+        } else if (THIIO_flag === 0 && matprop_flag === 0) {
 
             for (let i = 0; i < nlastfaelle; i++) {
                 el_select.appendChild(create_option('lastfall', +i + 1, +i + 1));
@@ -1000,7 +1065,7 @@ function stabgruppe_hervorheben(x0: number, z0: number) {
 
     let stab_nr = -1
     let min_abstand2 = get_fangweite_cursor_org() ** 2
-    if (ergebnislinien_angezeigt()) min_abstand2 = -1   // nur beim reinen System, sonst zu unruhig
+    if (ergebnislinien_angezeigt() || einflusslinien) min_abstand2 = -1   // nur beim reinen System, sonst zu unruhig
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!element[ielem]?.isActive) continue
         const ax = tr.xPix(element[ielem].x1), az = tr.zPix(element[ielem].z1)
@@ -3305,7 +3370,8 @@ export function drawsystem(svg_id = 'artboard') {
     if (!zv_nur_bild) console.log("__________________________________  G R A F I K  ___________")
 
 
-    let onlyLabels = !(show_spannungen || show_normalkraftlinien || show_querkraftlinien || show_momentenlinien || show_schiefstellung || show_eigenformen || show_verformungen || show_stabvorverformung || show_dyn_eigenformen || show_bodenpressung);
+    // Einflusslinie: „Beschriftung“ zeigt Ordinaten und Stabnummern, nicht die Element- und Knotennummern
+    let onlyLabels = !((einflusslinien && flag_eingabe !== 0) || show_spannungen || show_normalkraftlinien || show_querkraftlinien || show_momentenlinien || show_schiefstellung || show_eigenformen || show_verformungen || show_stabvorverformung || show_dyn_eigenformen || show_bodenpressung);
 
 
     //     // let parent = two.renderer.domElement.parentElement
@@ -3454,7 +3520,7 @@ export function drawsystem(svg_id = 'artboard') {
 
     //                              B o d e n p r e s s u n g     B o d e n p r e s s u n g     B o d e n p r e s s u n g
 
-    if (show_bodenpressung && show_selection && (flag_eingabe != 0)) {
+    if (show_bodenpressung && show_selection && !einflusslinien && (flag_eingabe != 0)) {
         draw_bodenpressung();
     }
 
@@ -3667,6 +3733,7 @@ export function drawsystem(svg_id = 'artboard') {
                     werte[index_werte].x = xx2
                     werte[index_werte].z = zz2
                     werte[index_werte].wert = myFormat(dispG * 1000, 1, 1) + '|' + myFormat(uG * 1000, 1, 1) + '|' + myFormat(wG * 1000, 1, 1) + 'mm'
+                    if (einflusslinien) werte[index_werte].wert = 'u = ' + myFormat(uG, 4, 4) + ', w = ' + myFormat(wG, 4, 4)     // Sprung 1, ohne Einheit
                     index_werte++
 
                     x = x + dx
@@ -3689,7 +3756,8 @@ export function drawsystem(svg_id = 'artboard') {
 
                 draw_arrowPix(two, xmem, zmem, x_max, z_max, style_pfeil_pix)
 
-                const str = myFormat(maxU * 1000, 1, 1) + 'mm'
+                let str = myFormat(maxU * 1000, 1, 1) + 'mm'
+                if (einflusslinien) str = myFormat(maxU, 4, 4)
                 const txt = two.makeText(str, x_max + 5, z_max, style_txt)
                 txt.alignment = 'left'
                 txt.baseline = 'top'
@@ -4082,7 +4150,7 @@ export function drawsystem(svg_id = 'artboard') {
         // Zustandslinien   Zustandslinien   Zustandslinien   Zustandslinien
         // -----------------------------------------------------------------
 
-        if (show_selection && !zv_aktiv && !as_aktiv) {
+        if (show_selection && !zv_aktiv && !as_aktiv && !einflusslinien) {
             if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
 
                 show_lasten_temp = false
@@ -4509,6 +4577,21 @@ export function drawsystem(svg_id = 'artboard') {
     if (zv_sichtbar) mit_versatz(zv_versatz, () => draw_zv_zustand(two))
     if (as_aktiv && (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien)) draw_as_huelle(two)
 
+    // Einflusslinie; bei „Verformungen“ steht dort stattdessen das verformte System
+    const el_bild = pdf_einfluss >= 0
+    if (einflusslinien && (el_bild || (show_selection && flag_eingabe !== 0 && !show_verformungen))) {
+        let nr = draw_lastfall - 1
+        if (el_bild) nr = pdf_einfluss
+        const ew = einflusslinie_zeichnen(two, tr, nr, lastrichtung, slmax, el_bild ? 1.0 : scaleFactor_panel, show_labels || el_bild)
+        for (const w of ew) {
+            werte.push(new TWerte())
+            werte[index_werte].x = w.x
+            werte[index_werte].z = w.z
+            werte[index_werte].wert = w.wert
+            index_werte++
+        }
+    }
+
     // ---------------------------  S Y S T E M L I N I E N  --------------------------
     // ---------------------------  S Y S T E M L I N I E N  --------------------------
     // ---------------------------  S Y S T E M L I N I E N  --------------------------
@@ -4611,7 +4694,7 @@ export function drawsystem(svg_id = 'artboard') {
                 }
             }
 
-            if ((show_labels && onlyLabels) || !show_selection || nur_eingabe_ueberpruefen) {
+            if (((show_labels && onlyLabels) || !show_selection || nur_eingabe_ueberpruefen) && !el_bild) {
 
                 let xm = (x1 + x2) / 2. + stab[ielem].sinus * 7 / devicePixelRatio
                 let zm = (z1 + z2) / 2. - stab[ielem].cosinus * 7 / devicePixelRatio
@@ -4639,7 +4722,7 @@ export function drawsystem(svg_id = 'artboard') {
 
         if (show_umriss && !show_verformungen && flag_eingabe !== 0) draw_spannglieder_umriss(two)
 
-        if ((show_labels && onlyLabels) || !show_selection || nur_eingabe_ueberpruefen) {
+        if (((show_labels && onlyLabels) || !show_selection || nur_eingabe_ueberpruefen) && !el_bild) {
 
             for (let i = 0; i < nnodes; i++) {
                 x1 = Math.round(tr.xPix(node[i].x)) + 10 / devicePixelRatio + 12;
@@ -4667,7 +4750,7 @@ export function drawsystem(svg_id = 'artboard') {
 
         bettung_beschriftungen_zeichnen()      // über den Flächen und den Knotennummern
 
-        {
+        if (!el_bild) {
             // -----------------  Masslinien darstellen  -----------------------
 
             const [x_min, x_max, z_min, z_max] = tr.getMinMax();
@@ -4807,24 +4890,24 @@ export function drawsystem(svg_id = 'artboard') {
     }
 
 
-    if (show_spannungen && show_selection && !zv_aktiv && flag_eingabe !== 0) {
+    if (show_spannungen && show_selection && !zv_aktiv && !einflusslinien && flag_eingabe !== 0) {
         show_lasten_temp = false
         draw_spannungslinien(two)
     }
 
-    if (draw_sg.HS && show_selection && !zv_aktiv && !as_aktiv && flag_eingabe !== 0 && stadyn !== 1) {
+    if (draw_sg.HS && show_selection && !einflusslinien && !zv_aktiv && !as_aktiv && flag_eingabe !== 0 && stadyn !== 1) {
         show_lasten_temp = false
         draw_hauptspannungen(two)
     }
-    if (draw_sg.SP && show_selection && !zv_aktiv && !as_aktiv && flag_eingabe !== 0 && stadyn !== 1) {
+    if (draw_sg.SP && show_selection && !einflusslinien && !zv_aktiv && !as_aktiv && flag_eingabe !== 0 && stadyn !== 1) {
         show_lasten_temp = false
         draw_spannglieder(two)
     }
-    if ((((show_spannungen || show_schub) && !zv_aktiv) || (draw_sg.HS && !zv_aktiv && !as_aktiv && stadyn !== 1)) && show_selection && flag_eingabe !== 0) {
+    if (!einflusslinien && (((show_spannungen || show_schub) && !zv_aktiv) || (draw_sg.HS && !zv_aktiv && !as_aktiv && stadyn !== 1)) && show_selection && flag_eingabe !== 0) {
         spannung_einheit_zeichnen(two, hoehe)
     }
 
-    if (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien) {
+    if (!einflusslinien && (show_momentenlinien || show_querkraftlinien || show_normalkraftlinien)) {
         if (flag_eingabe !== 0 && matprop_flag > 0) {  // plastifizierte nichtlineare Feder darstellen
 
             let ielem = nelem_Balken - 1
@@ -4848,7 +4931,7 @@ export function drawsystem(svg_id = 'artboard') {
         mit_versatz(zv_versatz, () => draw_lagerkraefte(two, (k, j) => zv_summe(z.lager_modal, k, j, i) + pdelta_lager(z.pdelta, k, j, i) + (z.statik ? z.statik.lager[k][j] : 0.0)))
     }
 
-    if (stadyn !== 1 && !as_aktiv) {
+    if (stadyn !== 1 && !as_aktiv && !einflusslinien) {
         if (show_lasten_temp && show_selection) {
             draw_elementlasten(two);
             draw_knotenkraefte(two);

@@ -3,6 +3,7 @@ import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_z
 import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv, starre_lager_mit_ausfall } from './zeitverlauf';
 import { stoss_fehler } from './stoss';
 import { antwortspektrum } from './antwortspektrum';
+import { EINHEITSSPRUNG, einfluss_liste, einfluss_sammeln, set_einfluss_staebe, stab_ist_biegestab, type TEinflusslinie } from './einflusslinien';
 import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { beton_aktiv, h0_querschnitt } from './kriechen_ec2';
@@ -21,7 +22,7 @@ import { TCAD_Bemassung } from "./cad_bemassung";
 import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_lastfaelle";
 import { CADNodes } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Versetzung, TCAD_Knotenmasse, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
-import { matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
+import { einflusslinien, matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
 import {
     element,
     eload,
@@ -145,15 +146,93 @@ function voute_pruefen(obj: TCAD_Stab): string[] {
     if (Math.max(verhaeltnis_h, verhaeltnis_b) > VOUTE_MAX) {
         texte.push(msg(str`Stab ${obj.ID}: Höhe und Breite dürfen sich im Stab höchstens um den Faktor ${VOUTE_MAX} ändern.`))
     }
-    if (obj.elast.some((last) => last.typ === 3)) {
+    if (lasten_von(obj).some((last) => last.typ === 3)) {
         texte.push(msg(str`Stab ${obj.ID}: Vorspannung geht nicht mit veränderlichem Querschnitt.`))
     }
     return texte
 }
 
 //------------------------------------------------------------------------------------------------
+// Elementlasten, mit denen gerechnet wird. Einflusslinien: statt der eingegebenen Lasten je Einflusslinie des Stabes eine
+// Versetzung mit dem Sprung 1 (ihr Lastfall ist die Nummer der Einflusslinie)
+function lasten_von(obj: TCAD_Stab): TCAD_ElLast[] {
+    if (!einflusslinien) return obj.elast
+    const lasten: TCAD_ElLast[] = []
+    for (let i = 0; i < einfluss_liste.length; i++) {
+        const linie = einfluss_liste[i]
+        if (linie.obj !== obj) continue
+        const sprung = [0.0, 0.0, 0.0]
+        sprung[linie.richtung] = EINHEITSSPRUNG
+        lasten.push(new TCAD_Versetzung(i + 1, linie.x, sprung[0], sprung[1], sprung[2]))
+    }
+    return lasten
+}
+
+//------------------------------------------------------------------------------------------------
+// Einflusslinien: Was nur nichtlinear oder mit Lastfällen einen Sinn hat, wird abgewiesen
+function einfluss_pruefen(fehler: (text: string) => void) {
+    if (einfluss_liste.length === 0) {
+        fehler(msg('Es ist keine Einflusslinie eingegeben. Wähle im Tab System den Knopf „Einflusslinie“ und tippe einen Stab oder ein Lager an.'))
+        return
+    }
+    const richtungen = ["x'", "z'", 'φ']
+    let mit_lastgurt = false
+    let gebettet = false
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Stab
+        if (obj.elTyp !== CAD_STAB) continue
+        if (obj.lastgurt) mit_lastgurt = true
+        const typ = obj.get_stabtyp()
+        if (typ === 2 || typ === 3) fehler(msg(str`Stab ${obj.ID}: Einflusslinien gehen nicht mit Fachwerkstäben, die nur Zug oder nur Druck übertragen. Nimm einen normalen Fachwerkstab.`))
+        if (!stab_ist_biegestab(obj)) continue
+        if (ist_bernoullistab(typ) && (hat_schichtquerschnitt(typ, obj.name_querschnitt) || !querschnittset.some((q) => q.name === obj.name_querschnitt))) {
+            fehler(msg(str`Stab ${obj.ID}: Einflusslinien gehen nicht mit Schichtenquerschnitten. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.`))
+        }
+        if (spannglieder_im_stab(obj).some((s) => spannglied_ohne_verbund(s.g))) fehler(msg(str`Stab ${obj.ID}: Einflusslinien gehen nicht mit Spanngliedern ohne Verbund`))
+        if ((obj.k_0 !== 0.0 || obj.k_1 !== 0.0) && !ist_rubinstab(typ)) gebettet = true
+        for (let j = 0; j < 6; j++) {
+            if (obj.gelenk[j] !== 1 || !obj.feder?.[j]) continue
+            const kennlinie = get_federkennlinie(obj.feder[j] as string)
+            if (kennlinie && kennlinie.typ !== 'linear') fehler(msg(str`Stab ${obj.ID}: Einflusslinien gehen nur mit linearen Federn, die Federkennlinie ${kennlinie.name} ist nichtlinear`))
+        }
+    }
+    for (let i = 0; i < list.size; i++) {
+        const obj = list.getNext(i) as TCAD_Lager
+        if (obj.elTyp !== CAD_LAGER) continue
+        const knoten = CADNodes[obj.index1].ID
+        for (let j = 0; j < 3; j++) {
+            const name = obj.node.feder?.[j]
+            const kennlinie = name ? get_federkennlinie(name) : null
+            if (kennlinie && kennlinie.typ !== 'linear') fehler(msg(str`Lager an Knoten ${knoten}: Einflusslinien gehen nur mit linearen Federn, die Federkennlinie ${kennlinie.name} ist nichtlinear`))
+            if ((obj.node.ausfall?.[j] ?? 0) !== 0) fehler(msg(str`Lager an Knoten ${knoten}: Einflusslinien gehen nicht mit einem Lager, das ausfällt (Richtung ${richtungen[j]})`))
+        }
+    }
+    if (!mit_lastgurt) fehler(msg('Einflusslinien: Die Last fährt über keinen Stab. Setze bei mindestens einem Stab das Häkchen „Last fährt über diesen Stab“ (Dialog Stab-Eigenschaften).'))
+    if (gebettet) write_hinweis(msg('Hinweis: Bei gebetteten Stäben ist die Einflusslinie nur mit dem Rubin-Stab ohne Elementteilung genau. Teile andere Stäbe in genügend Elemente.'))
+    for (const linie of einfluss_liste) {
+        if (!linie.am_lager) {
+            if (linie.obj.k_1 !== 0.0 && linie.richtung === 1) write_hinweis(msg(str`Hinweis Einflusslinie ${linie.name}: Mit der Schubbettung k_1 gilt sie für die gesamte Querkraft V + V_G aus Stab und Boden`))
+            if (!stab_ist_biegestab(linie.obj) && linie.richtung !== 0) fehler(msg(str`Einflusslinie ${linie.name}: Ein Fachwerkstab hat nur eine Normalkraft`))
+        } else {
+            const starr = linie.obj.node.L_org[linie.richtung] === 1
+            if (System === FACHWERK && linie.richtung === 2) fehler(msg(str`Einflusslinie ${linie.name}: Im Fachwerk gibt es kein Einspannmoment`))
+            else if (!starr && !(lagerfeder(linie) > 0.0)) fehler(msg(str`Einflusslinie ${linie.name}: Das Lager hält in dieser Richtung nicht`))
+        }
+    }
+}
+
+// Steifigkeit der Lagerfeder in der Richtung der Einflusslinie, 0 = keine Feder
+function lagerfeder(linie: TEinflusslinie): number {
+    const lager = linie.obj.node as TNode
+    const name = lager.feder?.[linie.richtung]
+    if (name) return get_federkennlinie(name)?.c ?? 0.0
+    return [lager.kx, lager.kz, lager.kphi][linie.richtung]
+}
+
+//------------------------------------------------------------------------------------------------
 export function cad_rechnen(nur_pruefen = false) {
     kennlinien_hinweis.clear()
+    if (einflusslinien) einfluss_sammeln()
 
     console.log("in cad_rechnen")
     let fatal_error = true;
@@ -187,6 +266,10 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (spannglieder_im_stab(obj).some((s) => spannglied_ohne_verbund(s.g))) fehler(msg(str`Stab ${obj.ID}: Versetzung nicht in Stäben mit Spannglied ohne Verbund`))
             }
         }
+        if (einflusslinien) {
+            einfluss_pruefen(fehler)
+            if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
+        }
         let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false, ideell_bew = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
@@ -204,7 +287,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt ${ql_name.name} lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.`))
                 }
             }
-            for (const last of obj.elast) {
+            for (const last of lasten_von(obj)) {
                 if (last.typ === 6) versetzung_pruefen(obj, last as TCAD_Versetzung, ist_schicht)
             }
             if (!ist_schicht && !ist_bernoulli && !ist_rubin && !ist_biege) continue
@@ -235,11 +318,11 @@ export function cad_rechnen(nur_pruefen = false) {
                 // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
                 ideell_bew = true
                 bewehrung_querschnitt_pruefen(obj, ql_name)
-                if (sg.length > 0 && obj.elast.some((l) => l.typ === 3)) ideell_vorsp = true
+                if (sg.length > 0 && lasten_von(obj).some((l) => l.typ === 3)) ideell_vorsp = true
             }
             for (const s of sg) if (s.richtung !== 1)
                 fehler(msg(str`Stab ${obj.ID}: läuft gegen die Richtung des Spannglieds ${s.g.name} (Stab umdrehen)`))
-            for (const last of obj.elast) {
+            for (const last of lasten_von(obj)) {
                 if (last.typ !== 3) continue
                 const name = (last as TCAD_Vorspannung).spannglied ?? ''
                 if (ist_schicht && sg.length === 0) fehler(msg(str`Stab ${obj.ID}: Vorspannung beim Schichtenstab nur über ein Spannglied, durch diesen Stab läuft keins`))
@@ -264,7 +347,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     write_hinweis(msg(str`Hinweis: das Spannglied ${g.name} läuft durch Stab ${obj.ID}, einen Fachwerkstab; dort wirkt es nicht`))
             }
         }
-        spann_grenzen_hinweise()
+        if (!einflusslinien) spann_grenzen_hinweise()
         const ohne_verbund = spannglieder_ohne_verbund_pruefen(fehler)
         if (ohne_verbund.vorhanden) {
             const elStadyn = shadow.getElementById("id_stadyn") as HTMLSelectElement | null
@@ -286,7 +369,8 @@ export function cad_rechnen(nur_pruefen = false) {
         }
         if (hat_rubin) {
             const elStadyn = shadow.getElementById("id_stadyn") as HTMLSelectElement | null
-            const art = elStadyn ? elStadyn.value : '0'
+            let art = elStadyn ? elStadyn.value : '0'
+            if (einflusslinien) art = '0'
             const text = msg('Rubin-Stab: In der Dynamik nur Eigenfrequenzen und Eigenformen, kein Zeitverlauf und kein Antwortspektrum. Nimm dafür den Timoshenko- oder einen Bernoulli-Stab.')
             if (art !== '0' && (art !== '1' || zeitverlauf_rechnen())) fehler(text)
             if (hat_bauphasen(nkombinationen)) fehler(msg('Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.'))
@@ -316,9 +400,9 @@ export function cad_rechnen(nur_pruefen = false) {
     let elNo = 0
     for (let i = 0; i < list.size; i++) {
         let obj = list.getNext(i) as TCAD_Stab;
-        if (obj.elTyp === CAD_KNLAST) nknlast++;
+        if (obj.elTyp === CAD_KNLAST) { if (!einflusslinien) nknlast++; }     // Einflusslinien: Lasten bleiben eingegeben, wirken aber nicht
         else if (obj.elTyp === CAD_KNMASSE) nnodalMass++;
-        else if (obj.elTyp === CAD_KNOTVERFORMUNG) nNodeDisps++;
+        else if (obj.elTyp === CAD_KNOTVERFORMUNG) { if (!einflusslinien) nNodeDisps++; }
         else if (obj.elTyp === CAD_STAB) {
             elNo++;
             obj.elNo = elNo;
@@ -382,6 +466,7 @@ export function cad_rechnen(nur_pruefen = false) {
     // Knotenelemente an Knoten ohne Stab gehen nicht in die Berechnung ein -> klare Meldung
     for (const obj of list) {
         let name = ''
+        if (einflusslinien && obj.elTyp !== CAD_LAGER) continue
         if (obj.elTyp === CAD_LAGER) name = msg('Lager')
         else if (obj.elTyp === CAD_KNLAST) name = msg('Knotenlast')
         else if (obj.elTyp === CAD_KNOTVERFORMUNG) name = msg('Knotenverformung')
@@ -460,7 +545,7 @@ export function cad_rechnen(nur_pruefen = false) {
             let teilung = { xs: [0.0, Math.max(L_el, 0.0)], feste: [0.0, Math.max(L_el, 0.0)], hinweise: [] as string[] }
             if (teilbar) {
                 const p_einzel: number[] = [], p_strecke: number[] = []
-                for (const last of obj.elast) {
+                for (const last of lasten_von(obj)) {
                     if (last.typ === 1) p_einzel.push((last as TCAD_Einzellast).xe)
                     else if (last.typ === 6) p_einzel.push((last as TCAD_Versetzung).xv)
                     else if (last.typ === 0) {
@@ -496,7 +581,7 @@ export function cad_rechnen(nur_pruefen = false) {
             // Einzellasten: an Zwischenknoten als Knotenlast; am Rand des elastischen Teils Quer-
             // anteil und Moment als Elementlast (Lastseite eines Gelenks, Hebelarm starres Ende),
             // Längsanteil als Knotenlast am Endknoten (der starre Arm liegt in Stabrichtung)
-            for (const last of obj.elast) {
+            for (const last of lasten_von(obj)) {
                 if (last.typ !== 1) continue
                 const el_last = last as TCAD_Einzellast
                 if (!teilbar) {
@@ -681,6 +766,39 @@ export function cad_rechnen(nur_pruefen = false) {
             }
         }
 
+    }
+
+    // Einflusslinien der Auflagergrößen: Verschiebung bzw. Verdrehung 1 des Lagers gegen die positive Richtung der Lagerreaktion.
+    // Starre Richtung: Knotenverformung, Lagerfeder: Verschiebung des Fußpunkts, am Knoten wirkt die Kraft k·1
+    const lagerverschiebungen: { node: number, lf: number, richtung: number }[] = []
+    if (einflusslinien) {
+        for (let i = 0; i < einfluss_liste.length; i++) {
+            const linie = einfluss_liste[i]
+            if (!linie.am_lager) continue
+            const ind = CADNodes[linie.obj.index1].index_FE
+            if (ind < 0) continue
+            if (linie.obj.node.L_org[linie.richtung] === 1) {
+                lagerverschiebungen.push({ node: ind, lf: i + 1, richtung: linie.richtung })
+            } else {
+                const p = [0.0, 0.0, 0.0]                        // Richtungen des Lagers
+                p[linie.richtung] = lagerfeder(linie) * EINHEITSSPRUNG / 1000.0
+                const phi = node[ind].phi * Math.PI / 180.0
+                const kl = new TLoads()
+                kl.node = ind; kl.lf = i + 1
+                kl.Px = kl.Px_org = Math.cos(phi) * p[0] + Math.sin(phi) * p[1]
+                kl.Pz = kl.Pz_org = -Math.sin(phi) * p[0] + Math.cos(phi) * p[1]
+                kl.p[2] = p[2]
+                knotenlasten_einzellast.push(kl)
+            }
+        }
+        nNodeDisps = lagerverschiebungen.length
+        set_nNodeDisps(nNodeDisps)
+        set_einfluss_staebe(plaene.map((plan) => ({
+            obj: plan.obj, elNo: plan.obj.elNo, ID: plan.obj.ID, lastgurt: plan.obj.lastgurt, biegestab: plan.teilbar,
+            knoten: plan.nod, elemente: Array.from({ length: plan.xs.length - 1 }, (_, k) => plan.elem0 + k), xs: plan.xs, L_el: plan.L_el,
+            aL: plan.teilbar ? plan.obj.aL : 0.0, aR: plan.teilbar ? plan.obj.aR : 0.0,
+            x1: node[plan.nod[0]].x, z1: node[plan.nod[0]].z, co: plan.co, si: plan.si,
+        })))
     }
 
     // jetzt die Staebe (Teilelemente)
@@ -873,7 +991,7 @@ export function cad_rechnen(nur_pruefen = false) {
             let nel = 0
             for (let i = 0; i < list.size; i++) {
                 let obj = list.getNext(i) as TCAD_Knotenlast;
-                if (obj.elTyp === CAD_KNLAST) {
+                if (obj.elTyp === CAD_KNLAST && !einflusslinien) {
                     load.push(new TLoads())
                     let index = obj.index1;
                     let ind = CADNodes[index].index_FE
@@ -948,13 +1066,14 @@ export function cad_rechnen(nur_pruefen = false) {
             const n = plan.xs.length - 1
             const eps = 1e-9 * Math.max(1.0, plan.L_el)
 
-            for (let j = 0; j < obj.elast.length; j++) {
-                const lf = (obj.elast[j] as TCAD_ElLast).lastfall
+            const lasten = lasten_von(obj)
+            for (let j = 0; j < lasten.length; j++) {
+                const lf = (lasten[j] as TCAD_ElLast).lastfall
                 if (lf > check_max_lastfall) check_max_lastfall = lf;
-                const typ = obj.elast[j].typ
+                const typ = lasten[j].typ
 
                 if (typ === 0) {                                     // Streckenlast, auch Teilstreckenlast
-                    const sl = obj.elast[j] as TCAD_Streckenlast
+                    const sl = lasten[j] as TCAD_Streckenlast
                     const xa = sl.xa
                     const xb = sl.xb < 0.0 ? plan.L_el : sl.xb
                     const teil = xa > eps || xb < plan.L_el - eps
@@ -992,7 +1111,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     }
                 }
                 else if (typ === 2) {                                // Temperatur: alle Teilelemente
-                    const t = obj.elast[j] as TCAD_Temperaturlast
+                    const t = lasten[j] as TCAD_Temperaturlast
                     for (let k = 0; k < n; k++) {
                         const ie = eload.length
                         eload.push(new TElLoads())
@@ -1005,7 +1124,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     }
                 }
                 else if (typ === 3) {                                // Vorspannung: alle Teilelemente
-                    const sigmaV = (obj.elast[j] as TCAD_Vorspannung).sigmaV
+                    const sigmaV = (lasten[j] as TCAD_Vorspannung).sigmaV
                     for (let k = 0; k < n; k++) {
                         const ie = eload.length
                         eload.push(new TElLoads())
@@ -1013,13 +1132,13 @@ export function cad_rechnen(nur_pruefen = false) {
                         eload[ie].lf = lf
                         eload[ie].art = 9
                         eload[ie].sigmaV = sigmaV * 1000.0; //von MN/m² in kN/m²
-                        eload[ie].spannglied = (obj.elast[j] as TCAD_Vorspannung).spannglied ?? ''   // Schichtenstab
+                        eload[ie].spannglied = (lasten[j] as TCAD_Vorspannung).spannglied ?? ''   // Schichtenstab
                         z_vorsp.push([plan.elem0 + k + 1, lf, sigmaV])
                     }
                 }
                 else if (typ === 4 && hat_schichtquerschnitt(obj.get_stabtyp(), obj.name_querschnitt)) {
                     // Schichtenstab: Spannschloss als Dehnung δ_s / L_el in allen Teilelementen (Spannungen überall richtig)
-                    const ds = (obj.elast[j] as TCAD_Spannschloss).ds
+                    const ds = (lasten[j] as TCAD_Spannschloss).ds
                     for (let k = 0; k < n; k++) {
                         const ie = eload.length
                         eload.push(new TElLoads())
@@ -1031,7 +1150,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     }
                 }
                 else if (typ === 4) {                                // Spannschloss: nur einmal, mittleres Teilelement
-                    const ds = (obj.elast[j] as TCAD_Spannschloss).ds
+                    const ds = (lasten[j] as TCAD_Spannschloss).ds
                     const k = Math.floor(n / 2)
                     const ie = eload.length
                     eload.push(new TElLoads())
@@ -1042,7 +1161,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     z_spann.push([plan.elem0 + k + 1, lf, ds])
                 }
                 else if (typ === 5) {                                // Stabvorverformung: Parabel über den ganzen Stab
-                    const vv = obj.elast[j] as TCAD_Stabvorverformung
+                    const vv = lasten[j] as TCAD_Stabvorverformung
                     const stich = vv.get_stich()   // Kern erwartet den Stich
                     for (let k = 0; k < n; k++) {
                         const [w0a, w0e, w0m] = vorverformung_teil(vv.w0a, stich, vv.w0e, plan.L_el, plan.xs[k], plan.xs[k + 1])
@@ -1057,7 +1176,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     }
                 }
                 else if (typ === 6) {                                // Versetzung: Sprung an einem Teilungspunkt
-                    const v = obj.elast[j] as TCAD_Versetzung
+                    const v = lasten[j] as TCAD_Versetzung
                     const last = new TElLoads()
                     last.lf = lf
                     last.versetzung = [v.du, v.dw, v.dphi]
@@ -1068,7 +1187,8 @@ export function cad_rechnen(nur_pruefen = false) {
                         last.delta_s = -v.du / 1000.0  // von mm in m
                     } else {
                         if (!(v.xv >= -eps && v.xv <= plan.L_el + eps)) {
-                            write_fehler(msg(str`Stab ${obj.elNo}: Stelle der Versetzung x=${v.xv} liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
+                            if (einflusslinien) write_fehler(msg(str`Einflusslinie ${einfluss_liste[lf - 1].name}: Die Stelle x liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
+                            else write_fehler(msg(str`Stab ${obj.elNo}: Stelle der Versetzung x=${v.xv} liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
                             fatal_error = true; anzahl_fehler_cad++;
                             continue
                         }
@@ -1093,6 +1213,10 @@ export function cad_rechnen(nur_pruefen = false) {
                             const namen = ['Δu', 'Δw', 'Δφ']
                             for (let i = 0; i < 3; i++) {
                                 if (sprung[i] === 0.0 || obj.gelenk[ende + i] !== 1 || obj.feder?.[ende + i]) continue
+                                if (einflusslinien) {
+                                    write_hinweis(msg(str`Hinweis Einflusslinie ${einfluss_liste[lf - 1].name}: an dieser Stelle ist ein Gelenk, die Größe ist dort immer null`))
+                                    continue
+                                }
                                 write_hinweis(msg(str`Hinweis Stab ${obj.elNo}: an der Stelle der Versetzung ${namen[i]} ist ein Gelenk, sie erzeugt dort keine Schnittgrößen`))
                             }
                         }
@@ -1337,7 +1461,7 @@ export function cad_rechnen(nur_pruefen = false) {
         let nel = 0;
         for (let i = 0; i < list.size; i++) {
             let obj = list.getNext(i) as TCAD_Knotenverformung;
-            if (obj.elTyp === CAD_KNOTVERFORMUNG) {
+            if (obj.elTyp === CAD_KNOTVERFORMUNG && !einflusslinien) {
                 nodeDisp0.push(new TNodeDisp)
                 let index = obj.index1;
                 let ind = CADNodes[index].index_FE
@@ -1375,6 +1499,17 @@ export function cad_rechnen(nur_pruefen = false) {
             }
         }
 
+        for (const v of lagerverschiebungen) {            // Einflusslinien
+            const nd = new TNodeDisp()
+            nd.node = v.node
+            nd.lf = v.lf
+            nd.dispL[v.richtung] = true
+            if (v.richtung === 0) nd.dispx0 = EINHEITSSPRUNG
+            else if (v.richtung === 1) nd.dispz0 = EINHEITSSPRUNG
+            else nd.phi0 = EINHEITSSPRUNG
+            nodeDisp0.push(nd)
+        }
+
         //         console.log('NODE Knotenverformungen i:1', nnodes, izeile, ispalte, wert, wert.length);
         //             let node_ID = Number(testNumber(wert, izeile, ispalte, shad));
         //             nodeDisp0[iz].lf = Number(testNumber(wert, izeile, ispalte, shad));
@@ -1390,7 +1525,9 @@ export function cad_rechnen(nur_pruefen = false) {
 
     }
 
-    {  // Tabellen für Lastfälle und Kombinationen initialisieren
+    if (einflusslinien) {
+        set_nlastfaelle(einfluss_liste.length)     // die Tabellen der Lastfälle und Kombinationen bleiben unverändert
+    } else {  // Tabellen für Lastfälle und Kombinationen initialisieren
 
         if (max_Lastfall === 0) set_max_lastfall(1);
 
@@ -1429,7 +1566,7 @@ export function cad_rechnen(nur_pruefen = false) {
         let stadyn = 0
 
         const sel = shadow.getElementById("id_stadyn") as HTMLSelectElement;
-        if (sel.value !== '0') stadyn = 1;   // dynamisch bzw. statisch + Erdbeben
+        if (sel.value !== '0' && !einflusslinien) stadyn = 1;   // dynamisch bzw. statisch + Erdbeben
         set_nnodalMass(nnodalMass);
 
         if (stadyn === 1 && nnodalMass > 0) {  // Dynamik
@@ -1598,7 +1735,7 @@ function spann_grenzen_hinweise() {
             if (!ist_bernoullistab(obj.get_stabtyp()) && !ist_biege) continue
             if (!spannglieder_im_stab(obj).some((s) => s.g === g)) continue
             const summe = new Map<number, number>()
-            for (const last of obj.elast) {
+            for (const last of lasten_von(obj)) {
                 if (last.typ !== 3) continue
                 const v = last as TCAD_Vorspannung
                 const name = v.spannglied ?? ''

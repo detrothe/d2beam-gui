@@ -101,6 +101,8 @@
 			<br>
 			<a href="#umhuellende">Inviluppo</a>
 			<br>
+			<a href="#einflusslinien">Linee di influenza</a>
+			<br>
 			<a href="#zeitverlauf">Storia temporale</a>
 			<br>
 			<a href="#antwortspektrum">Spettro di risposta (sisma secondo l’EC 8)</a>
@@ -263,6 +265,7 @@
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Distorsione (salto, rotazione relativa)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Precompressione centrata σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statica</th></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Linee di influenza</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo N</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Teoria del secondo ordine, fattore critico α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Secondo ordine preciso senza suddividere l’asta</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">La trazione irrigidisce l’asta (secondo ordine)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sì <sup>6</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
@@ -514,6 +517,10 @@
 				Pulsante Spostamento impresso del nodo: inserimento di spostamenti impressi (traslazioni e rotazione). Nota: possono essere posti solo su nodi esistenti.
 			</p>
 			<p>
+				<img src="/assets/gui-icons/einflusslinie.png" name="einflusslinie" title="einflusslinie button" class="icon">
+				Pulsante Linea di influenza: inserimento di linee di influenza, visibile solo con il tipo di calcolo «Linee di influenza». Poi tocca un’asta (N, V, M nel punto x) o un vincolo (reazioni vincolari).
+			</p>
+			<p>
 				<img src="/assets/gui-icons/rechnen.png" name="rechnen" title="rechnen button" class="icon">
 				<img src="/assets/gui-icons/rechnen_aktiv.png" name="rechnen_aktiv" title="rechnen_aktiv button" class="icon">
 				Pulsante Calcola: avvia il calcolo, come il pulsante Calcola nella
@@ -684,6 +691,22 @@
 			</h2>
 			<p>
 				Nella scheda Risultati la scelta delle combinazioni contiene «tutte le combinazioni», e nella scheda Combinazioni puoi creare inviluppi propri sotto «Inviluppo»: per ogni riga un nome e le combinazioni, per esempio «1-4; 7» o «B1-B6» per le fasi costruttive. Il grafico disegna per N, V, M, la linea elastica e le tensioni σ le linee max e min, con la combinazione determinante e la posizione x. Il colore dipende dal segno (blu positivo, rosso negativo). Le reazioni vincolari compaiono con il valore massimo e minimo. Con «Aree di tutte le combinazioni» nel pannello di controllo vedi in più, sotto le linee, i diagrammi o le linee elastiche delle singole combinazioni. Le tabelle si trovano nella scheda Stampa e nel PDF.
+			</p>
+
+			<h2 id="einflusslinien">
+				<a href="#">Linee di influenza</a>
+			</h2>
+			<p>
+				Una linea di influenza mostra quanto vale una sollecitazione o una reazione vincolare in un punto fisso quando il carico 1 percorre il sistema. Nella scheda Principale scegli il <b>tipo di calcolo «Linee di influenza»</b> (per un nuovo inserimento direttamente nella finestra), premi nella scheda Sistema il pulsante «Linea di influenza» e tocca un’asta o un vincolo. Puoi inserire tutte le linee di influenza che vuoi, vengono calcolate tutte in una volta. Nella scheda Risultati le scegli per nome.
+			</p>
+			<p>
+				La <b>direzione del carico</b> è «verticale» (verso il basso) o «perpendicolare all’asta» (verso la fibra tratteggiata), puoi cambiarla senza un nuovo calcolo. Le ordinate positive stanno dal lato della fibra tratteggiata e sono blu, quelle negative sono rosse. Con il mouse leggi qualsiasi ordinata. I valori estremi e la tabella si trovano nella scheda Stampa e nel PDF, lì c’è anche l’esportazione in CSV.
+			</p>
+			<p>
+				Se il carico percorre solo una parte delle aste, per esempio il corrente inferiore di una travatura reticolare, togli alle altre la spunta «Il carico percorre quest’asta» nella finestra Proprietà dell’asta (più aste insieme modificando le aste selezionate).
+			</p>
+			<p>
+				Il calcolo è lineare, secondo la teoria del I ordine. I tuoi carichi, le combinazioni e le impostazioni restano salvati, ma qui non agiscono. Le linee di influenza non sono possibili con sezioni a strati, cavi senza aderenza, aste reticolari di sola trazione o sola compressione, molle non lineari e vincoli che si disattivano. La teoria si trova nel <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">manuale teorico, capitolo 23</a> (in tedesco).
 			</p>
 
 			<h2 id="zeitverlauf">

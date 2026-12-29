@@ -5,7 +5,7 @@ import { einspannung_vordehnung, ideell_spannungen, spannglied_verlaengerung, vo
 import {
     lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u, maxValue_komb, maxValue_lf, eigenform_dyn, stabvorverformung_komb, R_internal
 } from "./rechnen_system"
-import { nelTeilungen, drehmasse } from "./rechnen_optionen"
+import { nelTeilungen, drehmasse, einflusslinien } from "./rechnen_optionen"
 import { THIIO_flag, P_delta, stadyn, matprop_flag } from "./rechnen_optionen"
 import { node, element, eload, neloads, ntotalEloads, nlastfaelle, nkombinationen, nstabvorverfomungen, stabvorverformung } from "./rechnen_zustand"
 import { ist_weglast } from "./rechnen_typen"
@@ -434,6 +434,7 @@ export class CTimoshenko_beam extends CElement {
             // Voreinstellung gilt für den ganzen Eingabestab: Teilelemente erhalten anteilig weniger
             // Ausgabestellen (Abstand höchstens dx = L_Stab / nelTeilungen, mindestens ein Intervall)
             this.nTeilungen = Math.max(1, Math.ceil(nelTeilungen * element[ielem].teil_anteil - 1e-6))
+            if (einflusslinien) this.nTeilungen = Math.max(4, this.nTeilungen)     // Größtwerte der Ordinaten (einflusslinien.ts)
 
             this.x_ = Array(this.nTeilungen + 1)
 
@@ -535,6 +536,7 @@ export class CTimoshenko_beam extends CElement {
 
         // Eigengewicht
         this.stabgewicht = this.area_g * this.wichte
+        if (einflusslinien) this.stabgewicht = 0.0
         eload[ielem].pL = this.stabgewicht
         eload[ielem].pR = this.stabgewicht
 

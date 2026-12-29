@@ -10,6 +10,7 @@ import { drDialogKnotenverformung } from "../components/dr-dialog_knotenverformu
 import { drDialogKopieren } from "../components/dr-dialog_kopieren"
 import { drDialogSelektTyp } from "../components/dr-dialog_selekt_typ"
 import { drDialogStabEigenschaften } from "../components/dr-dialog_stab_eigenschaften"
+import { einflusslinien } from "./rechnen_optionen"
 import {
     check_doppelte_Masse,
     check_doppeltes_Lager,
@@ -261,6 +262,8 @@ export function copy_selected(dx0: number, dz0: number) {
                         stab_obj.n_int = (obj as TCAD_Stab).n_int;
                         stab_obj.set_schicht_daten((obj as TCAD_Stab).qs_umgekehrt, (obj as TCAD_Stab).bewehrung);
                         stab_obj.nTeil = (obj as TCAD_Stab).nTeil;
+                        stab_obj.lastgurt = (obj as TCAD_Stab).lastgurt;
+                        for (const linie of (obj as TCAD_Stab).einfluss) stab_obj.einfluss.push({ ...linie });
 
                         if (copy_eload) {
 
@@ -336,6 +339,7 @@ export function copy_selected(dx0: number, dz0: number) {
                 const node = new TNode();
                 uebernimm_lagerwerte((obj as TCAD_Lager).node, node);
                 el = new TCAD_Lager(null, index, node, CAD_LAGER);
+                for (const linie of (obj as TCAD_Lager).einfluss) (el as TCAD_Lager).einfluss.push({ ...linie });
                 group = draw_lager(tr, el as TCAD_Lager);
             }
             else if (obj.elTyp === CAD_KNLAST) {
@@ -1052,7 +1056,7 @@ function showDialog_edit_selected_staebe(nStaebe: number): HTMLDialogElement | n
 
     const names = querschnittset.map((q) => q.name);
     el.init(nStaebe, System === 0, stab.nTeil, typ, names, stab.get_name_querschnitt(), federkennlinien.map((k) => k.name),
-        stab.get_bettung(), stab.get_schubbettung() ?? 0.0).then(() => {
+        stab.get_bettung(), stab.get_schubbettung() ?? 0.0, einflusslinien, stab.lastgurt).then(() => {
         dlg.addEventListener("close", dialog_edit_selected_staebe_closed, { once: true });
         el.show();
     });
@@ -1112,6 +1116,12 @@ function dialog_edit_selected_staebe_closed(this: HTMLDialogElement) {
         berechnungErforderlich(true);
         init_cad(2);
     }
+    else if (option === 8) {
+        const lastgurt = el.get_lastgurt();
+        fuer_selektierte_staebe((stab) => { stab.lastgurt = lastgurt; });
+        berechnungErforderlich(true);
+        init_cad(2);
+    }
     else if (option === 5) {
         showDialog_strang_vorverformung();
     }
@@ -1162,6 +1172,7 @@ function showDialog_stab_eigenschaften_selektiert(nur_gelenke = false) {
     el.set_querschnitt_ende(stab.name_querschnitt_ende, rechteckquerschnitte());
     el.set_integration(stab.int_art, stab.n_int);
     el.set_schicht_daten(stab.qs_umgekehrt, stab.bewehrung, true);
+    el.set_lastgurt(stab.lastgurt, false);           // eigene Option im Vordialog
 
     const dlg = el.shadowRoot?.getElementById("dialog_stabeigenschaften") as HTMLDialogElement;
     dlg.addEventListener("close", dialog_stab_eigenschaften_closed, { once: true });

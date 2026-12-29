@@ -72,6 +72,7 @@ class Cbuttons_control {
   knotenmasse_eingabe_aktiv = false;
   einstellungen_eingabe_aktiv = false;
   knotenverformung_eingabe_aktiv = false;
+  einflusslinie_eingabe_aktiv = false;
   messen_aktiv = false;
   bemassung_aktiv = false;
   bemassung_parallel_aktiv = false;
@@ -104,6 +105,7 @@ class Cbuttons_control {
     this.knotenmasse_eingabe_aktiv = false;
     this.einstellungen_eingabe_aktiv = false;
     this.knotenverformung_eingabe_aktiv = false;
+    this.einflusslinie_eingabe_aktiv = false;
     this.typ_cad_element = 0;
     this.n_input_points = 0;
     this.button_pressed = false;
@@ -155,6 +157,8 @@ class Cbuttons_control {
       el = shadow.getElementById("id_cad_elementlast_button") as HTMLButtonElement;
       el.style.backgroundColor = backgroundColor;
       el = shadow.getElementById("id_cad_knotenverformung_button") as HTMLButtonElement;
+      el.style.backgroundColor = backgroundColor;
+      el = shadow.getElementById("id_cad_einflusslinie_button") as HTMLButtonElement;
       el.style.backgroundColor = backgroundColor;
       el = shadow.getElementById("id_cad_einstellungen_button") as HTMLButtonElement;
       el.style.backgroundColor = backgroundColor;

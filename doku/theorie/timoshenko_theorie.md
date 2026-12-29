@@ -128,6 +128,7 @@ gebraucht wird.
 | $\boldsymbol{\delta}_0$ | vorgegebene Knotenverformungen bzw. Vorverformungen, lokal | 7.8, 11.4 |
 | $\Delta u$, $\Delta w$, $\Delta\varphi$ | Versetzung: Sprung in $u$, $w$ und Knick an der Stelle $x$, rechts minus links | 7.9 |
 | $\boldsymbol{\delta}_\Delta$ | Vektor der Versetzung am Elementrand, lokal | 7.9 |
+| $\eta(s)$ | Ordinate der Einflusslinie, Last 1 an der Stelle $s$ | 23.1 |
 | $u_p$, $w_p$, $\beta_p$ | Partikulärlösung im eingespannten Stab | 7.3, 7.4 |
 
 ## Elementteilung und Zustandslinien {-}
@@ -302,6 +303,7 @@ etwas anderes bedeuten. Der Zusammenhang macht es eindeutig:
 - $A$: Querschnittsfläche; fett $\mathbf{A}$ für die Matrix in 4.1 und $\mathbf{A}_j$ für Lagerkräfte.
 - $m$: Knotenmasse; fett $\mathbf{m}$ für die Elementmassenmatrix.
 - $\lambda$: Abkürzung $12\cdot\eta/L^2$ (4.4); Laststeigerungsfaktor (15.6).
+- $\eta$: Schubverformungsparameter (3.3); Ordinate der Einflusslinie (Kapitel 23).
 - $\varphi$: Drehwinkel (Freiheitsgrad); $\varphi(t,\tau)$ Kriechzahl (18.1).
 - $\tau$: Betonalter bei Belastung (18.1); Schubspannung (3.3.1, 20.7).
 - $\xi$: bezogene Koordinate $x/L$; mit Index $\xi_j$ Dämpfungsgrad (16.2).
@@ -364,6 +366,8 @@ Formulierung für die Normalkraft.
 Teil 9 (Kapitel 21 und 22) behandelt das Antwortspektrum nach EC 8 und die Zeitintegration am vollen System nach Newmark
 und HHT-α und mit zentralen Differenzen, auch mit Stoßkörper.
 
+Teil 10 (Kapitel 23) behandelt die Einflusslinien.
+
 ## Annahmen
 
 - Ebene Stabwerke in der $x$-$z$-Ebene, Belastung in dieser Ebene.
@@ -417,6 +421,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 | zentrische Vorspannung $\sigma_V$ | ja | ja ^1^ | ja | ja ^4^ | ja |
 | Versetzung (Sprung, Knick) | ja ^10^ | ja ^10^ | ja ^10^ | – | nur $\Delta u$ ^10^ |
 | **Statik** | | | | | |
+| Einflusslinien ^11^ | ja | ja | ja | – | nur $N$ ^12^ |
 | Theorie II. Ordnung, Knicklast $\alpha_{cr}$ | ja | ja | ja | ja | ja |
 | Theorie II. Ordnung ohne Elementteilung genau | – | ja | ja ^5^ | ja ^5^ | – |
 | Zugkraft versteift den Stab (Theorie II. Ordnung) | – | ja | – | ja ^6^ | – |
@@ -441,6 +446,8 @@ Anmerkungen:
 8. nicht mit Bewehrung oder Spanngliedern; beim Fachwerkstab nur für „Zug + Druck“
 9. Zeitintegration nur mit linearem Material
 10. nur in der Statik, $\Delta w$ nur nach Theorie I. Ordnung; nicht mit Bauzuständen, Kriechen und Spanngliedern ohne Verbund
+11. nur Theorie I. Ordnung, linear, am Endsystem; nicht mit Spanngliedern ohne Verbund (Kapitel 23)
+12. nur für „Zug + Druck“; die Last steht in den Knoten
 
 Verschiedene Stabarten darfst du in einem System mischen. Bei der Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
 schließt den Zeitverlauf und das Antwortspektrum aus.
@@ -1828,7 +1835,8 @@ der Versetzung wirkungslos, d2beam weist darauf hin.
 
 **Wozu?** Du kannst damit eine ungenaue Montage oder einen Knick aus einer Schweißnaht erfassen. In der Statik ist die Versetzung
 vor allem das Werkzeug für **Einflusslinien**: Ein Sprung 1 an der Stelle einer Schnittgröße erzeugt eine Biegelinie, die zugleich die
-Einflusslinie dieser Schnittgröße für Lasten in Richtung der Verschiebung ist (Satz von Betti).
+Einflusslinie dieser Schnittgröße für Lasten in Richtung der Verschiebung ist (Satz von Betti). Das übernimmt d2beam mit der Berechnungsart
+„Einflusslinien“ (Kapitel 23).
 
 **Grenzen.** $\Delta w$ gibt es nur nach Theorie I. Ordnung, weil am Versatz sonst ein zusätzliches Moment $N\cdot\Delta w$ entsteht. Beim
 Fachwerkstab gibt es nur $\Delta u$, die Stelle ist dort ohne Bedeutung. Bei Schichtenstäben, mit Bauzuständen, mit Kriechen und
@@ -7615,6 +7623,136 @@ bekommt einen Halbsinus mit 5 m/s² und $t_d = 0{,}2$ s:
 Bei t70b schwankt die Normalkraft mit der doppelten Eigenfrequenz. Dadurch schaukelt sich die Schwingung auf, von 10 auf fast
 13 mm. Mit konstantem $N$ bleibt die Amplitude bei 10 mm.
 
+# Einflusslinien {#einflusslinien}
+
+## Wozu Einflusslinien?
+
+Eine Zustandslinie, zum Beispiel die Momentenlinie, zeigt **eine Größe an allen Stellen für eine feste Last**. Bei einer Einflusslinie ist es
+umgekehrt: Sie zeigt **eine Größe an einer festen Stelle für alle Stellungen der Last**. Die Ordinate $\eta(s)$ ist der Wert der gesuchten Größe,
+wenn die Last 1 an der Stelle $s$ steht. Du brauchst sie, wenn eine Last wandert, etwa bei Brücken und Kranbahnen, und wenn du wissen willst,
+welche Felder du belasten musst, damit eine Größe möglichst groß wird.
+
+Kennst du die Einflusslinie, folgt die Größe $S$ für beliebige Lasten in Lastrichtung aus
+
+$$
+S = \sum_i F_i\cdot\eta_i + \int q(s)\cdot\eta(s)\,ds .
+$$
+
+Dahinter steckt die Überlagerung. Einflusslinien gibt es darum nur nach **Theorie I. Ordnung mit linear-elastischem Material**.
+
+## Die Biegelinie ist die Einflusslinie
+
+Man könnte die Last 1 Stelle für Stelle über das System schieben und jedes Mal neu rechnen. Mit dem **Satz von Betti** genügt eine einzige
+Rechnung. Betrachte zwei Zustände am selben System:
+
+- Zustand 1: Die Last 1 steht an der Stelle $s$. An der Stelle $r$ entsteht die gesuchte Schnittgröße $S_r$.
+- Zustand 2: Es gibt keine Last, nur an der Stelle $r$ einen Sprung der Größe 1, der zu $S_r$ gehört (Versetzung, Abschnitt 7.9).
+
+Die Kräfte des einen Zustands leisten an den Wegen des anderen dieselbe Arbeit wie umgekehrt. Im Zustand 2 gibt es keine äußere Kraft, also ist
+
+$$
+1\cdot\eta(s) - S_r\cdot 1 = 0 \qquad\Rightarrow\qquad S_r = \eta(s) .
+$$
+
+Die Verschiebung $\eta(s)$ des Zustands 2 in Richtung der Last ist die gesuchte Ordinate. Das gilt auch mit Schubverformung, Dehnung der Stäbe,
+Bettung und linearen Federn.
+
+| Gesuchte Größe | Ansatz | Einheit von $\eta$ |
+|:------------------------------|:------------------------------------------------|:---------:|
+| Normalkraft $N$ | $\Delta u = 1$ an der Stelle $x$ | – |
+| Querkraft $V$ | $\Delta w = 1$ an der Stelle $x$ | – |
+| Moment $M$ | $\Delta\varphi = 1$ an der Stelle $x$ | m |
+| Auflagerkraft $A_x$, $A_z$ | Lagerverschiebung 1 gegen die positive Kraftrichtung | – |
+| Einspannmoment $M_y$ | Lagerverdrehung 1 gegen die positive Momentenrichtung | m |
+| Kraft in einer Lagerfeder | Verschiebung 1 am Fußpunkt der Feder | – |
+
+![Bild 23.1: Einflusslinien des Einfeldträgers für das Moment und die Querkraft an der Stelle $x$ und für die linke Auflagerkraft](bilder/einflusslinien){width=100%}
+
+Im statisch bestimmten System entstehen durch den Sprung keine Schnittgrößen, die Stäbe bewegen sich nur als starre Teile. Die Einflusslinie besteht
+dann aus geraden Stücken (Bild 23.1). Im statisch unbestimmten System ist sie gekrümmt.
+
+**Rechnung in d2beam.** Jede Einflusslinie ist intern ein eigener Lastfall, der nur ihren Sprung oder ihre Lagerverschiebung enthält. Eine
+Gleichungslösung liefert alle Einflusslinien auf einmal. Deine Lasten, Kombinationen und das Eigengewicht wirken dabei nicht, bleiben aber gespeichert,
+ebenso die Einstellungen für Theorie II. Ordnung und nichtlineares Material. Schaltest du die Berechnungsart zurück, ist alles wie vorher.
+
+## So gehst du vor
+
+1. Wähle im Tab Haupt die **Berechnungsart „Einflusslinien“**. Bei einer neuen Eingabe kannst du sie gleich im Dialog einstellen.
+2. Drücke im Tab System den Knopf **Einflusslinie** und tippe einen Stab oder ein Lager an. Beim Stab kreuzt du $N$, $V$ oder $M$ an und gibst die Stelle
+   $x$ ein, gezählt ab Beginn des elastischen Stabteils. Beim Lager wählst du unter den Richtungen, in denen es hält. Der Name ist
+   freigestellt, sonst bildet d2beam ihn selbst, zum Beispiel „M Stab 3, x = 3 m“.
+3. Fährt die Last nicht über alle Stäbe, entfernst du bei den anderen im Dialog Stab-Eigenschaften das Häkchen **„Last fährt über diesen Stab“**. Für
+   mehrere Stäbe zugleich geht das über „Selektierte Stäbe editieren“. Der Lastweg ist dann im Tab System orange gezeichnet.
+4. Rechne, und wähle im Tab Ergebnisse die Einflusslinie über ihren Namen aus.
+
+**Lastrichtung.** Zwei Richtungen stehen zur Wahl, das Umschalten braucht keine neue Rechnung:
+
+- **vertikal:** Die Last wirkt nach unten, $\eta$ ist die globale Verschiebung $w_G$. $x$ läuft auch bei einem Schrägstab entlang des Stabes.
+- **senkrecht zum Stab:** Die Last wirkt in Richtung der lokalen $z$-Achse, also zur gestrichelten Faser hin, $\eta$ ist $w_L$. An einem Stiel ist das
+  die horizontale Last.
+
+**Darstellung.** Positive Ordinaten liegen auf der Seite der gestrichelten Faser und sind blau, negative sind rot. Die violetten Pfeile zeigen die gesuchte
+Größe mit ihrer positiven Richtung, der rote Pfeil die Last 1 an der Stelle des betragsmäßig größten Wertes. Bewegst du die Maus über das Bild, liest du
+jede Ordinate ab. Mit „Verformungen“ siehst du den ganzen verschobenen Zustand 2. Im Tab Ausdruck stehen der größte und der kleinste Wert mit ihrer Stelle und die
+Ordinaten in der Ausgabeteilung der Stäbe, auch als CSV. An einem Sprung gibt es zwei Zeilen mit gleichem $x$, links und rechts vom Schnitt.
+
+**Vorzeichen.** Es gelten dieselben Regeln wie bei der gewöhnlichen Statik, $N$, $V$ und $M$ nach Vorzeichenkonvention I (Abschnitt 2.2), die Auflagergrößen
+wie in der Tabelle „Lagerreaktionen“. Bei gedrehten Lagern sind es die Richtungen $x'$ und $z'$.
+
+## Besonderheiten und Grenzen
+
+- **Fachwerkstäbe** haben nur eine Einflusslinie für $N$, eine Stelle $x$ gibt es dort nicht. Die Last kann nur in den Knoten stehen, dazwischen ist die
+  Einflusslinie die gerade Verbindung.
+- **Gelenk an der Stelle $x$:** Die zugehörige Größe ist dort immer null, d2beam weist darauf hin.
+- **Starre Enden:** Die Stelle $x$ muss im elastischen Teil liegen. Die Last fährt auch über die starren Enden.
+- **Bettung:** Genau ist die Linie nur mit dem Rubin-Stab ohne Elementteilung. Andere Stäbe teilst du in genügend Elemente.
+- **Schubbettung $k_1$:** Zum Sprung $\Delta w$ gehört die gesamte Querkraft im Schnitt, denn auch der Boden macht den Sprung mit. Die Einflusslinie gilt darum für $V + V_G$
+  (Abschnitt 10.8).
+- **Nicht möglich** sind Einflusslinien mit Schichtenquerschnitten, mit Spanngliedern ohne Verbund, mit Fachwerkstäben „nur Zug“ oder „nur Druck“, mit
+  nichtlinearen Federkennlinien und mit Lagern, die ausfallen. d2beam meldet das.
+- **Bauphasen** werden nicht berücksichtigt, die Einflusslinien gelten für das Endsystem.
+
+## Beispiel: Zweifeldträger
+
+Träger über zwei Felder mit je $L = 6$ m, schubstarr. Steht die Last 1 im ersten Feld an der Stelle $x$, ist das Stützmoment
+
+$$
+M_B = -\frac{x\cdot(L^2 - x^2)}{4\cdot L^2} ,
+$$
+
+und aus dem Gleichgewicht folgen die Querkraft am Anfang und die mittlere Auflagerkraft:
+
+$$
+V_A = 1 - \frac{x}{L} + \frac{M_B}{L} , \qquad B = \frac{x}{L} - \frac{2\cdot M_B}{L} .
+$$
+
+| Last bei | $M_B$ [m] | $V_A$ [–] | $B$ [–] |
+|:--------|:------:|:------:|:------:|
+| $x = 1$ m | −0,2431 | 0,7928 | 0,2477 |
+| $x = 3$ m | −0,5625 | 0,4063 | 0,6875 |
+| $x = 4$ m | −0,5556 | 0,2407 | 0,8519 |
+
+d2beam liefert dieselben Werte, mit dem Timoshenko- und mit dem Rubin-Stab (Tests t114b). Eine Last von 10 kN in der Mitte des ersten Feldes ergibt
+also $M_B = 10\cdot(-0{,}5625) = -5{,}63$ kNm. Eine Gleichlast $q$ in einem Feld ergibt mit $\int_0^L \eta\,dx = -L^2/16$ das Stützmoment $-q\cdot L^2/16$. Weil $\eta$ in beiden
+Feldern negativ ist, wird das Stützmoment am größten, wenn beide Felder belastet sind.
+
+## Beispiel: verschieblicher Rahmen
+
+Der Rahmen steht in \[1\], S. 249, und in der Dokumentation des Excel-Programms \[36\]. Drei Riegel mit je 6 m, ein eingespannter lotrechter Stiel (Stab 4) mit 4 m Höhe und ein schräger
+Stiel (Stab 5), Biegesteifigkeit überall $EI = 4074$ kNm². Last vertikal:
+
+| Einflusslinie | Stelle der Last | $\eta$ aus \[1\], \[36\] | d2beam |
+|:------------------------|:------------------------|:------:|:------:|
+| $M$, Stab 3, $x = 3$ m | am Schnitt | 1,1514 | 1,1514 |
+| | kleinster Wert in Stab 2 | −0,0947 | −0,0947 |
+| $V$, Stab 2, $x = 0$ | Knoten 3 | 0,2086 | 0,2086 |
+| $N$, Stab 4 | Knoten 2 | −1 | −1,0000 |
+| | Knoten 3 | −0,1791 | −0,1791 |
+
+Zur Kontrolle rechnet der App-Test t114 jedes System ein zweites Mal als gewöhnliche Statik mit einer Last von 1000 kN an mehreren Stellen, und vergleicht die
+gesuchte Größe mit $1000\cdot\eta$. Das stimmt für alle Stabarten, mit starren Enden, Federgelenken, gedrehten Lagern, Lagerfedern, Voute und Bettung
+auf 0,06 kN, das ist die Rundung der ausgegebenen Werte.
+
 # Anhang A: Nachrechnung mit SymPy {-}
 
 Die Formeln dieses Handbuchs wurden mit Python-Skripten und dem Computeralgebra-Paket SymPy nachgerechnet. Die
@@ -7766,4 +7904,7 @@ und II. Ordnung. Bautechnik 76 (1999), Heft 4, S. 316–327.
 
 \[35\] Wittrick, W. H.; Williams, F. W.: A general algorithm for computing natural frequencies of elastic structures.
 Quarterly Journal of Mechanics and Applied Mathematics 24 (1971), S. 263–284.
+
+\[36\] Rothe, D.: Ebenes Stabwerk_EFL. Excel-Programm für Einflusslinien mit Kurzdokumentation, 2021. Zum Herunterladen auf
+<https://statikverstehen.de/excel.html>.
 :::

@@ -3,7 +3,7 @@ import { customElement } from 'lit/decorators.js';
 import { msg, localized, updateWhenLocaleChanges } from '@lit/localize';
 
 import { SlCheckbox, SlRange } from '@shoelace-style/shoelace';
-import { stadyn, THIIO_flag, matprop_flag } from '../pages/rechnen_optionen';
+import { stadyn, THIIO_flag, matprop_flag, einflusslinien } from '../pages/rechnen_optionen';
 import { nelem_Balken_Bettung } from '../pages/rechnen_zustand';
 import { System } from '../pages/globals';
 import { hat_schichtstaebe, hat_spannglieder } from '../pages/ausgabe_schicht';
@@ -478,8 +478,22 @@ export class drControlPanel extends LitElement {
                 this.showController(false, 'M');
             }
 
+            if (einflusslinien && !this.show_main) this.nur_einflusslinien();
             this.show_main = !this.show_main;
         }
+    }
+
+    // Einflusslinien: keine Schnittgrößen, Lasten und Lagerkräfte des Hilfszustands
+    nur_einflusslinien() {
+        for (const name of ['N', 'V', 'M', 'S', 'kurve', 'HS', 'SP', 'bettung']) this.showController(false, name);
+        for (const id of ['id_lasten', 'id_lager', 'id_bau_zuwachs']) {
+            const zeile = this.shadowRoot?.getElementById(id)?.parentElement as HTMLElement | null;
+            if (!zeile) continue;
+            zeile.style.display = 'none';
+            (zeile.previousElementSibling as HTMLElement).style.display = 'none';
+        }
+        this.showHeader_optionen(false);
+        this.showHeader_dynamik(false);
     }
 
 
@@ -1021,6 +1035,7 @@ export function show_controller_results(wert: boolean) {
             (shad).showController(wert && stadyn !== 1 && hat_schichtstaebe(), 'HS');
             (shad).showController(wert && stadyn !== 1 && hat_spannglieder(), 'SP');
             (shad).kurve_label();
+            if (einflusslinien && wert) (shad).nur_einflusslinien();
 
         }
     }

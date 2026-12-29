@@ -5,10 +5,13 @@
 export let stadyn = 0;   // Berechnungsart: 0 statisch, 1 dynamisch, 2 statisch + Erdbeben
 export let zeitintegration = false;   // „dynamisch (Zeitintegration)“: stadyn = 1, Zeitverlauf am vollen System
 // Wert der Auswahl „Berechnungsart“ im Tab Haupt: '0' statisch, '1' dynamisch (modal), '2' statisch + Erdbeben,
-// '3' dynamisch (Zeitintegration)
+// '3' dynamisch (Zeitintegration), '4' Einflusslinien
+export let einflusslinien = false;    // „Einflusslinien“: stadyn = 0, Th. I. O. und linear, je Einflusslinie ein Lastfall
 export function set_berechnungsart(wert: string) {
     zeitintegration = wert === '3';
+    einflusslinien = wert === '4';
     if (zeitintegration) stadyn = 1;
+    else if (einflusslinien) stadyn = 0;
     else stadyn = Number(wert);
 }
 export let THIIO_flag = 0;

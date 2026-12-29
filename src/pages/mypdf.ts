@@ -29,7 +29,10 @@ import htmlToPdfmake from "html-to-pdfmake";
 import { dyn_omega, dyn_N_name, dyn_keine_masse, eigenform_print, ersatz_erg, mm_erg } from "./rechnen_ergebnisse";
 import { nelem_koppelfedern } from "./rechnen_system";
 import { dyn_neigv } from "./rechnen_optionen";
-import { stadyn, matprop_flag, zeitintegration } from "./rechnen_optionen";
+import { stadyn, matprop_flag, zeitintegration, einflusslinien } from "./rechnen_optionen";
+import { einfluss_erlaeuterung, einfluss_extremtabelle, einfluss_tabelle, lastrichtung_text } from "./einfluss_ausgabe";
+import { einfluss_liste } from "./einflusslinien";
+import { einfluss_bilder } from "./grafik";
 import { nnodes, nelem, nnodalMass, nodalmass, nelem_Balken, nelem_Balken_Bettung } from "./rechnen_zustand";
 import { System, app } from "./globals";
 import {
@@ -857,7 +860,7 @@ export async function my_jspdf() {
 
 
 
-    if (stadyn !== 1 || zeitverlauf_lasten_noetig()) {
+    if (!einflusslinien && (stadyn !== 1 || zeitverlauf_lasten_noetig())) {
 
       if (nloads > 0) {   // Knotenlasten
 
@@ -1259,7 +1262,11 @@ export async function my_jspdf() {
 
     yy = neueZeile(yy, fs1, 1);
 
-    if (stadyn !== 1) {
+    if (einflusslinien) {
+
+      yy = pdf_einflusslinien(yy, links, fs);
+
+    } else if (stadyn !== 1) {
 
       // Schnittgrößen ausdrucken
 
@@ -1881,6 +1888,64 @@ export async function my_jspdf() {
   }
 }
 
+
+//----------------------------------------------------------------------------------------------
+function pdf_einflusslinien(yy: number, links: number, fs: number): number {
+  //--------------------------------------------------------------------------------------------
+  // je Einflusslinie Bild, Größtwerte und Ordinaten
+  for (const text of einfluss_erlaeuterung()) yy = pdf_absatz(text, yy, links, fs);
+
+  const bilder = einfluss_bilder();
+  for (let nr = 0; nr < einfluss_liste.length; nr++) {
+    const bild = bild_aus_svg(bilder.svg[nr]);
+    yy = neueZeile(yy, fs, 1);
+    if (yy + bild.hoehe + 20 > 270) yy = neueSeite();
+    yy = pdf_absatz('<b>' + msg('Einflusslinie') + ' ' + einfluss_liste[nr].name + '</b>', yy, links, fs);
+    yy = pdf_absatz(msg('Bild: Last') + ' ' + lastrichtung_text(bilder.lastrichtung), yy, links, fs);
+    if (bild.url !== '') {
+      doc.addImage(bild.url, "PNG", links, yy - 2, bild.breite, bild.hoehe, undefined, "FAST");
+      yy += bild.hoehe + 5;
+    }
+    for (const tabelle of [einfluss_extremtabelle(nr), einfluss_tabelle(nr)]) {
+      const kopf = tabelle.kopf.map((text): [string, string] => [text, '']);
+      yy = pdf_tabelle('', kopf, tabelle.zeilen, yy, links, fs);
+    }
+  }
+  return yy;
+}
+
+//----------------------------------------------------------------------------------------------
+function bild_aus_svg(svg: string): { url: string, breite: number, hoehe: number } {
+  //--------------------------------------------------------------------------------------------
+  // Bild ohne den leeren Rand, Abmessungen in mm
+  const leer = { url: '', breite: 0, hoehe: 0 };
+  svg = svg.replace(/\r?\n|\r/g, "").trim();
+  svg = svg.substring(0, svg.indexOf("</svg>")) + "</svg>";
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (context === null) return leer;
+  Canvg.fromString(context, svg).render();
+
+  const daten = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  let x1 = canvas.width, x2 = -1, z1 = canvas.height, z2 = -1;
+  for (let z = 0; z < canvas.height; z++) {
+    for (let x = 0; x < canvas.width; x++) {
+      if (daten[4 * (z * canvas.width + x) + 3] === 0) continue;
+      x1 = Math.min(x1, x); x2 = Math.max(x2, x);
+      z1 = Math.min(z1, z); z2 = Math.max(z2, z);
+    }
+  }
+  if (x2 < 0) return leer;
+
+  const breite_pix = x2 - x1 + 1;
+  const hoehe_pix = z2 - z1 + 1;
+  const ausschnitt = document.createElement("canvas");
+  ausschnitt.width = breite_pix;
+  ausschnitt.height = hoehe_pix;
+  ausschnitt.getContext("2d")?.drawImage(canvas, x1, z1, breite_pix, hoehe_pix, 0, 0, breite_pix, hoehe_pix);
+  const mm = Math.min(0.2, 170 / breite_pix, 180 / hoehe_pix);      // Schrift gut lesbar, höchstens Seitenbreite
+  return { url: ausschnitt.toDataURL("image/png", 1), breite: breite_pix * mm, hoehe: hoehe_pix * mm };
+}
 
 //----------------------------------------------------------------------------------------------
 // Tabelle der Federgelenke (Federkraft F, Federverformung s), wie ausgabe_gelenkfedern in ausgabe.ts

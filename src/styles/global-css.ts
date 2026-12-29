@@ -481,6 +481,24 @@ export const global_css = css`
       height: 2rem;
    }
 
+   #id_div_select_lastrichtung {
+      z-index: 90;
+      margin: 0;
+      padding: 0;
+      font-size: 1rem;
+   }
+
+   #id_select_lastrichtung {
+      font-size: 1rem;
+      width: 15rem;
+      max-width: 100%;
+      background-color: #181818;
+      color: #f1f1f1;
+      margin: 0;
+      padding: 4px;
+      height: 2rem;
+   }
+
    #id_div_select_eigv {
       z-index: 90;
       margin: 0;

@@ -4000,3 +4000,111 @@ def dazu113(quelle, name):
     json.dump(d, open(name + ".d2beam", "w"), indent=1)
 dazu113("t59a_spann_gerade", "t113i4_meldung_schichtenstab"); dazu113("t30a_bau_stiel_riegel_soll", "t113i5_meldung_bauphase")
 dazu113("t31a_kriechen_einfeldtraeger", "t113i6_meldung_kriechen"); dazu113("t28a_zv_sprung", "t113i7_meldung_zeitverlauf")
+# t114: Einflusslinien (V4.6.0, stadyn "4"). Zu jedem System ..._el ein Zwilling ..._last mit gewöhnlicher Statik: je Lastfall eine Last 1000 kN,
+#       die Ordinate mal 1000 ist die gesuchte Größe (Vergleich in pruefen.py über das Feld apptest.einfluss). Im Modell ..._el stehen dieselben
+#       Lasten, Th. II. O. und nichtlineares Material, nichts davon darf wirken. a) verschieblicher Rahmen (Meskouris/Hake, S. 249), b) Einfeld- und
+#       Zweifeldträger mit Formeln, c) Rahmen mit starren Enden, Federgelenk, gedrehtem Lager, Lagerfedern, mit drei Stabtypen, d) Rubin-Stab mit
+#       Voute, e) mit Bettung, f) Fachwerke mit Lastgurt, g) Fachwerkstäbe im Stabwerk, h) Gelenk an der Stelle, i) Meldungen
+def einfluss114(name, m, linien, lasten, nt, last_nt=None, **felder):
+    """linien: (Stab, 'N'|'V'|'M', x) oder (Lager, Richtung 0..2); lasten: (Stab, x, 'v'|'s') oder (Knoten, None, 'v'); nt: Teile je Stab"""
+    staebe = [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"]
+    lager = [e for e in m.d["elements"] if e["className"] == "TCAD_Lager"]
+    for e in staebe + lager: e["einfluss"] = []
+    vergleich = {"lasten": [], "nt": last_nt or nt}
+    for l in linien:
+        if len(l) == 3:
+            l[0]["einfluss"].append({"name": "", "groesse": l[1], "x": l[2]})
+        else:
+            l[0]["einfluss"].append({"name": "", "richtung": l[1]})
+    for i, (st, x, art) in enumerate(lasten):
+        if x is None:
+            m.knotenlast(st, i + 1, 0.0, 1000.0); vergleich["lasten"].append(["knoten", st + 1])
+            continue
+        m.einzellast(st, i + 1, x, 1000.0); st["elast"][-1]["stabbezug"] = art == "s"
+        vergleich["lasten"].append([staebe.index(st) + 1, x, art])
+    m.d["version"] = 18; m.d["nloadcases"] = m.d["max_Lastfall"] = len(lasten); m.d["loadcases"] = [[""] for _ in lasten]
+    m.d["apptest"] = {"einfluss": vergleich}
+    for art in ("last", "el"):
+        d = json.loads(json.dumps(m.d))
+        for e in d["elements"]:
+            if e["className"] == "TCAD_Stab": e["nTeil"] = nt if art == "el" else (last_nt or nt)
+        if art == "last":
+            for q in d["qswerte"]: q[8] = 0.0                    # ohne Eigengewicht, im Modell _el darf es nicht wirken
+        neu = M(name); neu.d = d
+        if art == "el":
+            d.update({"stadyn": "4", "THIIO_flag": "1", "matprop_flag": "1", "ncombinations": 1, "combination": [["K1"] + ["1"] * len(lasten)]}); d.update(felder)
+        neu.save(name + "_" + art + ".d2beam")
+def rahmen114():
+    m = M("t114a"); querschnitte108(m, [["IPE", "mat-1", 210000, 1940, 28.5, 20, 10, 2, 78.5, 0, 0.3, 10, 1.2e-05, 0, 0, 0, 0, 0, 1],
+                                       ["Stiel", "mat-2", 210000, 1940, 1000, 20, 10, 2, 78.5, 0, 0.3, 10, 1.2e-05, 0, 0, 0, 0, 0, 1]])
+    k = [m.knoten(*p) for p in ((0, 0), (6, 0), (12, 0), (18, 0), (6, 4), (15, 4))]
+    s = [m.stab(k[a], k[b], qs=q) for a, b, q in ((0, 1, "IPE"), (1, 2, "IPE"), (2, 3, "IPE"), (4, 1, "Stiel"), (2, 5, "Stiel"))]
+    for i, f in ((0, (0, 1, 0)), (3, (0, 1, 0)), (4, (1, 1, 1)), (5, (1, 1, 0))): m.lager(k[i], f)
+    return m, s, [e for e in m.d["elements"] if e["className"] == "TCAD_Lager"]
+m, s, lg = rahmen114()
+einfluss114("t114a_rahmen", m, [(s[2], "M", 3.0), (s[1], "V", 0.0), (s[3], "N", 2.0), (lg[2], 1), (lg[2], 2), (lg[3], 0)],
+            [(st, x, "v") for st in s[:3] for x in (1.5, 3.0, 4.5)] + [(s[3], 3.0, "s"), (s[4], 2.5, "s"), (s[4], 2.5, "v")], 4, nelteilungen=96)
+for _n, _t, _schub in (("t114b1_traeger_timoshenko", 0, 0.0), ("t114b2_traeger_schubweich", 0, 5.0 / 6.0), ("t114b3_traeger_rubin", 8, 5.0 / 6.0)):
+    m = M(_n[:6]); m.d["qswerte"][0][9] = _schub
+    k = [m.knoten(x, 0) for x in (0, 6, 12, 14, 20)]; s = [m.stab(k[0], k[1]), m.stab(k[1], k[2]), m.stab(k[3], k[4])]
+    for st in s: st["stabTyp"] = _t
+    for i, f in ((0, (1, 1, 0)), (1, (0, 1, 0)), (2, (0, 1, 0)), (3, (1, 1, 0)), (4, (0, 1, 0))): m.lager(k[i], f)
+    lg = [e for e in m.d["elements"] if e["className"] == "TCAD_Lager"]
+    einfluss114(_n, m, [(s[2], "M", 2.0), (s[2], "V", 2.0), (lg[3], 1), (s[0], "M", 6.0), (lg[1], 1), (s[0], "V", 0.0)],
+                [(st, x, "v") for st in s for x in (1.0, 3.0, 4.0)], 1, 6, nelteilungen=12)
+for _n, _t in (("t114c1_rahmen_timoshenko", 0), ("t114c2_rahmen_rubin", 8), ("t114c3_rahmen_bernoulli", 4)):
+    m = M(_n[:6]); m.d["qswerte"][0][9] = 5.0 / 6.0
+    a = m.knoten(0, 0); b = m.knoten(1, -4); c = m.knoten(7, -4); d = m.knoten(7, 0); e = m.knoten(11, -5); m.federkennlinie("Dreh", "M", 20000.0)
+    _L = math.sqrt(17.0) - 0.3
+    s1 = m.stab(a, b, aR=0.3, gelenk=(0, 0, 1, 0, 0, 0), feder=(None, None, "Dreh", None, None, None)); s2 = m.stab(b, c, aL=0.2, aR=0.4); s3 = m.stab(c, d); s4 = m.stab(c, e)
+    for st in (s1, s2, s3, s4): st["stabTyp"] = _t
+    m.lager(a, (1, 1, 1)); m.lager(d, (0, 1, 0)); m.d["elements"][-1]["node"]["phi"] = 30
+    m.lager(e, (0, 0, 0), kx=3000.0, kz=8000.0, kphi=5000.0); m.d["elements"][-1]["node"]["phi"] = -20
+    lg = [x for x in m.d["elements"] if x["className"] == "TCAD_Lager"]
+    einfluss114(_n, m, [(s1, g, _L / 2) for g in "NVM"] + [(s2, g, 1.35) for g in "NVM"] + [(lg[0], 0), (lg[0], 2), (lg[1], 1), (lg[2], 0), (lg[2], 1), (lg[2], 2)],
+                [(s1, _L / 4, "v"), (s1, _L / 4, "s"), (s1, 0.75 * _L, "s"), (s2, 2.7, "v"), (s2, 4.05, "v"), (s3, 1.0, "s"), (s3, 3.0, "v"), (s4, math.sqrt(17.0) / 2, "v"), (s4, math.sqrt(17.0) / 4, "s")], 4)
+def stab114(name, voute=False, k0=0.0, k1=0.0, **kw):
+    m = M(name, **kw); a = m.knoten(0, 0); b = m.knoten(6, -2); st = m.stab(a, b, k0=k0, k1=k1); st["stabTyp"] = 8
+    if voute: querschnitte108(m, [qs108("A", 30, 60), qs108("E", 20, 30)]); voute108(st, "A", "E")
+    else: m.d["qswerte"][0][9] = 5.0 / 6.0
+    m.lager(a, (1, 1, 1)); m.lager(b, (1, 1, 0)); _l = math.sqrt(40.0); lg = [e for e in m.d["elements"] if e["className"] == "TCAD_Lager"]
+    einfluss114(name, m, [(st, g, _l / 4) for g in "NVM"] + [(lg[0], 1), (lg[0], 2), (lg[1], 0)], [(st, _l / 2, "v"), (st, _l / 2, "s"), (st, 0.75 * _l, "v"), (st, 0.75 * _l, "s")], 1, 4, nelteilungen=20)
+stab114("t114d_voute", voute=True); stab114("t114e_bettung", k0=20000.0, k1=5000.0)
+def fachwerk114(name, punkte, staebe, lager, gurt, linien, system=1):
+    """linien: (Stab ab 0,) bzw. (Lager ab 0, Richtung); Lasten 1 in den Knoten des Lastgurts"""
+    m = M(name); m.d["system"] = system; k = [m.knoten(*p) for p in punkte]; s = [m.stab(a, b) for a, b in staebe]
+    for i, st in enumerate(s): st["stabTyp"] = 1; st["lastgurt"] = i in gurt
+    for i, f in lager: m.lager(k[i], f)
+    lg = [e for e in m.d["elements"] if e["className"] == "TCAD_Lager"]
+    kn = sorted({n for i in gurt for n in staebe[i]})
+    einfluss114(name, m, [(s[l[0]], "N", 0.0) if len(l) == 1 else (lg[l[0]], l[1]) for l in linien], [(n, None, "v") for n in kn], 1)
+_FW1 = ([(0, 0), (3, -3), (6, -6), (6, -3), (10, -6), (6, 0)], [(2, 4), (3, 4), (2, 3), (1, 2), (1, 3), (0, 1), (1, 5), (3, 5)], [(0, (1, 1, 0)), (5, (1, 1, 0))], range(8), [(0, 1), (4,), (6,), (1, 0)])
+fachwerk114("t114f1_fachwerk", *_FW1)
+_FW2 = ([(0, 0), (3, 0), (6, 0), (9, 0), (12, 0), (3, -3), (6, -3), (9, -3)],
+        [(0, 1), (1, 2), (2, 3), (3, 4), (5, 6), (6, 7), (0, 5), (5, 1), (5, 2), (2, 6), (2, 7), (7, 3), (7, 4)], [(0, (1, 1, 0)), (4, (0, 1, 0))], range(4), [(1,), (4,), (8,), (0, 1)])
+fachwerk114("t114f2_fachwerktraeger", *_FW2); fachwerk114("t114g_fachwerkstaebe_stabwerk", *_FW2, system=0)
+def meldung114(name, was):
+    m = M(name); a = m.knoten(0, 0); b = m.knoten(6, 0); st = m.stab(a, b); m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["version"] = 18; m.d["stadyn"] = "4"
+    lg = m.d["elements"][-1]; m.streckenlast(st, 1, 0, 5.0, 5.0); linie = {"name": "", "groesse": "M", "x": 3.0}
+    if was != "keine": st["einfluss"] = [linie, dict(linie)]
+    if was == "gelenk":
+        st["gelenk"] = [0, 0, 1, 0, 0, 0]; st["nGelenke"] = 1; linie["x"] = 0.0; lager_a = m.d["elements"][-2]["node"]
+        for _k in ("L", "L_org"): lager_a[_k] = [1, 1, 1]
+    if was == "stelle": linie["x"] = 7.0
+    if was == "zug": st["stabTyp"] = 2
+    if was == "fachwerkstab": st["stabTyp"] = 1
+    if was == "lastgurt": st["lastgurt"] = False
+    if was == "ausfall": lg["node"]["ausfall"] = [0, 1, 0]
+    if was == "richtung": lg["einfluss"] = [{"name": "Ax rechts", "richtung": 0}]
+    if was == "bettung": st["k_0"] = 1000.0
+    if was == "feder":
+        m.federkennlinie("Mpl", "M", 1.0e5, 50.0, -50.0); m.d["version"] = 18
+        st["gelenk"] = [0, 0, 0, 0, 0, 1]; st["nGelenke"] = 1; st["feder"] = [None] * 5 + ["Mpl"]
+    m.save(name + ".d2beam")
+for _i, _w in enumerate(("gelenk", "keine", "stelle", "zug", "fachwerkstab", "lastgurt", "ausfall", "richtung", "bettung", "feder")):
+    meldung114("t114h_gelenk_hinweis" if _i == 0 else f"t114i{_i}_meldung_{_w}", _w)
+def dazu114(quelle, name):
+    d = json.load(open(quelle + ".d2beam")); d["version"] = 18; d["stadyn"] = "4"; d.pop("apptest", None)
+    next(e for e in d["elements"] if e["className"] == "TCAD_Stab")["einfluss"] = [{"name": "Mitte", "groesse": "M", "x": 1.0}]
+    json.dump(d, open(name + ".d2beam", "w"), indent=1)
+dazu114("t59a_spann_gerade", "t114i10_meldung_schichtenstab"); dazu114("t30a_bau_stiel_riegel_soll", "t114i11_bauphasen_hinweis")

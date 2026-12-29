@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Elementlast Versetzung und Einflusslinien"
-subtitle: "Stand 29. Dezember 2026 – Teil A (Versetzung) mit V4.5.0 umgesetzt, Teile B bis D noch nicht"
+subtitle: "Stand 29. Dezember 2026 – Teil A (Versetzung) mit V4.5.0 und Teil B (Einflusslinien) mit V4.6.0 umgesetzt, Teile C und D noch nicht"
 lang: de
 ---
 
@@ -137,6 +137,12 @@ Dazu:
 - alle Meldungen
 
 # Teil B: Einflusslinien
+
+**Umgesetzt mit V4.6.0** (Handbuch Kapitel 23, Tests t114). Abweichungen vom Entwurf und Ergänzungen: Auch Spannglieder ohne Verbund werden abgewiesen.
+Mit der Schubbettung $k_1$ gilt die Linie für die gesamte Querkraft $V + V_G$, d2beam weist darauf hin. Bei einer Lagerfeder wird statt der Fußpunktverschiebung
+die gleichwertige Knotenlast $k\cdot 1$ angesetzt. Die Einträge für das Eigengewicht bleiben im Rechenkern, mit dem Gewicht null. Der Dialog für einen Stab zeigt alle seine Einflusslinien, dort lassen sie sich
+auch ändern und löschen. Der Name ist leer, solange man keinen eingibt, und wird dann beim Rechnen gebildet; gleiche Namen bekommen eine Nummer. Rechenkern in `einflusslinien.ts` und
+`cad_rechnen.ts`, Eingabe in `cad_einfluss.ts`, Grafik in `einfluss_zeichnen.ts`, Tabellen in `einfluss_ausgabe.ts`.
 
 ## Warum die Biegelinie die Einflusslinie ist
 

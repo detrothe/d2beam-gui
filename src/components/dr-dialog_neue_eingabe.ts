@@ -152,6 +152,12 @@ export class drDialogNeueEingabe extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   get_berechnungsart(): string {
+      // Werte wie in der Auswahl „Berechnungsart“ im Tab Haupt
+      return (this.shadowRoot?.getElementById('id_berechnungsart') as HTMLSelectElement).value;
+   }
+
+   //----------------------------------------------------------------------------------------------
    sprache_aktualisieren() {
       const sel = this.shadowRoot?.getElementById('id_stabtyp_default') as HTMLSelectElement | null;
       if (sel) stabtyp_optionen(sel, 0);
@@ -184,6 +190,14 @@ export class drDialogNeueEingabe extends LitElement {
          <p id="id_p_stabtyp" title=${msg('Diesen Stabtyp bekommen alle neu eingegebenen Stäbe. Die Voreinstellung lässt sich im Tab System mit der Box neben dem Querschnitt wechseln, der Typ einzelner Stäbe im Dialog Stab-Eigenschaften.')}>
             ${msg('Stabtyp für neue Stäbe :')}
             <select id="id_stabtyp_default"></select>
+         </p>
+
+         <p title=${msg('Die Berechnungsart lässt sich jederzeit im Tab Haupt ändern, dort gibt es auch die Dynamik.')}>
+            ${msg('Berechnungsart:')}
+            <select id="id_berechnungsart">
+               <option value="0" selected>${msg('statisch')}</option>
+               <option value="4">${msg('Einflusslinien')}</option>
+            </select>
          </p>
 
          <form method="dialog">

@@ -8624,6 +8624,206 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Zeitverlauf: Lastfall <x id="0" equiv-text="${iLastfall}"/> enthält eine Versetzung, sie geht nur in der Statik</source>
   <target>Historia temporal: el caso de carga <x id="0" equiv-text="${iLastfall}"/> contiene una dislocación, solo funciona en estática</target>
 </trans-unit>
+<trans-unit id="s366b1426f620f078">
+  <source>Weg der Last (Einflusslinien)</source>
+  <target>Recorrido de la carga (líneas de influencia)</target>
+</trans-unit>
+<trans-unit id="sfc8f754d78223de8">
+  <source>Last fährt über diese Stäbe</source>
+  <target>La carga recorre estas barras</target>
+</trans-unit>
+<trans-unit id="sc80a436d6be4d94a">
+  <source>Lager an Knoten <x id="0" equiv-text="${this.ID}"/></source>
+  <target>Apoyo en el nudo <x id="0" equiv-text="${this.ID}"/></target>
+</trans-unit>
+<trans-unit id="s50d1f7128738f0e2">
+  <source>Fachwerkstab <x id="0" equiv-text="${this.ID}"/></source>
+  <target>Barra de celosía <x id="0" equiv-text="${this.ID}"/></target>
+</trans-unit>
+<trans-unit id="s3c119784d87668ef">
+  <source>Stab <x id="0" equiv-text="${this.ID}"/>, elastische Länge <x id="1" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m</source>
+  <target>Barra <x id="0" equiv-text="${this.ID}"/>, longitud elástica <x id="1" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m</target>
+</trans-unit>
+<trans-unit id="s8f8119ae755ca4f1">
+  <source>Vorhandene Einflusslinien</source>
+  <target>Líneas de influencia existentes</target>
+</trans-unit>
+<trans-unit id="sf321fae870c94ec8">
+  <source>Einflusslinie löschen</source>
+  <target>Borrar la línea de influencia</target>
+</trans-unit>
+<trans-unit id="s6c10576661997054">
+  <source>Name:</source>
+  <target>Nombre:</target>
+</trans-unit>
+<trans-unit id="s1328f7a82fb43ab2">
+  <source>Neue Einflusslinie</source>
+  <target>Nueva línea de influencia</target>
+</trans-unit>
+<trans-unit id="s7c605a7da062a24e">
+  <source>Dieses Lager hält in keiner Richtung.</source>
+  <target>Este apoyo no sujeta en ninguna dirección.</target>
+</trans-unit>
+<trans-unit id="sdc54c30f1afb93cd">
+  <source>ab dem Beginn des elastischen Stabteils</source>
+  <target>desde el inicio de la parte elástica de la barra</target>
+</trans-unit>
+<trans-unit id="s458dcd1cdecaddfc">
+  <source>Ohne Eingabe bildet d2beam den Namen selbst, zum Beispiel „M Stab 3, x = 3 m“.</source>
+  <target>Si lo dejas vacío, d2beam forma el nombre, por ejemplo «M Barra 3, x = 3 m».</target>
+</trans-unit>
+<trans-unit id="s08ed370341e9dce3">
+  <source>Die Stelle x muss zwischen 0 und <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m liegen.</source>
+  <target>El punto x debe estar entre 0 y <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m.</target>
+</trans-unit>
+<trans-unit id="s47ee99fe1e6fae2e">
+  <source>Diese Einflusslinie gibt es an dieser Stelle schon.</source>
+  <target>Esta línea de influencia ya existe en este punto.</target>
+</trans-unit>
+<trans-unit id="s173fab5ffcf739ee">
+  <source>Kreuze mindestens eine Größe an.</source>
+  <target>Marca al menos una magnitud.</target>
+</trans-unit>
+<trans-unit id="s854dac69c89aa8d8">
+  <source>Die Berechnungsart lässt sich jederzeit im Tab Haupt ändern, dort gibt es auch die Dynamik.</source>
+  <target>Puedes cambiar el tipo de cálculo en cualquier momento en la pestaña Principal, allí también está la dinámica.</target>
+</trans-unit>
+<trans-unit id="s078049133d04de62">
+  <source>Nur für Einflusslinien: über diese Stäbe wandert die Last 1. In den übrigen Stäben werden keine Ordinaten berechnet und gezeichnet.</source>
+  <target>Solo para líneas de influencia: la carga 1 recorre estas barras. En las demás barras no se calculan ni se dibujan ordenadas.</target>
+</trans-unit>
+<trans-unit id="sddeca0c4e11648d2">
+  <source>Last fährt über diesen Stab</source>
+  <target>La carga recorre esta barra</target>
+</trans-unit>
+<trans-unit id="s5788016faf606359">
+  <source>Richtung der wandernden Last 1, für die die Einflusslinie gezeichnet wird</source>
+  <target>Dirección de la carga móvil 1 para la que se dibuja la línea de influencia</target>
+</trans-unit>
+<trans-unit id="s4e82a9cf56ee61e5">
+  <source>Last vertikal</source>
+  <target>Carga vertical</target>
+</trans-unit>
+<trans-unit id="s1eeb35a403e0194e">
+  <source>Last senkrecht zum Stab</source>
+  <target>Carga perpendicular a la barra</target>
+</trans-unit>
+<trans-unit id="s8db0fb678470c032">
+  <source>Eingabe Einflusslinie</source>
+  <target>Entrada de línea de influencia</target>
+</trans-unit>
+<trans-unit id="s8eb3b127c3d10911">
+  <source>Eingabe von Einflusslinien: danach einen Stab (N, V, M) oder ein Lager (Auflagergrößen) picken</source>
+  <target>Entrada de líneas de influencia: después toca una barra (N, V, M) o un apoyo (reacciones)</target>
+</trans-unit>
+<trans-unit id="sbbbb71740d9637a6">
+  <source>Stab oder Lager picken</source>
+  <target>Toca una barra o un apoyo</target>
+</trans-unit>
+<trans-unit id="sde4dbddcee4ec809">
+  <source>Einflusslinien: Die Last fährt über keinen Stab. Setze bei mindestens einem Stab das Häkchen „Last fährt über diesen Stab“ (Dialog Stab-Eigenschaften).</source>
+  <target>Líneas de influencia: la carga no recorre ninguna barra. Marca en al menos una barra la casilla «La carga recorre esta barra» (diálogo de propiedades de la barra).</target>
+</trans-unit>
+<trans-unit id="sb0ed136603a6232b">
+  <source>Es ist keine Einflusslinie eingegeben. Wähle im Tab System den Knopf „Einflusslinie“ und tippe einen Stab oder ein Lager an.</source>
+  <target>No hay ninguna línea de influencia. En la pestaña Sistema elige el botón «Línea de influencia» y toca una barra o un apoyo.</target>
+</trans-unit>
+<trans-unit id="s104477f361dd97e5">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Einflusslinien gehen nicht mit Fachwerkstäben, die nur Zug oder nur Druck übertragen. Nimm einen normalen Fachwerkstab.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: las líneas de influencia no funcionan con barras de celosía que solo transmiten tracción o solo compresión. Usa una barra de celosía normal.</target>
+</trans-unit>
+<trans-unit id="s90b9aec057a90757">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Einflusslinien gehen nicht mit Schichtenquerschnitten. Nimm den Timoshenko-, den Rubin- oder einen Bernoulli-Stab mit normalem Querschnitt.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: las líneas de influencia no funcionan con secciones por capas. Usa la barra de Timoshenko, la de Rubin o una de Bernoulli con sección normal.</target>
+</trans-unit>
+<trans-unit id="sa38b9f55362c6df4">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Einflusslinien gehen nicht mit Spanngliedern ohne Verbund</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: las líneas de influencia no funcionan con tendones sin adherencia</target>
+</trans-unit>
+<trans-unit id="s284777aa3a125b5d">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Einflusslinien gehen nur mit linearen Federn, die Federkennlinie <x id="1" equiv-text="${kennlinie.name}"/> ist nichtlinear</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: las líneas de influencia solo funcionan con resortes lineales, la curva característica <x id="1" equiv-text="${kennlinie.name}"/> es no lineal</target>
+</trans-unit>
+<trans-unit id="s5b70b295945e8f60">
+  <source>Lager an Knoten <x id="0" equiv-text="${knoten}"/>: Einflusslinien gehen nur mit linearen Federn, die Federkennlinie <x id="1" equiv-text="${kennlinie.name}"/> ist nichtlinear</source>
+  <target>Apoyo en el nudo <x id="0" equiv-text="${knoten}"/>: las líneas de influencia solo funcionan con resortes lineales, la curva característica <x id="1" equiv-text="${kennlinie.name}"/> es no lineal</target>
+</trans-unit>
+<trans-unit id="sf4e6fa3dcb5465a2">
+  <source>Lager an Knoten <x id="0" equiv-text="${knoten}"/>: Einflusslinien gehen nicht mit einem Lager, das ausfällt (Richtung <x id="1" equiv-text="${richtungen[j]}"/>)</source>
+  <target>Apoyo en el nudo <x id="0" equiv-text="${knoten}"/>: las líneas de influencia no funcionan con un apoyo que se desactiva (dirección <x id="1" equiv-text="${richtungen[j]}"/>)</target>
+</trans-unit>
+<trans-unit id="scf29cd6b26179ad9">
+  <source>Hinweis: Bei gebetteten Stäben ist die Einflusslinie nur mit dem Rubin-Stab ohne Elementteilung genau. Teile andere Stäbe in genügend Elemente.</source>
+  <target>Aviso: en barras con lecho elástico la línea de influencia solo es exacta con la barra de Rubin sin división en elementos. Divide las demás barras en suficientes elementos.</target>
+</trans-unit>
+<trans-unit id="sb5be00e67f004db9">
+  <source>Hinweis Einflusslinie <x id="0" equiv-text="${linie.name}"/>: Mit der Schubbettung k_1 gilt sie für die gesamte Querkraft V + V_G aus Stab und Boden</source>
+  <target>Aviso línea de influencia <x id="0" equiv-text="${linie.name}"/>: con el lecho de cortante k_1 vale para el cortante total V + V_G de barra y suelo</target>
+</trans-unit>
+<trans-unit id="sf99c4e392252d4f6">
+  <source>Einflusslinie <x id="0" equiv-text="${linie.name}"/>: Ein Fachwerkstab hat nur eine Normalkraft</source>
+  <target>Línea de influencia <x id="0" equiv-text="${linie.name}"/>: una barra de celosía solo tiene esfuerzo normal</target>
+</trans-unit>
+<trans-unit id="s7805fe3fe07c3c07">
+  <source>Einflusslinie <x id="0" equiv-text="${linie.name}"/>: Im Fachwerk gibt es kein Einspannmoment</source>
+  <target>Línea de influencia <x id="0" equiv-text="${linie.name}"/>: en la celosía no hay momento de empotramiento</target>
+</trans-unit>
+<trans-unit id="s4a544d827737c6ed">
+  <source>Einflusslinie <x id="0" equiv-text="${linie.name}"/>: Das Lager hält in dieser Richtung nicht</source>
+  <target>Línea de influencia <x id="0" equiv-text="${linie.name}"/>: el apoyo no sujeta en esta dirección</target>
+</trans-unit>
+<trans-unit id="s105964f4e2cf9a64">
+  <source>Einflusslinie <x id="0" equiv-text="${einfluss_liste[lf - 1].name}"/>: Die Stelle x liegt nicht im elastischen Stabteil (0 bis <x id="1" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
+  <target>Línea de influencia <x id="0" equiv-text="${einfluss_liste[lf - 1].name}"/>: el punto x no está en la parte elástica de la barra (0 a <x id="1" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
+</trans-unit>
+<trans-unit id="sc0bf7a2d12ae322b">
+  <source>Hinweis Einflusslinie <x id="0" equiv-text="${einfluss_liste[lf - 1].name}"/>: an dieser Stelle ist ein Gelenk, die Größe ist dort immer null</source>
+  <target>Aviso línea de influencia <x id="0" equiv-text="${einfluss_liste[lf - 1].name}"/>: en este punto hay una articulación, allí la magnitud es siempre cero</target>
+</trans-unit>
+<trans-unit id="s8203d3b4a6e6e7b9">
+  <source>Last</source>
+  <target>Carga</target>
+</trans-unit>
+<trans-unit id="s4c2962fe57b60928">
+  <source>Die Ordinate η ist der Wert der Größe, wenn an der Stelle x die Last 1 steht. Lineare Rechnung nach Theorie I. Ordnung, ohne die eingegebenen Lasten.</source>
+  <target>La ordenada η es el valor de la magnitud cuando la carga 1 está en el punto x. Cálculo lineal según la teoría de primer orden, sin las cargas introducidas.</target>
+</trans-unit>
+<trans-unit id="s44afd1f387a5d291">
+  <source>Last „vertikal“: nach unten. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.</source>
+  <target>Carga «vertical»: hacia abajo. Carga «perpendicular a la barra»: hacia la fibra discontinua. x se mide desde el inicio de la parte elástica de la barra; en el extremo rígido inicial x es negativo. En un salto hay dos filas con el mismo x.</target>
+</trans-unit>
+<trans-unit id="sad9c32d8f6e60363">
+  <source>Einflusslinien</source>
+  <target>Líneas de influencia</target>
+</trans-unit>
+<trans-unit id="sf02549ef6e9e3fff">
+  <source>Einflusslinie</source>
+  <target>Línea de influencia</target>
+</trans-unit>
+<trans-unit id="s83ce5627beee7ee9">
+  <source><x id="0" equiv-text="${groesse}"/> Stab <x id="1" equiv-text="${stab_ID}"/></source>
+  <target><x id="0" equiv-text="${groesse}"/> Barra <x id="1" equiv-text="${stab_ID}"/></target>
+</trans-unit>
+<trans-unit id="s67638ec8ab55a3b9">
+  <source><x id="0" equiv-text="${groesse}"/> Stab <x id="1" equiv-text="${stab_ID}"/>, x = <x id="2" equiv-text="${myFormat(x, 0, 3)}"/> m</source>
+  <target><x id="0" equiv-text="${groesse}"/> Barra <x id="1" equiv-text="${stab_ID}"/>, x = <x id="2" equiv-text="${myFormat(x, 0, 3)}"/> m</target>
+</trans-unit>
+<trans-unit id="sa5d848bdaca584cc">
+  <source><x id="0" equiv-text="${lager_groesse(richtung, phi)}"/> Knoten <x id="1" equiv-text="${knoten_ID}"/></source>
+  <target><x id="0" equiv-text="${lager_groesse(richtung, phi)}"/> Nudo <x id="1" equiv-text="${knoten_ID}"/></target>
+</trans-unit>
+<trans-unit id="s4405883344872dc8">
+  <source>senkrecht zum Stab</source>
+  <target>perpendicular a la barra</target>
+</trans-unit>
+<trans-unit id="s5b4b30e5322734d2">
+  <source>Bild: Last</source>
+  <target>Figura: carga</target>
+</trans-unit>
+<trans-unit id="sfbd79b9e7a5d26e1">
+  <source>Hinweis: Die Einflusslinien gelten für das Endsystem, der Bauablauf wird nicht berücksichtigt.</source>
+  <target>Aviso: las líneas de influencia valen para el sistema final, no se considera la secuencia constructiva.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

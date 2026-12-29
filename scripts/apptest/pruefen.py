@@ -5408,6 +5408,101 @@ for _m, _text in (('t113h_gelenk_hinweis', 'an der Stelle der Versetzung Δφ is
     PRUEFUNGEN.append((_m, f'Meldung „{_text}“', 1.0, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
 
 
+# T114: Einflusslinien (V4.6.0). Zu jedem System gehört ein Zwilling mit gewöhnlicher Statik und Lasten von 1000 kN: η·1000 = Größe
+def modell114(name): return json.load(open(os.path.join(HIER, 'modelle', name + '.d2beam'), encoding='utf-8'))
+def linie114(z, nr):
+    """Zeilen [Stab, x, η vertikal, η senkrecht] und die Größtwerte [max η, Stab, x, min η, Stab, x] der Einflusslinie nr (ab 0, Reihenfolge der App)"""
+    start = [i for i, r in enumerate(z) if r.startswith('## Einflusslinie ')][nr]
+    werte, extrem, art = [], [], ''
+    for r in z[start + 1:]:
+        if r.startswith('## Einflusslinie '): break
+        t = r.split('\t')
+        if t[0] == 'Last': art = 'extrem'
+        elif len(t) > 2 and t[1].startswith('x'): art = 'werte'
+        elif len(t) < 3: continue
+        elif art == 'extrem': extrem.append([zahl(v) for v in t[1:]])
+        else: werte.append([t[0], zahl(t[1])] + [zahl(v) for v in (t[2:] if len(t) > 3 else [t[2], t[2]])])
+    return werte, extrem
+def eta114(z, nr, stab, x, art='v'):
+    """Ordinate, an einem Sprung die letzte (rechtes Ufer)"""
+    gefunden = [w for w in linie114(z, nr)[0] if w[0] == str(stab) and abs(w[1] - x) < 0.0011]
+    if not gefunden: raise ValueError(f'Linie {nr}, Stab {stab}, x = {x} fehlt')
+    return gefunden[-1][2 if art == 'v' else 3]
+def statik114(name, d, linie, lf):
+    """gesuchte Größe im Zwilling, Lastfall lf"""
+    z, nt = zwilling(name + '_last'), d['apptest']['einfluss']['nt']
+    if len(linie) == 2: return wert(z, 'Lagerreaktionen', str(linie[0]), linie[1] + 1, f'## Lastfall {lf}')
+    st = [e for e in d['elements'] if e['className'] == 'TCAD_Stab'][linie[0] - 1]
+    a, b = (d['cadNodes'][st[i]] for i in ('index1', 'index2'))
+    dl = (math.hypot(b['x'] - a['x'], b['z'] - a['z']) - st['aL'] - st['aR']) / nt
+    k = max(1, round(linie[2] / dl))                             # Element, das an der Stelle endet
+    element = f'{linie[0]}.{k}' if nt > 1 else str(linie[0])
+    if st.get('k_1', 0) and linie[1] == 'V': return wert(z, 'Stabendkräfte', element, 5, f'## Lastfall {lf}')     # V + V_G
+    return zeile113(z, _lf113(lf), element, 0.0 if linie[2] == 0.0 else dl)['NVM'.index(linie[1]) + 1]
+def linien114(d):
+    """gesuchte Größen in der Reihenfolge der Elemente im Tab System"""
+    linien, stab = [], 0
+    for e in d['elements']:
+        if e['className'] == 'TCAD_Stab':
+            stab += 1
+            for l in e['einfluss']: linien.append([stab, l['groesse'], l['x']])
+        elif e['className'] == 'TCAD_Lager':
+            for l in e['einfluss']: linien.append([e['index1'] + 1, l['richtung']])
+    return linien
+def abweichung114(z, name, nr):
+    d = modell114(name + '_el'); v = d['apptest']['einfluss']; groesste = 0.0; summe = 0.0
+    for lf, last in enumerate(v['lasten'], 1):
+        if last[0] == 'knoten':
+            for i, st in enumerate([e for e in d['elements'] if e['className'] == 'TCAD_Stab']):
+                if not st.get('lastgurt', True) or last[1] - 1 not in (st['index1'], st['index2']): continue
+                a, b = (d['cadNodes'][st[k]] for k in ('index1', 'index2'))
+                eta = eta114(z, nr, i + 1, 0.0 if st['index1'] == last[1] - 1 else math.hypot(b['x'] - a['x'], b['z'] - a['z']))
+        else: eta = eta114(z, nr, *last)
+        soll = statik114(name, d, linien114(d)[nr], lf)
+        groesste = max(groesste, abs(1000.0 * eta - soll)); summe += abs(soll)
+    if summe < 1.0: raise ValueError('alle Werte null, der Vergleich sagt nichts')
+    return groesste
+for _m, _null in (('t114a_rahmen', ()), ('t114b1_traeger_timoshenko', ()), ('t114b2_traeger_schubweich', ()), ('t114b3_traeger_rubin', ()), ('t114c1_rahmen_timoshenko', ()),
+                  ('t114c2_rahmen_rubin', ()), ('t114c3_rahmen_bernoulli', ()), ('t114d_voute', ()), ('t114e_bettung', ()), ('t114f1_fachwerk', ()), ('t114f2_fachwerktraeger', ()),
+                  ('t114g_fachwerkstaebe_stabwerk', ())):
+    if not os.path.exists(os.path.join(HIER, 'modelle', _m + '_el.d2beam')): continue
+    for _nr, _l in enumerate(linien114(modell114(_m + '_el'))):
+        _was = f'{_l[1]} Stab {_l[0]}, x = {_l[2]:.2f}' if len(_l) == 3 else f'{("Ax", "Az", "My")[_l[1]]} Knoten {_l[0]}'
+        PRUEFUNGEN.append((_m + '_el', f'Einflusslinie {_was}: größte Abweichung zur Last 1000 kN', 0.0, 0.0601, lambda z, m=_m, n=_nr: abweichung114(z, m, n)))
+# Rahmen aus Meskouris/Hake, S. 249: angeschriebene Ordinaten (Linie, Stab, x, Wert; x = 'max'/'min': Größtwert über die Punkte des Stabes)
+def stab114(z, nr, stab): return [w[2] for w in linie114(z, nr)[0] if w[0] == str(stab)]
+for _nr, _st, _x, _soll, _text in ((1, 3, 3.0, 1.1514, 'M Stab 3 am Schnitt'), (1, 2, 'min', -0.0947, 'M Stab 3, kleinster Wert in Stab 2'), (1, 1, 'max', 0.0391, 'M Stab 3, größter Wert in Stab 1'),
+                                   (0, 2, 0.0, 1.0, 'V Stab 2, rechts vom Sprung'), (0, 3, 0.0, 0.2086, 'V Stab 2 am Knoten 3'), (0, 1, 3.313, 0.1094, 'V Stab 2 in Stab 1'),
+                                   (2, 2, 0.0, -1.0, 'N Stab 4 am Knoten 2'), (2, 1, 'min', -1.0122, 'N Stab 4, kleinster Wert in Stab 1'), (2, 3, 0.0, -0.1791, 'N Stab 4 am Knoten 3'),
+                                   (3, 1, 'max', 1.0122, 'Az Knoten 5 = −N Stab 4, Größtwert in Stab 1'), (3, 3, 0.0, 0.1791, 'Az Knoten 5 = −N Stab 4 am Knoten 3')):
+    if _x == 'max': _f = lambda z, n=_nr, s=_st: max(stab114(z, n, s))
+    elif _x == 'min': _f = lambda z, n=_nr, s=_st: min(stab114(z, n, s))
+    else: _f = lambda z, n=_nr, s=_st, x=_x: eta114(z, n, s, x)
+    PRUEFUNGEN.append(('t114a_rahmen_el', 'Meskouris/Hake: ' + _text, _soll, 0.00011, _f))
+PRUEFUNGEN.append(('t114a_rahmen_el', 'V Stab 2, links vom Sprung', 0.0, 0.00011, lambda z: [w for w in linie114(z, 0)[0] if w[0] == '2'][0][2]))
+# Zweifeldträger 2·6 m: Stützmoment −x(L² − x²)/(4L²)/(1 + Φ/4) mit Φ = 12EI/(GA_s L²), daraus Auflagerkräfte; Einfeldträger 6 m, Schnitt bei 2 m
+def stuetzmoment114(name, x):
+    q = modell114(name)['qswerte'][0]; phi = 0.0
+    if q[9] > 0.0: phi = 12.0 * q[2] * q[3] * 1.0e-8 / (q[2] / (2.0 * (1.0 + q[10])) * q[4] * 1.0e-4 * q[9] * 36.0)
+    return -x * (36.0 - x * x) / 144.0 / (1.0 + phi / 4.0)
+for _m in ('t114b1_traeger_timoshenko_el', 't114b2_traeger_schubweich_el', 't114b3_traeger_rubin_el'):
+    if not os.path.exists(os.path.join(HIER, 'modelle', _m + '.d2beam')): continue
+    for _x in (1.0, 3.0, 4.0):
+        _mb = stuetzmoment114(_m, _x)
+        for _nr, _text, _soll in ((0, 'Stützmoment', _mb), (4, 'mittlere Auflagerkraft', _x / 6.0 - 2.0 * _mb / 6.0), (1, 'V am Anfang', 1.0 - _x / 6.0 + _mb / 6.0)):
+            PRUEFUNGEN.append((_m, f'Zweifeldträger, Last bei {_x:.0f} m: {_text} nach Formel', _soll, 0.00006, lambda z, n=_nr, x=_x: eta114(z, n, 1, x)))
+    for _nr, _x, _soll in ((2, 2.0, 4.0 / 3.0), (2, 4.0, 2.0 / 3.0), (3, 1.0, -1.0 / 6.0), (3, 2.0, 2.0 / 3.0), (3, 4.0, 1.0 / 3.0), (5, 1.0, 5.0 / 6.0)):
+        PRUEFUNGEN.append((_m, f'Einfeldträger: {("M", "V", "", "Az")[_nr - 2]}, Last bei {_x:.0f} m', _soll, 0.00006, lambda z, n=_nr, x=_x: eta114(z, n, 3, x)))
+for _m, _text in (('t114h_gelenk_hinweis', 'an dieser Stelle ist ein Gelenk'), ('t114i1_meldung_keine', 'Es ist keine Einflusslinie eingegeben'), ('t114i2_meldung_stelle', 'liegt nicht im elastischen Stabteil'),
+                  ('t114i3_meldung_zug', 'die nur Zug oder nur Druck übertragen'), ('t114i4_meldung_fachwerkstab', 'Ein Fachwerkstab hat nur eine Normalkraft'),
+                  ('t114i5_meldung_lastgurt', 'Die Last fährt über keinen Stab'), ('t114i6_meldung_ausfall', 'Einflusslinien gehen nicht mit einem Lager, das ausfällt'),
+                  ('t114i7_meldung_richtung', 'Das Lager hält in dieser Richtung nicht'), ('t114i8_meldung_bettung', 'nur mit dem Rubin-Stab ohne Elementteilung genau'),
+                  ('t114i9_meldung_feder', 'die Federkennlinie Mpl ist nichtlinear'), ('t114i10_meldung_schichtenstab', 'Einflusslinien gehen nicht mit Schichtenquerschnitten'),
+                  ('t114i11_bauphasen_hinweis', 'Die Einflusslinien gelten für das Endsystem'), ('t114e_bettung_el', 'gilt sie für die gesamte Querkraft V + V_G')):
+    PRUEFUNGEN.append((_m, f'Meldung „{_text}“', 1.0, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
+PRUEFUNGEN.append(('t114h_gelenk_hinweis', 'Moment im Gelenk: alle Ordinaten null', 0.0, 0.00006, lambda z: max(abs(w[2]) for w in linie114(z, 0)[0])))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

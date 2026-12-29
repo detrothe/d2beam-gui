@@ -46,6 +46,7 @@ const ZIELE = [
   ['elementlast', `${SH}.getElementById('id_cad_elementlast_button')`],
   ['knotenmasse', `${SH}.getElementById('id_cad_knotenmasse_button')`],
   ['knotenverformung', `${SH}.getElementById('id_cad_knotenverformung_button')`],
+  ['einflusslinie', `${SH}.getElementById('id_cad_einflusslinie_button')`],
   ['einstellungen', `${SH}.getElementById('id_cad_einstellungen_button')`],
   ['reset', `${SH}.getElementById('id_cad_refresh_button')`],
   ['info', `${SH}.getElementById('id_cad_info_button')`],
@@ -101,6 +102,7 @@ try {
     ${SH}.appendChild(st2);
     document.getElementById('id_haupt').style.background = 'transparent';
     ${SH}.getElementById('id_cad_knotenmasse_button').style.display = 'inline-flex';   // sonst nur bei Dynamik sichtbar
+    ${SH}.getElementById('id_cad_einflusslinie_button').style.display = 'inline-flex';   // sonst nur bei Einflusslinien sichtbar
     const sel = ${SH}.getElementById('id_querschnitt_default');
     const o = document.createElement('option'); o.text = 'R 40x30'; sel.add(o); sel.value = 'R 40x30';
     ${SH}.getElementById('id_cad_rechnen_button').classList.remove('btn_cad_rechnen_aktiv');

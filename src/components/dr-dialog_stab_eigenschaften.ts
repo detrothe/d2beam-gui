@@ -386,6 +386,10 @@ export class drDialogStabEigenschaften extends LitElement {
             </p>
          </div>
 
+         <p id="id_p_lastgurt" hidden title=${msg('Nur für Einflusslinien: über diese Stäbe wandert die Last 1. In den übrigen Stäben werden keine Ordinaten berechnet und gezeichnet.')}>
+            <sl-checkbox id="id_lastgurt" checked>${msg('Last fährt über diesen Stab')}</sl-checkbox>
+         </p>
+
          <form method="dialog">
             <sl-button id="Anmeldung" value="ok" @click="${this._dialog_ok}">${msg('ok')}</sl-button>
             <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">${msg('Abbrechen')}</sl-button>
@@ -401,6 +405,20 @@ export class drDialogStabEigenschaften extends LitElement {
     if (shadow) {
       (shadow.getElementById('dialog_stabeigenschaften') as HTMLDialogElement).close('ok');
     }
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  set_lastgurt(wert: boolean, sichtbar: boolean) {
+    //-------------------------------------------------------------------------------------------------------------
+    // Einflusslinien: sichtbar nur bei dieser Berechnungsart, der Wert bleibt sonst unverändert
+    (this.shadowRoot?.getElementById('id_lastgurt') as SlCheckbox).checked = wert;
+    (this.shadowRoot?.getElementById('id_p_lastgurt') as HTMLElement).hidden = !sichtbar;
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  get_lastgurt(): boolean {
+    //-------------------------------------------------------------------------------------------------------------
+    return (this.shadowRoot?.getElementById('id_lastgurt') as SlCheckbox).checked;
   }
 
   _dialog_abbruch() {

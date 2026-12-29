@@ -91,7 +91,7 @@
 			<br>
 			<a href="#vorzeichen">Koordinatensystem und Vorzeichen</a>
 			<br>
-			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Extremwerte, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
+			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Extremwerte, Umhüllende, Einflusslinien, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
 			<br>
 			<a href="#hinweiseApp">Hinweise zur Bedienung der App</a>
 			<br>
@@ -329,6 +329,7 @@
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Versetzung (Sprung, Knick)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">nur Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">zentrische Vorspannung σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Statik</th></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Einflusslinien</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">nur N</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Theorie II. Ordnung, Knicklast α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Theorie II. Ordnung ohne Elementteilung genau</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Zugkraft versteift den Stab (Theorie II. Ordnung)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>6</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
@@ -620,6 +621,10 @@
 				Knotenverformung Button: Eingabe vorgegebener Knotenverformungen (Verschiebungen und Verdrehung). Hinweis: Knotenverformungen können nur an vorhandene Knoten gesetzt werden.
 			</p>
 			<p>
+				<img src="/assets/gui-icons/einflusslinie.png" name="einflusslinie" title="einflusslinie button" class="icon">
+				Einflusslinie Button: Eingabe von Einflusslinien, nur sichtbar bei der Berechnungsart „Einflusslinien“. Tippe danach einen Stab (N, V, M an der Stelle x) oder ein Lager (Auflagergrößen) an.
+			</p>
+			<p>
 				<img src="/assets/gui-icons/rechnen.png" name="rechnen" title="rechnen button" class="icon">
 				<img src="/assets/gui-icons/rechnen_aktiv.png" name="rechnen_aktiv" title="rechnen_aktiv button" class="icon">
 				Rechnen Button: Startet die Berechnung, wie der Button Rechnen im Tab
@@ -688,7 +693,7 @@
 				class="bild" width="175">
 			<p style="text-align: center;">Lagerfedern gedreht</p>
 			<h1 id="erweitert">
-				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Extremwerte, Umhüllende, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
+				<a href="#">Federn, nichtlineare Berechnung, Bauzustände, Extremwerte, Umhüllende, Einflusslinien, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
 			</h1>
 			<p>
 				Die Rechenverfahren hinter diesen Funktionen erklärt das
@@ -848,6 +853,22 @@
 				erscheinen mit ihrem Größt- und Kleinstwert. Mit „Flächen aller Kombinationen“ im Bedienfeld siehst
 				du unter den Linien zusätzlich die Zustandsflächen bzw. Biegelinien der einzelnen Kombinationen. Die
 				Tabellen stehen im Tab Ausdruck und im PDF.
+			</p>
+
+			<h2 id="einflusslinien">
+				<a href="#">Einflusslinien</a>
+			</h2>
+			<p>
+				Eine Einflusslinie zeigt, wie groß eine Schnittgröße oder eine Auflagergröße an einer festen Stelle wird, wenn die Last 1 über das System wandert. Wähle im Tab Haupt die <b>Berechnungsart „Einflusslinien“</b> (bei einer neuen Eingabe gleich im Dialog), drücke im Tab System den Knopf „Einflusslinie“ und tippe einen Stab oder ein Lager an. Du kannst beliebig viele Einflusslinien eingeben, sie werden alle in einem Lauf berechnet. Im Tab Ergebnisse wählst du sie über ihren Namen aus.
+			</p>
+			<p>
+				Die <b>Lastrichtung</b> ist „vertikal“ (nach unten) oder „senkrecht zum Stab“ (zur gestrichelten Faser hin), umschalten kannst du sie ohne neue Rechnung. Positive Ordinaten liegen auf der Seite der gestrichelten Faser und sind blau, negative rot. Mit der Maus liest du jede Ordinate ab. Größtwerte und Tabelle stehen im Tab Ausdruck und im PDF, dort gibt es auch den Export als CSV.
+			</p>
+			<p>
+				Fährt die Last nur über einen Teil der Stäbe, zum Beispiel den Untergurt eines Fachwerkträgers, entfernst du bei den anderen im Dialog Stab-Eigenschaften das Häkchen „Last fährt über diesen Stab“ (mehrere Stäbe zugleich über „Selektierte Stäbe editieren“).
+			</p>
+			<p>
+				Gerechnet wird linear nach Theorie I. Ordnung. Deine Lasten, Kombinationen und Einstellungen bleiben gespeichert, wirken hier aber nicht. Nicht möglich sind Einflusslinien mit Schichtenquerschnitten, Spanngliedern ohne Verbund, Fachwerkstäben „nur Zug“ oder „nur Druck“, nichtlinearen Federn und Lagern, die ausfallen. Die Theorie steht im <a href="Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">Theorie-Handbuch, Kapitel 23</a>.
 			</p>
 
 			<h2 id="zeitverlauf">

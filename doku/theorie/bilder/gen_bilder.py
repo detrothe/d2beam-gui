@@ -2090,6 +2090,51 @@ def bild_starrkoerper():
     s.save('starrkoerper')
 
 
+def bild_einflusslinien():
+    """Einfeldträger: Einflusslinien für M, V und die linke Auflagerkraft als Biegelinie zu Knick, Sprung und Lagerverschiebung."""
+    s = Svg(960, 300)
+    y, eta = 110, 84
+    for nr, (titel, a) in enumerate((('a) Moment M', 40), ('b) Querkraft V', 360), ('c) Auflagerkraft A', 680))):
+        e = a + 240
+        r = a + 80                                           # Stelle x = L/3
+        if nr == 0:
+            punkte = [(a, y), (r, y + eta * 0.8), (e, y)]
+        elif nr == 1:
+            punkte = [(a, y), (r, y - eta / 3), (r, y + eta * 2 / 3), (e, y)]
+        else:
+            punkte = [(a, y), (a, y + eta), (e, y)]
+        # gefüllte Flächen: positiv (nach unten) blau, negativ rot
+        if nr == 1:
+            s.path(f'M {a} {y} L {r} {y - eta / 3:.1f} L {r} {y} Z', ROT, 1.2, '#ff9999')
+            s.path(f'M {r} {y} L {r} {y + eta * 2 / 3:.1f} L {e} {y} Z', BLAU, 1.2, '#a6dcff')
+        else:
+            s.path('M ' + ' L '.join(f'{px:.1f} {pz:.1f}' for px, pz in punkte) + ' Z', BLAU, 1.2, '#a6dcff')
+        s.line(a, y, e, y, SCHWARZ, 4)
+        s.line(a + 12, y + 7, e - 12, y + 7, GRAU, 1, '6 5')
+        festlager(s, a, y)
+        rollenlager(s, e, y)
+        if nr < 2:
+            s.line(r, y - 10, r, y + 10, SCHWARZ, 2)
+        # wandernde Last 1
+        p = a + 165
+        s.arrow(p, y - 62, p, y - 5, ROT, 3, head=12)
+        s.text(p + 10, y - 48, '1', 16, ROT, 'start')
+        if nr == 0:
+            s.text(r, y + eta * 0.8 + 20, 'x (L − x)/L', 15)
+            s.text(r + 6, y + eta * 0.8 - 26, 'Δφ = 1', 14, anchor='middle')
+        elif nr == 1:
+            s.text(r - 8, y - eta / 3 - 6, '−x/L', 15, anchor='end')
+            s.text(r + 6, y + eta * 2 / 3 + 20, '(L − x)/L', 15)
+            s.text(r + 8, y + 32, 'Δw = 1', 14, anchor='start')
+        else:
+            s.text(a + 6, y + eta + 20, '1', 15)
+            s.text(a + 20, y + 40, 'w = 1', 14, anchor='start')
+        if nr < 2:
+            s.dim(a, r, 245, 'x')
+        s.text((a + e) / 2, 285, titel, 16)
+    s.save('einflusslinien')
+
+
 if __name__ == '__main__':
     bild_stab_uebersicht()
     bild_stabendgroessen()
@@ -2133,4 +2178,5 @@ if __name__ == '__main__':
     bild_spektrum()
     bild_energien()
     bild_starrkoerper()
+    bild_einflusslinien()
     print('SVG geschrieben')

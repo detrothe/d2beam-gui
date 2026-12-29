@@ -55,6 +55,9 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
                 obj.bewehrung = (elements[i].bewehrung ?? []).map((z: any) => ({ ...z }));
             }
 
+            obj.lastgurt = elements[i].lastgurt ?? true;     // ab Version 18
+            obj.einfluss = (elements[i].einfluss ?? []).map((e: any) => ({ ...e }));
+
             list.append(obj);
             let neloads = elements[i].elast.length;
             for (let j = 0; j < neloads; j++) {
@@ -134,6 +137,7 @@ export function elemente_aufbauen(elements: any[], mit_seq: boolean) {
                 elements[i].node,
                 elements[i].elTyp
             );
+            obj.einfluss = (elements[i].einfluss ?? []).map((e: any) => ({ ...e }));   // ab Version 18
             list.append(obj);
         } else if (element.className === 'TCAD_Knotenlast') {
             if (elements[i].knlast.alpha === undefined) {

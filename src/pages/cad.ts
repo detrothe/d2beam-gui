@@ -5,7 +5,9 @@ import Two from 'two.js';
 import { CTrans } from './trans';
 import { draw_arrow_alpha } from './grafik';
 import { myFormat, body_padding_vertikal } from './utility';
-import { stadyn } from './rechnen_optionen';
+import { einflusslinien, stadyn } from './rechnen_optionen';
+import { einflusslinie_picken } from './cad_einfluss';
+import { draw_einfluss_marken } from './cad_draw_einfluss';
 import { System } from './globals';
 import { TLoads, TMass, TNode } from './rechnen_typen';
 import { alertdialog } from './confirm_dialog';
@@ -705,6 +707,8 @@ export function init_cad(flag: number) {
          two.add(draw_spannglieder(tr, staebe));
       }
 
+      if (einflusslinien) two.add(draw_einfluss_marken(tr));
+
       if (stadyn > 0) {
          for (let i = 0; i < list.size; i++) {
 
@@ -983,6 +987,11 @@ function penDown(ev: PointerEvent) {
       let zc = tr.zWorld(yo);
 
       add_elementlast(xc, zc);
+   } else if (buttons_control.einflusslinie_eingabe_aktiv) {
+      let xc = tr.xWorld(xo);
+      let zc = tr.zWorld(yo);
+
+      einflusslinie_picken(xc, zc);
    }
    else if (buttons_control.select_multi_aktiv) {
       let xc = tr.xWorld(xo);
@@ -1428,6 +1437,10 @@ function mouseup(ev: any) {
    } else if (buttons_control.elementlast_eingabe_aktiv) {
 
       add_elementlast(xc, zc);
+
+   } else if (buttons_control.einflusslinie_eingabe_aktiv) {
+
+      einflusslinie_picken(xc, zc);
 
    } else if (buttons_control.select_multi_aktiv) {
 

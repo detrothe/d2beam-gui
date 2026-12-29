@@ -115,6 +115,7 @@ import {
     faktor_einheit_kraft,
     set_berechnungsart,
     zeitintegration,
+    einflusslinien,
     set_THIIO_flag,
     set_matprop_flag,
     set_matprop_zv,
@@ -259,6 +260,8 @@ import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, dyn_N_text, keine_m
 import { verlauf, verlauf_start, verlauf_kombination, verlauf_schritt, verlauf_iteration, verlauf_punkt, verlauf_pause, verlauf_ende, abbruch_grund } from "./nl_verlauf"
 import { stufen_loeschen, stufe_merken, stufen_ende } from "./nl_stufen"
 import { ausgabe_umhuellende } from "./umhuellende"
+import { ausgabe_einflusslinien } from "./einfluss_ausgabe"
+import { einfluss_auswerten } from "./einflusslinien"
 import { alertdialog, AlertDialog } from "../pages/confirm_dialog";
 import { SlCheckbox } from "@shoelace-style/shoelace";
 import { cad_rechnen, get_anzahl_fehler_cad, fe_knoten_ort, lagerung_zu_wenig } from "./cad_rechnen";
@@ -512,9 +515,15 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         set_dyn_el_aus([]);
 
         let el = shadow.getElementById('id_button_nkombinationen') as any;
+        const mit_einflusslinien = (shadow.getElementById('id_stadyn') as HTMLSelectElement).value === '4'
         // Bauablauf (Stufe 6c): Phasen B1 … Bn stehen in der Rechnung vor den Kombinationen (Rechenliste)
-        const nkomb_tabelle = Number(el.nel);
-        const nbau = bau_modus === 0 ? 0 : Number((shadow.getElementById('id_button_nbauphasen') as any)?.nel ?? 0) || 0;   // Bauzustände „nein“: Bauablauf nicht rechnen
+        let nkomb_tabelle = Number(el.nel);
+        let nbau = bau_modus === 0 ? 0 : Number((shadow.getElementById('id_button_nbauphasen') as any)?.nel ?? 0) || 0;   // Bauzustände „nein“: Bauablauf nicht rechnen
+        if (mit_einflusslinien) {        // ohne Lastfälle und Kombinationen, sie bleiben eingegeben
+            if (nbau > 0) write_hinweis(msg('Hinweis: Die Einflusslinien gelten für das Endsystem, der Bauablauf wird nicht berücksichtigt.'))
+            nkomb_tabelle = 0
+            nbau = 0
+        }
         rechenliste_aufbauen(nbau, nkomb_tabelle);
         set_nkombinationen(nbau + nkomb_tabelle);
 
@@ -583,6 +592,10 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
             set_matprop_flag(0); // und linear (Federgelenke und Knotenfedern mit der Anfangssteifigkeit)
         }
         if (stadyn !== 1) set_matprop_zv(0)
+        if (einflusslinien) {
+            set_THIIO_flag(0);
+            set_matprop_flag(0);
+        }
         {
             // Ausgangszustand des Zeitverlaufs bzw. Zustand für die Normalkraft (K − K_G)
             const q = dyn_statik_quelle()
@@ -631,7 +644,8 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
 
         console.log("n Lastfaelle", nlastfaelle)
 
-        read_kombinationen();
+        if (einflusslinien) set_kombiTabelle([])
+        else read_kombinationen();
 
         init_maxValues_eload();
 
@@ -655,7 +669,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
                             try { return await rechnen(1) } finally { erdbeben_wiederholung = false }
                         }
                         if (ret === 0) await kinematik_nachpruefen()
-                        if (ret === 0) await verschiebungen_pruefen()
+                        if (ret === 0 && !einflusslinien) await verschiebungen_pruefen()     // gerechnet wird mit 1 m bzw. 1 rad
                         return (ret === 0 && berechnung_erfolgreich) ? 'ok' : 'fehler_gemeldet'
                     },
                     (e): RechenStatus => { console.error('Fehler in calculate', e); return 'fehler'; });
@@ -668,7 +682,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
                 })
                 if (stadyn === 0) reset_dyn_eigenformen();
                 show_controller_results(true);
-                if (nelem_Balken_Bettung > 0) show_controller_bettung(true); else show_controller_bettung(false);
+                if (nelem_Balken_Bettung > 0 && !einflusslinien) show_controller_bettung(true); else show_controller_bettung(false);
             }
         } else { // Eingabe überprüfen
 
@@ -1453,7 +1467,11 @@ async function calculate() {
 
             else if (THIIO_flag === 0) { // Theorie I.Ordnung
 
-                if (await statik_th1(stiff, R, u, newDiv, true) !== 0) return 1;
+                if (await statik_th1(stiff, R, u, newDiv, !einflusslinien) !== 0) return 1;
+                if (einflusslinien) {
+                    einfluss_auswerten()
+                    ausgabe_einflusslinien(newDiv)
+                }
             }
 
             // -------------------------------------------------------------------------------------------------------  T H  II.  O R D N U N G
@@ -1904,7 +1922,7 @@ async function calculate() {
 
             }
 
-            ausgabe_umhuellende(newDiv)   // Umhüllende über Kombinationen (Stufe 6d)
+            if (!einflusslinien) ausgabe_umhuellende(newDiv)   // Umhüllende über Kombinationen (Stufe 6d)
         }
         if (stadyn === 1) {
             // statischer Ausgangszustand des Zeitverlaufs (Th. I. O., eigene Matrix, ohne Ausgabe der Statik)
@@ -3003,10 +3021,12 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
             nenner = Math.sqrt(nenner)
             let eps_force = 0.0
             if (nenner !== 0.0) eps_force = zaehler / nenner;
-            write(msg('Toleranz eps_force in Lastfall') + ' ' + iLastfall + ' = ' + myFormat(eps_force, 5, 5, 1))
+            // Einflusslinie an einem Gelenk: der Sprung erzeugt keine Kräfte, es bleiben nur Rundungsreste
+            if (einflusslinien && nenner < 1.0e-6) eps_force = 0.0
+            if (!einflusslinien) write(msg('Toleranz eps_force in Lastfall') + ' ' + iLastfall + ' = ' + myFormat(eps_force, 5, 5, 1))
 
             if (eps_force < Math.max(1.0e-5, epsForce_tol)) {
-                write(msg('Toleranz bei den Kräften eingehalten'))
+                if (!einflusslinien) write(msg('Toleranz bei den Kräften eingehalten'))
             } else {
                 write_fehler(msg('++++ geforderte Genauigkeit bei den Kräften nicht erreicht, das System auf mögliche Kinematiken überprüfen'))
                 keineKonvergenzErreicht = true

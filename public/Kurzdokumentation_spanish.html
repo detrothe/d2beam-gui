@@ -102,6 +102,8 @@
 		<br>
 		<a href="#umhuellende">Envolvente</a>
 		<br>
+		<a href="#einflusslinien">Líneas de influencia</a>
+		<br>
 		<a href="#zeitverlauf">Historia temporal</a>
 		<br>
 		<a href="#antwortspektrum">Espectro de respuesta (sismo según el EC 8)</a>
@@ -268,6 +270,7 @@
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Dislocación (salto, quiebro)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo Δu</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Pretensado centrado σ<sub>V</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí <sup>1</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí <sup>4</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Estática</th></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Líneas de influencia</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">solo N</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Teoría de segundo orden, factor crítico α<sub>cr</sub></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Segundo orden preciso sin dividir la barra</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí <sup>5</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">La tracción rigidiza la barra (segundo orden)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">sí <sup>6</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
@@ -487,6 +490,10 @@
 		Botón Deformación de nudos: introducción de deformaciones impuestas (desplazamientos y giro). Nota: solo se pueden establecer en nudos existentes.
 	</p>
 	<p>
+		<img src="/assets/gui-icons/einflusslinie.png" name="einflusslinie" title="einflusslinie button" class="icon">
+		Botón Línea de influencia: introducción de líneas de influencia, solo visible con el tipo de cálculo «Líneas de influencia». Después toca una barra (N, V, M en el punto x) o un apoyo (reacciones).
+	</p>
+	<p>
 		<img src="/assets/gui-icons/rechnen.png" name="rechnen" title="rechnen button" class="icon">
 		<img src="/assets/gui-icons/rechnen_aktiv.png" name="rechnen_aktiv" title="rechnen_aktiv button" class="icon">
 		Botón Cálculo: Inicia el cálculo, igual que el botón Cálculo de la pestaña
@@ -645,6 +652,22 @@
 	</h2>
 	<p>
 		En la pestaña Resultados, la selección de combinaciones contiene «Todas las combinaciones», y en la pestaña Combinaciones puedes crear envolventes propias en «Envolvente»: en cada fila un nombre y las combinaciones, por ejemplo «1-4; 7» o «B1-B6» para fases constructivas. El gráfico dibuja para N, V, M, la elástica y las tensiones σ las líneas máx y mín, con la combinación determinante y la posición x. El color depende del signo (azul positivo, rojo negativo). Las reacciones aparecen con su valor máximo y mínimo. Con «Áreas de todas las combinaciones» en el panel de control ves además, debajo de las líneas, los diagramas o las elásticas de cada combinación. Las tablas están en la pestaña Salida y en el PDF.
+	</p>
+
+	<h2 id="einflusslinien">
+		<a href="#">Líneas de influencia</a>
+	</h2>
+	<p>
+		Una línea de influencia muestra cuánto vale un esfuerzo o una reacción en un punto fijo cuando la carga 1 recorre el sistema. En la pestaña Principal elige el <b>tipo de cálculo «Líneas de influencia»</b> (en una entrada nueva, directamente en el diálogo), pulsa en la pestaña Sistema el botón «Línea de influencia» y toca una barra o un apoyo. Puedes introducir tantas líneas de influencia como quieras, todas se calculan de una vez. En la pestaña Resultados las eliges por su nombre.
+	</p>
+	<p>
+		La <b>dirección de la carga</b> es «vertical» (hacia abajo) o «perpendicular a la barra» (hacia la fibra discontinua); puedes cambiarla sin volver a calcular. Las ordenadas positivas están en el lado de la fibra discontinua y son azules, las negativas son rojas. Con el ratón lees cualquier ordenada. Los valores extremos y la tabla están en la pestaña Salida y en el PDF, allí también está la exportación como CSV.
+	</p>
+	<p>
+		Si la carga solo recorre una parte de las barras, por ejemplo el cordón inferior de una celosía, quita en las demás la marca «La carga recorre esta barra» en el diálogo de propiedades de la barra (varias barras a la vez editando las barras seleccionadas).
+	</p>
+	<p>
+		El cálculo es lineal, según la teoría de primer orden. Tus cargas, combinaciones y ajustes quedan guardados, pero aquí no actúan. No son posibles líneas de influencia con secciones por capas, tendones sin adherencia, barras de celosía de solo tracción o solo compresión, resortes no lineales ni apoyos que se desactivan. La teoría está en el <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#einflusslinien" target="_blank">manual de teoría, capítulo 23</a> (en alemán).
 	</p>
 
 	<h2 id="zeitverlauf">

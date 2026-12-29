@@ -2,14 +2,15 @@ import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, str, localized } from '@lit/localize';
 
-import { SlRadioGroup } from '@shoelace-style/shoelace';
+import { SlCheckbox, SlRadioGroup } from '@shoelace-style/shoelace';
 import { querschnitt_auswahl_fuellen } from '../pages/querschnitt_auswahl';
 
 // Vordialog beim Editieren selektierter Stäbe (Seitenmenü): was soll für alle selektierten Stäbe geändert werden?
 //   0 = nur FE-Elementteilung, 1 = nur Querschnitt, 2 = alles (danach Dialog Stab-Eigenschaften),
 //   3 = nur Gelenke und Federn (danach Dialog Stab-Eigenschaften), 4 = Federkennlinie A durch B ersetzen,
 //   5 = Stabvorverformung über alle Stäbe als Strang (danach Dialog Elementlast, Stabvorverformung),
-//   6 = Spannglied über alle Stäbe (Timoshenko-Stab oder Schichtenquerschnitt, danach Dialog Spannglied), 7 = nur Bettung k_0 und Schubbettung k_1
+//   6 = Spannglied über alle Stäbe (Timoshenko-Stab oder Schichtenquerschnitt, danach Dialog Spannglied), 7 = nur Bettung k_0 und Schubbettung k_1,
+//   8 = Last fährt über die Stäbe (nur bei Einflusslinien)
 
 @localized()
 @customElement('dr-dialog_edit_selected_staebe')
@@ -18,6 +19,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
    @state() private nStaebe = 0;
    @state() private mitTeilung = true;   // Fachwerk: Elementteilung ohne Bedeutung, Option ausblenden
    @state() private nKennlinien = 0;
+   @state() private mitEinfluss = false;
 
    static get styles() {
       return css`
@@ -47,6 +49,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
             -moz-appearance: textfield;
          }
 
+         sl-checkbox::part(label),
          sl-radio::part(label),
          sl-radio-group::part(form-control-label) {
             color: inherit;
@@ -95,6 +98,7 @@ export class drDialogEdit_selected_staebe extends LitElement {
             ${this.mitTeilung ? html`<sl-radio value="7">${msg('nur Bettung (k₀, k₁)')}</sl-radio>` : ''}
             ${this.mitTeilung ? html`<sl-radio value="5">${msg('Stabvorverformung über alle (Strang)')}</sl-radio>` : ''}
             ${this.mitTeilung ? html`<sl-radio value="6">${msg('Spannglied anlegen (Strang)')}</sl-radio>` : ''}
+            ${this.mitEinfluss ? html`<sl-radio value="8">${msg('Weg der Last (Einflusslinien)')}</sl-radio>` : ''}
          </sl-radio-group>
 
          <p ?hidden=${this.option !== '0'}>
@@ -136,6 +140,10 @@ export class drDialogEdit_selected_staebe extends LitElement {
             ${msg('Die Stäbe (Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt) müssen lückenlos auf einer Geraden liegen und in dieselbe Richtung laufen. Im folgenden Dialog gibst du den Verlauf des Spannglieds über die ganze Länge ein; beim Rechnen bekommt jeder Stab sein Stück. Die Vorspannung selbst ist danach eine Elementlast (Vorspannung) auf den Stäben. Beim Timoshenko-Stab rechnet d2beam mit ideellen Querschnittswerten.')}
          </p>
 
+         <p ?hidden=${this.option !== '8'}>
+            <sl-checkbox id="id_lastgurt">${msg('Last fährt über diese Stäbe')}</sl-checkbox>
+         </p>
+
          <div ?hidden=${this.option !== '4'}>
             <p class="hinweis">${msg('An allen selektierten Stäben wird jede Verwendung der ersten Kennlinie durch die zweite ersetzt.')}</p>
             <p>${msg('ersetze')} <select id="id_feder_alt"></select></p>
@@ -167,7 +175,9 @@ export class drDialogEdit_selected_staebe extends LitElement {
 
    /** vor showModal aufrufen */
    async init(nStaebe: number, mitTeilung: boolean, nTeil: number, stabtyp: number, querschnitte: string[], querschnitt: string, kennlinien: string[] = [],
-      k0 = 0.0, k1 = 0.0) {
+      k0 = 0.0, k1 = 0.0, mitEinfluss = false, lastgurt = true) {
+      this.mitEinfluss = mitEinfluss;
+      if (this.option === '8' && !mitEinfluss) this.option = '1';
       this.nStaebe = nStaebe;
       this.mitTeilung = mitTeilung;
       this.nKennlinien = kennlinien.length;
@@ -183,6 +193,8 @@ export class drDialogEdit_selected_staebe extends LitElement {
       (this.shadowRoot?.getElementById('id_nteil') as HTMLInputElement).value = String(nTeil);
       (this.shadowRoot?.getElementById('id_k0') as HTMLInputElement).value = String(k0 ?? 0.0);
       (this.shadowRoot?.getElementById('id_k1') as HTMLInputElement).value = String(k1 ?? 0.0);
+
+      (this.shadowRoot?.getElementById('id_lastgurt') as SlCheckbox).checked = lastgurt;
 
       const sel = this.shadowRoot?.getElementById('id_querschnitt') as HTMLSelectElement;
       querschnitt_auswahl_fuellen(sel, stabtyp, querschnitte, querschnitt);
@@ -208,6 +220,11 @@ export class drDialogEdit_selected_staebe extends LitElement {
       const k0 = wert('id_k0'), k1 = wert('id_k1');
       if (!Number.isFinite(k0) || !Number.isFinite(k1)) return null;
       return { k0, k1 };
+   }
+
+   /** Einflusslinien: Last fährt über die Stäbe */
+   get_lastgurt(): boolean {
+      return (this.shadowRoot?.getElementById('id_lastgurt') as SlCheckbox).checked;
    }
 
    get_federtausch(): { alt: string; neu: string } {

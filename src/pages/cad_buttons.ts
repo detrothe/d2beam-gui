@@ -74,7 +74,8 @@ import "../components/dr-dialog_messen";
 import "../components/dr-dialog_bemassung";
 import "../components/dr-dialog_knotenverformung";
 
-import { stadyn } from "./rechnen_optionen";
+import { einflusslinien, stadyn } from "./rechnen_optionen";
+import { Einflusslinie_button } from "./cad_einfluss";
 import { TLoads, TMass, TNode } from "./rechnen_typen";
 import { abstandPunktGerade_2D, test_point_inside_area_2D } from "./lib";
 import { drawStab, draw_knotenlast, draw_knotenmasse, draw_lager } from "./cad_draw_elemente";
@@ -134,6 +135,7 @@ let ellast_button: HTMLButtonElement;
 let lager_button: HTMLButtonElement;
 let knotmass_button: HTMLButtonElement;
 let knotverform_button: HTMLButtonElement;
+let einfluss_button: HTMLButtonElement;
 
 let cog_button: HTMLButtonElement;
 let refresh_button: HTMLButtonElement;
@@ -534,6 +536,23 @@ export function cad_buttons() {
     knotverform_button.id = "id_cad_knotenverformung_button";
 
 
+    einfluss_button = document.createElement("button");
+
+    einfluss_button.value = "Einflusslinie";
+    einfluss_button.className = "btn_cad";
+    // Balken mit wandernder Last und der Einflusslinie darunter (gelb)
+    einfluss_button.innerHTML = `<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 11H22" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M8 1V7" stroke="#ffffff" stroke-width="2"/><path d="M5 5.5H11L8 9.5Z" fill="#ffffff"/>
+<path d="M2 12L13 21L22 12" stroke="#ffff00" stroke-width="2" stroke-linejoin="round"/>
+</svg>`;
+    einfluss_button.addEventListener("click", Einflusslinie_button);
+    einfluss_button.title = msg('Eingabe Einflusslinie');
+    einfluss_button.dataset.hint = msg('Eingabe von Einflusslinien: danach einen Stab (N, V, M) oder ein Lager (Auflagergrößen) picken');
+    einfluss_button.id = "id_cad_einflusslinie_button";
+    einfluss_button.style.display = einflusslinien ? 'inline-block' : 'none';
+
+
     cog_button = document.createElement("button");
 
     cog_button.value = "Einstellungen";
@@ -625,6 +644,7 @@ export function cad_buttons() {
     div.appendChild(ellast_button);
     div.appendChild(knotmass_button);
     div.appendChild(knotverform_button);
+    div.appendChild(einfluss_button);
     div.appendChild(cog_button);
     div.appendChild(refresh_button);
     div.appendChild(info_button);
@@ -698,6 +718,9 @@ export function update_button_language() {
   knotmass_button.title = msg('Eingabe Knotenmassen');
   knotverform_button.title = msg('Eingabe Knotenverformungen');
   knotverform_button.dataset.hint = msg('Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten');
+
+  einfluss_button.title = msg('Eingabe Einflusslinie');
+  einfluss_button.dataset.hint = msg('Eingabe von Einflusslinien: danach einen Stab (N, V, M) oder ein Lager (Auflagergrößen) picken');
 
   cog_button.title = msg('Einstellungen');
   refresh_button.title = msg('Ansicht zurücksetzen');

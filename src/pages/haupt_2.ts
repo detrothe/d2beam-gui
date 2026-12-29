@@ -45,7 +45,7 @@ import { getLocale } from './localization';
 import { my_jspdf } from './mypdf';
 
 import { rechnen, show_gleichungssystem, setSystem, hideColumnsForFachwerk, alte_ergebnisse_loeschen } from './rechnen';
-import { set_berechnungsart } from './rechnen_optionen';
+import { einflusslinien, set_berechnungsart } from './rechnen_optionen';
 import { System } from './globals';
 
 import { nQuerschnittSets, del_last_querschnittSet, dialog_querschnitt_closed, removeAll_def_querschnitt, set_querschnitts_zaehler } from './querschnitte';
@@ -134,7 +134,17 @@ export function tabs_sichtbarkeit() {
   if (!shadow) return;
   const thiio = (shadow.getElementById('id_THIIO') as HTMLSelectElement | null)?.value ?? '0';
   const tab_vv = shadow.getElementById('id_tab_vorverformung') as SlSelect | null;
-  if (tab_vv) tab_vv.disabled = thiio === '0';
+  if (tab_vv) tab_vv.disabled = thiio === '0' || einflusslinien;
+  // Einflusslinien: immer linear nach Th. I. Ordnung am Endsystem, die Auswahl dieser Zeilen bleibt gespeichert
+  for (const id of ['id_zeile_THIIO', 'id_zeile_matprop', 'id_zeile_bauzustaende']) {
+    const zeile = shadow.getElementById(id);
+    if (zeile) zeile.hidden = einflusslinien;
+  }
+  const btn_einfluss = shadow.getElementById('id_cad_einflusslinie_button') as HTMLButtonElement | null;
+  if (btn_einfluss) {
+    if (einflusslinien) btn_einfluss.style.display = 'inline-block';
+    else btn_einfluss.style.display = 'none';
+  }
   const sel = shadow.getElementById('id_bauzustaende') as HTMLSelectElement | null;
   if (sel) sel.value = String(bau_modus);
   const block = shadow.getElementById('id_block_bauablauf');
@@ -146,9 +156,9 @@ export function tabs_sichtbarkeit() {
   // der Zeitintegration ('3')
   const art = (shadow.getElementById('id_stadyn') as HTMLSelectElement | null)?.value ?? '0';
   const tab_mass = shadow.getElementById('id_tab_mass') as SlSelect | null;
-  if (tab_mass) tab_mass.disabled = art === '0';
+  if (tab_mass) tab_mass.disabled = art === '0' || art === '4';
   const btn_mass = shadow.getElementById('id_cad_knotenmasse_button') as HTMLButtonElement | null;
-  if (btn_mass) btn_mass.style.display = art === '0' ? 'none' : 'inline-block';
+  if (btn_mass) btn_mass.style.display = art === '0' || art === '4' ? 'none' : 'inline-block';
   const b_zv = shadow.getElementById('id_block_zeitverlauf');
   if (b_zv) b_zv.hidden = art !== '1' && art !== '3';
   const b_stoss = shadow.getElementById('id_block_stoss');
@@ -157,7 +167,7 @@ export function tabs_sichtbarkeit() {
   if (b_N) b_N.hidden = art !== '3';
   // Normalkraft in der Dynamik (K − K_G) nur bei Th. II. Ordnung, beim Antwortspektrum wirkt sie nicht
   const b_dyn_N = shadow.getElementById('id_block_dyn_N');
-  if (b_dyn_N) b_dyn_N.hidden = thiio === '0' || art === '2';
+  if (b_dyn_N) b_dyn_N.hidden = thiio === '0' || art === '2' || art === '4';
   // Nummer des Zustands für K − K_G: nur mit Zustand, Beschriftung je nach Auswahl
   const N_art = (shadow.getElementById('id_dyn_N_art') as HTMLSelectElement | null)?.value ?? 'keiner';
   const b_N_nr = shadow.getElementById('id_block_dyn_N_nr');
@@ -455,8 +465,8 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
       el.setValue(0);
 
       elSel = shadow.getElementById('id_stadyn') as HTMLSelectElement;
-      elSel.value = '0';
-      set_berechnungsart('0');
+      elSel.value = (ele as unknown as drDialogNeueEingabe).get_berechnungsart();
+      set_berechnungsart(elSel.value);
       (shadow.getElementById('id_cad_knotenmasse_button') as HTMLButtonElement).style.display = 'none';
 
       const id_mass = shadow.getElementById('id_tab_mass') as SlSelect;
