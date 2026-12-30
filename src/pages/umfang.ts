@@ -118,7 +118,6 @@ function benoetigt(eingabe: any): TBedarf[] {
     const voute: number[] = [];
     const rubin: number[] = [];
     const vorverformt: number[] = [];
-    const spannschloss: number[] = [];
     const unstetig: number[] = [];
     const nur_zug_druck: number[] = [];
     const bernoulli: number[] = [];
@@ -153,7 +152,6 @@ function benoetigt(eingabe: any): TBedarf[] {
         const lasten: any[] = element.elast ?? [];
         if (lasten.some((last) => last.className === 'TCAD_Vorspannung')) vorgespannt.push(nr);
         if (lasten.some((last) => last.className === 'TCAD_Stabvorverformung')) vorverformt.push(nr);
-        if (lasten.some((last) => last.className === 'TCAD_Spannschloss')) spannschloss.push(nr);
         if (lasten.some((last) => last.className === 'TCAD_Versetzung')) unstetig.push(nr);
     }
 
@@ -171,7 +169,6 @@ function benoetigt(eingabe: any): TBedarf[] {
     if (bernoulli.length > 0) bedarf.push({ baustein: 'schicht', grund: () => msg(str`Bernoulli-Stab (Stab ${staebe(bernoulli)})`) });
     if (bewehrt.length > 0) bedarf.push({ baustein: 'bewehrung', grund: () => msg(str`Bewehrung (Stab ${staebe(bewehrt)})`) });
     if (vorgespannt.length > 0) bedarf.push({ baustein: 'bau', grund: () => msg(str`Vorspannung (Stab ${staebe(vorgespannt)})`) });
-    if (spannschloss.length > 0) bedarf.push({ baustein: 'bau', grund: () => msg(str`Spannschloss (Stab ${staebe(spannschloss)})`) });
     if (unstetig.length > 0) bedarf.push({ baustein: 'einfluss', grund: () => msg(str`Unstetigkeit (Stab ${staebe(unstetig)})`) });
     if (gebettet.length > 0) bedarf.push({ baustein: 'bettung', grund: () => msg(str`Bettung (Stab ${staebe(gebettet)})`) });
     if (federgelenk.length > 0) bedarf.push({ baustein: 'bettung', grund: () => msg(str`Federgelenk (Stab ${staebe(federgelenk)})`) });

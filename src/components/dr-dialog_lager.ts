@@ -1,14 +1,29 @@
 import { umfang_css } from '../styles/umfang-css';
 import { SlCheckbox } from "@shoelace-style/shoelace";
-import { LitElement, css, html } from "lit";
-import { property, customElement } from "lit/decorators.js";
+import { LitElement, css, html, svg } from "lit";
+import { property, state, customElement } from "lit/decorators.js";
 import { msg, localized } from '@lit/localize';
 import { baustein_sichtbar } from '../pages/umfang_zustand';
+
+// Lagerbilder zum Antippen: starr = 1 je Richtung x', z', phi. Die Zeichnungen gleichen den Lagersymbolen im Tab System
+// (draw_lager in cad_draw_elemente.ts), der Knoten liegt im Ursprung
+type TLagerbild = { id: string; starr: number[]; bild: unknown };
+
+const DREIECK = svg`<path d="M0 0 L-12 20 L12 20 Z" />`;
+const STAB = svg`<line x1="0" y1="0" x2="30" y2="0" stroke-width="4" />`;
+
+const LAGERBILDER: TLagerbild[] = [
+  { id: 'fest', starr: [1, 1, 0], bild: svg`${STAB}${DREIECK}<line x1="-18" y1="20" x2="18" y2="20" />` },
+  { id: 'verschieblich', starr: [0, 1, 0], bild: svg`${STAB}${DREIECK}<line x1="-18" y1="25" x2="18" y2="25" />` },
+  { id: 'eingespannt', starr: [1, 1, 1], bild: svg`${STAB}<rect x="-10" y="-10" width="20" height="20" />` },
+];
 
 @localized()
 @customElement("dr-dialog_lager")
 export class drDialogLager extends LitElement {
   @property({ type: String }) title = "neues Lager";
+  @state() private fachwerk = false;
+  @state() private bild_aktiv = '';      // id des Lagerbilds, das zu den Häkchen passt, sonst leer
 
   static get styles() {
     return [umfang_css, css`
@@ -50,6 +65,40 @@ export class drDialogLager extends LitElement {
 
       button:active {
         background-color: darkorange;
+      }
+
+      .lagerbilder {
+        display: flex;
+        gap: 0.5rem;
+        margin: 0.5rem 5px;
+      }
+
+      .lagerbilder button {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.4rem 0.2rem;
+        border: 2px solid rgb(128 128 128 / 0.5);
+        background: transparent;
+        color: black;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+
+      .lagerbilder button[aria-pressed='true'] {
+        border-color: #0284c7;
+        background: rgb(2 132 199 / 0.15);
+      }
+
+      .lagerbilder svg {
+        width: 4rem;
+        height: 3.2rem;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: #dddddd;
       }
 
       input[type="number"]::-webkit-inner-spin-button,
@@ -132,6 +181,19 @@ export class drDialogLager extends LitElement {
 
       /* Smartphone: Kennlinie und Ausfallrichtung teilen sich die Breite */
       @media (max-width: 600px) {
+        .lagerbilder {
+          gap: 0.3rem;
+          margin: 0.5rem 0;
+        }
+
+        .lagerbilder button {
+          padding: 0.4rem 0;
+        }
+
+        #lager_table input {
+          width: 5rem;
+        }
+
         #federn_nichtlinear {
           box-sizing: border-box;
           table-layout: fixed;
@@ -156,15 +218,75 @@ export class drDialogLager extends LitElement {
 
   //----------------------------------------------------------------------------------------------
 
+  private _lagerbild_text(id: string): string {
+    if (id === 'fest') return msg('Festlager');
+    if (id === 'verschieblich') return msg('verschiebliches Lager');
+    return msg('Einspannung');
+  }
+
+  private _render_lagerbild(lager: TLagerbild) {
+    // im Fachwerk gibt es keine Einspannung
+    if (this.fachwerk && lager.starr[2] === 1) return '';
+    let gewaehlt = 'false';
+    if (this.bild_aktiv === lager.id) gewaehlt = 'true';
+    return html`<button type="button" id=${'id_bild_' + lager.id} aria-pressed=${gewaehlt} @click=${() => this._lagerbild_gewaehlt(lager)}>
+          <svg viewBox="-22 -14 54 43" aria-hidden="true">${lager.bild}</svg>
+          <span>${this._lagerbild_text(lager.id)}</span>
+        </button>`;
+  }
+
+  //----------------------------------------------------------------------------------------------
+  // Lagerbild angetippt: Häkchen setzen, Federn in den freien Richtungen entfernen. Die Drehung bleibt
+  private _lagerbild_gewaehlt(lager: TLagerbild) {
+    const haken = ["id_Lx", "id_Lz", "id_Lphi"], k = ["id_kx", "id_kz", "id_kphi"];
+    for (let j = 0; j < 3; j++) {
+      const starr = lager.starr[j] === 1;
+      (this.shadowRoot?.getElementById(haken[j]) as SlCheckbox).checked = starr;
+      if (!starr) {
+        (this.shadowRoot?.getElementById(k[j]) as HTMLInputElement).value = '';
+        (this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement).value = '';
+        (this.shadowRoot?.getElementById("id_ausfall_" + j) as HTMLSelectElement).value = '0';
+      }
+    }
+    this._sperren();
+  }
+
+  //----------------------------------------------------------------------------------------------
+  // Lagerbild hervorheben, das genau zu Häkchen und Federn passt
+  private _lagerbild_suchen() {
+    const haken = ["id_Lx", "id_Lz", "id_Lphi"], k = ["id_kx", "id_kz", "id_kphi"];
+    let anzahl = 3;
+    if (this.fachwerk) anzahl = 2;
+    let aktiv = '';
+    for (const lager of LAGERBILDER) {
+      if (this.fachwerk && lager.starr[2] === 1) continue;
+      let passt = true;
+      for (let j = 0; j < anzahl; j++) {
+        const starr = (this.shadowRoot?.getElementById(haken[j]) as SlCheckbox).checked;
+        const feder = Number((this.shadowRoot?.getElementById(k[j]) as HTMLInputElement).value.replace(/,/g, '.').trim());
+        const kennlinie = (this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement).value;
+        if (starr !== (lager.starr[j] === 1)) passt = false;
+        if (!starr && (feder !== 0 || kennlinie !== '')) passt = false;
+      }
+      if (passt) aktiv = lager.id;
+    }
+    this.bild_aktiv = aktiv;
+  }
+
+  //----------------------------------------------------------------------------------------------
+
   render() {
     return html` <dialog id="dialog_lager">
       <h2>${msg('Knotenlager')}</h2>
+
+      <div class="lagerbilder">
+        ${LAGERBILDER.map((lager) => this._render_lagerbild(lager))}
+      </div>
 
       <p>
         ${msg('Drehung des Knotens (Lagers), im Gegenuhrzeigersinn positiv')}
       </p>
       <p><input type="number" step="any" id="id_alpha" name="alpha" pattern="[0-9.,eE+-]*" value="0.0" />°</p>
-      <br />
       <p>
         <b>${msg('Lagerbedingungen')}</b>
       </p>
@@ -185,7 +307,7 @@ export class drDialogLager extends LitElement {
             <td>&nbsp;</td>
             <td>k<sub>x'</sub>:</td>
             <td>
-              <input type="number" step="any" id="id_kx" name="kx" pattern="[0-9.,eE+-]*" value="" />
+              <input type="number" step="any" id="id_kx" name="kx" pattern="[0-9.,eE+-]*" value="" @input="${this._lagerbild_suchen}" />
             </td>
             <td>kN/m</td>
           </tr>
@@ -196,7 +318,7 @@ export class drDialogLager extends LitElement {
             <td>&nbsp;</td>
             <td>k<sub>z'</sub>:</td>
             <td>
-              <input type="number" step="any" id="id_kz" name="kz" pattern="[0-9.,eE+-]*" value="" />
+              <input type="number" step="any" id="id_kz" name="kz" pattern="[0-9.,eE+-]*" value="" @input="${this._lagerbild_suchen}" />
             </td>
             <td>kN/m</td>
           </tr>
@@ -208,7 +330,7 @@ export class drDialogLager extends LitElement {
             <td>&nbsp;</td>
             <td>k<sub>&phi;</sub>:</td>
             <td>
-              <input type="number" step="any" id="id_kphi" name="kphi" pattern="[0-9.,eE+-]*" value="" />
+              <input type="number" step="any" id="id_kphi" name="kphi" pattern="[0-9.,eE+-]*" value="" @input="${this._lagerbild_suchen}" />
             </td>
             <td>kNm/rad</td>
           </tr>
@@ -318,6 +440,7 @@ export class drDialogLager extends LitElement {
   }
 
   set_system(system: number) {
+    this.fachwerk = system !== 0;
     const shadow = this.shadowRoot;
     let el = shadow?.getElementById("id_phi") as HTMLTableRowElement;
     let el_nl = shadow?.getElementById("id_phi_nl") as HTMLTableRowElement;
@@ -379,6 +502,7 @@ export class drDialogLager extends LitElement {
       (this.shadowRoot?.getElementById(k[j]) as HTMLInputElement).disabled = fest || sel.value !== '';
       sel.disabled = fest;
     }
+    this._lagerbild_suchen();
   }
 
   _checkbox_Lx() {

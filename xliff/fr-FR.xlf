@@ -9107,10 +9107,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>zusätzlich</source>
   <target>en plus</target>
 </trans-unit>
-<trans-unit id="seaaec3cbe1d130ea">
-  <source>Federn am Lager, Temperatur und Stützensenkung sind immer dabei.</source>
-  <target>Les ressorts aux appuis, la température et le tassement d’appui sont toujours inclus.</target>
-</trans-unit>
 <trans-unit id="s936dd8f4dd36f67e">
   <source>alle Funktionen wählen</source>
   <target>choisir toutes les fonctions</target>
@@ -9263,13 +9259,25 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>nur Gelenke</source>
   <target>articulations seulement</target>
 </trans-unit>
-<trans-unit id="sd546e73a01011c57">
-  <source>Spannschloss (Stab <x id="0" equiv-text="${staebe(spannschloss)}"/>)</source>
-  <target>ridoir (barre <x id="0" equiv-text="${staebe(spannschloss)}"/>)</target>
-</trans-unit>
 <trans-unit id="s8d77eb4e9cb6b6fe">
   <source>Unstetigkeit (Stab <x id="0" equiv-text="${staebe(unstetig)}"/>)</source>
   <target>discontinuité (barre <x id="0" equiv-text="${staebe(unstetig)}"/>)</target>
+</trans-unit>
+<trans-unit id="s053ab66ee4526742">
+  <source>Festlager</source>
+  <target>Appui fixe</target>
+</trans-unit>
+<trans-unit id="sff2e659f98369137">
+  <source>verschiebliches Lager</source>
+  <target>Appui mobile</target>
+</trans-unit>
+<trans-unit id="sd07438325a390335">
+  <source>Einspannung</source>
+  <target>Encastrement</target>
+</trans-unit>
+<trans-unit id="sc812f0ba3003e393">
+  <source>Federn am Lager, Temperatur, Spannschloss und Stützensenkung sind immer dabei.</source>
+  <target>Les ressorts aux appuis, la température, les ridoirs et le tassement d’appui sont toujours inclus.</target>
 </trans-unit>
 </body>
 </file>

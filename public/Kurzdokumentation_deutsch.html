@@ -536,7 +536,9 @@
 					title="lager button"
 					class="icon">
 				Lager Button: Eingabe von Lagern. Hinweis: Lager können nur an
-				vorhandene Knoten gesetzt werden.
+				vorhandene Knoten gesetzt werden. Im Dialog tippst du auf ein Bild (Festlager, verschiebliches Lager,
+				Einspannung), die Häkchen darunter stellen sich danach ein. Für andere Lager setzt du die Häkchen selbst
+				oder gibst Federkonstanten ein.
 			</p>
 			<p>
 				<img
@@ -1589,13 +1591,16 @@
 				d2beam kann viel mehr, als man am Anfang braucht. Unter <b>Funktionsumfang</b> wählst du, was du sehen möchtest. Den Dialog öffnest du mit „ändern“ im Willkommensdialog, im Tab <b>Haupt</b> oder im Tab ꔷꔷꔷ.
 			</p>
 			<p>
-				Zuerst wählst du die Berechnung: linear elastisch nach Theorie I. Ordnung, dasselbe mit Kombinationen (mehrere Lastfälle) oder zusätzlich Theorie II. Ordnung. Dazu kannst du ankreuzen: Vouten, Bettung mit Federgelenken und starren Enden, Bewehrung, Einflusslinien, Faktoren nach EC 0 und Umhüllende, Dynamik und Erdbeben, Material nichtlinear (auch Ausgangszustand und Laststeigerung), Schichtenquerschnitte sowie Bauzustände und Vorspannung. Federn am Lager, Temperatur und Stützensenkung sind immer dabei. Für gerissenen Stahlbeton wählst du Schichtenquerschnitte, Bewehrung und Material nichtlinear kommen dann von selbst dazu.
+				Zuerst wählst du die Berechnung: linear elastisch nach Theorie I. Ordnung, dasselbe mit Kombinationen (mehrere Lastfälle) oder zusätzlich Theorie II. Ordnung. Dazu kannst du ankreuzen: Vouten, Bettung mit Federgelenken und starren Enden, Bewehrung, Einflusslinien, Faktoren nach EC 0 und Umhüllende, Dynamik und Erdbeben, Material nichtlinear (auch Ausgangszustand und Laststeigerung), Schichtenquerschnitte sowie Bauzustände und Vorspannung. Federn am Lager, Temperatur, Spannschloss und Stützensenkung sind immer dabei. Für gerissenen Stahlbeton wählst du Schichtenquerschnitte, Bewehrung und Material nichtlinear kommen dann von selbst dazu.
 			</p>
 			<p>
 				Die Auswahl ändert nur die Anzeige, nicht die Berechnung: Ausgeblendet werden Tabs, Auswahlfelder, Knöpfe und Felder in den Eingabedialogen (zum Beispiel für Stab, Lager und Lasten). Enthält dein System mehr, als du ausgewählt hast (zum Beispiel einen gebetteten Stab in einer geöffneten Datei), blendet d2beam das Fehlende für dieses System wieder ein und nennt im Tab Haupt den Grund.
 			</p>
 			<p>
 				Beim ersten Start siehst du die kleinste Stufe, linear elastisch nach Theorie I. Ordnung. Hast du d2beam in diesem Browser schon früher benutzt, bleiben alle Funktionen sichtbar. Die Auswahl wird sofort im Browser gespeichert, nicht in der Eingabedatei. Findest du einen Knopf aus einem Tutorial oder Video nicht, wähle „alle Funktionen“.
+			</p>
+			<p>
+				Für eine Lehrveranstaltung kannst du den Umfang mit einem Link vorgeben, zum Beispiel <b>https://d2beam-gui.statikverstehen.de/?umfang=A</b>. A steht für Theorie I. Ordnung, B dazu für Kombinationen, C dazu für Theorie II. Ordnung, „alle“ für alle Funktionen. Bausteine hängst du mit Komma an, zum Beispiel <b>?umfang=C,voute,bettung</b>. Möglich sind voute, bettung, bewehrung, einfluss, ec0, dynamik, nichtlinear, schicht, bau. Der Link ersetzt die im Browser gespeicherte Auswahl; danach lässt sie sich wie gewohnt ändern.
 			</p>
 			<p>
 				<h2 id="voreinstellungen">

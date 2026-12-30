@@ -9107,10 +9107,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>zusätzlich</source>
   <target>in aggiunta</target>
 </trans-unit>
-<trans-unit id="seaaec3cbe1d130ea">
-  <source>Federn am Lager, Temperatur und Stützensenkung sind immer dabei.</source>
-  <target>Le molle ai vincoli, la temperatura e i cedimenti dei vincoli sono sempre inclusi.</target>
-</trans-unit>
 <trans-unit id="s936dd8f4dd36f67e">
   <source>alle Funktionen wählen</source>
   <target>seleziona tutte le funzioni</target>
@@ -9263,13 +9259,25 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>nur Gelenke</source>
   <target>solo cerniere</target>
 </trans-unit>
-<trans-unit id="sd546e73a01011c57">
-  <source>Spannschloss (Stab <x id="0" equiv-text="${staebe(spannschloss)}"/>)</source>
-  <target>tenditore (asta <x id="0" equiv-text="${staebe(spannschloss)}"/>)</target>
-</trans-unit>
 <trans-unit id="s8d77eb4e9cb6b6fe">
   <source>Unstetigkeit (Stab <x id="0" equiv-text="${staebe(unstetig)}"/>)</source>
   <target>discontinuità (asta <x id="0" equiv-text="${staebe(unstetig)}"/>)</target>
+</trans-unit>
+<trans-unit id="s053ab66ee4526742">
+  <source>Festlager</source>
+  <target>Cerniera</target>
+</trans-unit>
+<trans-unit id="sff2e659f98369137">
+  <source>verschiebliches Lager</source>
+  <target>Carrello</target>
+</trans-unit>
+<trans-unit id="sd07438325a390335">
+  <source>Einspannung</source>
+  <target>Incastro</target>
+</trans-unit>
+<trans-unit id="sc812f0ba3003e393">
+  <source>Federn am Lager, Temperatur, Spannschloss und Stützensenkung sind immer dabei.</source>
+  <target>Le molle ai vincoli, la temperatura, i tenditori e i cedimenti dei vincoli sono sempre inclusi.</target>
 </trans-unit>
 </body>
 </file>

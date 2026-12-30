@@ -433,7 +433,9 @@
 					title="bouton appui"
 					class="icon">
 				Bouton Appui : saisie des appuis. Remarque : les appuis ne peuvent être placés
-				que sur des nœuds existants.
+				que sur des nœuds existants. Dans la boîte de dialogue, touche une image (appui fixe, appui mobile,
+				encastrement) : les cases en dessous se règlent en conséquence. Pour d’autres appuis, coche les cases
+				toi-même ou saisis des constantes de ressort.
 			</p>
 			<p>
 				<img
@@ -1388,13 +1390,16 @@
 				d2beam sait faire bien plus que ce dont on a besoin au début. Sous <b>Fonctions affichées</b>, tu choisis ce que tu veux voir. Ouvre la boîte de dialogue avec « modifier » dans la boîte de dialogue d’accueil, dans l’onglet <b>Principal</b> ou dans l’onglet ꔷꔷꔷ.
 			</p>
 			<p>
-				Choisis d’abord le calcul : élastique linéaire selon la théorie du 1er ordre, la même chose avec combinaisons (plusieurs cas de charge), ou en plus la théorie du 2nd ordre. Tu peux aussi cocher : goussets, appui élastique avec articulations à ressort et extrémités rigides, armature, lignes d’influence, facteurs selon EC 0 et enveloppes, dynamique et séisme, matériau non linéaire (avec état initial et montée en charge), sections multicouches, ainsi que phases de construction et précontrainte. Les ressorts aux appuis, la température et le tassement d’appui sont toujours inclus. Pour le béton armé fissuré, choisis les sections multicouches ; l’armature et le matériau non linéaire s’ajoutent alors automatiquement.
+				Choisis d’abord le calcul : élastique linéaire selon la théorie du 1er ordre, la même chose avec combinaisons (plusieurs cas de charge), ou en plus la théorie du 2nd ordre. Tu peux aussi cocher : goussets, appui élastique avec articulations à ressort et extrémités rigides, armature, lignes d’influence, facteurs selon EC 0 et enveloppes, dynamique et séisme, matériau non linéaire (avec état initial et montée en charge), sections multicouches, ainsi que phases de construction et précontrainte. Les ressorts aux appuis, la température, les ridoirs et le tassement d’appui sont toujours inclus. Pour le béton armé fissuré, choisis les sections multicouches ; l’armature et le matériau non linéaire s’ajoutent alors automatiquement.
 			</p>
 			<p>
 				Ce choix ne change que l’affichage, pas le calcul : des onglets, des champs de sélection, des boutons et des champs dans les boîtes de dialogue de saisie (par exemple pour les barres, les appuis et les charges) sont masqués. Si ton système contient plus que ce que tu as choisi (par exemple une barre sur appui élastique dans un fichier ouvert), d2beam affiche de nouveau ce qui manque pour ce système et en indique la raison dans l’onglet Principal.
 			</p>
 			<p>
 				Au premier démarrage, tu vois le plus petit niveau, élastique linéaire selon la théorie du 1er ordre. Si tu as déjà utilisé d2beam dans ce navigateur, toutes les fonctions restent visibles. Le choix est enregistré aussitôt dans le navigateur, pas dans le fichier de saisie. Si tu ne trouves pas un bouton d’un tutoriel ou d’une vidéo, choisis « toutes les fonctions ».
+			</p>
+			<p>
+				Pour un cours, tu peux fixer les fonctions affichées avec un lien, par exemple <b>https://d2beam.fea-apps.de/?lang=fr&amp;umfang=A</b>. A désigne la théorie du 1er ordre, B ajoute les combinaisons, C ajoute la théorie du 2nd ordre et « alle » signifie toutes les fonctions. Les modules s’ajoutent avec des virgules, par exemple <b>?umfang=C,voute,bettung</b>. Valeurs possibles : voute, bettung, bewehrung, einfluss, ec0, dynamik, nichtlinear, schicht, bau (goussets, appui élastique, armature, lignes d’influence, EC 0, dynamique, matériau non linéaire, sections multicouches, phases de construction). Le lien remplace le choix enregistré dans le navigateur ; tu peux ensuite le modifier comme d’habitude.
 			</p>
 			<p>
 				<h2 id="voreinstellungen">

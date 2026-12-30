@@ -433,7 +433,9 @@
 					title="pulsante vincolo"
 					class="icon">
 				Pulsante Vincolo: inserimento dei vincoli. Nota: i vincoli possono essere posti
-				solo su nodi esistenti.
+				solo su nodi esistenti. Nella finestra tocca un’immagine (cerniera, carrello, incastro): le caselle
+				sotto si impostano di conseguenza. Per altri vincoli imposta tu le caselle
+				oppure inserisci le costanti delle molle.
 			</p>
 			<p>
 				<img
@@ -1220,13 +1222,16 @@
 				d2beam sa fare molto più di quanto serva all’inizio. In <b>Funzioni visibili</b> scegli che cosa vuoi vedere. Apri la finestra con «modifica» nella finestra di benvenuto, nella scheda <b>Principale</b> o nella scheda ꔷꔷꔷ.
 			</p>
 			<p>
-				Scegli prima il calcolo: elastico lineare secondo la teoria del I ordine, lo stesso con combinazioni (più casi di carico) oppure in aggiunta la teoria del II ordine. Puoi inoltre selezionare: aste rastremate, suolo elastico con cerniere elastiche ed estremità rigide, armatura, linee di influenza, coefficienti secondo EC 0 e inviluppi, dinamica e sisma, materiale non lineare (anche stato iniziale e incremento del carico), sezioni a strati, nonché fasi costruttive e precompressione. Le molle ai vincoli, la temperatura e i cedimenti dei vincoli sono sempre inclusi. Per il calcestruzzo armato fessurato scegli le sezioni a strati; armatura e materiale non lineare si aggiungono da soli.
+				Scegli prima il calcolo: elastico lineare secondo la teoria del I ordine, lo stesso con combinazioni (più casi di carico) oppure in aggiunta la teoria del II ordine. Puoi inoltre selezionare: aste rastremate, suolo elastico con cerniere elastiche ed estremità rigide, armatura, linee di influenza, coefficienti secondo EC 0 e inviluppi, dinamica e sisma, materiale non lineare (anche stato iniziale e incremento del carico), sezioni a strati, nonché fasi costruttive e precompressione. Le molle ai vincoli, la temperatura, i tenditori e i cedimenti dei vincoli sono sempre inclusi. Per il calcestruzzo armato fessurato scegli le sezioni a strati; armatura e materiale non lineare si aggiungono da soli.
 			</p>
 			<p>
 				La scelta cambia solo ciò che si vede, non il calcolo: vengono nascosti schede, campi di selezione, pulsanti e campi nelle finestre di immissione (per esempio per aste, vincoli e carichi). Se il tuo sistema contiene più di quanto hai scelto (per esempio un’asta su suolo elastico in un file aperto), d2beam mostra di nuovo la parte mancante per questo sistema e ne indica il motivo nella scheda Principale.
 			</p>
 			<p>
 				Al primo avvio vedi il livello più piccolo, elastico lineare secondo la teoria del I ordine. Se hai già usato d2beam in questo browser, restano visibili tutte le funzioni. La scelta viene salvata subito nel browser, non nel file di input. Se non trovi un pulsante di un tutorial o di un video, scegli «tutte le funzioni».
+			</p>
+			<p>
+				Per un corso puoi impostare le funzioni visibili con un link, per esempio <b>https://d2beam.fea-apps.de/?lang=it&amp;umfang=A</b>. A indica la teoria del I ordine, B aggiunge le combinazioni, C aggiunge la teoria del II ordine, «alle» significa tutte le funzioni. I moduli si aggiungono con virgole, per esempio <b>?umfang=C,voute,bettung</b>. Valori possibili: voute, bettung, bewehrung, einfluss, ec0, dynamik, nichtlinear, schicht, bau (aste rastremate, suolo elastico, armatura, linee di influenza, EC 0, dinamica, materiale non lineare, sezioni a strati, fasi costruttive). Il link sostituisce la scelta salvata nel browser; poi puoi modificarla come sempre.
 			</p>
 			<p>
 				<h2 id="voreinstellungen">

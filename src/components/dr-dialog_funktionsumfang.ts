@@ -176,7 +176,7 @@ export class drDialogFunktionsumfang extends LitElement {
                ** ${msg('schaltet Bewehrung und Material nichtlinear mit ein')}</p>
          </fieldset>
 
-         <p class="hinweis">${msg('Federn am Lager, Temperatur und Stützensenkung sind immer dabei.')}</p>
+         <p class="hinweis">${msg('Federn am Lager, Temperatur, Spannschloss und Stützensenkung sind immer dabei.')}</p>
 
          <div class="knoepfe">
             <sl-button id="id_umfang_ok" variant="primary" @click=${this._ok}>${msg('ok')}</sl-button>

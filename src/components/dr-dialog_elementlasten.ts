@@ -153,7 +153,7 @@ export class drDialogElementlasten extends LitElement {
         <sl-radio id="id_typ_einzellasten" value="1">${msg('Einzellasten')}</sl-radio>
         <sl-radio value="2">${msg('Temperatur')}</sl-radio>
         <sl-radio class="nur_bau" value="3">${msg('Vorspannung')}</sl-radio>
-        <sl-radio class="nur_bau" value="4">${msg('Spannschloss')}</sl-radio>
+        <sl-radio value="4">${msg('Spannschloss')}</sl-radio>
         <sl-radio class="nur_th2" value="5">${msg('Vorverformungen')}</sl-radio>
         <sl-radio class="nur_einfluss" value="6">${msg('Unstetigkeit')}</sl-radio>
       </sl-radio-group>
@@ -379,7 +379,7 @@ export class drDialogElementlasten extends LitElement {
     if (!stufe_sichtbar('B')) this.set_lastfall(1);
     const typ = this.get_typ();
     let sichtbar = true;
-    if (typ === 3 || typ === 4) sichtbar = baustein_sichtbar('bau');
+    if (typ === 3) sichtbar = baustein_sichtbar('bau');
     if (typ === 5) sichtbar = stufe_sichtbar('C');
     if (typ === 6) sichtbar = baustein_sichtbar('einfluss');
     if (!sichtbar) this.set_typ('0');

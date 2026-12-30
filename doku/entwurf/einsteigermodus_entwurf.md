@@ -111,7 +111,7 @@ drückt (`touch_hint.ts`).
 | Stab | Querschnitt, Gelenke (Häkchen) | Art, Kennlinien, starre Enden, Bettung, Elementteilung, Bewehrung |
 | Lager | starr in x, z und φ, Federkonstanten, Drehung | nichtlineare Federn (Kennlinie, fällt aus) |
 | Knotenlast | Px, Pz, My, Winkel | Lastfall |
-| Elementlasten | Strecken- und Einzellasten, Temperatur | Vorspannung, Spannschloss, Vorverformung, Unstetigkeit, Lastfall |
+| Elementlasten | Strecken- und Einzellasten, Temperatur, Spannschloss | Vorspannung, Vorverformung, Unstetigkeit, Lastfall |
 | Querschnitt | Rechteck, Werte, Profil, E-Modul, Wichte, Schubfaktor, Temperaturkoeffizient, TQ, Polygon | Kriechen, Faktor Dehnsteifigkeit |
 
 Umgesetzt in V4.12.0. Anders als zuerst geplant bleiben sichtbar: der Winkel der Knotenlast (schräge Lasten gehören zum ersten Stoff) sowie TQ und Polygon (sie berechnen nur
@@ -125,15 +125,15 @@ Dehnsteifigkeit. Sind mehrere Stäbe selektiert, zeigt der Stab-Dialog Art und E
 | Elementteilung | wie Stabtyp, dazu Bettung, Dynamik, Einflusslinien, Bauzustände |
 | Federn am Gelenk, starre Enden, Bettung | Bettung, Federgelenke, starre Enden |
 | Stabvorverformung | Stufe C |
-| Vorspannung, Spannschloss, Spannglied | Bauzustände und Vorspannung |
+| Vorspannung, Spannglied | Bauzustände und Vorspannung |
 | Unstetigkeit, Berechnungsart | Einflusslinien |
 | Kennlinie und Ausfall am Lager | Material nichtlinear |
 | Faktor Dehnsteifigkeit | Stufe B |
 
 Im Tab Querschnitte entfallen (seit V4.11.0) Norm, Schichtenquerschnitte, Bewehrungssätze, Spannglieder und Federn.
 
-Beim **Lager** wären Bilder zum Antippen (Festlager, verschiebliches Lager, Einspannung) am anschaulichsten, die Häkchen darunter zeigen, was das
-Bild bedeutet. Das nützt auch in der vollen Ansicht.
+Beim **Lager** gibt es seit V4.13.0 Bilder zum Antippen (Festlager, verschiebliches Lager, Einspannung; im Fachwerk ohne Einspannung), in jedem Funktionsumfang. Die Häkchen
+darunter zeigen, was das Bild bedeutet. Federn in den freien Richtungen werden beim Antippen entfernt, die Drehung bleibt. Hervorgehoben ist das Bild, das genau zu Häkchen und Federn passt.
 
 ## Tab Ergebnisse
 
@@ -194,7 +194,8 @@ Funktionen; sonst Stufe A. Das Ergebnis wird gleich beim ersten Start gespeicher
 Die Wahl wird sofort im localStorage gespeichert (`d2beam_umfang`), nicht in der Datei: Sie gehört zur Person, nicht zum System. Der Löschen-Knopf leert den localStorage weiterhin
 komplett und trägt danach Stufe A ein: Man beginnt wie ein neuer Benutzer.
 
-Zusätzlich möglich: ein Link `?umfang=A`, mit dem du die App für ein erstes Semester gleich passend verteilst.
+Seit V4.13.0: ein Link `?umfang=A`, mit dem du die App für ein erstes Semester gleich passend verteilst. Bausteine folgen mit Komma (`?umfang=C,voute,bettung`), `alle` steht für alle Funktionen.
+Der Link ersetzt die gespeicherte Auswahl und verschwindet danach aus der Adresse, damit beim Neuladen die eigene Auswahl bleibt (`umfang_aus_link()` in `umfang_zustand.ts`).
 
 # Umsetzung
 
@@ -213,7 +214,7 @@ Zusätzlich möglich: ein Link `?umfang=A`, mit dem du die App für ein erstes S
 |:-----:|:------------------------------------------------------------|:------:|
 | 1 (fertig, V4.10.0) | Dialog Funktionsumfang, Zeile im Willkommen-Dialog, Register, Tab Haupt, Werkzeugleiste, Bedienfeld, `benoetigter_umfang()` | ja |
 | 2 (fertig, V4.12.0) | Dialoge Stab, Lager, Lasten, Querschnitt, neue Eingabe | ja |
-| 3 | Lagerbilder, Link mit `?umfang=A` | ja |
+| 3 (fertig, V4.13.0) | Lagerbilder, Link mit `?umfang=A` | ja |
 | 4 | Tutorial „Erste Schritte“: Einfeldträger in wenigen Minuten, geschrieben für Stufe A | ja |
 
 `benoetigter_umfang()` gehört in Stufe 1 der Umsetzung, nicht später: Ohne sie wäre schon der erste Schritt nicht sicher. Solange die Dialoge noch vollständig sind,
@@ -241,7 +242,7 @@ und braucht keine Erkennung, lässt aber alle Register stehen.
 Der Nutzer hat am 30.12.2026 entschieden: Nr. 5 (Stufe A), Nr. 7 (nur die Anzeige) und Nr. 8 (Federgelenke bleiben im Baustein). Die übrigen Punkte sind in Stufe 1
 nach der Empfehlung umgesetzt; Nr. 3 und 4 wirken erst mit den Dialogen (Stufe 2).
 
-Seit V4.12.0 gehören Spannschloss zum Baustein Bauzustände und Vorspannung und Unstetigkeit zu den Einflusslinien.
+Seit V4.12.0 gehört die Unstetigkeit zu den Einflusslinien. Das Spannschloss ist immer sichtbar (V4.13.0): Es gehört zur Aussteifung, z. B. bei Hallen (Nutzer 30.12.2026).
 
 | Nr. | Frage | Empfehlung |
 |:---:|:----------------------------------------------|:------------------------------------------|
