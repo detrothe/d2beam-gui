@@ -11,9 +11,9 @@ Schnittgrößen und die Biegelinie. Alles andere bleibt im Programm und ist mit 
 
 **Drei Grundsätze**
 
-1. **Nur die Anzeige ändert sich.** Der Rechenkern, die Dateien und die Ergebnisse sind in beiden Ansichten gleich.
+1. **Nur die Anzeige ändert sich.** Der Rechenkern, die Dateien und die Ergebnisse sind bei jedem Umfang gleich.
 2. **Nichts wirkt unsichtbar.** Was das Ergebnis beeinflusst, darf nie versteckt sein. Enthält ein System etwas, das der
-   Einsteigermodus nicht zeigt, sagt d2beam das und bietet die volle Ansicht an.
+   gewählte Umfang nicht zeigt, blendet d2beam den passenden Baustein ein und nennt den Grund.
 3. **Jederzeit umschaltbar**, ohne neue Rechnung und ohne Verlust von Eingaben.
 
 # Funktionsumfang wählen
@@ -71,7 +71,7 @@ Stufe A ohne Bausteine ist der Einsteigermodus. Die Spalte „Einsteiger“ in d
 |:-----------------|:----------:|:------------------------------------------------|
 | Haupt, System, Ergebnisse, Querschnitte | ja | |
 | Ausdruck | ja | Tabellen und PDF für die Hausübung |
-| Info, ꔷꔷꔷ | ja | Hilfe und Einstellungen, auch der Schalter für die Ansicht |
+| Info, ꔷꔷꔷ | ja | Hilfe und Einstellungen, auch der Funktionsumfang |
 | Kombinationen | nein | siehe „Lastfälle“ |
 | Pro, Tabellen | nein | |
 | Vorverformungen, Dynamik | nein | kommen nur mit Th. II. O. bzw. Dynamik |
@@ -81,7 +81,7 @@ Es bleiben 7 statt 10 Register.
 ## Tab Haupt
 
 Sichtbar bleiben Datei-Knöpfe, Projekttext, **Eingabe prüfen** und **Rechnen**. Die vier Auswahlfelder entfallen, gerechnet wird statisch, linear
-und nach Theorie I. Ordnung. Darunter steht eine Zeile: „Einsteigermodus: statisch, Theorie I. Ordnung. *Alle Funktionen zeigen*“.
+und nach Theorie I. Ordnung. Darunter steht eine Zeile: „Umfang: linear elastisch, Th. I. Ordnung. *ändern*“.
 
 ## Tab System
 
@@ -202,7 +202,7 @@ dazuschalten. Kombinationen von Bausteinen stichprobenweise; Umschalten vor und 
 
 # Was dagegen spricht
 
-- **Dauerhafter Aufwand:** Jede neue Funktion braucht künftig die Entscheidung „auch für Einsteiger?“ und einen Eintrag in der Liste.
+- **Dauerhafter Aufwand:** Jede neue Funktion braucht künftig die Entscheidung, zu welcher Stufe oder welchem Baustein sie gehört, und einen Eintrag in der Liste.
 - **Mehr Fälle als bei einem Schalter:** Drei Stufen und sieben Bausteine ergeben viele Kombinationen, die nicht alle geprüft werden können. Darum darf jeder Baustein nur seine
   eigenen Elemente ein- und ausblenden.
 - **Anleitungen:** Videos, Kurzdokus und Tutorials zeigen die volle Ansicht. Wer im Einsteigermodus einem Tutorial folgt, findet die Knöpfe nicht. Die Tutorials
