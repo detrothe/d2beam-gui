@@ -164,6 +164,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Vorschläge für den nächsten Schritt:**
   - **Funktionsumfang (Einsteigermodus):** Entwurf `einsteigermodus_entwurf.md`, Stufe 1 in V4.10.0, Stufe 2 (Dialoge) in V4.12.0, Stufe 3 (Lagerbilder, Link `?umfang=A`) in V4.13.0,
     Stufe 4 (Tutorial „Erste Schritte“) in V4.13.1. Offen: mit Studierenden erproben.
+    Vorschlag vom 31.12.2026, noch nicht beauftragt: Tutorial „Erste Schritte“ im Willkommensdialog neben den Einführungsvideos verlinken.
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
      stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) die Schritte 1 (Verformungen, V4.8.0), 2 (wandernde Last, V4.9.0) und 3 (Tutorial, V4.9.2) sind fertig. Offen, auf Auftrag:
      später vielleicht ein wandernder Lastzug.
