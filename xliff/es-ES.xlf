@@ -8668,10 +8668,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Eingabe Einflusslinie</source>
   <target>Entrada de línea de influencia</target>
 </trans-unit>
-<trans-unit id="sbbbb71740d9637a6">
-  <source>Stab oder Lager picken</source>
-  <target>Toca una barra o un apoyo</target>
-</trans-unit>
 <trans-unit id="sde4dbddcee4ec809">
   <source>Einflusslinien: Die Last fährt über keinen Stab. Setze bei mindestens einem Stab das Häkchen „Last fährt über diesen Stab“ (Dialog Stab-Eigenschaften).</source>
   <target>Líneas de influencia: la carga no recorre ninguna barra. Marca en al menos una barra la casilla «La carga recorre esta barra» (diálogo de propiedades de la barra).</target>
@@ -8968,10 +8964,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Beim Fachwerkstab muss die Stelle x = 0 oder x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m sein.</source>
   <target>En una barra de celosía, la posición debe ser x = 0 o x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m.</target>
 </trans-unit>
-<trans-unit id="sbcfcb45b3a158eb3">
-  <source>Eingabe von Einflusslinien: danach einen Stab (N, V, M, u, w, φ) oder ein Lager (Auflagergrößen) picken</source>
-  <target>Entrada de líneas de influencia: después toca una barra (N, V, M, u, w, φ) o un apoyo (reacciones)</target>
-</trans-unit>
 <trans-unit id="sb401e383deb19a8d">
   <source>Einflusslinie <x id="0" equiv-text="${linie.name}"/>: Für einen Fachwerkstab gibt es keine Verdrehung φ</source>
   <target>Línea de influencia <x id="0" equiv-text="${linie.name}"/>: en una barra de celosía no hay giro φ</target>
@@ -9063,6 +9055,42 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s3ca7eb8b840f8f4d">
   <source>(ohne den Anteil V_G der Schubbettung, darum etwas anders als die Einflusslinie)</source>
   <target>(sin la parte V_G del lecho de cortante, por eso algo distinto de la línea de influencia)</target>
+</trans-unit>
+<trans-unit id="sb2e37fe2bddc4e93">
+  <source>leer = Stabmitte</source>
+  <target>vacío = centro de la barra</target>
+</trans-unit>
+<trans-unit id="sd21c34844ab58057">
+  <source>Gesucht an einem:</source>
+  <target>Buscado en:</target>
+</trans-unit>
+<trans-unit id="sc71821035309d536">
+  <source>Nach ok pickst du den Stab bzw. das Lager. Du kannst nacheinander mehrere picken, ein eingegebener Name gilt nur für das erste.</source>
+  <target>Después de ok seleccionas la barra o el apoyo. Puedes seleccionar varios seguidos, un nombre introducido vale solo para el primero.</target>
+</trans-unit>
+<trans-unit id="s1730b3946810e1f4">
+  <source>Die Stelle x darf nicht negativ sein.</source>
+  <target>La posición x no puede ser negativa.</target>
+</trans-unit>
+<trans-unit id="s8fd09c4cc5f9c532">
+  <source>Eingabe von Einflusslinien: erst Größe und Stelle x im Dialog, danach Stab oder Lager picken</source>
+  <target>Entrada de líneas de influencia: primero magnitud y posición x en el diálogo, después seleccionar barra o apoyo</target>
+</trans-unit>
+<trans-unit id="s5ba55d740c712b2f">
+  <source>Ein Fachwerkstab hat nur Einflusslinien für N, u und w.</source>
+  <target>Una barra de celosía solo tiene líneas de influencia para N, u y w.</target>
+</trans-unit>
+<trans-unit id="s8782bdb6673d767b">
+  <source>Das Lager an Knoten <x id="0" equiv-text="${CADNodes[lager.index1].ID}"/> hält nicht in der Richtung von <x id="1" equiv-text="${text}"/>.</source>
+  <target>El apoyo en el nudo <x id="0" equiv-text="${CADNodes[lager.index1].ID}"/> no sujeta en la dirección de <x id="1" equiv-text="${text}"/>.</target>
+</trans-unit>
+<trans-unit id="s21d4fd7fae83cfe6">
+  <source>Lager picken</source>
+  <target>Seleccionar apoyo</target>
+</trans-unit>
+<trans-unit id="sce1defecb403cb35">
+  <source>Stab picken</source>
+  <target>Seleccionar barra</target>
 </trans-unit>
 </body>
 </file>

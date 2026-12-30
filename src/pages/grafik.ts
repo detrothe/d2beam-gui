@@ -50,7 +50,6 @@ import { nnodalMass, nodalmass } from "./rechnen_zustand";
 import { draw_sg, draw_group, get_scale_factor, reset_panel_dyn_eigenformen, verformungen_einschalten, set_reset_dyn_eigenformen_hook } from '../components/dr-control-panel'
 import { saveAs } from 'file-saver';
 import { init_cad, init_two_cad } from './cad_aufrufe';
-import { draw_gelenksymbol } from './cad_draw_pfeile';
 import { dx_offset_touch, dz_offset_touch, faktor_lagersymbol, get_fangweite_cursor_org, unit_force, opacity, style_txt_knotenlast, style_txt_knotenlast_element, style_pfeil, style_pfeil_moment_element } from './cad_zustand';
 
 /** Timoshenko-, Bernoulli- oder Rubin-Stab (Biegelinie mit Hermite-Ansätzen) */
@@ -6554,14 +6553,18 @@ function draw_elementlasten(two: Two) {
                         txt.alignment = 'center'
                         txt.baseline = 'middle'
                         txt.rotation = stab[ielem].alpha
-                        if (eload[ieload].versetzung) {      // Fachwerkstab: Mechanismus in Stabmitte
-                            two.add(draw_gelenksymbol(0, tr.xPix((x1 + x2) / 2.), tr.zPix((z1 + z2) / 2.), co, si, '#ba0000'))
+                        if (eload[ieload].versetzung) {      // Fachwerkstab: Strich in Stabmitte
+                            const marke = tr.World0(20 / devicePixelRatio)
+                            const xm = (x1 + x2) / 2., zm = (z1 + z2) / 2.
+                            const line = two.makeLine(tr.xPix(xm + si * marke), tr.zPix(zm - co * marke), tr.xPix(xm - si * marke), tr.zPix(zm + co * marke))
+                            line.linewidth = 5 / devicePixelRatio
+                            line.stroke = '#ba0000'
                         }
 
                         dp = pMax // - pMin
                         a = a + dp + a_spalt
                     }
-                    else if (eload[ieload].art === 11) {      // Versetzung: Gelenksymbol am Stab (bei mehreren ein Strich) und Werte
+                    else if (eload[ieload].art === 11) {      // Versetzung: Strich am Stab und Werte
                         const werte_v = eload[ieload].versetzung!
                         const am_ende = eload[ieload].dispL0[3] !== 0.0 || eload[ieload].dispL0[4] !== 0.0 || eload[ieload].dispL0[5] !== 0.0
                         let xl = x1, zl = z1
@@ -6569,27 +6572,13 @@ function draw_elementlasten(two: Two) {
                         const marke = tr.World0(20 / devicePixelRatio)
                         const namen = ['Δu= ', 'Δw= ', 'Δφ= '], einheiten = [' mm', ' mm', ' mrad']
                         const texte: string[] = []
-                        const arten: number[] = []           // Mechanismus
                         for (let i = 0; i < 3; i++) {
                             if (werte_v[i] === 0.0) continue
                             texte.push(namen[i] + myFormat(werte_v[i] * fact[iLoop], 0, 3) + einheiten[i])
-                            arten.push(i)
                         }
-                        // mehrere Mechanismen an derselben Stelle: nur ein Strich
-                        let allein = arten.length === 1
-                        for (let i = 0; i < neloads; i++) {
-                            if (i === ieload || eload[i].element !== ielem || eload[i].art !== 11) continue
-                            if (!lf_show.slice(0, nLoop).includes(eload[i].lf - 1)) continue
-                            const andere_am_ende = eload[i].dispL0[3] !== 0.0 || eload[i].dispL0[4] !== 0.0 || eload[i].dispL0[5] !== 0.0
-                            if (andere_am_ende === am_ende) allein = false
-                        }
-                        if (allein) {
-                            two.add(draw_gelenksymbol(arten[0], tr.xPix(xl), tr.zPix(zl), co, si, '#ba0000'))
-                        } else {
-                            const line = two.makeLine(tr.xPix(xl + si * marke), tr.zPix(zl - co * marke), tr.xPix(xl - si * marke), tr.zPix(zl + co * marke))
-                            line.linewidth = 5 / devicePixelRatio
-                            line.stroke = '#ba0000'
-                        }
+                        const line = two.makeLine(tr.xPix(xl + si * marke), tr.zPix(zl - co * marke), tr.xPix(xl - si * marke), tr.zPix(zl + co * marke))
+                        line.linewidth = 5 / devicePixelRatio
+                        line.stroke = '#ba0000'
                         const txt = two.makeText(texte.join('; '), tr.xPix(xl - si * marke) + 5, tr.zPix(zl + co * marke) + 4, style_txt_knotenlast_element)
                         txt.alignment = 'left'
                         txt.baseline = 'top'

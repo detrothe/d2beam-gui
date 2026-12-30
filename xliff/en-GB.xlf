@@ -8667,10 +8667,6 @@ The file is saved in the default download folder</target>
   <source>Eingabe Einflusslinie</source>
   <target>Influence line input</target>
 </trans-unit>
-<trans-unit id="sbbbb71740d9637a6">
-  <source>Stab oder Lager picken</source>
-  <target>Pick a member or support</target>
-</trans-unit>
 <trans-unit id="sde4dbddcee4ec809">
   <source>Einflusslinien: Die Last fährt über keinen Stab. Setze bei mindestens einem Stab das Häkchen „Last fährt über diesen Stab“ (Dialog Stab-Eigenschaften).</source>
   <target>Influence lines: the load does not travel over any member. Tick “Load travels over this member” for at least one member (Member properties dialog).</target>
@@ -8967,10 +8963,6 @@ The file is saved in the default download folder</target>
   <source>Beim Fachwerkstab muss die Stelle x = 0 oder x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m sein.</source>
   <target>For a truss member, the position must be x = 0 or x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m.</target>
 </trans-unit>
-<trans-unit id="sbcfcb45b3a158eb3">
-  <source>Eingabe von Einflusslinien: danach einen Stab (N, V, M, u, w, φ) oder ein Lager (Auflagergrößen) picken</source>
-  <target>Input of influence lines: then pick a member (N, V, M, u, w, φ) or a support (support reactions)</target>
-</trans-unit>
 <trans-unit id="sb401e383deb19a8d">
   <source>Einflusslinie <x id="0" equiv-text="${linie.name}"/>: Für einen Fachwerkstab gibt es keine Verdrehung φ</source>
   <target>Influence line <x id="0" equiv-text="${linie.name}"/>: there is no rotation φ for a truss member</target>
@@ -9062,6 +9054,42 @@ The file is saved in the default download folder</target>
 <trans-unit id="s3ca7eb8b840f8f4d">
   <source>(ohne den Anteil V_G der Schubbettung, darum etwas anders als die Einflusslinie)</source>
   <target>(without the part V_G of the shear foundation, therefore slightly different from the influence line)</target>
+</trans-unit>
+<trans-unit id="sb2e37fe2bddc4e93">
+  <source>leer = Stabmitte</source>
+  <target>empty = mid-member</target>
+</trans-unit>
+<trans-unit id="sd21c34844ab58057">
+  <source>Gesucht an einem:</source>
+  <target>Wanted at a:</target>
+</trans-unit>
+<trans-unit id="sc71821035309d536">
+  <source>Nach ok pickst du den Stab bzw. das Lager. Du kannst nacheinander mehrere picken, ein eingegebener Name gilt nur für das erste.</source>
+  <target>After ok you pick the member or the support. You can pick several one after the other, a name you enter applies only to the first one.</target>
+</trans-unit>
+<trans-unit id="s1730b3946810e1f4">
+  <source>Die Stelle x darf nicht negativ sein.</source>
+  <target>The position x must not be negative.</target>
+</trans-unit>
+<trans-unit id="s8fd09c4cc5f9c532">
+  <source>Eingabe von Einflusslinien: erst Größe und Stelle x im Dialog, danach Stab oder Lager picken</source>
+  <target>Input of influence lines: first quantity and position x in the dialog, then pick a member or support</target>
+</trans-unit>
+<trans-unit id="s5ba55d740c712b2f">
+  <source>Ein Fachwerkstab hat nur Einflusslinien für N, u und w.</source>
+  <target>A truss member only has influence lines for N, u and w.</target>
+</trans-unit>
+<trans-unit id="s8782bdb6673d767b">
+  <source>Das Lager an Knoten <x id="0" equiv-text="${CADNodes[lager.index1].ID}"/> hält nicht in der Richtung von <x id="1" equiv-text="${text}"/>.</source>
+  <target>The support at node <x id="0" equiv-text="${CADNodes[lager.index1].ID}"/> does not restrain the direction of <x id="1" equiv-text="${text}"/>.</target>
+</trans-unit>
+<trans-unit id="s21d4fd7fae83cfe6">
+  <source>Lager picken</source>
+  <target>Pick support</target>
+</trans-unit>
+<trans-unit id="sce1defecb403cb35">
+  <source>Stab picken</source>
+  <target>Pick member</target>
 </trans-unit>
 </body>
 </file>

@@ -121,7 +121,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.9.0, 30-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.9.1, 30-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;

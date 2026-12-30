@@ -260,7 +260,7 @@ der Grundriss (Last vertikal) bzw. die Höhe (Last horizontal). Einzelne feste L
 - Lastzug und Fahrspur brauchen eine zusammenhängende Folge von Stäben, dafür gibt es `strang_bilden`. Abknickende Fahrwege bleiben außen vor.
 - Keine fertigen Lastmodelle aus Normen, höchstens ein Beispiel im Tutorial. d2beam bleibt ein Lehrprogramm.
 
-# Teil D: Lehre (V4.8.0 bis V4.9.1)
+# Teil D: Lehre (V4.8.0 bis V4.9.2)
 
 Aufgeteilt in drei Schritte (Nutzer 30.12.2026), jeder ist für sich nutzbar. Handbuch 23 und die fünf Kurzdokus wachsen in den Schritten 1 und 2 mit.
 
@@ -300,7 +300,7 @@ Aus dem Entwurf:
 - Zunächst **nur die Last 1**, der wandernde Lastzug kann später kommen (Nutzer 30.12.2026).
 - Prüfung (t117): Der Wert aus jeder Laststellung ist gleich der Ordinate $\eta$.
 
-## Schritt 3: Tutorial „Einflusslinien“ (V4.9.1)
+## Schritt 3: Tutorial „Einflusslinien“ (V4.9.2)
 
 - Einfeldträger (Momentenlinie gegen Einflusslinie), Durchlaufträger (feldweise Belastung, Lastzug), Rahmen aus Handbuch 23 und Fachwerk mit Lastgurt.
 - `build.sh`, Beispiele und Bilder wie bei den anderen Tutorials.
@@ -316,7 +316,8 @@ Aus dem Entwurf:
 | V4.7.0 | Auswertung mit Gleichlast und Lastzug | 19 | t115 |
 | V4.8.0 | Einflusslinien für Verformungen | 20 | t116 |
 | V4.9.0 | wandernde Last | – | t117 |
-| V4.9.1 | Tutorial | – | – |
+| V4.9.1 | Eingabe: erst Dialog, dann Stab oder Lager picken | – | – |
+| V4.9.2 | Tutorial | – | – |
 
 Vor jedem Commit die volle Regression. Bestehende Ergebnisse dürfen sich nicht ändern, weil beide Teile nur etwas hinzufügen.
 

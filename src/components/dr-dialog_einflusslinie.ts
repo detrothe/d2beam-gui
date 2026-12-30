@@ -7,7 +7,7 @@ import { myFormat } from '../pages/utility';
 
 // Dialog „Einflusslinie“ (Tab System, Berechnungsart Einflusslinien): die Einflusslinien eines Stabes (Größe N, V, M, u, w, φ und Stelle x)
 // bzw. eines Lagers (Richtungen, die es hält). Oben die vorhandenen, darunter die neuen. Ein leerer Name bleibt leer gespeichert,
-// die App bildet dann den Vorgabenamen.
+// die App bildet dann den Vorgabenamen. Bei der Eingabe über den Knopf (set_neu) kommt der Dialog zuerst, Stab oder Lager werden danach gepickt.
 
 export interface TEinflussEintrag {
    nr: number          // Stab: Index in GROESSEN_STAB; Lager: 0 = x', 1 = z', 2 = φ
@@ -20,7 +20,9 @@ export interface TEinflussEintrag {
 export class drDialogEinflusslinie extends LitElement {
    @state() private eintraege: { nr: number; x: string; name: string }[] = [];
    @state() private fehlertext = '';
-   private am_lager = false;
+   @state() private neu = false;        // Eingabe über den Knopf, Stab oder Lager stehen noch nicht fest
+   @state() private am_lager = false;
+   private fachwerk = false;
    private ID = 0;                      // Stab bzw. Knoten
    private phi = 0.0;                   // Drehung des Lagers
    private laenge = 0.0;                // Länge des elastischen Stabteils
@@ -37,6 +39,7 @@ export class drDialogEinflusslinie extends LitElement {
             }
 
             input,
+            select,
             button {
                font-size: 1rem;
             }
@@ -144,6 +147,21 @@ export class drDialogEinflusslinie extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   private _moeglich_neu(): boolean[] {
+      // Eingabe über den Knopf: was es am Stab bzw. am Lager geben kann, geprüft wird beim Picken
+      if (this.am_lager) return [true, true, !this.fachwerk];
+      return [true, !this.fachwerk, !this.fachwerk, true, true, !this.fachwerk];
+   }
+
+   //----------------------------------------------------------------------------------------------
+   private _an_gewaehlt(ev: Event) {
+      this.am_lager = (ev.target as HTMLSelectElement).value === 'lager';
+      this.moeglich = this._moeglich_neu();
+      this.fehlertext = '';
+      for (const h of this.shadowRoot?.querySelectorAll('sl-checkbox.neu') as NodeListOf<any>) h.checked = false;
+   }
+
+   //----------------------------------------------------------------------------------------------
    private _titel(): string {
       if (this.am_lager) return msg(str`Lager an Knoten ${this.ID}`);
       if (!this.biegestab) return msg(str`Fachwerkstab ${this.ID}`);
@@ -175,13 +193,28 @@ export class drDialogEinflusslinie extends LitElement {
          if (nr < ERSTE_VERFORMUNG) richtungen.push(nr);
          else verformungen.push(nr);
       }
-      const nur_enden = !this.am_lager && !this.biegestab;
+      const nur_enden = !this.neu && !this.am_lager && !this.biegestab;
+      let platzhalter_x = '';
+      if (this.neu) platzhalter_x = msg('leer = Stabmitte');
       let titel_1 = '';
       if (!this.am_lager) titel_1 = msg('Schnittgrößen');
 
       return html` <dialog id="dialog_einflusslinie">
          <h2>${msg('Einflusslinie')}</h2>
-         <p id="id_titel"><b>${this._titel()}</b></p>
+         ${this.neu ? html`
+            <table class="felder">
+               <tbody>
+                  <tr>
+                     <td>${msg('Gesucht an einem:')}</td>
+                     <td>
+                        <select id="id_an" @change=${this._an_gewaehlt}>
+                           <option value="stab" ?selected=${!this.am_lager}>${msg('Stab')}</option>
+                           <option value="lager" ?selected=${this.am_lager}>${msg('Lager')}</option>
+                        </select>
+                     </td>
+                  </tr>
+               </tbody>
+            </table>` : html`<p id="id_titel"><b>${this._titel()}</b></p>`}
 
          ${this.eintraege.length > 0 ? html`<h3>${msg('Vorhandene Einflusslinien')}</h3>` : ''}
          ${this.eintraege.map((e, i) => html`
@@ -203,7 +236,7 @@ export class drDialogEinflusslinie extends LitElement {
                </tbody>
             </table>`)}
 
-         <h3>${msg('Neue Einflusslinie')}</h3>
+         ${this.neu ? '' : html`<h3>${msg('Neue Einflusslinie')}</h3>`}
          ${richtungen.length === 0 ? html`<p>${msg('Dieses Lager hält in keiner Richtung.')}</p>` : ''}
          ${this._haken(titel_1, richtungen)}
          ${this._haken(msg('Verformungen', { id: 'einfluss_verformungen' }), verformungen)}
@@ -213,7 +246,7 @@ export class drDialogEinflusslinie extends LitElement {
             <tbody>
                <tr ?hidden=${this.am_lager} title=${msg('ab dem Beginn des elastischen Stabteils')}>
                   <td>${msg('Stelle')} x [m]:</td>
-                  <td><input type="number" step="any" min="0" id="id_neu_x" /></td>
+                  <td><input type="number" step="any" min="0" id="id_neu_x" placeholder=${platzhalter_x} /></td>
                </tr>
                <tr title=${msg('Ohne Eingabe bildet d2beam den Namen selbst, zum Beispiel „M Stab 3, x = 3 m“.')}>
                   <td>${msg('Name:')}</td>
@@ -222,6 +255,7 @@ export class drDialogEinflusslinie extends LitElement {
             </tbody>
          </table>
 
+         ${this.neu ? html`<p>${msg('Nach ok pickst du den Stab bzw. das Lager. Du kannst nacheinander mehrere picken, ein eingegebener Name gilt nur für das erste.')}</p>` : ''}
          <p class="fehler" id="id_fehler">${this.fehlertext}</p>
 
          <form method="dialog">
@@ -268,7 +302,50 @@ export class drDialogEinflusslinie extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   set_neu(fachwerk: boolean) {
+      // Eingabe über den Knopf: die Werte vom letzten Mal bleiben stehen, der Name nicht
+      this.neu = true;
+      this.fachwerk = fachwerk;
+      this.biegestab = true;
+      this.phi = 0.0;
+      this.eintraege = [];
+      this.fehlertext = '';
+      this.am_lager = this.letzte.am_lager;
+      this.moeglich = this._moeglich_neu();
+      this.updateComplete.then(() => {
+         const wahl = this.shadowRoot?.getElementById('id_an') as HTMLSelectElement;
+         if (this.am_lager) wahl.value = 'lager';
+         else wahl.value = 'stab';
+         this._feld('id_neu_x').value = this.letzte.x;
+         this._feld('id_neu_name').value = '';
+         for (const h of this.shadowRoot?.querySelectorAll('sl-checkbox.neu') as NodeListOf<any>) {
+            h.checked = this.letzte.nrs.includes(Number(h.dataset.nr));
+         }
+      });
+   }
+   private letzte = { am_lager: false, nrs: [] as number[], x: '' };
+
+   //----------------------------------------------------------------------------------------------
+   get_neu(): { am_lager: boolean; nrs: number[]; x: number; name: string } {
+      // x = NaN: Stabmitte
+      return { am_lager: this.letzte.am_lager, nrs: this.letzte.nrs, x: this._zahl(this.letzte.x), name: this._feld('id_neu_name').value.trim() };
+   }
+
+   //----------------------------------------------------------------------------------------------
+   private _neu_pruefen(): string {
+      // Eingabe über den Knopf übernehmen, zurück kommt der Fehlertext
+      const nrs: number[] = [];
+      for (const h of this.shadowRoot?.querySelectorAll('sl-checkbox.neu') as NodeListOf<any>) if (h.checked) nrs.push(Number(h.dataset.nr));
+      if (nrs.length === 0) return msg('Kreuze mindestens eine Größe an.');
+      const x = this._feld('id_neu_x').value;
+      if (!this.am_lager && this._zahl(x) < 0.0) return msg('Die Stelle x darf nicht negativ sein.');
+      this.letzte = { am_lager: this.am_lager, nrs, x };
+      return '';
+   }
+
+   //----------------------------------------------------------------------------------------------
    set_stab(ID: number, laenge: number, biegestab: boolean, eintraege: TEinflussEintrag[]) {
+      this.neu = false;
       this.am_lager = false;
       this.ID = ID;
       this.laenge = laenge;
@@ -279,6 +356,7 @@ export class drDialogEinflusslinie extends LitElement {
 
    //----------------------------------------------------------------------------------------------
    set_lager(knoten_ID: number, phi: number, moeglich: boolean[], eintraege: TEinflussEintrag[]) {
+      this.neu = false;
       this.am_lager = true;
       this.ID = knoten_ID;
       this.phi = phi;
@@ -354,7 +432,8 @@ export class drDialogEinflusslinie extends LitElement {
 
    //----------------------------------------------------------------------------------------------
    _dialog_ok() {
-      this.fehlertext = this._lesen().fehler;
+      if (this.neu) this.fehlertext = this._neu_pruefen();
+      else this.fehlertext = this._lesen().fehler;
       if (this.fehlertext === '') this._dialog().close('ok');
    }
 

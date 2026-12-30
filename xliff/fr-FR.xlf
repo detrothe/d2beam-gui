@@ -8667,10 +8667,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Eingabe Einflusslinie</source>
   <target>Saisie d’une ligne d’influence</target>
 </trans-unit>
-<trans-unit id="sbbbb71740d9637a6">
-  <source>Stab oder Lager picken</source>
-  <target>Sélectionner une barre ou un appui</target>
-</trans-unit>
 <trans-unit id="sde4dbddcee4ec809">
   <source>Einflusslinien: Die Last fährt über keinen Stab. Setze bei mindestens einem Stab das Häkchen „Last fährt über diesen Stab“ (Dialog Stab-Eigenschaften).</source>
   <target>Lignes d’influence : la charge ne parcourt aucune barre. Coche « La charge parcourt cette barre » pour au moins une barre (dialogue Propriétés de la barre).</target>
@@ -8967,10 +8963,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Beim Fachwerkstab muss die Stelle x = 0 oder x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m sein.</source>
   <target>Pour une barre de treillis, la position doit être x = 0 ou x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m.</target>
 </trans-unit>
-<trans-unit id="sbcfcb45b3a158eb3">
-  <source>Eingabe von Einflusslinien: danach einen Stab (N, V, M, u, w, φ) oder ein Lager (Auflagergrößen) picken</source>
-  <target>Saisie de lignes d’influence : sélectionne ensuite une barre (N, V, M, u, w, φ) ou un appui (réactions d’appui)</target>
-</trans-unit>
 <trans-unit id="sb401e383deb19a8d">
   <source>Einflusslinie <x id="0" equiv-text="${linie.name}"/>: Für einen Fachwerkstab gibt es keine Verdrehung φ</source>
   <target>Ligne d’influence <x id="0" equiv-text="${linie.name}"/> : il n’y a pas de rotation φ pour une barre de treillis</target>
@@ -9062,6 +9054,42 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s3ca7eb8b840f8f4d">
   <source>(ohne den Anteil V_G der Schubbettung, darum etwas anders als die Einflusslinie)</source>
   <target>(sans la part V_G de l’appui en cisaillement, donc un peu différent de la ligne d’influence)</target>
+</trans-unit>
+<trans-unit id="sb2e37fe2bddc4e93">
+  <source>leer = Stabmitte</source>
+  <target>vide = milieu de la barre</target>
+</trans-unit>
+<trans-unit id="sd21c34844ab58057">
+  <source>Gesucht an einem:</source>
+  <target>Recherché sur :</target>
+</trans-unit>
+<trans-unit id="sc71821035309d536">
+  <source>Nach ok pickst du den Stab bzw. das Lager. Du kannst nacheinander mehrere picken, ein eingegebener Name gilt nur für das erste.</source>
+  <target>Après ok, tu sélectionnes la barre ou l’appui. Tu peux en sélectionner plusieurs à la suite, un nom saisi ne vaut que pour le premier élément.</target>
+</trans-unit>
+<trans-unit id="s1730b3946810e1f4">
+  <source>Die Stelle x darf nicht negativ sein.</source>
+  <target>La position x ne doit pas être négative.</target>
+</trans-unit>
+<trans-unit id="s8fd09c4cc5f9c532">
+  <source>Eingabe von Einflusslinien: erst Größe und Stelle x im Dialog, danach Stab oder Lager picken</source>
+  <target>Saisie des lignes d’influence : d’abord la grandeur et la position x dans le dialogue, puis sélectionner une barre ou un appui</target>
+</trans-unit>
+<trans-unit id="s5ba55d740c712b2f">
+  <source>Ein Fachwerkstab hat nur Einflusslinien für N, u und w.</source>
+  <target>Une barre de treillis n’a que des lignes d’influence pour N, u et w.</target>
+</trans-unit>
+<trans-unit id="s8782bdb6673d767b">
+  <source>Das Lager an Knoten <x id="0" equiv-text="${CADNodes[lager.index1].ID}"/> hält nicht in der Richtung von <x id="1" equiv-text="${text}"/>.</source>
+  <target>L’appui au nœud <x id="0" equiv-text="${CADNodes[lager.index1].ID}"/> ne bloque pas la direction de <x id="1" equiv-text="${text}"/>.</target>
+</trans-unit>
+<trans-unit id="s21d4fd7fae83cfe6">
+  <source>Lager picken</source>
+  <target>Sélectionner un appui</target>
+</trans-unit>
+<trans-unit id="sce1defecb403cb35">
+  <source>Stab picken</source>
+  <target>Sélectionner une barre</target>
 </trans-unit>
 </body>
 </file>

@@ -1808,9 +1808,7 @@ Stabteils.
 - $\Delta\varphi > 0$ ist ein Knick, dessen Spitze zur gestrichelten Faser zeigt. Ausgegeben wird die Querschnittsdrehung
   $\beta = -\varphi$, sie springt darum um $-\Delta\varphi$.
 
-In der Zeichnung steht an der Stelle $x$ das passende Gelenksymbol: Hülse für $\Delta u$, zwei Parallelen für $\Delta w$, Kreis für $\Delta\varphi$. Es zeigt
-den Mechanismus, in dem der Sprung liegt. Ein wirkliches Gelenk ist dort nicht, der Stab überträgt weiter alle Schnittgrößen.
-Liegen an derselben Stelle mehrere Sprünge, steht dort nur ein dicker Strich.
+In der Zeichnung steht an der Stelle $x$ ein roter Strich quer zum Stab. Ein Gelenk ist dort nicht, der Stab überträgt weiter alle Schnittgrößen.
 
 **Rechnung.** Der Stab wird bei $x$ geteilt (Kapitel 8). Der neue Knoten gehört zum linken Ufer. Der Anfang des rechten Elements liegt
 um den Sprung daneben. Mit $\boldsymbol{\delta}_\Delta = [\Delta u,\ \Delta w,\ \Delta\varphi,\ 0,\ 0,\ 0]^T$ sind seine Stabendkräfte
@@ -7718,9 +7716,9 @@ $\int\eta\,ds = 5 L^4/(384\,EI) = 0{,}35156$ m·mm/kN die Durchbiegung $w = 3{,}
 ## So gehst du vor
 
 1. Wähle im Tab Haupt die **Berechnungsart „Einflusslinien“**. Bei einer neuen Eingabe kannst du sie gleich im Dialog einstellen.
-2. Drücke im Tab System den Knopf **Einflusslinie** und tippe einen Stab oder ein Lager an. Beim Stab kreuzt du $N$, $V$, $M$ oder eine der
-   Verformungen $u$, $w$, $\varphi$ an und gibst die Stelle $x$ ein, gezählt ab Beginn des elastischen Stabteils. Beim Lager wählst du unter den Richtungen, in denen es hält. Der Name ist
-   freigestellt, sonst bildet d2beam ihn selbst, zum Beispiel „M Stab 3, x = 3 m“.
+2. Drücke im Tab System den Knopf **Einflusslinie**. Im Dialog wählst du „Stab“ oder „Lager“. Beim Stab kreuzt du $N$, $V$, $M$ oder eine der
+   Verformungen $u$, $w$, $\varphi$ an und gibst die Stelle $x$ ein, gezählt ab Beginn des elastischen Stabteils, ohne Eingabe ist es die Stabmitte. Beim Lager kreuzt du die Auflagergrößen an. Der Name ist
+   freigestellt, sonst bildet d2beam ihn selbst, zum Beispiel „M Stab 3, x = 3 m“. Nach „ok“ **pickst du den Stab oder das Lager**, auch mehrere nacheinander.
 3. Fährt die Last nicht über alle Stäbe, entfernst du bei den anderen im Dialog Stab-Eigenschaften das Häkchen **„Last fährt über diesen Stab“**. Für
    mehrere Stäbe zugleich geht das über „Selektierte Stäbe editieren“. Der Lastweg ist dann im Tab System orange gezeichnet.
 4. Rechne, und wähle im Tab Ergebnisse die Einflusslinie über ihren Namen aus.

@@ -217,7 +217,7 @@ export function draw_BoundingClientRect_xz(tr: CTrans, x: number[], z: number[])
 //--------------------------------------------------------------------------------------------------------
 export function draw_gelenksymbol(art: number, x: number, z: number, co: number, si: number, farbe: string) {
     //----------------------------------------------------------------------------------------------------
-    // Mechanismus bei Versetzung und Einflusslinie, Symbole wie bei den Gelenken: 0 = Normalkraft (Hülse),
+    // Mechanismus bei Einflusslinien, Symbole wie bei den Gelenken: 0 = Normalkraft (Hülse),
     // 1 = Querkraft (zwei Parallelen), 2 = Moment (Kreis). Mitte x, z in Bildpunkten, Stabrichtung co, si
 
     const group = new Two.Group()
