@@ -7,7 +7,7 @@ lang: de
 # Ziel
 
 Wer zum ersten Mal einen Einfeldträger rechnen will, soll nur sehen, was er dafür braucht: Knoten, Stäbe, Lager, Lasten,
-Schnittgrößen und die Biegelinie. Alles andere bleibt im Programm und ist mit einem Klick da.
+Schnittgrößen und die Biegelinie. Dazu gehören auch Federn am Lager, Temperatur und Stützensenkung, die schon früh im Studium vorkommen. Alles andere bleibt im Programm und ist mit einem Klick da.
 
 **Drei Grundsätze**
 
@@ -37,10 +37,10 @@ Idee des Nutzers (30.12.2026): Im Startdialog wählt man aus, was man braucht, s
 | Schichtenquerschnitte | Bernoulli-Stäbe, Schichtenquerschnitte, Bewehrung | – |
 | Einflusslinien | Berechnungsart, Knopf Einflusslinie | – |
 | Bauzustände und Vorspannung | Bauablauf, Kriechen und Schwinden, Spannglieder | B |
-| Federn und Bettung | Federn am Lager und am Gelenk, Bettung, starre Enden | – |
-| Temperatur und Stützensenkung | Elementlast Temperatur, Knotenverformungen | – |
+| Bettung und Federgelenke | Bettung, Federn (Kennlinien) am Gelenk, starre Enden | – |
 
-Die ersten drei Bausteine und die Stufen stammen vom Nutzer, die übrigen vier sind Vorschläge, damit alles Vorhandene einen Platz hat.
+Die ersten drei Bausteine und die Stufen stammen vom Nutzer, die übrigen drei sind Vorschläge, damit alles Vorhandene einen Platz hat.
+Lineare Federn am Lager, Temperatur und Stützensenkung sind kein Baustein, sie gehören schon zu Stufe A (Nutzer 30.12.2026: häufig verwendet, teilweise recht früh im Studium).
 Wer einen Baustein ankreuzt, der B voraussetzt, bekommt B automatisch dazu. „Alle Funktionen“ heißt: C und alle Bausteine. Ein Knopf wählt das mit einem Klick.
 
 **Die Auswahl bestimmt nur, was man sieht, nicht, wie gerechnet wird.** In Stufe C rechnet d2beam also weiter nach Th. I. Ordnung, bis man im Tab Haupt umschaltet. Sonst
@@ -56,7 +56,7 @@ Bei einer neuen statischen Berechnung nach Theorie I. Ordnung sieht man heute:
 | Tab Haupt | 4 Auswahlfelder: Berechnungsart, Ordnung, Material, Bauzustände |
 | Tab System | 16 Symbole (Hilfetext mit der Maus und bei langem Drücken), dazu die Boxen für Querschnitt und Stabtyp |
 | Dialog Stab | 6 Blöcke: Querschnitt, Art, Gelenke mit Federn, starre Enden, Bettung mit Bodenkennwerten, Elementteilung |
-| Dialog Elementlasten | 7 Arten, davon braucht der Anfänger 2 |
+| Dialog Elementlasten | 7 Arten, davon braucht der Anfänger 3 |
 
 Das Ausblenden gibt es im Ansatz schon: `tabs_sichtbarkeit()` in `haupt_2.ts` zeigt Register, Zeilen und Knöpfe passend zur
 Berechnungsart. Der Einsteigermodus baut darauf auf.
@@ -91,11 +91,12 @@ und nach Theorie I. Ordnung. Darunter steht eine Zeile: „Umfang: linear elasti
 | Knoten, Stab, Lager, Knotenlast, Elementlast | ja |
 | Ansicht zurücksetzen, Kurzanleitung, Rechnen | ja |
 | Knoten bearbeiten | nein (Voraussetzung prüfen: Koordinaten müssen über „auswählen“ änderbar sein) |
-| Knotenverformung, Einstellungen, weitere Werkzeuge | nein |
+| Knotenverformung (Stützensenkung) | ja |
+| Einstellungen, weitere Werkzeuge | nein |
 | Box Querschnitt | ja |
 | Box Stabtyp | nein, neue Stäbe sind Timoshenko-Stäbe bzw. Fachwerkstäbe |
 
-Es bleiben 12 Symbole. Beschriftungen sind nicht nötig: Jeder Knopf zeigt schon einen Hilfetext, wenn man mit der Maus darüberfährt oder mit dem Finger lange
+Es bleiben 13 Symbole. Beschriftungen sind nicht nötig: Jeder Knopf zeigt schon einen Hilfetext, wenn man mit der Maus darüberfährt oder mit dem Finger lange
 drückt (`touch_hint.ts`).
 
 ## Dialoge
@@ -104,10 +105,10 @@ drückt (`touch_hint.ts`).
 |:------------------|:-------------------------------|:------------------------------------------|
 | neue Eingabe | Stabwerk oder Fachwerk | Stabtyp, Berechnungsart |
 | Stab | Querschnitt, Gelenke (Häkchen) | Art, Kennlinien, starre Enden, Bettung, Elementteilung, Bewehrung |
-| Lager | starr in x, z und φ, Drehung | Federkonstanten, nichtlineare Federn |
+| Lager | starr in x, z und φ, Federkonstanten, Drehung | nichtlineare Federn (Kennlinie, fällt aus) |
 | Knotenlast | Px, Pz, My | Winkel, Lastfall |
-| Elementlasten | Strecken- und Einzellasten | Temperatur, Vorspannung, Spannschloss, Vorverformung, Unstetigkeit, Lastfall |
-| Querschnitt | Rechteck, Werte, Profil, E-Modul, Wichte, Schubfaktor | TQ, Polygon, Kriechen, Faktor Dehnsteifigkeit |
+| Elementlasten | Strecken- und Einzellasten, Temperatur | Vorspannung, Spannschloss, Vorverformung, Unstetigkeit, Lastfall |
+| Querschnitt | Rechteck, Werte, Profil, E-Modul, Wichte, Schubfaktor, Temperaturkoeffizient | TQ, Polygon, Kriechen, Faktor Dehnsteifigkeit |
 
 Im Tab Querschnitte entfallen Norm, Schichtenquerschnitte, Bewehrungssätze, Spannglieder und Federn.
 
@@ -150,7 +151,7 @@ Das ist der wichtigste Teil. Beispiel: Du verteilst eine Datei mit Bettung, ein 
 ein Moment, das zu seiner Handrechnung nicht passt, und findet die Ursache nicht.
 
 - Eine Funktion `benoetigter_umfang()` geht das System durch und liefert die nötige Stufe und die nötigen Bausteine mit dem Grund, zum Beispiel
-  „Federn und Bettung: Bettung an Stab 2“ oder „Stufe B: 2 Lastfälle“.
+  „Bettung und Federgelenke: Bettung an Stab 2“ oder „Stufe B: 2 Lastfälle“.
 - Sie läuft nach dem **Einlesen** einer Datei, nach dem Laden der letzten Eingabe, beim **Verkleinern** des Umfangs und vor jedem **Rechnen**.
 - Fehlt etwas, schaltet d2beam **genau diese Bausteine** für das System dazu und nennt den Grund. Die gespeicherte Auswahl bleibt und gilt beim nächsten
   System wieder.
@@ -197,13 +198,13 @@ Zusätzlich möglich: ein Link `?umfang=A`, mit dem du die App für ein erstes S
 schalten dort eingegebene Besonderheiten beim nächsten Rechnen den passenden Baustein dazu.
 
 **Prüfung:** volle Regression mit der Voreinstellung (unverändert 4586 Prüfungen). Dazu headless in Chrome: dieselben einfachen Systeme in Stufe A und mit allen Funktionen mit
-gleichen Ergebnissen; je eine Datei mit Bettung, Feder, Th. II. O., zwei Lastfällen, Einflusslinie und Vorspannung muss in Stufe A genau den passenden Baustein mit dem richtigen Grund
+gleichen Ergebnissen; je eine Datei mit Bettung, Federgelenk, Th. II. O., zwei Lastfällen, Einflusslinie und Vorspannung muss in Stufe A genau den passenden Baustein mit dem richtigen Grund
 dazuschalten. Kombinationen von Bausteinen stichprobenweise; Umschalten vor und nach dem Rechnen, Undo/Redo, 390 px Breite, fünf Sprachen.
 
 # Was dagegen spricht
 
 - **Dauerhafter Aufwand:** Jede neue Funktion braucht künftig die Entscheidung, zu welcher Stufe oder welchem Baustein sie gehört, und einen Eintrag in der Liste.
-- **Mehr Fälle als bei einem Schalter:** Drei Stufen und sieben Bausteine ergeben viele Kombinationen, die nicht alle geprüft werden können. Darum darf jeder Baustein nur seine
+- **Mehr Fälle als bei einem Schalter:** Drei Stufen und sechs Bausteine ergeben viele Kombinationen, die nicht alle geprüft werden können. Darum darf jeder Baustein nur seine
   eigenen Elemente ein- und ausblenden.
 - **Anleitungen:** Videos, Kurzdokus und Tutorials zeigen die volle Ansicht. Wer im Einsteigermodus einem Tutorial folgt, findet die Knöpfe nicht. Die Tutorials
   brauchen einen Satz dazu.
@@ -221,7 +222,7 @@ und braucht keine Erkennung, lässt aber alle Register stehen.
 | 2 | Name in der App | „Funktionsumfang“ |
 | 3 | Lastfälle in Stufe A | nur einer |
 | 4 | Gelenke im Stab-Dialog | ja, Gerberträger und Dreigelenkrahmen gehören zum ersten Stoff |
-| 5 | Temperatur und Stützensenkung in Stufe A | nein, eigener Baustein |
+| 5 | Federn am Lager, Temperatur und Stützensenkung | entschieden (Nutzer 30.12.2026): in Stufe A |
 | 6 | Voreinstellung für neue Nutzer | alle Funktionen |
 | 7 | Bestimmt die Auswahl nur die Anzeige? | ja, gerechnet wird, was im Tab Haupt steht |
-| 8 | Die vier zusätzlichen Bausteine | alle vier, sonst hätten diese Funktionen keinen Platz |
+| 8 | Die zusätzlichen Bausteine Einflusslinien, Bauzustände und Vorspannung, Bettung und Federgelenke | alle drei, sonst hätten diese Funktionen keinen Platz |
