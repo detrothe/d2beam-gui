@@ -31,9 +31,12 @@ export function stufe_text(stufe: TStufe): string {
 //------------------------------------------------------------------------------------------------
 export function baustein_text(baustein: TBaustein): string {
     switch (baustein) {
+        case 'voute': return msg('Vouten');
+        case 'bewehrung': return msg('Bewehrung');
+        case 'ec0': return msg('Faktoren nach EC 0 und Umhüllende');
         case 'dynamik': return msg('Dynamik und Erdbeben');
         case 'nichtlinear': return msg('Material nichtlinear');
-        case 'schicht': return msg('Schichtenquerschnitte und Bewehrung');
+        case 'schicht': return msg('Schichtenquerschnitte (gerissener Beton)');
         case 'einfluss': return msg('Einflusslinien');
         case 'bau': return msg('Bauzustände und Vorspannung');
         case 'bettung': return msg('Bettung, Federgelenke, starre Enden');
@@ -92,7 +95,27 @@ function benoetigt(eingabe: any): TBedarf[] {
         bedarf.push({ baustein: 'bau', grund: () => msg('Spannglieder') });
     }
 
+    // Kategorien und ψ-Werte der Lastfälle zeigt auch der Baustein Dynamik und Erdbeben
+    const mit_dynamik = (stadyn !== '0' && stadyn !== '4') || umfang_gewaehlt.bausteine.includes('dynamik');
+    const lastfaelle: any[] = eingabe.loadcases ?? [];
+    // Zeile: Bezeichnung, Kategorie, ψ0, ψ1, ψ2, frei, Masse, φ
+    const mit_kategorie = lastfaelle.some((z) => Array.isArray(z) && [1, 2, 3, 4, 7].some((j) => String(z[j] ?? '').trim() !== ''));
+    if (mit_kategorie && !mit_dynamik) bedarf.push({ baustein: 'ec0', grund: () => msg('Kategorien der Lastfälle') });
+    if ((eingabe.umhuellende ?? []).length > 0) bedarf.push({ baustein: 'ec0', grund: () => msg('Umhüllende') });
+
+    // Ausgangszustand und Laststeigerung (nur in der Datei, wenn vom Standard abweichend) zeigen auch die Bauzustände
+    const mit_bau = Number(eingabe.bauzustaende ?? 0) !== 0 || umfang_gewaehlt.bausteine.includes('bau');
+    if ((eingabe.kombination_nl ?? []).length > 0 && !mit_bau) {
+        bedarf.push({ baustein: 'nichtlinear', grund: () => msg('Ausgangszustand und Laststeigerung') });
+    }
+
+    const saetze: any[] = eingabe.bewehrungssaetze ?? [];
+    if (saetze.some((satz) => satz.art !== 'spann')) bedarf.push({ baustein: 'bewehrung', grund: () => msg('Bewehrungssätze') });
+    else if (saetze.length > 0) bedarf.push({ baustein: 'bau', grund: () => msg('Spannstahl') });
+    if ((eingabe.schichtquerschnitte ?? []).length > 0) bedarf.push({ baustein: 'schicht', grund: () => msg('Schichtenquerschnitte') });
+
     // Stäbe in der Reihenfolge der Eingabe, das ist auch ihre Nummer in den Ergebnissen
+    const voute: number[] = [];
     const rubin: number[] = [];
     const vorverformt: number[] = [];
     const nur_zug_druck: number[] = [];
@@ -116,7 +139,9 @@ function benoetigt(eingabe: any): TBedarf[] {
 
         nr++;
         const typ = Number(element.stabTyp ?? 0);
-        if (typ === 8) rubin.push(nr);
+        const qname_ende = element.name_querschnitt_ende ?? '';
+        if (typ === 8 && qname_ende !== '' && qname_ende !== element.name_querschnitt) voute.push(nr);
+        else if (typ === 8) rubin.push(nr);
         if (typ === 2 || typ === 3) nur_zug_druck.push(nr);
         if (typ >= 4 && typ <= 7) bernoulli.push(nr);
         if ((element.bewehrung ?? []).length > 0) bewehrt.push(nr);
@@ -129,7 +154,10 @@ function benoetigt(eingabe: any): TBedarf[] {
     }
 
     const staebe = (liste: number[]) => liste.join(', ');
-    if (rubin.length > 0) bedarf.push({ stufe: 'C', grund: () => msg(str`Rubin-Stab (Stab ${staebe(rubin)})`) });
+    if (voute.length > 0) bedarf.push({ baustein: 'voute', grund: () => msg(str`Voute (Stab ${staebe(voute)})`) });
+    // den Stabtyp Rubin zeigt auch der Baustein Vouten
+    const mit_rubin = voute.length > 0 || umfang_gewaehlt.bausteine.includes('voute');
+    if (rubin.length > 0 && !mit_rubin) bedarf.push({ stufe: 'C', grund: () => msg(str`Rubin-Stab (Stab ${staebe(rubin)})`) });
     if (vorverformt.length > 0) bedarf.push({ stufe: 'C', grund: () => msg(str`Vorverformung (Stab ${staebe(vorverformt)})`) });
     if (massen) bedarf.push({ baustein: 'dynamik', grund: () => msg('Knotenmassen') });
     if (nur_zug_druck.length > 0) {
@@ -137,11 +165,18 @@ function benoetigt(eingabe: any): TBedarf[] {
     }
     if (lagerfeder_nl) bedarf.push({ baustein: 'nichtlinear', grund: () => msg('nichtlineare Feder am Lager') });
     if (bernoulli.length > 0) bedarf.push({ baustein: 'schicht', grund: () => msg(str`Bernoulli-Stab (Stab ${staebe(bernoulli)})`) });
-    if (bewehrt.length > 0) bedarf.push({ baustein: 'schicht', grund: () => msg(str`Bewehrung (Stab ${staebe(bewehrt)})`) });
+    if (bewehrt.length > 0) bedarf.push({ baustein: 'bewehrung', grund: () => msg(str`Bewehrung (Stab ${staebe(bewehrt)})`) });
     if (vorgespannt.length > 0) bedarf.push({ baustein: 'bau', grund: () => msg(str`Vorspannung (Stab ${staebe(vorgespannt)})`) });
     if (gebettet.length > 0) bedarf.push({ baustein: 'bettung', grund: () => msg(str`Bettung (Stab ${staebe(gebettet)})`) });
     if (federgelenk.length > 0) bedarf.push({ baustein: 'bettung', grund: () => msg(str`Federgelenk (Stab ${staebe(federgelenk)})`) });
     if (starr.length > 0) bedarf.push({ baustein: 'bettung', grund: () => msg(str`starre Enden (Stab ${staebe(starr)})`) });
+
+    // Federkennlinien, die noch kein Lager und kein Gelenk benutzt
+    const mit_federn = bedarf.some((b) => b.baustein === 'nichtlinear' || b.baustein === 'bettung')
+        || umfang_gewaehlt.bausteine.includes('nichtlinear') || umfang_gewaehlt.bausteine.includes('bettung');
+    if ((eingabe.federkennlinien ?? []).length > 0 && !mit_federn) {
+        bedarf.push({ baustein: 'bettung', grund: () => msg('Federkennlinien') });
+    }
     return bedarf;
 }
 

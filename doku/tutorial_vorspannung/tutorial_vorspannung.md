@@ -29,6 +29,10 @@ Die Theorie dahinter steht im Theorie-Handbuch, Kapitel 20 (Schichtenstab, Absch
 Verbund und Spannschloss“, „Timoshenko-Stab mit Bewehrung und Spannglied“, „Tabelle Spannglieder“ und „Spannglied ohne
 Verbund“).
 
+> **Funktionsumfang:** d2beam zeigt am Anfang nur, was man für die lineare Statik braucht. Klick im Register **Haupt** beim
+> Funktionsumfang auf **ändern** und wähle dort den Baustein **Bauzustände und Vorspannung**, für die gerissene Variante in Beispiel 4 auch **Schichtenquerschnitte (gerissener Beton)**. Öffnest du eine der Beispieldateien,
+> blendet d2beam das Nötige von selbst ein.
+
 ## Die Idee in d2beam
 
 - Der **Spannstahl** ist ein **Bewehrungssatz** mit der Art „Spannstahl“ (Register **Querschnitte**). Er legt die

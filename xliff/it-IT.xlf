@@ -9091,10 +9091,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stab picken</source>
   <target>Selezionare un’asta</target>
 </trans-unit>
-<trans-unit id="sfc67eef6e41b970d">
-  <source>mit Kombinationen</source>
-  <target>con combinazioni</target>
-</trans-unit>
 <trans-unit id="s57fa56a1978cca6a">
   <source>Funktionsumfang</source>
   <target>Funzioni visibili</target>
@@ -9146,10 +9142,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sc10ee2bef6194a73">
   <source>Material nichtlinear</source>
   <target>Materiale non lineare</target>
-</trans-unit>
-<trans-unit id="s703c6b0679baac91">
-  <source>Schichtenquerschnitte und Bewehrung</source>
-  <target>Sezioni a strati e armatura</target>
 </trans-unit>
 <trans-unit id="s1919b2e15c2171ec">
   <source>Bauzustände und Vorspannung</source>
@@ -9234,6 +9226,38 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s23b5d1f7c70e4818">
   <source>Deine Auswahl bleibt gespeichert und gilt für andere Systeme weiter.</source>
   <target>La tua scelta resta salvata e continua a valere per gli altri sistemi.</target>
+</trans-unit>
+<trans-unit id="s077e20899d21da61">
+  <source>schaltet die Kombinationen mit ein</source>
+  <target>attiva anche le combinazioni</target>
+</trans-unit>
+<trans-unit id="s7f07b92969d1f263">
+  <source>schaltet Bewehrung und Material nichtlinear mit ein</source>
+  <target>attiva anche l’armatura e il materiale non lineare</target>
+</trans-unit>
+<trans-unit id="s8f0677d5c1829070">
+  <source>Aktuell gewählter Funktionsumfang der App:</source>
+  <target>Funzioni visibili dell’app attualmente selezionate:</target>
+</trans-unit>
+<trans-unit id="sc33d87c01e3e6c14">
+  <source>Vouten</source>
+  <target>Aste rastremate</target>
+</trans-unit>
+<trans-unit id="s96983327c87bdcf0">
+  <source>Faktoren nach EC 0 und Umhüllende</source>
+  <target>Coefficienti secondo EC 0 e inviluppi</target>
+</trans-unit>
+<trans-unit id="sb1254abcafad6347">
+  <source>Schichtenquerschnitte (gerissener Beton)</source>
+  <target>Sezioni a strati (calcestruzzo fessurato)</target>
+</trans-unit>
+<trans-unit id="s70ae623ca4c9d530">
+  <source>Kategorien der Lastfälle</source>
+  <target>categorie dei casi di carico</target>
+</trans-unit>
+<trans-unit id="s7c6f71e1e0c912e3">
+  <source>Voute (Stab <x id="0" equiv-text="${staebe(voute)}"/>)</source>
+  <target>asta rastremata (asta <x id="0" equiv-text="${staebe(voute)}"/>)</target>
 </trans-unit>
 </body>
 </file>

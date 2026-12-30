@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 30. Dezember 2026, V4.10.0 (Branch `federgelenke`, main V4.9.2). Zusammengestellt aus den Entwürfen
+Stand 30. Dezember 2026, V4.11.0 (Branch `federgelenke`, main V4.9.2). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (30.12.2026):** V4.10.0: **Funktionsumfang wählen**, Stufe 1 (`umfang_zustand.ts`, `umfang.ts`, `dr-dialog_funktionsumfang.ts`): blendet Tabs,
+- **Stand beim Sichern (30.12.2026):** V4.11.0: Funktionsumfang mit neun Bausteinen, dazu Blöcke in den Tabs Querschnitte und Kombinationen; neue Nutzer starten mit
+  Th. I. Ordnung, bisherige (letzte Eingabe im Browser) mit allen Funktionen. Hinweis in fünf Tutorials.
+- **Davor (30.12.2026):** V4.10.0: **Funktionsumfang wählen**, Stufe 1 (`umfang_zustand.ts`, `umfang.ts`, `dr-dialog_funktionsumfang.ts`): blendet Tabs,
   Zeilen im Tab Haupt, Knöpfe und Teile des Bedienfelds aus, nur Anzeige. Neue Funktionen in `benoetigt()` und `umfang_sichtbarkeit()` eintragen.
 - **Davor (30.12.2026):** V4.9.2: **Tutorial Einflusslinien** (`doku/tutorial_einflusslinien`, Schritt 3 von Teil D), in den fünf Kurzdokus verlinkt.
 - **Davor (30.12.2026):** V4.9.1: Unstetigkeit in der Statik wieder mit Strich statt Gelenksymbol, Symbole im Tab System halb so groß; Einflusslinien: erst

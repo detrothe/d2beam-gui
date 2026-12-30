@@ -36,6 +36,8 @@ const warte_bis = async (ausdruck, grenze) => {
 await send('Page.enable'); await send('Runtime.enable');
 // Die Adressen der Module kommen aus der Liste der geladenen Dateien. Der Browser merkt sich nur 250, die App lädt inzwischen mehr
 await send('Page.addScriptToEvaluateOnNewDocument', { source: 'performance.setResourceTimingBufferSize(2000)' });
+// alle Funktionen zeigen (Funktionsumfang), ohne Eintrag startet die App mit der kleinsten Stufe
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.origin === '${APP}') localStorage.setItem('d2beam_umfang', 'alle')` });
 for (const f of files) {
   // vorige Seite verlassen, localStorage leeren, App frisch laden
   await send('Page.navigate', { url: 'about:blank' });

@@ -27,6 +27,10 @@ Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und Lasten e
 Kombinationen). Die Theorie dahinter steht im Theorie-Handbuch, Kapitel 13 (Eigenwerte, Massen aus Lasten) und
 Kapitel 21 (Antwortspektrum).
 
+> **Funktionsumfang:** d2beam zeigt am Anfang nur, was man für die lineare Statik braucht. Klick im Register **Haupt** beim
+> Funktionsumfang auf **ändern** und wähle dort die Bausteine **Dynamik und Erdbeben** und **Faktoren nach EC 0 und Umhüllende**. Öffnest du eine der Beispieldateien,
+> blendet d2beam das Nötige von selbst ein.
+
 ## Die Idee in d2beam
 
 - Im Register **Haupt** stellst du die **Berechnungsart** auf **statisch + Erdbeben**. Dann erscheint das Register

@@ -21,6 +21,10 @@ Die Beispiele sind ein Einfeldträger, ein Durchlaufträger, ein Rahmen und ein 
 Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe und Lager eingeben) und die Gleichgewichtsbedingungen aus der Statik.
 Die Theorie steht im Theorie-Handbuch in Kapitel 23.
 
+> **Funktionsumfang:** d2beam zeigt am Anfang nur, was man für die lineare Statik braucht. Klick im Register **Haupt** beim
+> Funktionsumfang auf **ändern** und wähle dort den Baustein **Einflusslinien**. Öffnest du eine der Beispieldateien,
+> blendet d2beam das Nötige von selbst ein.
+
 ## Zwei Linien, die leicht verwechselt werden
 
 | | Momentenlinie | Einflusslinie für ein Moment |

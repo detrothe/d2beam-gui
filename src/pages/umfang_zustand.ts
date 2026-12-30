@@ -5,16 +5,22 @@
 // Diese Datei importiert nichts. Änderungen von außen nur über die set_…-Funktionen.
 
 export type TStufe = 'A' | 'B' | 'C';
-export type TBaustein = 'dynamik' | 'nichtlinear' | 'schicht' | 'einfluss' | 'bau' | 'bettung';
+export type TBaustein = 'voute' | 'bettung' | 'bewehrung' | 'einfluss' | 'ec0' | 'dynamik' | 'nichtlinear' | 'schicht' | 'bau';
 export type TUmfang = { stufe: TStufe; bausteine: TBaustein[] };
 
 export const STUFEN: TStufe[] = ['A', 'B', 'C'];
-export const BAUSTEINE: TBaustein[] = ['dynamik', 'nichtlinear', 'schicht', 'einfluss', 'bau', 'bettung'];
+// Reihenfolge im Dialog: erst die Bausteine ohne Voraussetzung
+export const BAUSTEINE: TBaustein[] = ['voute', 'bettung', 'bewehrung', 'einfluss', 'ec0', 'dynamik', 'nichtlinear', 'schicht', 'bau'];
 
 // Lastfälle und Kombinationen gehören dazu: Erdbeben und Massen aus Lastfällen, nichtlinear und Bauablauf rechnen Kombinationen
-const BRAUCHT_B: TBaustein[] = ['dynamik', 'nichtlinear', 'bau'];
+const BRAUCHT_B: TBaustein[] = ['ec0', 'dynamik', 'nichtlinear', 'bau'];
+
+// Schichtenquerschnitte braucht man für gerissenen Beton: mit Bewehrung und nichtlinearem Material
+const SCHICHT_BRAUCHT: TBaustein[] = ['bewehrung', 'nichtlinear'];
 
 const UMFANG_KEY = 'd2beam_umfang';
+const UMFANG_ALLES = 'alle';                                   // gespeicherter Wert für alle Funktionen, auch künftige
+const LETZTE_EINGABE_KEY = 'current_input_D2BEAM_GUI';         // schreibt index.ts bei jedem Verlassen der App
 
 //------------------------------------------------------------------------------------------------
 export function braucht_kombinationen(baustein: TBaustein): boolean {
@@ -43,14 +49,62 @@ function umfang_bereinigen(daten: any): TUmfang {
 }
 
 //------------------------------------------------------------------------------------------------
+export function auswahl_ergaenzen(umfang: TUmfang): TUmfang {
+    //--------------------------------------------------------------------------------------------
+    // Voraussetzungen der gewählten Bausteine dazunehmen
+    const bausteine = [...umfang.bausteine];
+    if (bausteine.includes('schicht')) {
+        for (const b of SCHICHT_BRAUCHT) {
+            if (!bausteine.includes(b)) bausteine.push(b);
+        }
+    }
+    return umfang_bereinigen({ stufe: umfang.stufe, bausteine });
+}
+
+//------------------------------------------------------------------------------------------------
+export function baustein_entfernen(bausteine: TBaustein[], baustein: TBaustein): TBaustein[] {
+    //--------------------------------------------------------------------------------------------
+    // Baustein abwählen, dazu den, der ihn voraussetzt
+    let rest = bausteine.filter((b) => b !== baustein);
+    if (SCHICHT_BRAUCHT.includes(baustein)) rest = rest.filter((b) => b !== 'schicht');
+    return rest;
+}
+
+//------------------------------------------------------------------------------------------------
+function umfang_speichern(umfang: TUmfang) {
+    try {
+        let text = JSON.stringify(umfang);
+        if (ist_alles(umfang)) text = UMFANG_ALLES;
+        window.localStorage.setItem(UMFANG_KEY, text);
+    } catch {
+        /* Speicher gesperrt: die Auswahl gilt nur bis zum Neuladen */
+    }
+}
+
+//------------------------------------------------------------------------------------------------
+export function umfang_neu_beginnen() {
+    //--------------------------------------------------------------------------------------------
+    // nach dem Löschen des Speichers: beim nächsten Start der Umfang für neue Benutzer. Ohne diesen Eintrag sähe die letzte Eingabe,
+    // die beim Verlassen wieder gespeichert wird, wie eine frühere Benutzung aus
+    umfang_speichern({ stufe: 'A', bausteine: [] });
+}
+
+//------------------------------------------------------------------------------------------------
 function umfang_lesen(): TUmfang {
+    //--------------------------------------------------------------------------------------------
+    // Ohne gespeicherte Auswahl: wurde die App hier schon benutzt (letzte Eingabe vorhanden), alle Funktionen wie bisher,
+    // sonst die kleinste Stufe. Das Ergebnis gleich speichern, beim nächsten Start gibt es immer eine letzte Eingabe.
+    let umfang: TUmfang = { stufe: 'A', bausteine: [] };
     try {
         const text = window.localStorage.getItem(UMFANG_KEY);
-        if (text === null) return alle_funktionen();
-        return umfang_bereinigen(JSON.parse(text));
+        if (text === UMFANG_ALLES) return alle_funktionen();
+        if (text !== null) return auswahl_ergaenzen(umfang_bereinigen(JSON.parse(text)));
+        if (window.localStorage.getItem(LETZTE_EINGABE_KEY) !== null) umfang = alle_funktionen();
     } catch {
-        return alle_funktionen();       // Speicher gesperrt oder Eintrag defekt
+        return umfang;                  // Speicher gesperrt oder Eintrag defekt
     }
+    umfang_speichern(umfang);
+    return umfang;
 }
 
 export let umfang_gewaehlt: TUmfang = umfang_lesen();
@@ -59,13 +113,8 @@ export let umfang_zusatz: TUmfang = { stufe: 'A', bausteine: [] };
 //------------------------------------------------------------------------------------------------
 export function set_umfang_gewaehlt(umfang: TUmfang) {
     //--------------------------------------------------------------------------------------------
-    umfang_gewaehlt = umfang_bereinigen(umfang);
-    try {
-        if (ist_alles(umfang_gewaehlt)) window.localStorage.removeItem(UMFANG_KEY);
-        else window.localStorage.setItem(UMFANG_KEY, JSON.stringify(umfang_gewaehlt));
-    } catch {
-        /* Speicher gesperrt: die Auswahl gilt nur bis zum Neuladen */
-    }
+    umfang_gewaehlt = auswahl_ergaenzen(umfang);
+    umfang_speichern(umfang_gewaehlt);
 }
 
 //------------------------------------------------------------------------------------------------

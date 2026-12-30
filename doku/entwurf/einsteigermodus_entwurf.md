@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Funktionsumfang wählen (Einsteigermodus)"
-subtitle: "Stand 30. Dezember 2026 (V4.10.0) – Stufe 1 der Umsetzung fertig, Stufen 2 bis 4 offen"
+subtitle: "Stand 30. Dezember 2026 (V4.11.0) – Stufe 1 der Umsetzung fertig, Stufen 2 bis 4 offen"
 lang: de
 ---
 
@@ -30,16 +30,20 @@ Idee des Nutzers (30.12.2026): Im Startdialog wählt man aus, was man braucht, s
 
 **Bausteine** (beliebig viele ankreuzen):
 
-| Baustein | zeigt | setzt voraus |
-|:--------------------------|:--------------------------------------------------------|:-----------:|
-| Dynamik | dynamische Berechnungsarten, Erdbeben, Massen, Register Dynamik | B (Massen aus Lastfällen) |
-| Material nichtlinear | Auswahl Material, Federkennlinien, Stäbe nur Zug oder nur Druck | B |
-| Schichtenquerschnitte | Bernoulli-Stäbe, Schichtenquerschnitte, Bewehrung | – |
+| Baustein | zeigt | schaltet mit ein |
+|:--------------------------|:--------------------------------------------------------|:-----------|
+| Vouten | Rubin-Stab mit anderem Querschnitt am Stabende | – |
+| Bettung, Federgelenke, starre Enden | Bettung, Federn (Kennlinien) am Gelenk, starre Enden | – |
+| Bewehrung | Norm, Bewehrungssätze (ideelle Querschnittswerte) | – |
 | Einflusslinien | Berechnungsart, Knopf Einflusslinie | – |
-| Bauzustände und Vorspannung | Bauablauf, Kriechen und Schwinden, Spannglieder | B |
-| Bettung und Federgelenke | Bettung, Federn (Kennlinien) am Gelenk, starre Enden | – |
+| Faktoren nach EC 0 und Umhüllende | ψ-Norm, Spalten Kategorie bis φ, „Faktoren nach EC 0“, Umhüllende | B |
+| Dynamik und Erdbeben | dynamische Berechnungsarten, Register Dynamik, Spalten Kategorie bis φ, „Faktoren nach EC 0“ (6.12) | B |
+| Material nichtlinear | Auswahl Material, Federn, Stäbe nur Zug oder nur Druck, Ausgangszustand und Laststeigerung | B |
+| Schichtenquerschnitte | Schichtenquerschnitte, Bernoulli-Stäbe | Bewehrung, Material nichtlinear, B |
+| Bauzustände und Vorspannung | Bauablauf, Kriechen und Schwinden, Spannglieder, Bewehrungssätze (Spannstahl), Ausgangszustand | B |
 
-Die ersten drei Bausteine und die Stufen stammen vom Nutzer, die übrigen drei sind Vorschläge, damit alles Vorhandene einen Platz hat.
+Aufteilung nach den Vorgaben des Nutzers vom 30.12.2026 (V4.11.0). Schichtenquerschnitte braucht man linear elastisch nur für Vouten, die kein Rechteck sind; Rechteck-Vouten rechnet
+der Rubin-Stab. Die Laststeigerung gibt es auch bei Th. II. O. mit linearem Material, sie steht trotzdem nur bei „Material nichtlinear“ und bei den Bauzuständen.
 Lineare Federn am Lager, Temperatur und Stützensenkung sind kein Baustein, sie gehören schon zu Stufe A (Nutzer 30.12.2026: häufig verwendet, teilweise recht früh im Studium).
 Wer einen Baustein ankreuzt, der B voraussetzt, bekommt B automatisch dazu. „Alle Funktionen“ heißt: C und alle Bausteine. Ein Knopf wählt das mit einem Klick.
 
@@ -110,7 +114,7 @@ drückt (`touch_hint.ts`).
 | Elementlasten | Strecken- und Einzellasten, Temperatur | Vorspannung, Spannschloss, Vorverformung, Unstetigkeit, Lastfall |
 | Querschnitt | Rechteck, Werte, Profil, E-Modul, Wichte, Schubfaktor, Temperaturkoeffizient | TQ, Polygon, Kriechen, Faktor Dehnsteifigkeit |
 
-Im Tab Querschnitte entfallen Norm, Schichtenquerschnitte, Bewehrungssätze, Spannglieder und Federn.
+Im Tab Querschnitte entfallen (seit V4.11.0) Norm, Schichtenquerschnitte, Bewehrungssätze, Spannglieder und Federn.
 
 Beim **Lager** wären Bilder zum Antippen (Festlager, verschiebliches Lager, Einspannung) am anschaulichsten, die Häkchen darunter zeigen, was das
 Bild bedeutet. Das nützt auch in der vollen Ansicht.
@@ -163,15 +167,16 @@ Damit eine neue Funktion nicht vergessen wird, muss die Liste an **einer** Stell
 
 # Umschalten
 
-- **Willkommen-Dialog:** Eine Zeile zeigt den aktuellen Umfang mit dem Knopf „ändern“, zum Beispiel „Umfang: alle Funktionen“. Der Knopf öffnet den neuen Dialog. Die Auswahl
+- **Willkommen-Dialog:** In der Kachel „Neues System“ zeigt eine Zeile den aktuellen Umfang mit dem Knopf „ändern“, zum Beispiel „Umfang: alle Funktionen“. Der Knopf öffnet den neuen Dialog. Die Auswahl
   selbst steht nicht im Willkommen-Dialog, sonst müsste jeder bei jedem Start zehn Zeilen lesen.
 - **Dialog Funktionsumfang:** oben die drei Stufen als Radioknöpfe, darunter die Bausteine als Häkchen, unten „alle Funktionen“, „ok“ und „Abbrechen“.
 - **Tab ꔷꔷꔷ und Tab Haupt:** Derselbe Dialog ist auch dort erreichbar, weil man den Willkommen-Dialog abschalten kann.
 
-Die Voreinstellung bleibt **alle Funktionen**. Wer d2beam schon benutzt, merkt nichts, und die Regression läuft unverändert.
+**Voreinstellung (Nutzer 30.12.2026):** eine gespeicherte Auswahl gilt immer. Ohne sie: Gibt es im Browser eine letzte Eingabe, wurde d2beam dort schon benutzt, dann alle
+Funktionen; sonst Stufe A. Das Ergebnis wird gleich beim ersten Start gespeichert, weil es beim zweiten immer eine letzte Eingabe gibt. Die Regression trägt „alle“ vorher ein.
 
 Die Wahl wird sofort im localStorage gespeichert (`d2beam_umfang`), nicht in der Datei: Sie gehört zur Person, nicht zum System. Der Löschen-Knopf leert den localStorage weiterhin
-komplett, danach gelten wieder alle Funktionen.
+komplett und trägt danach Stufe A ein: Man beginnt wie ein neuer Benutzer.
 
 Zusätzlich möglich: ein Link `?umfang=A`, mit dem du die App für ein erstes Semester gleich passend verteilst.
 
@@ -228,6 +233,6 @@ Für Stufe 2 vorgemerkt: Spannschloss und Unstetigkeit werden noch keinem Umfang
 | 3 | Lastfälle in Stufe A | nur einer |
 | 4 | Gelenke im Stab-Dialog | ja, Gerberträger und Dreigelenkrahmen gehören zum ersten Stoff |
 | 5 | Federn am Lager, Temperatur und Stützensenkung | entschieden (Nutzer 30.12.2026): in Stufe A |
-| 6 | Voreinstellung für neue Nutzer | alle Funktionen |
+| 6 | Voreinstellung für neue Nutzer | entschieden (Nutzer 30.12.2026): Stufe A, für bisherige Nutzer alle Funktionen |
 | 7 | Bestimmt die Auswahl nur die Anzeige? | ja, gerechnet wird, was im Tab Haupt steht |
 | 8 | Die zusätzlichen Bausteine Einflusslinien, Bauzustände und Vorspannung, Bettung und Federgelenke | alle drei, sonst hätten diese Funktionen keinen Platz |

@@ -58,7 +58,7 @@ const HILFE = `
 
 async function laden(datei) {
   await send('Page.navigate', { url: URL_APP }); await sleep(3000);
-  await ev('Storage.prototype.setItem = function () {}; localStorage.clear(); true');   // beforeunload speichert sonst die alte Eingabe
+  await ev('Storage.prototype.setItem = function () {}; localStorage.clear(); localStorage.d2beam_umfang = "alle"; true');   // beforeunload speichert sonst die alte Eingabe
   await send('Page.navigate', { url: URL_APP }); await sleep(5000);
   await ev(HILFE);
   const inhalt = fs.readFileSync(datei, 'utf8');

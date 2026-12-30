@@ -107,6 +107,16 @@ export function lastfall_tabelle_init(shadow: ShadowRoot) {
     tab?.set_auswahl?.(SP_KAT, KATEGORIEN.map((k) => ({ wert: k.kuerzel, text: k.text() })));
 }
 
+/** Spalten Kategorie bis φ ein- oder ausblenden (Funktionsumfang), die Werte bleiben erhalten */
+export function lastfall_spalten_zeigen(shadow: ShadowRoot, zeigen: boolean) {
+    const tab = tabelle(shadow);
+    if (!tab?.shadowRoot?.getElementById('mytable')) return;
+    for (let spalte = SP_KAT; spalte <= SP_PHI; spalte++) {
+        if (zeigen) tab.show_column(spalte);
+        else tab.hide_column(spalte);
+    }
+}
+
 /** Ereignis 'zelle-geaendert' der Lastfalltabelle: neue Kategorie belegt ψ und „liefert Masse“ vor */
 export function lastfall_zelle_geaendert(ev: CustomEvent) {
     const { zeile, spalte, wert } = ev.detail as { zeile: number; spalte: number; wert: string };

@@ -4,7 +4,7 @@ import { msg, localized } from '@lit/localize';
 import { haken_css, schmal_css } from '../styles/dialog-css';
 import { alertdialog } from '../pages/confirm_dialog';
 import { baustein_text, stufe_text, umfang_meldung, umfang_waehlen } from '../pages/umfang';
-import { BAUSTEINE, STUFEN, alle_funktionen, braucht_kombinationen, umfang_gewaehlt, type TBaustein, type TStufe } from '../pages/umfang_zustand';
+import { BAUSTEINE, STUFEN, alle_funktionen, auswahl_ergaenzen, baustein_entfernen, braucht_kombinationen, umfang_gewaehlt, type TBaustein, type TStufe } from '../pages/umfang_zustand';
 
 // Dialog „Funktionsumfang“: eine Stufe und beliebig viele Bausteine. Bestimmt nur, was die Oberfläche zeigt.
 // Aufruf aus dem Willkommensdialog, dem Tab Haupt und dem Tab ꔷꔷꔷ.
@@ -110,16 +110,22 @@ export class drDialogFunktionsumfang extends LitElement {
    private _stufe_gewaehlt(stufe: TStufe) {
       this.stufe = stufe;
       // Stufe A hat keine Kombinationen: Bausteine, die sie brauchen, entfallen
-      if (stufe === 'A') this.bausteine = this.bausteine.filter((b) => !braucht_kombinationen(b));
+      if (stufe === 'A') {
+         for (const baustein of BAUSTEINE) {
+            if (braucht_kombinationen(baustein)) this.bausteine = baustein_entfernen(this.bausteine, baustein);
+         }
+      }
    }
 
    //----------------------------------------------------------------------------------------------
    private _baustein_gewaehlt(baustein: TBaustein, ev: Event) {
       const an = (ev.target as HTMLInputElement).checked;
-      this.bausteine = this.bausteine.filter((b) => b !== baustein);
       if (an) {
-         this.bausteine = [...this.bausteine, baustein];
-         if (this.stufe === 'A' && braucht_kombinationen(baustein)) this.stufe = 'B';
+         const umfang = auswahl_ergaenzen({ stufe: this.stufe, bausteine: [...this.bausteine, baustein] });
+         this.stufe = umfang.stufe;
+         this.bausteine = umfang.bausteine;
+      } else {
+         this.bausteine = baustein_entfernen(this.bausteine, baustein);
       }
    }
 
@@ -145,7 +151,8 @@ export class drDialogFunktionsumfang extends LitElement {
    //----------------------------------------------------------------------------------------------
    private _render_baustein(baustein: TBaustein) {
       let text = baustein_text(baustein);
-      if (braucht_kombinationen(baustein)) text += ' (' + msg('mit Kombinationen') + ')';
+      if (braucht_kombinationen(baustein)) text += ' *';
+      if (baustein === 'schicht') text += ' **';
       return html`<sl-checkbox id=${'id_baustein_' + baustein} .checked=${this.bausteine.includes(baustein)}
          @sl-change=${(ev: Event) => this._baustein_gewaehlt(baustein, ev)}>${text}</sl-checkbox>`;
    }
@@ -165,6 +172,8 @@ export class drDialogFunktionsumfang extends LitElement {
          <fieldset>
             <legend>${msg('zusätzlich')}</legend>
             ${BAUSTEINE.map((baustein) => this._render_baustein(baustein))}
+            <p class="hinweis">* ${msg('schaltet die Kombinationen mit ein')}<br />
+               ** ${msg('schaltet Bewehrung und Material nichtlinear mit ein')}</p>
          </fieldset>
 
          <p class="hinweis">${msg('Federn am Lager, Temperatur und Stützensenkung sind immer dabei.')}</p>

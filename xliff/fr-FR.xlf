@@ -9091,10 +9091,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stab picken</source>
   <target>Sélectionner une barre</target>
 </trans-unit>
-<trans-unit id="sfc67eef6e41b970d">
-  <source>mit Kombinationen</source>
-  <target>avec combinaisons</target>
-</trans-unit>
 <trans-unit id="s57fa56a1978cca6a">
   <source>Funktionsumfang</source>
   <target>Fonctions affichées</target>
@@ -9146,10 +9142,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sc10ee2bef6194a73">
   <source>Material nichtlinear</source>
   <target>Matériau non linéaire</target>
-</trans-unit>
-<trans-unit id="s703c6b0679baac91">
-  <source>Schichtenquerschnitte und Bewehrung</source>
-  <target>Sections multicouches et armature</target>
 </trans-unit>
 <trans-unit id="s1919b2e15c2171ec">
   <source>Bauzustände und Vorspannung</source>
@@ -9234,6 +9226,38 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s23b5d1f7c70e4818">
   <source>Deine Auswahl bleibt gespeichert und gilt für andere Systeme weiter.</source>
   <target>Ton choix reste enregistré et continue de s’appliquer aux autres systèmes.</target>
+</trans-unit>
+<trans-unit id="s077e20899d21da61">
+  <source>schaltet die Kombinationen mit ein</source>
+  <target>active aussi les combinaisons</target>
+</trans-unit>
+<trans-unit id="s7f07b92969d1f263">
+  <source>schaltet Bewehrung und Material nichtlinear mit ein</source>
+  <target>active aussi l’armature et le matériau non linéaire</target>
+</trans-unit>
+<trans-unit id="s8f0677d5c1829070">
+  <source>Aktuell gewählter Funktionsumfang der App:</source>
+  <target>Fonctions affichées de l’application, choix actuel :</target>
+</trans-unit>
+<trans-unit id="sc33d87c01e3e6c14">
+  <source>Vouten</source>
+  <target>Goussets</target>
+</trans-unit>
+<trans-unit id="s96983327c87bdcf0">
+  <source>Faktoren nach EC 0 und Umhüllende</source>
+  <target>Facteurs selon EC 0 et enveloppes</target>
+</trans-unit>
+<trans-unit id="sb1254abcafad6347">
+  <source>Schichtenquerschnitte (gerissener Beton)</source>
+  <target>Sections multicouches (béton fissuré)</target>
+</trans-unit>
+<trans-unit id="s70ae623ca4c9d530">
+  <source>Kategorien der Lastfälle</source>
+  <target>catégories des cas de charge</target>
+</trans-unit>
+<trans-unit id="s7c6f71e1e0c912e3">
+  <source>Voute (Stab <x id="0" equiv-text="${staebe(voute)}"/>)</source>
+  <target>gousset (barre <x id="0" equiv-text="${staebe(voute)}"/>)</target>
 </trans-unit>
 </body>
 </file>

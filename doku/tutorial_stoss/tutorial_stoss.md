@@ -25,6 +25,10 @@ einem Stab und in einem Balken geschieht.
 Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und Querschnitte eingeben). Die Theorie steht im
 Theorie-Handbuch in Kapitel 22, der Stoßkörper in Abschnitt 22.8.
 
+> **Funktionsumfang:** d2beam zeigt am Anfang nur, was man für die lineare Statik braucht. Klick im Register **Haupt** beim
+> Funktionsumfang auf **ändern** und wähle dort den Baustein **Dynamik und Erdbeben**. Öffnest du eine der Beispieldateien,
+> blendet d2beam das Nötige von selbst ein.
+
 ## Die Idee in d2beam
 
 - Im Register **Haupt** stellst du die **Berechnungsart** auf **dynamisch (Zeitintegration)**. Dann erscheint im Register

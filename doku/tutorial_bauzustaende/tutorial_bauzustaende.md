@@ -16,6 +16,10 @@ wann sich das lohnt – und wann nicht. Das letzte Beispiel nimmt das Kriechen d
 Du brauchst dafür nur Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und Lasten eingeben). Alles andere wird
 Schritt für Schritt erklärt.
 
+> **Funktionsumfang:** d2beam zeigt am Anfang nur, was man für die lineare Statik braucht. Klick im Register **Haupt** beim
+> Funktionsumfang auf **ändern** und wähle dort den Baustein **Bauzustände und Vorspannung**. Öffnest du eine der Beispieldateien,
+> blendet d2beam das Nötige von selbst ein.
+
 ## Die Idee in d2beam
 
 - Zuerst schaltest du im Register **Haupt** die Bauzustände ein: **Bauzustände berücksichtigen** auf

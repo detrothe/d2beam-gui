@@ -249,6 +249,7 @@ else {
 // schon gelesen ist (Button "Letztes System öffnen"). Kommt die App nur aus dem Hintergrund
 // zurück, gibt es kein load-Ereignis und damit auch keinen Willkommensdialog.
 window.addEventListener('load', () => {
+    umfang_pruefen(true);       // Funktionsumfang anwenden, auch beim ersten Start ohne letzte Eingabe
     zeige_willkommen_beim_start();
 });
 
@@ -284,7 +285,6 @@ window.addEventListener('load', () => {
         init_cad(0);
         reset_gui();
         reset_controlpanel_grafik();
-        umfang_pruefen(true);
     }
 
 }

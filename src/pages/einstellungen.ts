@@ -2,6 +2,7 @@
 console.log("enter einstellungen")
 
 
+import { umfang_neu_beginnen } from './umfang_zustand';
 import { touch_support_table, set_touch_support_table } from './globals';
 import SlCheckbox from "@shoelace-style/shoelace/dist/components/checkbox/checkbox.js";
 import { drDialogEinstellungen } from "../components/dr-dialog_einstellungen.js";
@@ -290,6 +291,7 @@ export function readLocalStorage() {
 function deleteLocalStorage() {
     //------------------------------------------------------------------------------------------
     window.localStorage.clear()
+    umfang_neu_beginnen();
 }
 
 

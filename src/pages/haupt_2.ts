@@ -74,6 +74,7 @@ import { einfluss_lasten_aus_datei } from './einfluss_lasten';
 import { reset_cad_nodes } from './cad_node';
 import { set_current_filename } from './haupt';
 import { mit_sanduhr } from './sanduhr';
+import { lastfall_spalten_zeigen } from './lastfall_kategorien';
 import { set_umfang_sichtbarkeit_hook, umfang_pruefen } from './umfang';
 import { baustein_sichtbar, stufe_sichtbar } from './umfang_zustand';
 import type { drHaupt } from '../components/dr-haupt';
@@ -237,7 +238,33 @@ function umfang_sichtbarkeit(shadow: ShadowRoot) {
     const knopf = shadow.getElementById(id);
     if (knopf) knopf.style.display = grundumfang ? 'none' : '';
   }
-  cad_boxen_umfang(stufe_sichtbar('C') || baustein_sichtbar('nichtlinear') || baustein_sichtbar('schicht'));
+  cad_boxen_umfang(stufe_sichtbar('C') || baustein_sichtbar('nichtlinear') || baustein_sichtbar('schicht') || baustein_sichtbar('voute'));
+
+  const mit_nichtlinear = baustein_sichtbar('nichtlinear');
+  const mit_schicht = baustein_sichtbar('schicht');
+  const mit_bau = baustein_sichtbar('bau');
+  const mit_bewehrung = baustein_sichtbar('bewehrung') || mit_schicht || mit_bau;    // Spannstahl ist ein Bewehrungssatz
+  const mit_ec0 = baustein_sichtbar('ec0') || mit_dynamik;                           // Erdbeben: Massen aus ψ und Kategorie, Gl. 6.12
+  const bloecke: [string, boolean][] = [
+    // Tab Querschnitte
+    ['id_block_norm_schicht', mit_bewehrung],
+    ['open-dialog_schicht', mit_schicht],
+    ['id_hinweis_schicht', mit_schicht],
+    ['id_block_bewehrung', mit_bewehrung],
+    ['id_block_spannglieder', mit_bau],
+    ['id_block_federn', mit_nichtlinear || baustein_sichtbar('bettung')],
+    // Tab Kombinationen
+    ['id_block_psi_norm', mit_ec0],
+    ['id_block_psi_hinweis', mit_ec0],
+    ['id_dialog_ec0', mit_ec0],
+    ['id_kombination_nl', mit_nichtlinear || mit_bau],
+    ['id_block_umhuellende', baustein_sichtbar('ec0')],
+  ];
+  for (const [id, zeigen] of bloecke) {
+    const block = shadow.getElementById(id);
+    if (block) block.style.display = zeigen ? '' : 'none';
+  }
+  lastfall_spalten_zeigen(shadow, mit_ec0);
 
   const panel = shadow.getElementById('id_control_panel') as drControlPanel | null;
   if (panel && panel.hasAttribute('grundumfang') !== grundumfang) {

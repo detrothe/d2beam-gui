@@ -282,6 +282,38 @@ export class drDialogWillkommen extends LitElement {
       .d2-start-tile.d2-primary:hover {
          filter: brightness(1.08);
       }
+      /* Kachel „Neues System“: die Fläche des Knopfs reicht über die ganze Kachel, darüber liegt nur „ändern“ */
+      .d2-start-tile.d2-primary {
+         position: relative;
+      }
+      .d2-neu {
+         padding: 0;
+         border: 0;
+         background: transparent;
+         color: inherit;
+         font-family: inherit;
+         text-align: left;
+         cursor: pointer;
+      }
+      .d2-neu::after {
+         content: '';
+         position: absolute;
+         inset: 0;
+         border-radius: 12px;
+      }
+      .d2-neu:focus-visible {
+         outline: none;
+      }
+      .d2-neu:focus-visible::after {
+         outline: 3px solid var(--d2-text);
+         outline-offset: 2px;
+      }
+      .d2-primary .d2-inline-link {
+         position: relative;
+         z-index: 1;
+         padding: 4px;
+         color: inherit;
+      }
 
       .d2-start p.d2-start-tipp {
          margin: 0;
@@ -530,11 +562,13 @@ export class drDialogWillkommen extends LitElement {
                </div>
 
                <div class="${gridKlasse}">
-                  <button type="button" class="d2-start-tile d2-primary" @click="${this._neues_system}">
+                  <div class="d2-start-tile d2-primary">
                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 L9 7 L15 7 L20 18"/><path d="M2.5 18h3M18.5 18h3"/><path d="M12 3v4"/><path d="M10 5l2 2 2-2"/></svg>
-                     <span class="d2-title">${msg('Neues System')}</span>
+                     <button type="button" class="d2-title d2-neu" @click="${this._neues_system}">${msg('Neues System')}</button>
                      <span class="d2-desc">${msg('Stabwerk oder Fachwerk anlegen. Ein Standard-Querschnitt ist schon dabei, du startest direkt im Tab System.')}</span>
-                  </button>
+                     <span class="d2-desc" id="id_willkommen_umfang"><b>${msg('Funktionsumfang:')}</b> ${umfang_text()}
+                        <button type="button" class="d2-inline-link" @click="${funktionsumfang_waehlen}">${msg('ändern')}</button></span>
+                  </div>
 
                   ${this.render_letztes()}
 
@@ -544,11 +578,6 @@ export class drDialogWillkommen extends LitElement {
                      <span class="d2-desc">${msg('In wenigen Minuten vom ersten Stab bis zur Momentenlinie. Öffnet sich in einem neuen Browser-Tab.')}</span>
                   </button>
                </div>
-
-               <p class="d2-start-tipp" id="id_willkommen_umfang">
-                  <b>${msg('Funktionsumfang:')}</b> ${umfang_text()}
-                  <button type="button" class="d2-inline-link" @click="${funktionsumfang_waehlen}">${msg('ändern')}</button>
-               </p>
 
                <p class="d2-start-tipp">
                   ${msg('Tipp: Schriftgröße, Größe der Buttons im Tab System und Farben kannst du im Tab ꔷꔷꔷ (ganz rechts) einstellen. Damit sie beim nächsten Start noch gelten, dort auf „Auswahl als Standardwerte im Browser speichern“ drücken.')}

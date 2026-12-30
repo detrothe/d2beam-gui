@@ -123,7 +123,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.10.0, 30-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.11.0, 30-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -455,7 +455,7 @@ export class drHaupt extends LitElement {
 
         <br />
 
-        <div id="id_umfang_haupt"><b>&nbsp;&nbsp;${msg('Funktionsumfang:')}</b>${this._render_umfang()}</div>
+        <div id="id_umfang_haupt"><b>&nbsp;&nbsp;${msg('Aktuell gewählter Funktionsumfang der App:')}</b>${this._render_umfang()}</div>
 
         <table id="querschnittwerte_table">
           <tbody>
@@ -669,7 +669,7 @@ export class drHaupt extends LitElement {
       <sl-tab-panel id="id_tab_querschnitt" name="tab-querschnitte">
 
 
-        <p title=${msg('Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.')}>
+        <p id="id_block_norm_schicht" title=${msg('Bezeichnungen und Werte für Beton und Betonstahl (Schichtenstab). Unabhängig von der Sprache wählbar, wird in der Datei gespeichert. Vorhandene Querschnitte und Bewehrungssätze behalten ihre Werte.')}>
           &nbsp;&nbsp;${msg('Norm für Beton und Betonstahl')}:
           <select id="id_norm_schicht" @change=${(e: Event) => set_norm_id((e.target as HTMLSelectElement).value)}>
             ${NORMEN.map((n) => html`<option value=${n.id}>${n.name}</option>`)}
@@ -682,7 +682,7 @@ export class drHaupt extends LitElement {
           <sl-button id="open-dialog_rechteck" @click="${click_neuer_querschnitt_rechteck}">${msg('neuer Querschnitt')}</sl-button>
           <sl-button id="open-dialog_schicht" @click="${click_neuer_schichtquerschnitt}">${msg('neuer Schichtenquerschnitt')}</sl-button>
         </p>
-        <p class="hinweis_schicht">${msg('Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben. Du brauchst sie für gerissenen Beton, nichtlineares Material und Vouten.')}</p>
+        <p id="id_hinweis_schicht" class="hinweis_schicht">${msg('Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben. Du brauchst sie für gerissenen Beton, nichtlineares Material und Vouten.')}</p>
         <sl-tree class="custom-icons">
 
           <sl-tree-item id="id_tree_LQ" expanded>
@@ -695,20 +695,24 @@ export class drHaupt extends LitElement {
 
         </sl-tree>
 
-        <div>
+        <div id="id_block_bewehrung">
           <h3 class="abschnitt">${msg('Bewehrungssätze')}</h3>
           <p>
             &nbsp;&nbsp;
             <sl-button @click="${click_neuer_bewehrungssatz}" title=${msg('Bewehrungslagen für Bernoulli-Stäbe mit Schichtenquerschnitt und für Timoshenko- und Rubin-Stäbe (dort ideelle Querschnittswerte), werden später wie Streckenlasten auf Stäbe gelegt')}>${msg('neuer Bewehrungssatz')}</sl-button>
           </p>
           <sl-tree id="id_liste_bewehrung"></sl-tree>
+        </div>
+        <div id="id_block_spannglieder">
           <h3 class="abschnitt">${msg('Spannglieder')}</h3>
           <p class="hinweis_sg">&nbsp;&nbsp;${msg('Neues Spannglied: Timoshenko-Stäbe oder Bernoulli-Stäbe mit Schichtenquerschnitt auf einer Geraden selektieren, „Selektierte Stäbe editieren“, „Spannglied anlegen“.')}</p>
           <sl-tree id="id_liste_spannglied"></sl-tree>
         </div>
 
-        <h3 class="abschnitt">${msg('Federn')}</h3>
-        <dr-federkennlinien id="id_federkennlinien"></dr-federkennlinien>
+        <div id="id_block_federn">
+          <h3 class="abschnitt">${msg('Federn')}</h3>
+          <dr-federkennlinien id="id_federkennlinien"></dr-federkennlinien>
+        </div>
 
         <dr-rechteckquerschnitt id="id_dialog_rechteck"></dr-rechteckquerschnitt>
         <dr-dialog-schichtquerschnitt id="id_dialog_schichtquerschnitt"></dr-dialog-schichtquerschnitt>
@@ -1092,7 +1096,7 @@ export class drHaupt extends LitElement {
           ${msg('Anzahl Lastfälle :')}
           <dr-button-pm id="id_button_nlastfaelle" @change=${tabellenAnpassen} nel="${nlastfaelle_init}" inputid="nlastfaelle"></dr-button-pm>
         </p>
-        <p>
+        <p id="id_block_psi_norm">
           ${msg('ψ-Beiwerte vorbelegen nach')}
           <select id="id_psi_norm" @change=${psi_norm_geaendert}>
             <option value="DE">${msg('DIN EN 1990/NA (nur Deutschland)')}</option>
@@ -1109,7 +1113,7 @@ export class drHaupt extends LitElement {
           typs='["-", "text", "auswahl", "number", "number", "number", "checkbox", "number"]'
           @zelle-geaendert=${lastfall_zelle_geaendert}
         ></dr-tabelle>
-        <p>
+        <p id="id_block_psi_hinweis">
           ${msg('Kategorie nach EC 0, ψ-Beiwerte (aus der Kategorie vorbelegt, änderbar), Masse und φ sind optional. Kategorie und ψ nutzt der Knopf „Faktoren nach EC 0“ unter der Kombinationstabelle. Bei Dynamik werden die senkrechten, nach unten gerichteten Lasten der Lastfälle mit Haken bei Masse zu Massen: ständige Lasten voll, veränderliche mit ψ_E = φ·ψ2 (EN 1998-1, 3.2.4; φ leer = 1).')}
           ${msg('Schnee zählt bei Erdbeben (Massen und Kombination 6.12) mit der Vorbelegung DIN EN 1990/NA mit ψ2 = 0,5 nach DIN EN 1998-1/NA, 4.2.4(2)P, auch wenn in der Tabelle 0 bzw. 0,2 steht. Hast du ψ2 von Hand geändert, gilt dein Wert.')}
         </p>
@@ -1184,6 +1188,7 @@ export class drHaupt extends LitElement {
 
         <dr-kombination-nl id="id_kombination_nl"></dr-kombination-nl>
 
+        <div id="id_block_umhuellende">
         <br>
         <p>
           <b>${msg('Umhüllende')}</b>
@@ -1207,6 +1212,7 @@ export class drHaupt extends LitElement {
           allow_insert_row
           @rows-changed=${tabelleZeilenGeaendert}
         ></dr-tabelle>
+        </div>
       </sl-tab-panel>
 
       <!--------------------------------------------------------------------------------------->
