@@ -9092,6 +9092,150 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab picken</source>
   <target>Seleccionar barra</target>
 </trans-unit>
+<trans-unit id="sfc67eef6e41b970d">
+  <source>mit Kombinationen</source>
+  <target>con combinaciones</target>
+</trans-unit>
+<trans-unit id="s57fa56a1978cca6a">
+  <source>Funktionsumfang</source>
+  <target>Funciones visibles</target>
+</trans-unit>
+<trans-unit id="sbfe99eaef1d0891c">
+  <source>Wähle, was du brauchst. Alles andere wird ausgeblendet. Die Auswahl ändert nur die Anzeige, nicht die Berechnung, und du kannst sie jederzeit ändern.</source>
+  <target>Elige lo que necesitas. Todo lo demás se oculta. La selección solo cambia lo que se muestra, no el cálculo, y puedes cambiarla en cualquier momento.</target>
+</trans-unit>
+<trans-unit id="sa32782be2f2a2290">
+  <source>Berechnung</source>
+  <target>Cálculo</target>
+</trans-unit>
+<trans-unit id="sb65d07b7db758e19">
+  <source>zusätzlich</source>
+  <target>además</target>
+</trans-unit>
+<trans-unit id="seaaec3cbe1d130ea">
+  <source>Federn am Lager, Temperatur und Stützensenkung sind immer dabei.</source>
+  <target>Los resortes en los apoyos, la temperatura y el asiento de apoyos siempre están incluidos.</target>
+</trans-unit>
+<trans-unit id="s936dd8f4dd36f67e">
+  <source>alle Funktionen wählen</source>
+  <target>seleccionar todas las funciones</target>
+</trans-unit>
+<trans-unit id="s0b2b8494843bc5f0">
+  <source>Funktionsumfang:</source>
+  <target>Funciones visibles:</target>
+</trans-unit>
+<trans-unit id="s30485a9f94477241">
+  <source>Für dieses System zusätzlich eingeblendet:</source>
+  <target>Se muestra además para este sistema:</target>
+</trans-unit>
+<trans-unit id="sc63df7bee5890868">
+  <source>linear elastisch, Th. I. Ordnung</source>
+  <target>elástico lineal, teoría de primer orden</target>
+</trans-unit>
+<trans-unit id="s51261c877393f6d2">
+  <source>linear elastisch, Th. I. Ordnung, mit Kombinationen</source>
+  <target>elástico lineal, teoría de primer orden, con combinaciones</target>
+</trans-unit>
+<trans-unit id="se008ebb0ad1e8661">
+  <source>linear elastisch, Th. I. und II. Ordnung, mit Kombinationen</source>
+  <target>elástico lineal, teoría de primer y segundo orden, con combinaciones</target>
+</trans-unit>
+<trans-unit id="s7a320da88a629a34">
+  <source>Dynamik und Erdbeben</source>
+  <target>Dinámica y sismo</target>
+</trans-unit>
+<trans-unit id="sc10ee2bef6194a73">
+  <source>Material nichtlinear</source>
+  <target>Material no lineal</target>
+</trans-unit>
+<trans-unit id="s703c6b0679baac91">
+  <source>Schichtenquerschnitte und Bewehrung</source>
+  <target>Secciones por capas y armadura</target>
+</trans-unit>
+<trans-unit id="s1919b2e15c2171ec">
+  <source>Bauzustände und Vorspannung</source>
+  <target>Fases constructivas y pretensado</target>
+</trans-unit>
+<trans-unit id="s02f8db3799d39e14">
+  <source>Bettung, Federgelenke, starre Enden</source>
+  <target>Apoyo elástico, articulaciones con resorte, extremos rígidos</target>
+</trans-unit>
+<trans-unit id="s8e02109505004a5a">
+  <source>alle Funktionen</source>
+  <target>todas las funciones</target>
+</trans-unit>
+<trans-unit id="s5c0f8630676245bc">
+  <source><x id="0" equiv-text="${nlastfaelle}"/> Lastfälle</source>
+  <target><x id="0" equiv-text="${nlastfaelle}"/> casos de carga</target>
+</trans-unit>
+<trans-unit id="s4119517c91c4a500">
+  <source>Einheiten im Tab Pro</source>
+  <target>unidades en la pestaña Pro</target>
+</trans-unit>
+<trans-unit id="s4da7c516ed551309">
+  <source>Berechnung nach Th. II. Ordnung</source>
+  <target>cálculo de segundo orden</target>
+</trans-unit>
+<trans-unit id="s48157be5bcdc538e">
+  <source>Berechnungsart</source>
+  <target>tipo de cálculo</target>
+</trans-unit>
+<trans-unit id="s195b1989c6daa17c">
+  <source>Materialeigenschaften</source>
+  <target>propiedades del material</target>
+</trans-unit>
+<trans-unit id="scbad3d5368d26194">
+  <source>Bauzustände</source>
+  <target>fases constructivas</target>
+</trans-unit>
+<trans-unit id="s85c3118df92624ed">
+  <source>Rubin-Stab (Stab <x id="0" equiv-text="${staebe(rubin)}"/>)</source>
+  <target>barra de Rubin (barra <x id="0" equiv-text="${staebe(rubin)}"/>)</target>
+</trans-unit>
+<trans-unit id="sd8dd04bceefe1272">
+  <source>Vorverformung (Stab <x id="0" equiv-text="${staebe(vorverformt)}"/>)</source>
+  <target>imperfección (barra <x id="0" equiv-text="${staebe(vorverformt)}"/>)</target>
+</trans-unit>
+<trans-unit id="s2f9cef307966a107">
+  <source>nur Zug oder nur Druck (Stab <x id="0" equiv-text="${staebe(nur_zug_druck)}"/>)</source>
+  <target>solo tracción o solo compresión (barra <x id="0" equiv-text="${staebe(nur_zug_druck)}"/>)</target>
+</trans-unit>
+<trans-unit id="s05683013c1c1582c">
+  <source>nichtlineare Feder am Lager</source>
+  <target>resorte no lineal en el apoyo</target>
+</trans-unit>
+<trans-unit id="sd0bbba61ef55bb23">
+  <source>Bernoulli-Stab (Stab <x id="0" equiv-text="${staebe(bernoulli)}"/>)</source>
+  <target>barra de Bernoulli (barra <x id="0" equiv-text="${staebe(bernoulli)}"/>)</target>
+</trans-unit>
+<trans-unit id="s12425de555308f97">
+  <source>Bewehrung (Stab <x id="0" equiv-text="${staebe(bewehrt)}"/>)</source>
+  <target>armadura (barra <x id="0" equiv-text="${staebe(bewehrt)}"/>)</target>
+</trans-unit>
+<trans-unit id="s6cfcec506e07038b">
+  <source>Vorspannung (Stab <x id="0" equiv-text="${staebe(vorgespannt)}"/>)</source>
+  <target>pretensado (barra <x id="0" equiv-text="${staebe(vorgespannt)}"/>)</target>
+</trans-unit>
+<trans-unit id="s197e06494afdde5d">
+  <source>Bettung (Stab <x id="0" equiv-text="${staebe(gebettet)}"/>)</source>
+  <target>apoyo elástico (barra <x id="0" equiv-text="${staebe(gebettet)}"/>)</target>
+</trans-unit>
+<trans-unit id="sedd34314e9b9d6c4">
+  <source>Federgelenk (Stab <x id="0" equiv-text="${staebe(federgelenk)}"/>)</source>
+  <target>articulación con resorte (barra <x id="0" equiv-text="${staebe(federgelenk)}"/>)</target>
+</trans-unit>
+<trans-unit id="s0cedc81a8dd1f5df">
+  <source>starre Enden (Stab <x id="0" equiv-text="${staebe(starr)}"/>)</source>
+  <target>extremos rígidos (barra <x id="0" equiv-text="${staebe(starr)}"/>)</target>
+</trans-unit>
+<trans-unit id="se14949b796ea87df">
+  <source>Dieses System enthält mehr, als dein Funktionsumfang zeigt. Dafür wird zusätzlich eingeblendet:</source>
+  <target>Este sistema contiene más de lo que muestran tus funciones visibles. Por eso se muestra además:</target>
+</trans-unit>
+<trans-unit id="s23b5d1f7c70e4818">
+  <source>Deine Auswahl bleibt gespeichert und gilt für andere Systeme weiter.</source>
+  <target>Tu selección queda guardada y sigue valiendo para otros sistemas.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

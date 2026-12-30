@@ -59,6 +59,8 @@ import { verbinde_doku_iframe } from '../pages/dokument_overlay';
 import { alertdialog } from '../pages/confirm_dialog';
 import { output_taste } from '../pages/utility';
 import { global_css } from '../styles/global-css';
+import { funktionsumfang_waehlen } from './dr-dialog_funktionsumfang';
+import { UMFANG_EREIGNIS, umfang_text, umfang_zusatz_texte } from '../pages/umfang';
 import { willkommen_ist_ausgeblendet, willkommen_ausblenden, drDialogWillkommen } from './dr-dialog_willkommen';
 import { filter_zahlenliste } from './eingabe_filter';
 import { lastfall_columns, lastfall_zelle_geaendert, set_psi_norm } from '../pages/lastfall_kategorien';
@@ -121,7 +123,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.9.2, 30-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.10.0, 30-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -297,6 +299,24 @@ export class drHaupt extends LitElement {
   /* Tab Kombinationen (Lastfälle, Kombinationen, Bauablauf) nicht bei Einflusslinien */
   #id_tab_kombi[disabled] { display: none; }
 
+  /* Tabs Pro und Tabellen nicht beim kleinsten Funktionsumfang (umfang_sichtbarkeit in haupt_2.ts) */
+  #id_tab_pro[disabled],
+  #id_tab_tabellen[disabled] { display: none; }
+
+  /* Funktionsumfang: Zeile im Tab Haupt und im Tab ꔷꔷꔷ */
+  .umfang_zeile { margin: 0.5rem 0.5rem 0.8rem 0.5rem; max-width: 45rem; }
+  .umfang_zusatz { font-size: 0.875rem; }
+  button.umfang_aendern {
+    padding: 0.2rem 0.4rem;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: var(--sl-color-primary-600);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   /* Tab ꔷꔷꔷ: ungespeicherte Änderungen, Rahmen in der Akzentfarbe (Text bleibt bei jeder Farbe lesbar) */
   #id_cb_saveLocalStorage.speichern_hinweis {
     outline: 3px solid var(--sl-color-primary-600);
@@ -326,6 +346,17 @@ export class drHaupt extends LitElement {
   constructor() {
     super();
     updateWhenLocaleChanges(this);
+    window.addEventListener(UMFANG_EREIGNIS, () => this.requestUpdate());
+  }
+
+  // gewählter Funktionsumfang mit Knopf zum Ändern, darunter, was das aktuelle System zusätzlich einblendet
+  private _render_umfang() {
+    const zusatz = umfang_zusatz_texte();
+    return html`<div class="umfang_zeile">
+      ${umfang_text()} <button type="button" class="umfang_aendern" @click="${funktionsumfang_waehlen}">${msg('ändern')}</button>
+      ${zusatz.length === 0 ? '' : html`<div class="umfang_zusatz">${msg('Für dieses System zusätzlich eingeblendet:')}
+        ${zusatz.map((zeile) => html`<br />${zeile}`)}</div>`}
+    </div>`;
   }
 
   async firstUpdated() {
@@ -373,9 +404,9 @@ export class drHaupt extends LitElement {
       <sl-tab id="id_tab_kombi" slot="nav" panel="tab-kombinationen">${msg('Kombinationen')}</sl-tab>
       <sl-tab slot="nav" panel="tab-ergebnisse">${msg('Ausdruck')}</sl-tab>
       <sl-tab id="id_tab_mass" slot="nav" panel="tab-mass" disabled>${msg('Dynamik')}</sl-tab>
-      <sl-tab slot="nav" panel="tab-pro">Pro</sl-tab>
+      <sl-tab id="id_tab_pro" slot="nav" panel="tab-pro">Pro</sl-tab>
       <sl-tab slot="nav" panel="tab-info">Info</sl-tab>
-      <sl-tab slot="nav" panel="tab-tabellen">${msg('Tabellen')}</sl-tab>
+      <sl-tab id="id_tab_tabellen" slot="nav" panel="tab-tabellen">${msg('Tabellen')}</sl-tab>
       <sl-tab slot="nav" panel="tab-einstellungen">ꔷꔷꔷ</sl-tab>
 
       <!--------------------------------------------------------------------------------------->
@@ -424,9 +455,11 @@ export class drHaupt extends LitElement {
 
         <br />
 
+        <div id="id_umfang_haupt"><b>&nbsp;&nbsp;${msg('Funktionsumfang:')}</b>${this._render_umfang()}</div>
+
         <table id="querschnittwerte_table">
           <tbody>
-          <tr>
+          <tr id="id_zeile_stadyn">
               <td>&nbsp;&nbsp; ${msg('Berechnungsart:')}</td>
               <td>
                 <select @change="${berechnungsart_changed}" name="stadyn" id="id_stadyn" style="min-width:100%;">
@@ -1595,6 +1628,13 @@ export class drHaupt extends LitElement {
                 <td>&nbsp;</td>
               </tr>
               <tr>
+                <td>${msg('Funktionsumfang:')}</td>
+                <td>${this._render_umfang()}</td>
+              </tr>
+              <tr>
+                <td>&nbsp;</td>
+              </tr>
+              <tr>
                 <td>${msg('Größe der Buttons im Tab System:')}</td>
                 <td>
                   <select name="cadButtonSize" id="id_cad_button_size">
@@ -1701,6 +1741,7 @@ export class drHaupt extends LitElement {
     <!-- Dialoge außerhalb der Tab-Panels: werden auch geöffnet, während ein anderer Tab aktiv ist;
          in einem ausgeblendeten Panel wären sie modal, aber unsichtbar -->
     <dr-dialog_info id="id_dialog_info"></dr-dialog_info>
+    <dr-dialog_funktionsumfang id="id_dialog_funktionsumfang"></dr-dialog_funktionsumfang>
     <dr-dialog-spannglied id="id_dialog_spannglied"></dr-dialog-spannglied>
     <dr-dialog_willkommen id="id_dialog_willkommen" @willkommen-ausgeblendet="${this._willkommen_ausgeblendet}"
       @willkommen-zu-einstellungen="${this._willkommen_zu_einstellungen}"></dr-dialog_willkommen>

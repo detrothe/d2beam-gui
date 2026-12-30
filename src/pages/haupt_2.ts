@@ -13,7 +13,7 @@ import './globals';
 import { berechnungErforderlich } from './globals';
 
 import { readLocalStorage_cad } from './einstellungen';
-import { cad_boxen_default_stabtyp } from './cad_boxen';
+import { cad_boxen_default_stabtyp, cad_boxen_umfang } from './cad_boxen';
 import { bewehrungssaetze, schichtquerschnitte } from './schichtquerschnitt';
 import { spannglieder } from './spannglied';
 import { set_norm_id } from './normen';
@@ -23,7 +23,7 @@ import type { drDialogNeueEingabe } from '../components/dr-dialog_neue_eingabe';
 
 import { drButtonPM } from '../components/dr-button-pm';
 
-import { reset_gui } from '../components/dr-control-panel';
+import { reset_gui, type drControlPanel } from '../components/dr-control-panel';
 
 import { reset_controlpanel_grafik } from './grafik';
 // Rückfrage „Änderungen verwerfen?“ aus dateien.ts; dateien meldet sie beim Laden an (V3.8.10, ohne Rückimport)
@@ -74,6 +74,8 @@ import { einfluss_lasten_aus_datei } from './einfluss_lasten';
 import { reset_cad_nodes } from './cad_node';
 import { set_current_filename } from './haupt';
 import { mit_sanduhr } from './sanduhr';
+import { set_umfang_sichtbarkeit_hook, umfang_pruefen } from './umfang';
+import { baustein_sichtbar, stufe_sichtbar } from './umfang_zustand';
 import type { drHaupt } from '../components/dr-haupt';
 import { spaltenbreiten_setzen } from '../components/dr-tabelle';
 import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
@@ -90,6 +92,7 @@ console.log("in haupt2>")
 export function calculate() {
   //------------------------------------------------------------------------------------------------------------
 
+  umfang_pruefen(false);
   return mit_sanduhr('id_sanduhr_ort', false, () => rechnen(1), 'fehler_gemeldet');
 }
 
@@ -132,6 +135,7 @@ export function tabs_sichtbarkeit() {
   //-------------------------------------------------------------------------------------------------------------
   // Übersicht bei vielen Optionen: nur zeigen, was zur gewählten Berechnung gehört
   // - Tab Vorverformungen nur bei Theorie II. Ordnung (wie Tab Dynamik nur bei dynamisch bzw. statisch + Erdbeben)
+  // - nur, was zum gewählten Funktionsumfang gehört oder was das System enthält (umfang.ts)
   // - Bauablauf im Tab Kombinationen und „Zuwachs der Bauphase“ nur, wenn Bauzustände berücksichtigt werden
   const shadow = document.getElementById('id_haupt')?.shadowRoot;
   if (!shadow) return;
@@ -139,10 +143,16 @@ export function tabs_sichtbarkeit() {
   const tab_vv = shadow.getElementById('id_tab_vorverformung') as SlSelect | null;
   if (tab_vv) tab_vv.disabled = thiio === '0' || einflusslinien;
   // Einflusslinien: immer linear nach Th. I. Ordnung am Endsystem, die Auswahl dieser Zeilen bleibt gespeichert
-  for (const id of ['id_zeile_THIIO', 'id_zeile_matprop', 'id_zeile_bauzustaende']) {
+  const zeilen_statik: [string, boolean][] = [
+    ['id_zeile_THIIO', stufe_sichtbar('C')],
+    ['id_zeile_matprop', baustein_sichtbar('nichtlinear')],
+    ['id_zeile_bauzustaende', baustein_sichtbar('bau')],
+  ];
+  for (const [id, im_umfang] of zeilen_statik) {
     const zeile = shadow.getElementById(id);
-    if (zeile) zeile.hidden = einflusslinien;
+    if (zeile) zeile.hidden = einflusslinien || !im_umfang;
   }
+  umfang_sichtbarkeit(shadow);
   for (const id of ['id_zeile_einfluss_q', 'id_zeile_einfluss_bezug', 'id_zeile_einfluss_F', 'id_zeile_einfluss_abstand', 'id_zeile_einfluss_umkehren']) {
     const zeile = shadow.getElementById(id);
     if (zeile) zeile.hidden = !einflusslinien;
@@ -153,7 +163,7 @@ export function tabs_sichtbarkeit() {
     if (knopf) knopf.disabled = einflusslinien;
   }
   const tab_kombi = shadow.getElementById('id_tab_kombi') as SlSelect | null;
-  if (tab_kombi) tab_kombi.disabled = einflusslinien;
+  if (tab_kombi) tab_kombi.disabled = einflusslinien || !stufe_sichtbar('B');
   set_lasten_ausgeblendet(einflusslinien);
   const btn_einfluss = shadow.getElementById('id_cad_einflusslinie_button') as HTMLButtonElement | null;
   if (btn_einfluss) {
@@ -194,6 +204,46 @@ export function tabs_sichtbarkeit() {
   zeitverlauf_anzeige_aktualisieren();
   const b_as = shadow.getElementById('id_block_antwortspektrum');
   if (b_as) b_as.hidden = art !== '2';
+}
+
+set_umfang_sichtbarkeit_hook(tabs_sichtbarkeit);
+
+//---------------------------------------------------------------------------------------------------------------
+function umfang_sichtbarkeit(shadow: ShadowRoot) {
+  //-------------------------------------------------------------------------------------------------------------
+  // Elemente, die nur vom Funktionsumfang abhängen. Hängt etwas auch von der Berechnungsart ab, steht beides
+  // zusammen in einer Bedingung in tabs_sichtbarkeit()
+  const mit_dynamik = baustein_sichtbar('dynamik');
+  const mit_einfluss = baustein_sichtbar('einfluss');
+  const zeile_art = shadow.getElementById('id_zeile_stadyn');
+  if (zeile_art) zeile_art.hidden = !mit_dynamik && !mit_einfluss;
+  const sel_art = shadow.getElementById('id_stadyn') as HTMLSelectElement | null;
+  if (sel_art) {
+    for (const option of sel_art.options) {
+      let zeigen = true;
+      if (option.value === '4') zeigen = mit_einfluss;
+      else if (option.value !== '0') zeigen = mit_dynamik;
+      option.hidden = !zeigen;
+      option.disabled = !zeigen;        // Safari blendet Optionen nicht aus
+    }
+  }
+
+  const grundumfang = !stufe_sichtbar('B');
+  for (const id of ['id_tab_pro', 'id_tab_tabellen']) {
+    const tab = shadow.getElementById(id) as SlSelect | null;
+    if (tab) tab.disabled = grundumfang;
+  }
+  for (const id of ['id_cad_einstellungen_button', 'id_cad_drawer_button']) {
+    const knopf = shadow.getElementById(id);
+    if (knopf) knopf.style.display = grundumfang ? 'none' : '';
+  }
+  cad_boxen_umfang(stufe_sichtbar('C') || baustein_sichtbar('nichtlinear') || baustein_sichtbar('schicht'));
+
+  const panel = shadow.getElementById('id_control_panel') as drControlPanel | null;
+  if (panel && panel.hasAttribute('grundumfang') !== grundumfang) {
+    panel.toggleAttribute('grundumfang', grundumfang);
+    if (grundumfang) panel.optionen_zuruecksetzen();
+  }
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -553,6 +603,8 @@ function dialog_neue_eingabe_closed(this: any, e: any) {
 
       berechnungErforderlich(true);
       set_current_filename('empty');
+
+      umfang_pruefen(true);
 
       let element = shadow.getElementById('id_tab_quer'); // id_eingabe
       element?.click();

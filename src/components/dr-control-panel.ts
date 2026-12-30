@@ -158,6 +158,13 @@ export class drControlPanel extends LitElement {
               display: none !important;
            }
 
+           /* kleinster Funktionsumfang (umfang.ts): ohne Spannungen und Optionen */
+           :host([grundumfang]) .container > .zeile_S,
+           :host([grundumfang]) .container > header.optionen,
+           :host([grundumfang]) .container > .zeile_optionen {
+              display: none !important;
+           }
+
            button {
               width: 100%;
               color: var(--table_fg, black);
@@ -491,6 +498,24 @@ export class drControlPanel extends LitElement {
             this.showController(false, 'EL');
             if (einflusslinien && !this.show_main) this.nur_einflusslinien();
             this.show_main = !this.show_main;
+        }
+    }
+
+    // Funktionsumfang verkleinert: Spannungen und Optionen auf die Voreinstellung, sonst wirkten sie unsichtbar weiter
+    optionen_zuruecksetzen() {
+        const haken: [string, boolean, () => void][] = [
+            ['id_spannungen', false, () => this._checkbox_spannungen()],
+            ['id_schubspannungen', false, () => this._checkbox_schub()],
+            ['id_umriss', false, () => this._checkbox_umriss()],
+            ['id_alle_flaechen', false, () => this._checkbox_alle_flaechen()],
+            ['id_gesamtverformung', false, () => this._checkbox_gesamtverformung()],
+            ['id_gleichgewicht_SG', true, () => this._checkbox_gleichgewicht_SG()],
+        ];
+        for (const [id, voreinstellung, umschalten] of haken) {
+            const el = this.shadowRoot?.getElementById(id) as SlCheckbox | null;
+            if (!el || el.checked === voreinstellung) continue;
+            el.checked = voreinstellung;
+            umschalten();
         }
     }
 

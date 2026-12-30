@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Funktionsumfang wählen (Einsteigermodus)"
-subtitle: "Stand 30. Dezember 2026 (V4.9.2) – nichts umgesetzt, Entscheidungen des Nutzers offen"
+subtitle: "Stand 30. Dezember 2026 (V4.10.0) – Stufe 1 der Umsetzung fertig, Stufen 2 bis 4 offen"
 lang: de
 ---
 
@@ -25,14 +25,14 @@ Idee des Nutzers (30.12.2026): Im Startdialog wählt man aus, was man braucht, s
 | Stufe | zeigt zusätzlich |
 |:-----------------------------------------------|:---------------------------------------------|
 | A: linear elastisch, Th. I. Ordnung | das Grundgerüst, siehe „Was man in Stufe A sieht“ |
-| B: wie A, mit Kombinationen | Lastfälle, Register Kombinationen |
+| B: wie A, mit Kombinationen | Lastfälle, Register Kombinationen, Pro und Tabellen, Spannungen und Optionen im Bedienfeld |
 | C: wie B, dazu Th. II. Ordnung | Auswahl der Ordnung, Vorverformungen, Knickfigur, Rubin-Stab |
 
 **Bausteine** (beliebig viele ankreuzen):
 
 | Baustein | zeigt | setzt voraus |
 |:--------------------------|:--------------------------------------------------------|:-----------:|
-| Dynamik | dynamische Berechnungsarten, Erdbeben, Massen, Register Dynamik | – |
+| Dynamik | dynamische Berechnungsarten, Erdbeben, Massen, Register Dynamik | B (Massen aus Lastfällen) |
 | Material nichtlinear | Auswahl Material, Federkennlinien, Stäbe nur Zug oder nur Druck | B |
 | Schichtenquerschnitte | Bernoulli-Stäbe, Schichtenquerschnitte, Bewehrung | – |
 | Einflusslinien | Berechnungsart, Knopf Einflusslinie | – |
@@ -81,7 +81,7 @@ Es bleiben 7 statt 10 Register.
 ## Tab Haupt
 
 Sichtbar bleiben Datei-Knöpfe, Projekttext, **Eingabe prüfen** und **Rechnen**. Die vier Auswahlfelder entfallen, gerechnet wird statisch, linear
-und nach Theorie I. Ordnung. Darunter steht eine Zeile: „Umfang: linear elastisch, Th. I. Ordnung. *ändern*“.
+und nach Theorie I. Ordnung. Dazu kommt eine Zeile: „Funktionsumfang: linear elastisch, Th. I. Ordnung. *ändern*“.
 
 ## Tab System
 
@@ -90,13 +90,13 @@ und nach Theorie I. Ordnung. Darunter steht eine Zeile: „Umfang: linear elasti
 | rückgängig, wiederholen, löschen, auswählen | ja |
 | Knoten, Stab, Lager, Knotenlast, Elementlast | ja |
 | Ansicht zurücksetzen, Kurzanleitung, Rechnen | ja |
-| Knoten bearbeiten | nein (Voraussetzung prüfen: Koordinaten müssen über „auswählen“ änderbar sein) |
+| Knoten bearbeiten | ja, „auswählen“ findet nur selbst gesetzte Knoten, nicht die Stabenden |
 | Knotenverformung (Stützensenkung) | ja |
 | Einstellungen, weitere Werkzeuge | nein |
 | Box Querschnitt | ja |
 | Box Stabtyp | nein, neue Stäbe sind Timoshenko-Stäbe bzw. Fachwerkstäbe |
 
-Es bleiben 13 Symbole. Beschriftungen sind nicht nötig: Jeder Knopf zeigt schon einen Hilfetext, wenn man mit der Maus darüberfährt oder mit dem Finger lange
+Es bleiben 14 Symbole. Beschriftungen sind nicht nötig: Jeder Knopf zeigt schon einen Hilfetext, wenn man mit der Maus darüberfährt oder mit dem Finger lange
 drückt (`touch_hint.ts`).
 
 ## Dialoge
@@ -170,14 +170,14 @@ Damit eine neue Funktion nicht vergessen wird, muss die Liste an **einer** Stell
 
 Die Voreinstellung bleibt **alle Funktionen**. Wer d2beam schon benutzt, merkt nichts, und die Regression läuft unverändert.
 
-Die Wahl wird sofort im localStorage gespeichert (`umfang`), nicht in der Datei: Sie gehört zur Person, nicht zum System. Der Löschen-Knopf leert den localStorage weiterhin
+Die Wahl wird sofort im localStorage gespeichert (`d2beam_umfang`), nicht in der Datei: Sie gehört zur Person, nicht zum System. Der Löschen-Knopf leert den localStorage weiterhin
 komplett, danach gelten wieder alle Funktionen.
 
 Zusätzlich möglich: ein Link `?umfang=A`, mit dem du die App für ein erstes Semester gleich passend verteilst.
 
 # Umsetzung
 
-- Neues Zustandsmodul `umfang_zustand.ts` mit Stufe und Bausteinen und `set_umfang(...)`, ohne Importe aus der Oberfläche. So entstehen keine
+- Neues Zustandsmodul `umfang_zustand.ts` mit Stufe und Bausteinen, ohne Importe aus der Oberfläche. Texte und Erkennung (`benoetigt()`, `umfang_pruefen()`) stehen in `umfang.ts`. So entstehen keine
   neuen Wechselimporte.
 - Register, Zeilen und Knöpfe im Shadow Root von `dr-haupt`: in `tabs_sichtbarkeit()`. Achtung: Dort setzen schon Einflusslinien und Dynamik `hidden` und `disabled`.
   Jede Bedingung muss beide Fälle in **einem** Ausdruck berücksichtigen, sonst schaltet die eine Regel wieder ein, was die andere ausblendet.
@@ -189,7 +189,7 @@ Zusätzlich möglich: ein Link `?umfang=A`, mit dem du die App für ein erstes S
 
 | Stufe | Inhalt | für sich nutzbar |
 |:-----:|:------------------------------------------------------------|:------:|
-| 1 | Dialog Funktionsumfang, Zeile im Willkommen-Dialog, Register, Tab Haupt, Werkzeugleiste, Bedienfeld, `benoetigter_umfang()` | ja |
+| 1 (fertig, V4.10.0) | Dialog Funktionsumfang, Zeile im Willkommen-Dialog, Register, Tab Haupt, Werkzeugleiste, Bedienfeld, `benoetigter_umfang()` | ja |
 | 2 | Dialoge Stab, Lager, Lasten, Querschnitt, neue Eingabe | ja |
 | 3 | Lagerbilder, Link mit `?umfang=A` | ja |
 | 4 | Tutorial „Erste Schritte“: Einfeldträger in wenigen Minuten, geschrieben für Stufe A | ja |
@@ -214,7 +214,12 @@ dazuschalten. Kombinationen von Bausteinen stichprobenweise; Umschalten vor und 
 Eine **kleinere Alternative** ohne zweiten Modus: nur Lagerbilder und selten gebrauchte Blöcke in den Dialogen zum Aufklappen. Das nützt allen
 und braucht keine Erkennung, lässt aber alle Register stehen.
 
-# Offene Entscheidungen
+# Entscheidungen
+
+Der Nutzer hat am 30.12.2026 entschieden: Nr. 5 (Stufe A), Nr. 7 (nur die Anzeige) und Nr. 8 (Federgelenke bleiben im Baustein). Die übrigen Punkte sind in Stufe 1
+nach der Empfehlung umgesetzt; Nr. 3 und 4 wirken erst mit den Dialogen (Stufe 2).
+
+Für Stufe 2 vorgemerkt: Spannschloss und Unstetigkeit werden noch keinem Umfang zugeordnet. Sie wirken nicht unsichtbar, weil die Lasten gezeichnet werden.
 
 | Nr. | Frage | Empfehlung |
 |:---:|:----------------------------------------------|:------------------------------------------|

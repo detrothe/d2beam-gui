@@ -22,6 +22,7 @@ import {
 } from './haupt_2';
 import { saveAs } from 'file-saver';
 import { myFormat, write, write_hinweis } from './utility';
+import { set_umfang_eingabe_hook, umfang_meldung, umfang_pruefen } from './umfang';
 import { reset_gui } from '../components/dr-control-panel';
 import { reset_controlpanel_grafik } from './grafik';
 
@@ -654,6 +655,8 @@ function datei_einlesen(f: File) {
             set_current_filename(filename);
             als_gespeichert_merken();
         }
+        const zusaetzlich = umfang_pruefen(true);
+        if (ok && zusaetzlich.length > 0) alertdialog('ok', umfang_meldung(zusaetzlich));
     };
 
     reader.onerror = () => {
@@ -1209,6 +1212,8 @@ export function str_inputToJSON() {
         return JSON.stringify(polyData);
     }
 }
+
+set_umfang_eingabe_hook(str_inputToJSON);
 
 export function addListener_filesave() {
     const el = document.getElementById('id_haupt') as drHaupt;

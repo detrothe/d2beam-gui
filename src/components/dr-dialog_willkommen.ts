@@ -9,6 +9,8 @@ import { standard_querschnitt_anlegen } from '../pages/querschnitte';
 import { list } from '../pages/cad_zustand';
 import { showDialog_info } from '../pages/cad_buttons';
 import { haken_css } from '../styles/dialog-css';
+import { UMFANG_EREIGNIS, umfang_text } from '../pages/umfang';
+import { funktionsumfang_waehlen } from './dr-dialog_funktionsumfang';
 
 // Willkommensdialog beim Start der App.
 // Erscheint bei jedem Start, bis "nicht mehr anzeigen" angehakt wird (Einstellung auch im Tab ꔷꔷꔷ).
@@ -373,6 +375,11 @@ export class drDialogWillkommen extends LitElement {
       }
    `];
 
+   constructor() {
+      super();
+      window.addEventListener(UMFANG_EREIGNIS, () => this.requestUpdate());
+   }
+
    //----------------------------------------------------------------------------------------------
    oeffnen(letztesVorhanden: boolean, projektTitel: string) {
       this.letztesVorhanden = letztesVorhanden;
@@ -537,6 +544,11 @@ export class drDialogWillkommen extends LitElement {
                      <span class="d2-desc">${msg('In wenigen Minuten vom ersten Stab bis zur Momentenlinie. Öffnet sich in einem neuen Browser-Tab.')}</span>
                   </button>
                </div>
+
+               <p class="d2-start-tipp" id="id_willkommen_umfang">
+                  <b>${msg('Funktionsumfang:')}</b> ${umfang_text()}
+                  <button type="button" class="d2-inline-link" @click="${funktionsumfang_waehlen}">${msg('ändern')}</button>
+               </p>
 
                <p class="d2-start-tipp">
                   ${msg('Tipp: Schriftgröße, Größe der Buttons im Tab System und Farben kannst du im Tab ꔷꔷꔷ (ganz rechts) einstellen. Damit sie beim nächsten Start noch gelten, dort auf „Auswahl als Standardwerte im Browser speichern“ drücken.')}

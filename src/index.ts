@@ -50,6 +50,7 @@ import './components/dr-haupt'
 
 import { write } from './pages/utility'
 import { str_inputToJSON, read_daten } from './pages/dateien'
+import { umfang_pruefen } from './pages/umfang'
 import { init_cad, init_two_cad } from './pages/cad';
 import { reset_controlpanel_grafik, update_select_texts } from './pages/grafik';
 import { reset_gui } from './components/dr-control-panel.js';
@@ -283,6 +284,7 @@ window.addEventListener('load', () => {
         init_cad(0);
         reset_gui();
         reset_controlpanel_grafik();
+        umfang_pruefen(true);
     }
 
 }

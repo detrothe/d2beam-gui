@@ -12,7 +12,7 @@
 import { msg } from '@lit/localize';
 import { default_schichtquerschnitt, schichtquerschnitte, set_default_schichtquerschnitt } from './schichtquerschnitt';
 import { querschnitt_auswahl_fuellen } from './querschnitt_auswahl';
-import { STABTYP_SCHICHT_1, ist_bernoullistab, default_stabtyp, set_default_stabtyp, stabtyp_optionen } from './stabtypen';
+import { STABTYP_BIEGESTAB, STABTYP_SCHICHT_1, ist_bernoullistab, default_stabtyp, set_default_stabtyp, stabtyp_optionen } from './stabtypen';
 
 type TPos = { x: number; y: number } | null;    // null = Standardstelle
 type TName = 'querschnitt' | 'stabtyp';
@@ -79,6 +79,7 @@ function stabtyp_gewaehlt(typ: number) {
 }
 
 let system_aktuell = 0;
+let stabtyp_im_umfang = true;       // Funktionsumfang mit mehreren Stabtypen
 
 function shadow() { return document.getElementById('id_haupt')?.shadowRoot ?? null; }
 
@@ -262,8 +263,22 @@ export function cad_boxen_system(system: number) {
     system_aktuell = system;
     if (system === 1) set_default_stabtyp(1);
     if (stabtyp_select) stabtyp_optionen(stabtyp_select, system, default_stabtyp);
+    stabtyp_box_zeigen();
+}
+
+//------------------------------------------------------------------------------------------------
+export function cad_boxen_umfang(im_umfang: boolean) {
+    //------------------------------------------------------------------------------------------------
+    stabtyp_im_umfang = im_umfang;
+    stabtyp_box_zeigen();
+}
+
+//------------------------------------------------------------------------------------------------
+function stabtyp_box_zeigen() {
+    // nur bei Stabwerken; ist ein anderer als der übliche Stabtyp voreingestellt, immer
+    const zeigen = system_aktuell === 0 && (stabtyp_im_umfang || default_stabtyp !== STABTYP_BIEGESTAB);
     const div = boxen.stabtyp.div;
-    if (div) div.style.display = system === 0 ? '' : 'none';
+    if (div) div.style.display = zeigen ? '' : 'none';
     cad_boxen_platzieren();
 }
 
@@ -273,6 +288,7 @@ export function cad_boxen_default_stabtyp(typ: number) {
     set_default_stabtyp(typ);
     if (stabtyp_select) stabtyp_select.value = String(default_stabtyp);
     querschnitt_auswahl_umschalten();
+    stabtyp_box_zeigen();
 }
 
 //------------------------------------------------------------------------------------------------

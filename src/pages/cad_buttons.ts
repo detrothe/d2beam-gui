@@ -85,6 +85,8 @@ import { TCAD_Knoten, TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast,
 import { drDialogElementlasten } from "../components/dr-dialog_elementlasten";
 import { change_def_querschnitt } from "./querschnitte";
 import { cad_boxen_erzeugen, cad_boxen_sprache } from "./cad_boxen";
+import { umfang_pruefen } from "./umfang";
+import { stufe_sichtbar } from "./umfang_zustand";
 import { drDialogKnoten } from "../components/dr-dialog_knoten";
 import Two from "two.js";
 import { CADNodes, get_cad_node_X, get_cad_node_Z, get_ID, remove_element_nodes } from "./cad_node";
@@ -581,6 +583,7 @@ export function cad_buttons() {
     cog_button.addEventListener("click", Einstellungen_button);
     cog_button.title = msg('Einstellungen');
     cog_button.id = "id_cad_einstellungen_button";
+    if (!stufe_sichtbar('B')) cog_button.style.display = 'none';
 
 
     refresh_button = document.createElement("button");
@@ -612,6 +615,7 @@ export function cad_buttons() {
     drawer_button.addEventListener("click", Drawer_button);
     drawer_button.title = msg('Weitere Werkzeuge');
     drawer_button.id = "id_cad_drawer_button";
+    if (!stufe_sichtbar('B')) drawer_button.style.display = 'none';
 
 
     rechnen_button = document.createElement("button");
@@ -676,6 +680,7 @@ async function Rechnen_button() {
   // gleiche Funktion wie der Button Rechnen im Tab Haupt, bei Erfolg direkt in den Tab Ergebnisse
 
   buttons_control.reset();   // laufende CAD-Eingabe beenden
+  umfang_pruefen(false);
 
   const status = await mit_sanduhr('id_tab-cad', true, () => rechnen(1), 'fehler_gemeldet');   // wie calculate() in haupt_2.ts (dortiger Import erzeugt einen Modulzyklus)
 

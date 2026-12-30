@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 30. Dezember 2026, V4.9.2 (Branch `federgelenke`, main ebenso). Zusammengestellt aus den Entwürfen
+Stand 30. Dezember 2026, V4.10.0 (Branch `federgelenke`, main V4.9.2). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (30.12.2026):** V4.9.2: **Tutorial Einflusslinien** (`doku/tutorial_einflusslinien`, Schritt 3 von Teil D), in den fünf Kurzdokus verlinkt.
+- **Stand beim Sichern (30.12.2026):** V4.10.0: **Funktionsumfang wählen**, Stufe 1 (`umfang_zustand.ts`, `umfang.ts`, `dr-dialog_funktionsumfang.ts`): blendet Tabs,
+  Zeilen im Tab Haupt, Knöpfe und Teile des Bedienfelds aus, nur Anzeige. Neue Funktionen in `benoetigt()` und `umfang_sichtbarkeit()` eintragen.
+- **Davor (30.12.2026):** V4.9.2: **Tutorial Einflusslinien** (`doku/tutorial_einflusslinien`, Schritt 3 von Teil D), in den fünf Kurzdokus verlinkt.
 - **Davor (30.12.2026):** V4.9.1: Unstetigkeit in der Statik wieder mit Strich statt Gelenksymbol, Symbole im Tab System halb so groß; Einflusslinien: erst
   Dialog (`set_neu`), dann Stab oder Lager picken (`cad_einfluss.ts`).
 - **Davor (30.12.2026):** V4.9.0: **Wandernde Last** im Tab Ergebnisse bei Einflusslinien (`wanderlast.ts`, `wanderlast_anzeige.ts`, Handbuch 23.6, Tests t117),
@@ -152,7 +154,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  - **Einsteigermodus:** Entwurf `einsteigermodus_entwurf.md` vom 30.12.2026, nichts umgesetzt, Entscheidungen des Nutzers stehen am Ende und sind offen.
+  - **Funktionsumfang (Einsteigermodus):** Entwurf `einsteigermodus_entwurf.md`, Stufe 1 in V4.10.0. Offen: Dialoge (Stufe 2, vorher möglichst mit Studierenden erproben),
+    Lagerbilder und Link `?umfang=A` (Stufe 3), Tutorial „Erste Schritte“ (Stufe 4).
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
      stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) die Schritte 1 (Verformungen, V4.8.0), 2 (wandernde Last, V4.9.0) und 3 (Tutorial, V4.9.2) sind fertig. Offen, auf Auftrag:
      später vielleicht ein wandernder Lastzug.
