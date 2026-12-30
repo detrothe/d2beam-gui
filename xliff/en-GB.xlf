@@ -8667,10 +8667,6 @@ The file is saved in the default download folder</target>
   <source>Eingabe Einflusslinie</source>
   <target>Influence line input</target>
 </trans-unit>
-<trans-unit id="s8eb3b127c3d10911">
-  <source>Eingabe von Einflusslinien: danach einen Stab (N, V, M) oder ein Lager (Auflagergrößen) picken</source>
-  <target>Input of influence lines: then pick a member (N, V, M) or a support (support reactions)</target>
-</trans-unit>
 <trans-unit id="sbbbb71740d9637a6">
   <source>Stab oder Lager picken</source>
   <target>Pick a member or support</target>
@@ -8728,7 +8724,7 @@ The file is saved in the default download folder</target>
   <target>Influence line <x id="0" equiv-text="${linie.name}"/>: the support does not restrain this direction</target>
 </trans-unit>
 <trans-unit id="s105964f4e2cf9a64">
-  <source>Einflusslinie <x id="0" equiv-text="${einfluss_liste[lf - 1].name}"/>: Die Stelle x liegt nicht im elastischen Stabteil (0 bis <x id="1" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</source>
+  <source>Einflusslinie <x id="0" equiv-text="${einfluss_liste[el_last.lastfall - 1].name}"/>: Die Stelle x liegt nicht im elastischen Stabteil (0 bis <x id="1" equiv-text="${myFormat(L_el, 1, 3)}"/> m)</source>
   <target>Influence line <x id="0" equiv-text="${einfluss_liste[lf - 1].name}"/>: the position x is not within the elastic part of the member (0 to <x id="1" equiv-text="${myFormat(plan.L_el, 1, 3)}"/> m)</target>
 </trans-unit>
 <trans-unit id="sc0bf7a2d12ae322b">
@@ -8752,11 +8748,11 @@ The file is saved in the default download folder</target>
   <target>Influence line</target>
 </trans-unit>
 <trans-unit id="s83ce5627beee7ee9">
-  <source><x id="0" equiv-text="${groesse}"/> Stab <x id="1" equiv-text="${stab_ID}"/></source>
+  <source><x id="0" equiv-text="${text}"/> Stab <x id="1" equiv-text="${stab_ID}"/></source>
   <target><x id="0" equiv-text="${groesse}"/> Member <x id="1" equiv-text="${stab_ID}"/></target>
 </trans-unit>
 <trans-unit id="s67638ec8ab55a3b9">
-  <source><x id="0" equiv-text="${groesse}"/> Stab <x id="1" equiv-text="${stab_ID}"/>, x = <x id="2" equiv-text="${myFormat(x, 0, 3)}"/> m</source>
+  <source><x id="0" equiv-text="${text}"/> Stab <x id="1" equiv-text="${stab_ID}"/>, x = <x id="2" equiv-text="${myFormat(x, 0, 3)}"/> m</source>
   <target><x id="0" equiv-text="${groesse}"/> Member <x id="1" equiv-text="${stab_ID}"/>, x = <x id="2" equiv-text="${myFormat(x, 0, 3)}"/> m</target>
 </trans-unit>
 <trans-unit id="sa5d848bdaca584cc">
@@ -8958,6 +8954,42 @@ The file is saved in the default download folder</target>
 <trans-unit id="s8ea044ce034daa95">
   <source>Zeitverlauf: Lastfall <x id="0" equiv-text="${iLastfall}"/> enthält eine Unstetigkeit, sie geht nur in der Statik</source>
   <target>Time history: load case <x id="0" equiv-text="${iLastfall}"/> contains a discontinuity, which only works in statics</target>
+</trans-unit>
+<trans-unit id="s3e211ee611c0bc0c">
+  <source>Verformungen: u nach rechts, w nach unten, φ gegen den Uhrzeigersinn.</source>
+  <target>Deformations: u to the right, w downwards, φ anticlockwise.</target>
+</trans-unit>
+<trans-unit id="s174b2a3a85ef15b1">
+  <source>Beim Fachwerkstab gibt es u und w nur an den Enden: x = 0 oder x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m. Für N ist x ohne Bedeutung.</source>
+  <target>For a truss member, u and w exist only at the ends: x = 0 or x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m. For N, x has no meaning.</target>
+</trans-unit>
+<trans-unit id="sd3385777dca3cd6c">
+  <source>Beim Fachwerkstab muss die Stelle x = 0 oder x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m sein.</source>
+  <target>For a truss member, the position must be x = 0 or x = <x id="0" equiv-text="${myFormat(this.laenge, 0, 3)}"/> m.</target>
+</trans-unit>
+<trans-unit id="sbcfcb45b3a158eb3">
+  <source>Eingabe von Einflusslinien: danach einen Stab (N, V, M, u, w, φ) oder ein Lager (Auflagergrößen) picken</source>
+  <target>Input of influence lines: then pick a member (N, V, M, u, w, φ) or a support (support reactions)</target>
+</trans-unit>
+<trans-unit id="sb401e383deb19a8d">
+  <source>Einflusslinie <x id="0" equiv-text="${linie.name}"/>: Für einen Fachwerkstab gibt es keine Verdrehung φ</source>
+  <target>Influence line <x id="0" equiv-text="${linie.name}"/>: there is no rotation φ for a truss member</target>
+</trans-unit>
+<trans-unit id="scda073682e9a32ce">
+  <source>Einflusslinie <x id="0" equiv-text="${linie.name}"/>: Beim Fachwerkstab muss die Stelle x = 0 oder x = <x id="1" equiv-text="${myFormat(L, 0, 3)}"/> m sein.</source>
+  <target>Influence line <x id="0" equiv-text="${linie.name}"/>: for a truss member, the position must be x = 0 or x = <x id="1" equiv-text="${myFormat(L, 0, 3)}"/> m.</target>
+</trans-unit>
+<trans-unit id="s09ec1c07c62f7aed">
+  <source>Einflusslinie <x id="0" equiv-text="${einfluss_liste[lf - 1].name}"/>: Am Stabende ist ein Normalkraftgelenk. Nimm die Verschiebung am Nachbarstab oder eine Stelle x im Stab.</source>
+  <target>Influence line <x id="0" equiv-text="${einfluss_liste[lf - 1].name}"/>: there is an axial force hinge at the member end. Use the displacement at the adjacent member or a position x within the member.</target>
+</trans-unit>
+<trans-unit id="s7c56fc24c6dd942d">
+  <source>Verformungen: u ist die Verschiebung nach rechts, w die nach unten, φ die Verdrehung gegen den Uhrzeigersinn an der Stelle x, jeweils für die Last 1 kN.</source>
+  <target>Deformations: u is the displacement to the right, w the one downwards, φ the anticlockwise rotation at the position x, each for the load 1 kN.</target>
+</trans-unit>
+<trans-unit id="einfluss_verformungen">
+  <source>Verformungen</source>
+  <target>Deformations</target>
 </trans-unit>
 </body>
 </file>

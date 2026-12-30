@@ -4132,3 +4132,41 @@ lasten115(_d, "t115c1_rahmen_projektion", "5", "100; 60", "1,5"); lasten115(_d, 
 lasten115(json.load(open("t114f2_fachwerktraeger_el.d2beam")), "t115d_fachwerktraeger", "8", "50; 70", "2,5")
 lasten115(traeger115("t115e", (0, 6, 12), (), [(0, "M", 2.5), (1, "V", 1.0)], starr=0.4), "t115e_starre_enden", "10", "80; 120; 60", "2; 1,5", nelteilungen=24)
 for _n, _q, _F, _a in (("t115f1_meldung_anzahl", "", "100; 50", ""), ("t115f2_meldung_zahl", "", "100, 50", ""), ("t115f3_meldung_negativ", "-5", "", ""), ("t115f4_meldung_abstand", "", "100; 50", "-1")): lasten115(_t115a, _n, _q, _F, _a)
+# t116: Einflusslinien für Verformungen u, w, φ (V4.8.0, Satz von Maxwell). Systeme wie t114, wieder mit einem Zwilling ..._last. a) Einfeldträger mit
+#       Formeln und Lastzug, b) Rahmen mit starren Enden, Drehfeder, gedrehtem Lager und Lagerfedern, drei Stabtypen, c) Voute, d) Bettung, e) Fachwerk
+#       und Fachwerkstäbe im Stabwerk, f) Momentengelenk am Stabende, g) Meldungen. Schnittgrößen und Verformungen stehen gemischt in einem Lauf
+def traeger116(name, schub):
+    m = M(name); m.d["qswerte"][0][9] = schub; k = [m.knoten(x, 0) for x in (0, 6)]; st = m.stab(k[0], k[1])
+    m.lager(k[0], (1, 1, 0)); m.lager(k[1], (0, 1, 0)); return m, st
+for _n, _schub in (("t116a1_traeger", 0.0), ("t116a2_traeger_schubweich", 5.0 / 6.0)):
+    m, st = traeger116(_n[:6], _schub)
+    einfluss114(_n, m, [(st, "w", 3.0), (st, "phi", 0.0), (st, "phi", 6.0), (st, "M", 3.0), (st, "u", 6.0)], [(st, x, "v") for x in (1.5, 3.0, 4.5)] + [(st, 3.0, "h")], 1, 4, nelteilungen=12, version=20)
+lasten115(json.load(open("t116a1_traeger_el.d2beam")), "t116a3_traeger_lasten", "10", "100", ""); _d = json.load(open("t116a3_traeger_lasten.d2beam")); _d["version"] = 20; json.dump(_d, open("t116a3_traeger_lasten.d2beam", "w"), indent=1)
+for _n, _t in (("t116b1_rahmen_timoshenko", 0), ("t116b2_rahmen_rubin", 8), ("t116b3_rahmen_bernoulli", 4)):
+    _d = json.load(open({0: "t114c1_rahmen_timoshenko", 8: "t114c2_rahmen_rubin", 4: "t114c3_rahmen_bernoulli"}[_t] + "_el.d2beam")); _last = json.load(open({0: "t114c1_rahmen_timoshenko", 8: "t114c2_rahmen_rubin", 4: "t114c3_rahmen_bernoulli"}[_t] + "_last.d2beam"))
+    _L = math.sqrt(17.0) - 0.3; _l4 = math.sqrt(17.0)
+    _linien = {0: [("u", _L / 2), ("w", _L / 2), ("phi", 0.0), ("phi", _L), ("u", _L)], 1: [("w", 0.0), ("w", 2.7), ("phi", 2.7), ("phi", 5.4), ("N", 2.7)], 2: [("u", 2.0), ("w", 4.0), ("phi", 4.0)], 3: [("u", _l4 / 2), ("w", _l4), ("phi", _l4 / 4)]}
+    for _q, _art in ((_d, "el"), (_last, "last")):
+        _q["version"] = 20; _i = 0
+        for _e in _q["elements"]:
+            if _e["className"] == "TCAD_Lager": _e["einfluss"] = []
+            if _e["className"] == "TCAD_Stab": _e["einfluss"] = [{"name": "", "groesse": g, "x": x} for g, x in _linien[_i]]; _i += 1
+        neu = M(_n); neu.d = _q; neu.save(_n + "_" + _art + ".d2beam")
+def dazu116(quelle, name, linien):
+    """Zwillingspaar aus t114 mit anderen Linien am ersten Stab"""
+    for art in ("el", "last"):
+        d = json.load(open(quelle + "_" + art + ".d2beam")); d["version"] = 20
+        for e in d["elements"]:
+            if "einfluss" in e: e["einfluss"] = []
+        next(e for e in d["elements"] if e["className"] == "TCAD_Stab")["einfluss"] = [{"name": "", "groesse": g, "x": x} for g, x in linien]
+        neu = M(name); neu.d = d; neu.save(name + "_" + art + ".d2beam")
+_l = math.sqrt(40.0)
+dazu116("t114d_voute", "t116c_voute", [("u", _l / 2), ("w", _l / 4), ("phi", _l / 4)]); dazu116("t114e_bettung", "t116d_bettung", [("u", _l / 2), ("w", _l / 4), ("phi", _l / 4), ("V", _l / 2)])
+for _q, _n in (("t114f2_fachwerktraeger", "t116e1_fachwerk"), ("t114g_fachwerkstaebe_stabwerk", "t116e2_fachwerkstaebe_stabwerk")): dazu116(_q, _n, [("w", 3.0), ("u", 3.0), ("u", 0.0), ("N", 0.0)])
+m = M("t116f"); _k = [m.knoten(x, 0) for x in (0, 4, 10)]; _s = [m.stab(_k[0], _k[1]), m.stab(_k[1], _k[2], gelenk=(0, 0, 1, 0, 0, 0))]; m.lager(_k[0], (1, 1, 1)); m.lager(_k[2], (0, 1, 0))
+einfluss114("t116f_gelenk", m, [(_s[0], "phi", 4.0), (_s[0], "w", 4.0), (_s[1], "phi", 0.0), (_s[1], "w", 0.0)], [(_s[0], 2.0, "v"), (_s[1], 1.5, "v"), (_s[1], 3.0, "v")], 1, 4, nelteilungen=12, version=20)
+def meldung116(name, groesse, x, typ=0, gelenk=None):
+    m, st = traeger116(name, 0.0); m.d["version"] = 20; m.d["stadyn"] = "4"; st["stabTyp"] = typ; st["einfluss"] = [{"name": "", "groesse": groesse, "x": x}]
+    if gelenk: st["gelenk"] = gelenk; st["nGelenke"] = 1
+    m.save(name + ".d2beam")
+meldung116("t116g1_meldung_phi", "phi", 0.0, 1); meldung116("t116g2_meldung_fachwerk_x", "w", 2.0, 1); meldung116("t116g3_meldung_stelle", "w", 7.0); meldung116("t116g4_meldung_n_gelenk", "u", 6.0, 0, [0, 0, 0, 1, 0, 0])

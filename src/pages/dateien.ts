@@ -89,7 +89,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 19;
+const DATEI_VERSION = 20;
 
 let lastFileHandle = 'documents';
 
@@ -1126,6 +1126,7 @@ export function str_inputToJSON() {
                                     //     Stab.lastgurt (fehlt = true), Lager.einfluss (Liste {name, richtung 0|1|2})
                                     // 19: einfluss_lasten {q, bezug 'projektion'|'stab', F, abstand (Texte wie eingegeben), umkehren} (Gleichlast
                                     //     und Lastzug zu den Einflusslinien, fehlt = keine)
+                                    // 20: Stab.einfluss.groesse auch 'u'|'w'|'phi' (Einflusslinien für Verformungen)
 
             system: system,
             dateiname: currentFilename,

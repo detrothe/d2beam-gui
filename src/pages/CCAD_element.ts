@@ -73,7 +73,7 @@ export class TCAD_Knotenmasse extends TCAD_Element {
 // Einflusslinie einer Schnittgröße an der Stelle x (ab Beginn des elastischen Stabteils) bzw. einer Auflagergröße
 export interface TEinflussStab {
     name: string;                        // '' = Vorgabename aus Größe, Stab und Stelle (einflusslinien.ts)
-    groesse: 'N' | 'V' | 'M';
+    groesse: 'N' | 'V' | 'M' | 'u' | 'w' | 'phi';    // u, w, phi ab Dateiversion 20
     x: number;
 }
 export interface TEinflussLager {

@@ -2,20 +2,18 @@ import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, str, localized } from '@lit/localize';
 import { felder_css, haken_css, schmal_css } from '../styles/dialog-css';
-import { lager_groesse, vorgabename_lager, vorgabename_stab } from '../pages/einflusslinien';
+import { ERSTE_VERFORMUNG, GROESSEN_STAB, groesse_text, lager_groesse, vorgabename_lager, vorgabename_stab } from '../pages/einflusslinien';
 import { myFormat } from '../pages/utility';
 
-// Dialog „Einflusslinie“ (Tab System, Berechnungsart Einflusslinien): die Einflusslinien eines Stabes (Größe N, V, M und Stelle x)
+// Dialog „Einflusslinie“ (Tab System, Berechnungsart Einflusslinien): die Einflusslinien eines Stabes (Größe N, V, M, u, w, φ und Stelle x)
 // bzw. eines Lagers (Richtungen, die es hält). Oben die vorhandenen, darunter die neuen. Ein leerer Name bleibt leer gespeichert,
 // die App bildet dann den Vorgabenamen.
 
 export interface TEinflussEintrag {
-   nr: number          // Stab: 0 = N, 1 = V, 2 = M; Lager: 0 = x', 1 = z', 2 = φ
+   nr: number          // Stab: Index in GROESSEN_STAB; Lager: 0 = x', 1 = z', 2 = φ
    x: number           // nur Stab
    name: string
 }
-
-const NAMEN_STAB = ['N', 'V', 'M'];
 
 @localized()
 @customElement('dr-dialog_einflusslinie')
@@ -67,6 +65,10 @@ export class drDialogEinflusslinie extends LitElement {
                margin: 0.6rem 0.5rem;
             }
 
+            .haken b {
+               flex: 0 0 8rem;
+            }
+
             .trenner {
                border-top: thin solid rgb(128 128 128 / 0.5);
                padding-top: 0.3rem;
@@ -115,7 +117,7 @@ export class drDialogEinflusslinie extends LitElement {
    //----------------------------------------------------------------------------------------------
    private _groesse(nr: number): string {
       if (this.am_lager) return lager_groesse(nr, this.phi);
-      return NAMEN_STAB[nr];
+      return groesse_text(GROESSEN_STAB[nr]);
    }
 
    //----------------------------------------------------------------------------------------------
@@ -123,7 +125,7 @@ export class drDialogEinflusslinie extends LitElement {
       if (this.am_lager) return vorgabename_lager(nr, this.phi, this.ID);
       let wert = this._zahl(x);
       if (!Number.isFinite(wert)) wert = 0.0;
-      return vorgabename_stab(NAMEN_STAB[nr], this.ID, wert, this.biegestab);
+      return vorgabename_stab(GROESSEN_STAB[nr], this.ID, wert, this.biegestab);
    }
 
    //----------------------------------------------------------------------------------------------
@@ -134,6 +136,14 @@ export class drDialogEinflusslinie extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   private _stelle(text: string): number {
+      // Stelle x; beim Fachwerkstab genau das Stabende, auch wenn die Länge gerundet eingegeben ist
+      const x = this._zahl(text);
+      if (!this.biegestab && Math.abs(x - this.laenge) < 0.001) return this.laenge;
+      return x;
+   }
+
+   //----------------------------------------------------------------------------------------------
    private _titel(): string {
       if (this.am_lager) return msg(str`Lager an Knoten ${this.ID}`);
       if (!this.biegestab) return msg(str`Fachwerkstab ${this.ID}`);
@@ -141,9 +151,33 @@ export class drDialogEinflusslinie extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   private _mit_x(nr: number): boolean {
+      // Lager und die Normalkraft eines Fachwerkstabs haben keine Stelle x
+      if (this.am_lager) return false;
+      return this.biegestab || nr >= ERSTE_VERFORMUNG;
+   }
+
+   //----------------------------------------------------------------------------------------------
+   private _haken(titel: string, richtungen: number[]) {
+      if (richtungen.length === 0) return '';
+      return html`<div class="haken">
+            ${titel !== '' ? html`<b>${titel}</b>` : ''}
+            ${richtungen.map((nr) => html`<sl-checkbox class="neu" data-nr=${nr}>${this._groesse(nr)}</sl-checkbox>`)}
+         </div>`;
+   }
+
+   //----------------------------------------------------------------------------------------------
    render() {
-      const mit_x = !this.am_lager && this.biegestab;
-      const richtungen = [0, 1, 2].filter((nr) => this.moeglich[nr]);
+      const richtungen: number[] = [];              // Lager bzw. Schnittgrößen
+      const verformungen: number[] = [];
+      for (let nr = 0; nr < this.moeglich.length; nr++) {
+         if (!this.moeglich[nr]) continue;
+         if (nr < ERSTE_VERFORMUNG) richtungen.push(nr);
+         else verformungen.push(nr);
+      }
+      const nur_enden = !this.am_lager && !this.biegestab;
+      let titel_1 = '';
+      if (!this.am_lager) titel_1 = msg('Schnittgrößen');
 
       return html` <dialog id="dialog_einflusslinie">
          <h2>${msg('Einflusslinie')}</h2>
@@ -154,9 +188,9 @@ export class drDialogEinflusslinie extends LitElement {
             <table class="felder ${i > 0 ? 'trenner' : ''}">
                <tbody>
                   <tr>
-                     <td><b>${this._groesse(e.nr)}</b>${mit_x ? html`, x [m]:` : ''}</td>
+                     <td><b>${this._groesse(e.nr)}</b>${this._mit_x(e.nr) ? html`, x [m]:` : ''}</td>
                      <td>
-                        ${mit_x ? html`<input type="number" step="any" min="0" class="alt_x" .value=${e.x}
+                        ${this._mit_x(e.nr) ? html`<input type="number" step="any" min="0" class="alt_x" .value=${e.x}
                               @input=${(ev: Event) => { e.x = (ev.target as HTMLInputElement).value; this.requestUpdate(); }} />` : ''}
                         <button type="button" class="weg" title=${msg('Einflusslinie löschen')} @click=${() => this._loeschen(i)}>✕</button>
                      </td>
@@ -171,12 +205,13 @@ export class drDialogEinflusslinie extends LitElement {
 
          <h3>${msg('Neue Einflusslinie')}</h3>
          ${richtungen.length === 0 ? html`<p>${msg('Dieses Lager hält in keiner Richtung.')}</p>` : ''}
-         <div class="haken">
-            ${richtungen.map((nr) => html`<sl-checkbox class="neu" data-nr=${nr}>${this._groesse(nr)}</sl-checkbox>`)}
-         </div>
+         ${this._haken(titel_1, richtungen)}
+         ${this._haken(msg('Verformungen', { id: 'einfluss_verformungen' }), verformungen)}
+         ${verformungen.length > 0 ? html`<p>${msg('Verformungen: u nach rechts, w nach unten, φ gegen den Uhrzeigersinn.')}</p>` : ''}
+         ${nur_enden ? html`<p>${msg(str`Beim Fachwerkstab gibt es u und w nur an den Enden: x = 0 oder x = ${myFormat(this.laenge, 0, 3)} m. Für N ist x ohne Bedeutung.`)}</p>` : ''}
          <table class="felder">
             <tbody>
-               <tr ?hidden=${!mit_x} title=${msg('ab dem Beginn des elastischen Stabteils')}>
+               <tr ?hidden=${this.am_lager} title=${msg('ab dem Beginn des elastischen Stabteils')}>
                   <td>${msg('Stelle')} x [m]:</td>
                   <td><input type="number" step="any" min="0" id="id_neu_x" /></td>
                </tr>
@@ -218,10 +253,17 @@ export class drDialogEinflusslinie extends LitElement {
       this.fehlertext = '';
       this.requestUpdate();
       this.updateComplete.then(() => {
-         this._feld('id_neu_x').value = String(Number((this.laenge / 2.0).toFixed(3)));
+         let x = this.laenge / 2.0;
+         if (!this.biegestab) x = 0.0;
+         this._feld('id_neu_x').value = String(Number(x.toFixed(3)));
          this._feld('id_neu_name').value = '';
          const haken = this.shadowRoot?.querySelectorAll('sl-checkbox.neu') as NodeListOf<any>;
-         for (const h of haken) h.checked = haken.length === 1 && eintraege.length === 0;    // nur eine Größe möglich
+         for (const h of haken) {
+            h.checked = false;
+            if (eintraege.length > 0) continue;
+            if (haken.length === 1) h.checked = true;                                                   // nur eine Größe möglich
+            if (!this.am_lager && !this.biegestab && Number(h.dataset.nr) === 0) h.checked = true;      // Fachwerkstab: N
+         }
       });
    }
 
@@ -231,7 +273,7 @@ export class drDialogEinflusslinie extends LitElement {
       this.ID = ID;
       this.laenge = laenge;
       this.biegestab = biegestab;
-      this.moeglich = [true, biegestab, biegestab];
+      this.moeglich = [true, biegestab, biegestab, true, true, biegestab];
       this._vorbelegen(eintraege);
    }
 
@@ -248,11 +290,10 @@ export class drDialogEinflusslinie extends LitElement {
    //----------------------------------------------------------------------------------------------
    private _lesen(): { eintraege: TEinflussEintrag[]; fehler: string } {
       // vorhandene (geänderte) und neue Einträge; fehler leer = alles in Ordnung
-      const mit_x = !this.am_lager && this.biegestab;
       const eintraege: TEinflussEintrag[] = [];
       for (const e of this.eintraege) {
          let x = 0.0;
-         if (mit_x) x = this._zahl(e.x);
+         if (this._mit_x(e.nr)) x = this._stelle(e.x);
          eintraege.push({ nr: e.nr, x, name: e.name.trim() });
       }
       const haken = this.shadowRoot?.querySelectorAll('sl-checkbox.neu') as NodeListOf<any>;
@@ -261,7 +302,7 @@ export class drDialogEinflusslinie extends LitElement {
       const name = this._feld('id_neu_name').value.trim();
       for (const nr of neue) {
          let x = 0.0;
-         if (mit_x) x = this._zahl(this._feld('id_neu_x').value);
+         if (this._mit_x(nr)) x = this._stelle(this._feld('id_neu_x').value);
          let name_neu = name;
          if (name !== '' && neue.length > 1) name_neu = name + ' ' + this._groesse(nr);    // ein Name für mehrere Größen
          eintraege.push({ nr, x, name: name_neu });
@@ -271,6 +312,9 @@ export class drDialogEinflusslinie extends LitElement {
          const x = eintraege[i].x;
          if (!Number.isFinite(x) || x < 0.0 || x > this.laenge + 1.0e-9) {
             return { eintraege, fehler: msg(str`Die Stelle x muss zwischen 0 und ${myFormat(this.laenge, 0, 3)} m liegen.`) };
+         }
+         if (!this.am_lager && !this.biegestab && x !== 0.0 && x !== this.laenge) {
+            return { eintraege, fehler: msg(str`Beim Fachwerkstab muss die Stelle x = 0 oder x = ${myFormat(this.laenge, 0, 3)} m sein.`) };
          }
          for (let j = 0; j < i; j++) {
             if (eintraege[j].nr === eintraege[i].nr && Math.abs(eintraege[j].x - x) < 1.0e-6) {

@@ -10,11 +10,9 @@ import { buttons_control } from './cad_modus'
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from './cad_node'
 import { CAD_LAGER, CAD_STAB, list, reset_pointer_length, set_zoomIsActive, show_lager, tr } from './cad_zustand'
 import { alertdialog } from './confirm_dialog'
-import { stab_ist_biegestab } from './einflusslinien'
+import { GROESSEN_STAB, stab_ist_biegestab } from './einflusslinien'
 import { berechnungErforderlich, FACHWERK, System } from './globals'
 import { abstandPunktGerade_2D } from './lib'
-
-const GROESSEN: ('N' | 'V' | 'M')[] = ['N', 'V', 'M']
 
 let gewaehltes_objekt: any = null            // Stab oder Lager, dessen Einflusslinien der Dialog zeigt
 
@@ -107,7 +105,7 @@ function dialog_stab_zeigen(stab: TCAD_Stab) {
     let laenge = Math.sqrt(dx * dx + dz * dz)
     if (biegestab) laenge = laenge - stab.aL - stab.aR
     const eintraege: TEinflussEintrag[] = []
-    for (const linie of stab.einfluss) eintraege.push({ nr: GROESSEN.indexOf(linie.groesse), x: linie.x, name: linie.name })
+    for (const linie of stab.einfluss) eintraege.push({ nr: GROESSEN_STAB.indexOf(linie.groesse), x: linie.x, name: linie.name })
 
     gewaehltes_objekt = stab
     dialog_element()?.set_stab(stab.ID, laenge, biegestab, eintraege)
@@ -153,7 +151,7 @@ function dialog_geschlossen(this: HTMLDialogElement) {
 
     obj.einfluss = []
     for (const e of eintraege) {
-        if (obj.elTyp === CAD_STAB) obj.einfluss.push({ name: e.name, groesse: GROESSEN[e.nr], x: e.x })
+        if (obj.elTyp === CAD_STAB) obj.einfluss.push({ name: e.name, groesse: GROESSEN_STAB[e.nr], x: e.x })
         else obj.einfluss.push({ name: e.name, richtung: e.nr })
     }
     if (obj.elTyp === CAD_STAB && !obj.lastgurt && eintraege.length > 0) hinweis_lastgurt()

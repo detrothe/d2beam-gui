@@ -34,7 +34,7 @@ import { maxValue_lf, maxValue_komb } from "./rechnen_system";
 import { THIIO_flag, einflusslinien } from "./rechnen_optionen";
 import { einfluss_liste, type TLastrichtung } from "./einflusslinien";
 import { einfluss_auswertungen, einfluss_mit_lasten } from "./einfluss_lasten";
-import { einfluss_wert_text } from "./einfluss_ausgabe";
+import { einfluss_verschiebung_text, einfluss_wert_text } from "./einfluss_ausgabe";
 import { einfluss_mechanismus_zeichnen, einflusslinie_zeichnen } from "./einfluss_zeichnen";
 import { maxValue_eload } from "./rechnen_zustand";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all } from "./rechnen_ergebnisse";
@@ -3765,7 +3765,7 @@ export function drawsystem(svg_id = 'artboard') {
                     werte[index_werte].x = xx2
                     werte[index_werte].z = zz2
                     werte[index_werte].wert = myFormat(dispG * 1000, 1, 1) + '|' + myFormat(uG * 1000, 1, 1) + '|' + myFormat(wG * 1000, 1, 1) + 'mm'
-                    if (einflusslinien) werte[index_werte].wert = 'u = ' + myFormat(uG, 4, 4) + ', w = ' + myFormat(wG, 4, 4)     // Sprung 1, ohne Einheit
+                    if (einflusslinien) werte[index_werte].wert = 'u = ' + einfluss_verschiebung_text(draw_lastfall - 1, uG) + ', w = ' + einfluss_verschiebung_text(draw_lastfall - 1, wG)
                     index_werte++
 
                     x = x + dx
@@ -3789,7 +3789,7 @@ export function drawsystem(svg_id = 'artboard') {
                 draw_arrowPix(two, xmem, zmem, x_max, z_max, style_pfeil_pix)
 
                 let str = myFormat(maxU * 1000, 1, 1) + 'mm'
-                if (einflusslinien) str = myFormat(maxU, 4, 4)
+                if (einflusslinien) str = einfluss_verschiebung_text(draw_lastfall - 1, maxU)
                 const txt = two.makeText(str, x_max + 5, z_max, style_txt)
                 txt.alignment = 'left'
                 txt.baseline = 'top'

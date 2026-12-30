@@ -5,7 +5,7 @@ import { CADNodes, get_cad_node_X, get_cad_node_Z } from './cad_node'
 import { CAD_LAGER, CAD_STAB, list, select_color, style_txt } from './cad_zustand'
 import { draw_BoundingClientRect_xz } from './cad_draw_pfeile'
 import { buttons_control } from './cad_modus'
-import { stab_ist_biegestab, vorgabename_lager, vorgabename_stab } from './einflusslinien'
+import { ERSTE_VERFORMUNG, GROESSEN_STAB, stab_ist_biegestab, vorgabename_lager, vorgabename_stab } from './einflusslinien'
 
 export const FARBE_EINFLUSS = '#7a00a8'
 const FARBE_LASTWEG = '#e08000'
@@ -109,7 +109,7 @@ export function draw_einfluss_marken(tr: CTrans): any {
             for (let k = 0; k < obj.einfluss.length; k++) {
                 const linie = obj.einfluss[k]
                 let x = linie.x + obj.aL
-                if (!biegestab) x = sl / 2.0
+                if (!biegestab && GROESSEN_STAB.indexOf(linie.groesse) < ERSTE_VERFORMUNG) x = sl / 2.0      // N im Fachwerkstab
                 const xp = tr.xPix(x1 + co * x)
                 const zp = tr.zPix(z1 + si * x)
                 let ebene = 0

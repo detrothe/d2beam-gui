@@ -10,10 +10,41 @@ import { text_speichern } from './zv_export'
 export interface TEinflussTabelle { kopf: string[], zeilen: string[][] }
 
 //---------------------------------------------------------------------------------------------------------------
-export function eta_text(wert: number): string {
+export function eta_text(wert: number, stellen = 4): string {
     //-----------------------------------------------------------------------------------------------------------
-    if (Math.abs(wert) < 0.00005) return myFormat(0.0, 4, 4)         // sonst steht dort −0,0000
-    return myFormat(wert, 4, 4)
+    if (Math.abs(wert) < 0.5 * Math.pow(10.0, -stellen)) wert = 0.0         // sonst steht dort −0,0000
+    return myFormat(wert, stellen, stellen)
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function einfluss_stellen(nr: number): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // Nachkommastellen der Ordinaten: 4, bei Verformungen so viele, dass der größte Wert mindestens 4 gültige Ziffern hat
+    if (!einfluss_liste[nr].verformung) return 4
+    let groesster = 0.0
+    for (const s of einfluss_ergebnisse[nr]) {
+        for (const p of s.punkte) groesster = Math.max(groesster, Math.abs(p.vertikal), Math.abs(p.horizontal), Math.abs(p.senkrecht))
+    }
+    if (groesster < 1.0e-9) return 4
+    const stellen = 3 - Math.floor(Math.log10(groesster))
+    return Math.min(Math.max(stellen, 4), 9)
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function ergebnis_einheit(nr: number): string {
+    //-----------------------------------------------------------------------------------------------------------
+    // Einheit von F·η: Kraft, Moment oder Verformung
+    const linie = einfluss_liste[nr]
+    if (!linie.verformung) return einheit_kraft + linie.einheit
+    if (linie.groesse === 'φ') return 'mrad'
+    return 'mm'
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function ergebnis_text(nr: number, wert: number): string {
+    //-----------------------------------------------------------------------------------------------------------
+    if (einfluss_liste[nr].verformung) return eta_text(wert, 3)
+    return kraft_text(wert)
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -32,7 +63,7 @@ function richtungen_noetig(nr: number): TLastrichtung[] {
     let horizontal = false
     for (const s of einfluss_ergebnisse[nr]) {
         if (s.stab.co < 1.0 - 1.0e-12) return ['vertikal', 'horizontal', 'senkrecht']
-        if (Math.max(s.max.horizontal.wert, -s.min.horizontal.wert) > 0.00005) horizontal = true
+        if (Math.max(s.max.horizontal.wert, -s.min.horizontal.wert) > 0.5 * Math.pow(10.0, -einfluss_stellen(nr))) horizontal = true
     }
     if (horizontal) return ['vertikal', 'horizontal']
     return ['vertikal']
@@ -52,12 +83,13 @@ export function einfluss_extremtabelle(nr: number): TEinflussTabelle {
     //-----------------------------------------------------------------------------------------------------------
     // größte und kleinste Ordinate mit ihrer Stelle, je Lastrichtung
     const richtungen = richtungen_noetig(nr)
+    const stellen = einfluss_stellen(nr)
     const tabelle: TEinflussTabelle = { kopf: [msg('Last'), 'max η', msg('Stab'), 'x [m]', 'min η', msg('Stab'), 'x [m]'], zeilen: [] }
     for (const art of richtungen) {
         const e = einfluss_extrem(nr, art)
         if (e === null) continue
-        tabelle.zeilen.push([lastrichtung_text(art), eta_text(e.max.wert), e.max_stab, myFormat(e.max.x, 3, 3),
-            eta_text(e.min.wert), e.min_stab, myFormat(e.min.x, 3, 3)])
+        tabelle.zeilen.push([lastrichtung_text(art), eta_text(e.max.wert, stellen), e.max_stab, myFormat(e.max.x, 3, 3),
+            eta_text(e.min.wert, stellen), e.min_stab, myFormat(e.min.x, 3, 3)])
     }
     return tabelle
 }
@@ -69,7 +101,7 @@ export function einfluss_wert_text(nr: number, art: TLastrichtung, vorzeichen: n
     let text = 'max '
     if (vorzeichen < 0.0) text = 'min '
     const S = einfluss_groesstwert(nr, art, vorzeichen).S
-    return text + einfluss_liste[nr].groesse + ' = ' + kraft_text(S) + ' ' + einheit_kraft + einfluss_liste[nr].einheit
+    return text + einfluss_liste[nr].groesse + ' = ' + ergebnis_text(nr, S) + ' ' + ergebnis_einheit(nr)
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -78,6 +110,17 @@ function kraft_text(wert: number): string {
     wert *= faktor_einheit_kraft
     if (Math.abs(wert) < 0.005) wert = 0.0                           // sonst steht dort −0,00
     return myFormat(wert, 2, 2)
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function einfluss_verschiebung_text(nr: number, wert: number): string {
+    //-----------------------------------------------------------------------------------------------------------
+    // Bild „Verformungen“: Sprung 1 ohne Einheit, bei den Verformungen infolge der Last 1 kN bzw. des Moments 1 kNm
+    const linie = einfluss_liste[nr]
+    if (!linie || !linie.verformung) return myFormat(wert, 4, 4)
+    let einheit = ' mm/kN'
+    if (linie.groesse === 'φ') einheit = ' mm/kNm'
+    return eta_text(wert, einfluss_stellen(nr)) + einheit
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -112,7 +155,9 @@ export function einfluss_auswertungstabelle(nr: number): TEinflussTabelle {
     const linie = einfluss_liste[nr]
     let einheit_flaeche = 'm'
     if (linie.einheit !== '') einheit_flaeche = 'm²'
-    const einheit = ' [' + einheit_kraft + linie.einheit + ']'
+    if (linie.verformung) einheit_flaeche = 'm·' + linie.einheit
+    const stellen = einfluss_stellen(nr)
+    const einheit = ' [' + ergebnis_einheit(nr) + ']'
     const tabelle: TEinflussTabelle = { kopf: [msg('Last'), '', msg('Fläche') + ' ∫η ds [' + einheit_flaeche + ']'], zeilen: [] }
     const mit_lasten = einfluss_mit_lasten()
     if (mit_lasten) tabelle.kopf.push(msg('aus Gleichlast') + einheit, msg('aus Lastzug') + einheit, linie.groesse + einheit)
@@ -125,10 +170,10 @@ export function einfluss_auswertungstabelle(nr: number): TEinflussTabelle {
                 name = 'min'
                 flaeche = a.flaeche_neg
             }
-            const zeile = [lastrichtung_text(art), name, eta_text(flaeche)]
+            const zeile = [lastrichtung_text(art), name, eta_text(flaeche, stellen)]
             if (mit_lasten) {
                 const w = einfluss_groesstwert(nr, art, vorzeichen)
-                zeile.push(kraft_text(w.q), kraft_text(w.zug), kraft_text(w.S))
+                zeile.push(ergebnis_text(nr, w.q), ergebnis_text(nr, w.zug), ergebnis_text(nr, w.S))
             }
             tabelle.zeilen.push(zeile)
         }
@@ -149,7 +194,7 @@ export function einfluss_stellungen(nr: number): { titel: string, tabelle: TEinf
         let titel = msg(str`Lastzug für ${name} ${linie.groesse}, Last ${lastrichtung_text(art)}, Fahrweg Stab ${stellung.weg}`)
         if (stellung.umgekehrt) titel += ', ' + msg('umgekehrte Reihenfolge')
         const tabelle: TEinflussTabelle = {
-            kopf: [msg('Nr.'), 'F [' + einheit_kraft + ']', msg('Stab'), 'x [m]', 'η [' + einheit + ']', 'F·η [' + einheit_kraft + linie.einheit + ']'], zeilen: []
+            kopf: [msg('Nr.'), 'F [' + einheit_kraft + ']', msg('Stab'), 'x [m]', 'η [' + einheit + ']', 'F·η [' + ergebnis_einheit(nr) + ']'], zeilen: []
         }
         for (let i = 0; i < stellung.achsen.length; i++) {
             const a = stellung.achsen[i]
@@ -159,7 +204,7 @@ export function einfluss_stellungen(nr: number): { titel: string, tabelle: TEinf
                 ort = stab_text(a.stab)
                 x = myFormat(a.x, 3, 3)
             }
-            tabelle.zeilen.push([String(i + 1), kraft_text(a.F), ort, x, eta_text(a.eta), kraft_text(a.F * a.eta)])
+            tabelle.zeilen.push([String(i + 1), kraft_text(a.F), ort, x, eta_text(a.eta, einfluss_stellen(nr)), ergebnis_text(nr, a.F * a.eta)])
         }
         liste.push({ titel, tabelle })
     }
@@ -175,12 +220,13 @@ export function einfluss_tabelle(nr: number): TEinflussTabelle {
     //-----------------------------------------------------------------------------------------------------------
     // Ordinaten der Einflusslinie nr (ab 0) aller Stäbe, an einem Sprung zwei Zeilen mit gleichem x
     const richtungen = richtungen_noetig(nr)
+    const stellen = einfluss_stellen(nr)
     const tabelle: TEinflussTabelle = { kopf: [msg('Stab'), 'x [m]'], zeilen: [] }
     for (const art of richtungen) tabelle.kopf.push(eta_kopf(nr, art, richtungen.length))
     for (const s of einfluss_ergebnisse[nr]) {
         for (const p of s.punkte) {
             const zeile = [stab_text(s.stab), myFormat(p.x, 3, 3)]
-            for (const art of richtungen) zeile.push(eta_text(p[art]))
+            for (const art of richtungen) zeile.push(eta_text(p[art], stellen))
             tabelle.zeilen.push(zeile)
         }
     }
@@ -190,10 +236,14 @@ export function einfluss_tabelle(nr: number): TEinflussTabelle {
 //---------------------------------------------------------------------------------------------------------------
 export function einfluss_erlaeuterung(): string[] {
     //-----------------------------------------------------------------------------------------------------------
-    return [
+    const texte = [
         msg('Die Ordinate η ist der Wert der Größe, wenn an der Stelle x die Last 1 steht. Lineare Rechnung nach Theorie I. Ordnung, ohne die eingegebenen Lasten.'),
         msg('Last „vertikal“: nach unten. Last „horizontal“: nach rechts. Last „senkrecht zum Stab“: in Richtung der gestrichelten Faser. x zählt ab dem Beginn des elastischen Stabteils, im starren Ende am Stabanfang ist x negativ. An einem Sprung stehen zwei Zeilen mit gleichem x.'),
     ]
+    if (einfluss_liste.some((linie) => linie.verformung)) {
+        texte.push(msg('Verformungen: u ist die Verschiebung nach rechts, w die nach unten, φ die Verdrehung gegen den Uhrzeigersinn an der Stelle x, jeweils für die Last 1 kN.'))
+    }
+    return texte
 }
 
 //---------------------------------------------------------------------------------------------------------------

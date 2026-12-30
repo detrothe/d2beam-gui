@@ -5,7 +5,7 @@ import type { CTrans } from './trans'
 import { get_cad_node_X, get_cad_node_Z } from './cad_node'
 import { draw_gelenksymbol } from './cad_draw_pfeile'
 import { opacity } from './cad_zustand'
-import { eta_text } from './einfluss_ausgabe'
+import { einfluss_stellen, eta_text } from './einfluss_ausgabe'
 import { einfluss_auswertungen, einfluss_bereiche, einfluss_lasten, q_faktor } from './einfluss_lasten'
 import { einfluss_ergebnisse, einfluss_liste, einfluss_staebe, type TEinflusslinie, type TEinflussPunkt, type TEinflussStabErgebnis, type TEinflussStabPlan, type TLastrichtung } from './einflusslinien'
 import { myFormat } from './utility'
@@ -95,10 +95,14 @@ function symbol_groesse(two: any, tr: CTrans, linie: TEinflusslinie) {
     const plan = einfluss_staebe.find((s) => s.obj === linie.obj)
     if (!plan) return
     let x = linie.x
-    if (!plan.biegestab) x = plan.L_el / 2.0
+    if (!plan.biegestab && !linie.verformung) x = plan.L_el / 2.0
     const [xm, zm] = stabpunkt(tr, plan, x)
     const co = plan.co
     const si = plan.si
+    if (linie.verformung) {
+        symbol_verformung(two, linie, xm, zm, si)
+        return
+    }
     // Bildpunkt von der Schnittstelle aus: längs und quer (zur gestrichelten Faser) zum Stab
     const px = (laengs: number, quer: number) => xm + co * laengs - si * quer
     const pz = (laengs: number, quer: number) => zm + si * laengs + co * quer
@@ -117,6 +121,26 @@ function symbol_groesse(two: any, tr: CTrans, linie: TEinflusslinie) {
         const alpha = Math.atan2(si, co)
         bogenpfeil(two, px(-6, 0), pz(-6, 0), 22, alpha + 0.65 * Math.PI, alpha + 1.3 * Math.PI, FARBE_GROESSE)
         bogenpfeil(two, px(6, 0), pz(6, 0), 22, alpha + 0.35 * Math.PI, alpha - 0.3 * Math.PI, FARBE_GROESSE)
+    }
+}
+
+//--------------------------------------------------------------------------------------------------------
+function symbol_verformung(two: any, linie: TEinflusslinie, x: number, z: number, si: number) {
+    //----------------------------------------------------------------------------------------------------
+    // positive Richtung der gesuchten Verformung: u nach rechts, w nach unten, φ gegen den Uhrzeigersinn
+    const punkt = two.makeCircle(x, z, 4, 16)
+    punkt.fill = FARBE_GROESSE
+    punkt.noStroke()
+    if (linie.groesse === 'u') {
+        let versatz = 0
+        if (Math.abs(si) < 0.5) versatz = -12                // sonst läge der Pfeil auf dem Stab
+        pfeil(two, x + 6, z + versatz, x + 44, z + versatz, FARBE_GROESSE)
+    } else if (linie.groesse === 'w') {
+        let versatz = 0
+        if (Math.abs(si) > 0.87) versatz = 12
+        pfeil(two, x + versatz, z + 6, x + versatz, z + 44, FARBE_GROESSE)
+    } else {
+        bogenpfeil(two, x, z, 24, -0.1 * Math.PI, -0.85 * Math.PI, FARBE_GROESSE)
     }
 }
 
@@ -217,6 +241,7 @@ export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TL
     if (groesster > 1.0e-6) massstab = 0.1 * slmax / groesster * faktor
     let einheit = ''
     if (linie.einheit !== '') einheit = ' ' + linie.einheit
+    const stellen = einfluss_stellen(nr)
 
     for (const s of staebe) {
         const plan = s.stab
@@ -249,7 +274,7 @@ export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TL
 
         for (const p of punkte) {
             const [x, z] = ordinate(p.x, p[art])
-            werte.push({ x, z, wert: 'η = ' + eta_text(p[art]) + einheit + ', x = ' + myFormat(p.x, 2, 3) + ' m' })
+            werte.push({ x, z, wert: 'η = ' + eta_text(p[art], stellen) + einheit + ', x = ' + myFormat(p.x, 2, 3) + ' m' })
         }
     }
 
@@ -281,14 +306,14 @@ export function einflusslinie_zeichnen(two: any, tr: CTrans, nr: number, art: TL
     if (mit_text) {
         for (const s of staebe) {
             const plan = s.stab
-            for (const p of beschriftungen(s, art, Math.max(0.00005, 0.001 * groesster))) {
+            for (const p of beschriftungen(s, art, Math.max(0.5 * Math.pow(10.0, -stellen), 0.001 * groesster))) {
                 const sl = plan.aL + p.x
                 const eta = p.wert
                 const x = tr.xPix(plan.x1 + plan.co * sl - plan.si * eta * massstab)
                 const z = tr.zPix(plan.z1 + plan.si * sl + plan.co * eta * massstab)
                 // Text außerhalb der Fläche
                 const v = Math.sign(eta)
-                const txt = two.makeText(eta_text(eta) + einheit, x - plan.si * v * 8, z + plan.co * v * 11, style_txt)
+                const txt = two.makeText(eta_text(eta, stellen) + einheit, x - plan.si * v * 8, z + plan.co * v * 11, style_txt)
                 txt.baseline = 'middle'
                 txt.alignment = 'center'
                 if (Math.abs(plan.si) < 0.7) {
@@ -417,6 +442,7 @@ export function einfluss_mechanismus_zeichnen(two: any, tr: CTrans, nr: number, 
         const rand = Math.min(12 / px_je_m, plan.L_el / 2.0)
         let x = Math.min(Math.max(linie.x, rand), plan.L_el - rand)
         if (!plan.biegestab) x = plan.L_el / 2.0
+        if (linie.verformung) x = linie.x
         const p = stabpunkt(tr, plan, x)
         xs = p[0]
         zs = p[1]
@@ -450,6 +476,10 @@ export function einfluss_mechanismus_zeichnen(two: any, tr: CTrans, nr: number, 
         }
     }
 
+    if (linie.verformung) {                              // kein Mechanismus, nur die gesuchte Größe
+        symbol_groesse(two, tr, linie)
+        return
+    }
     if (plan) {
         two.add(draw_gelenksymbol(linie.richtung, xs, zs, plan.co, plan.si, FARBE_MECHANISMUS))
         return

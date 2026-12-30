@@ -3,7 +3,7 @@ import { bau_aus_el, bau_ein_el, bau_eingabestaebe, bau_gelenk_auf, bau_gelenk_z
 import { zeitverlauf, zeitverlauf_rechnen, zv_index, ausschwingen_aktiv, starre_lager_mit_ausfall } from './zeitverlauf';
 import { stoss_fehler } from './stoss';
 import { antwortspektrum } from './antwortspektrum';
-import { EINHEITSSPRUNG, einfluss_liste, einfluss_sammeln, set_einfluss_staebe, stab_ist_biegestab, type TEinflusslinie } from './einflusslinien';
+import { EINHEITSLAST, EINHEITSSPRUNG, einfluss_liste, einfluss_sammeln, set_einfluss_staebe, stab_ist_biegestab, type TEinflusslinie } from './einflusslinien';
 import { einfluss_lasten_lesen } from './einfluss_lasten';
 import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
@@ -21,7 +21,7 @@ import { alertdialog } from "./confirm_dialog"
 import { CAD_BEMASSUNG, CAD_KNLAST, CAD_KNMASSE, CAD_KNOTEN, CAD_KNOTVERFORMUNG, CAD_LAGER, CAD_STAB, list } from "./cad_zustand";
 import { TCAD_Bemassung } from "./cad_bemassung";
 import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_lastfaelle";
-import { CADNodes } from "./cad_node";
+import { CADNodes, get_cad_node_X, get_cad_node_Z } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Versetzung, TCAD_Knotenmasse, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
 import { einflusslinien, matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
 import {
@@ -155,16 +155,46 @@ function voute_pruefen(obj: TCAD_Stab): string[] {
 
 //------------------------------------------------------------------------------------------------
 // Elementlasten, mit denen gerechnet wird. Einflusslinien: statt der eingegebenen Lasten je Einflusslinie des Stabes eine
-// Versetzung mit dem Sprung 1 (ihr Lastfall ist die Nummer der Einflusslinie)
+// Versetzung mit dem Sprung 1 (ihr Lastfall ist die Nummer der Einflusslinie), bei Verformungen die Einzellast 1 in globaler
+// Richtung bzw. das Moment 1. Beim Fachwerkstab wirkt diese Last am Knoten (einfluss_knotenlasten)
 function lasten_von(obj: TCAD_Stab): TCAD_ElLast[] {
     if (!einflusslinien) return obj.elast
     const lasten: TCAD_ElLast[] = []
     for (let i = 0; i < einfluss_liste.length; i++) {
         const linie = einfluss_liste[i]
         if (linie.obj !== obj) continue
+        if (linie.verformung) {
+            if (!stab_ist_biegestab(obj)) continue
+            let Px = 0.0
+            let Pz = 0.0
+            let M = 0.0
+            if (linie.groesse === 'u') Px = EINHEITSLAST
+            else if (linie.groesse === 'w') Pz = EINHEITSLAST
+            else M = EINHEITSLAST
+            lasten.push(new TCAD_Einzellast(i + 1, linie.x, Pz, M, Px, 0.0, false))
+            continue
+        }
         const sprung = [0.0, 0.0, 0.0]
         sprung[linie.richtung] = EINHEITSSPRUNG
         lasten.push(new TCAD_Versetzung(i + 1, linie.x, sprung[0], sprung[1], sprung[2]))
+    }
+    return lasten
+}
+
+//------------------------------------------------------------------------------------------------
+// Einflusslinien für u und w am Ende eines Fachwerkstabs: Last 1 am Knoten
+function einfluss_knotenlasten(obj: TCAD_Stab, L: number, nodA: number, nodB: number): TLoads[] {
+    const lasten: TLoads[] = []
+    for (let i = 0; i < einfluss_liste.length; i++) {
+        const linie = einfluss_liste[i]
+        if (linie.obj !== obj || !linie.verformung) continue
+        const kl = new TLoads()
+        kl.lf = i + 1
+        kl.node = nodA
+        if (linie.x > L / 2.0) kl.node = nodB
+        if (linie.groesse === 'u') kl.Px = kl.Px_org = EINHEITSLAST
+        else kl.Pz = kl.Pz_org = EINHEITSLAST
+        lasten.push(kl)
     }
     return lasten
 }
@@ -213,7 +243,14 @@ function einfluss_pruefen(fehler: (text: string) => void) {
     for (const linie of einfluss_liste) {
         if (!linie.am_lager) {
             if (linie.obj.k_1 !== 0.0 && linie.richtung === 1) write_hinweis(msg(str`Hinweis Einflusslinie ${linie.name}: Mit der Schubbettung k_1 gilt sie für die gesamte Querkraft V + V_G aus Stab und Boden`))
-            if (!stab_ist_biegestab(linie.obj) && linie.richtung !== 0) fehler(msg(str`Einflusslinie ${linie.name}: Ein Fachwerkstab hat nur eine Normalkraft`))
+            if (!stab_ist_biegestab(linie.obj)) {
+                if (linie.groesse === 'V' || linie.groesse === 'M') fehler(msg(str`Einflusslinie ${linie.name}: Ein Fachwerkstab hat nur eine Normalkraft`))
+                if (linie.groesse === 'φ') fehler(msg(str`Einflusslinie ${linie.name}: Für einen Fachwerkstab gibt es keine Verdrehung φ`))
+                if (linie.groesse === 'u' || linie.groesse === 'w') {
+                    const L = Math.hypot(get_cad_node_X(linie.obj.index2) - get_cad_node_X(linie.obj.index1), get_cad_node_Z(linie.obj.index2) - get_cad_node_Z(linie.obj.index1))
+                    if (Math.min(Math.abs(linie.x), Math.abs(linie.x - L)) > 0.001) fehler(msg(str`Einflusslinie ${linie.name}: Beim Fachwerkstab muss die Stelle x = 0 oder x = ${myFormat(L, 0, 3)} m sein.`))
+                }
+            }
         } else {
             const starr = linie.obj.node.L_org[linie.richtung] === 1
             if (System === FACHWERK && linie.richtung === 2) fehler(msg(str`Einflusslinie ${linie.name}: Im Fachwerk gibt es kein Einspannmoment`))
@@ -584,6 +621,7 @@ export function cad_rechnen(nur_pruefen = false) {
             // Einzellasten: an Zwischenknoten als Knotenlast; am Rand des elastischen Teils Quer-
             // anteil und Moment als Elementlast (Lastseite eines Gelenks, Hebelarm starres Ende),
             // Längsanteil als Knotenlast am Endknoten (der starre Arm liegt in Stabrichtung)
+            if (einflusslinien && !teilbar) knotenlasten_einzellast.push(...einfluss_knotenlasten(obj, L_el, nodA, nodB))
             for (const last of lasten_von(obj)) {
                 if (last.typ !== 1) continue
                 const el_last = last as TCAD_Einzellast
@@ -593,7 +631,8 @@ export function cad_rechnen(nur_pruefen = false) {
                     continue
                 }
                 if (el_last.xe < -eps || el_last.xe > L_el + eps) {
-                    write_fehler(msg(str`Stab ${obj.elNo}: Angriffspunkt der Einzellast x=${el_last.xe} liegt nicht im elastischen Stabteil (0 bis ${myFormat(L_el, 1, 3)} m)`))
+                    if (einflusslinien) write_fehler(msg(str`Einflusslinie ${einfluss_liste[el_last.lastfall - 1].name}: Die Stelle x liegt nicht im elastischen Stabteil (0 bis ${myFormat(L_el, 1, 3)} m)`))
+                    else write_fehler(msg(str`Stab ${obj.elNo}: Angriffspunkt der Einzellast x=${el_last.xe} liegt nicht im elastischen Stabteil (0 bis ${myFormat(L_el, 1, 3)} m)`))
                     fatal_error = true; anzahl_fehler_cad++;
                     continue
                 }
@@ -612,7 +651,8 @@ export function cad_rechnen(nur_pruefen = false) {
                     }
                     if (Math.abs(N) > 1e-12) {
                         if (obj.gelenk[links ? 0 : 3] === 1) {
-                            write_fehler(msg(str`Stab ${obj.elNo}: Einzellast mit Längsanteil am Stabende mit Normalkraftgelenk ist nicht möglich`))
+                            if (einflusslinien) write_fehler(msg(str`Einflusslinie ${einfluss_liste[lf - 1].name}: Am Stabende ist ein Normalkraftgelenk. Nimm die Verschiebung am Nachbarstab oder eine Stelle x im Stab.`))
+                            else write_fehler(msg(str`Stab ${obj.elNo}: Einzellast mit Längsanteil am Stabende mit Normalkraftgelenk ist nicht möglich`))
                             fatal_error = true; anzahl_fehler_cad++;
                         } else {
                             const kl = new TLoads()

@@ -421,7 +421,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 | zentrische Vorspannung $\sigma_V$ | ja | ja ^1^ | ja | ja ^4^ | ja |
 | Unstetigkeit (Sprung, Knick) | ja ^10^ | ja ^10^ | ja ^10^ | – | nur $\Delta u$ ^10^ |
 | **Statik** | | | | | |
-| Einflusslinien ^11^ | ja | ja | ja | – | nur $N$ ^12^ |
+| Einflusslinien ^11^ | ja | ja | ja | – | nur $N$, $u$, $w$ ^12^ |
 | Theorie II. Ordnung, Knicklast $\alpha_{cr}$ | ja | ja | ja | ja | ja |
 | Theorie II. Ordnung ohne Elementteilung genau | – | ja | ja ^5^ | ja ^5^ | – |
 | Zugkraft versteift den Stab (Theorie II. Ordnung) | – | ja | – | ja ^6^ | – |
@@ -7684,11 +7684,42 @@ Gleichungslösung liefert alle Einflusslinien auf einmal. Deine Lasten, Kombinat
 für Knotenlasten, Elementlasten und Knotenverformungen sind gesperrt, und der Tab Kombinationen fehlt. Alles bleibt aber gespeichert,
 ebenso die Einstellungen für Theorie II. Ordnung und nichtlineares Material. Schaltest du die Berechnungsart zurück, ist alles wie vorher.
 
+## Einflusslinien für Verformungen {#einflusslinien-verformungen}
+
+Auch eine Verformung an einer festen Stelle hat eine Einflusslinie. Du brauchst sie zum Beispiel, wenn du die größte Durchbiegung eines
+Kranbahnträgers unter wandernden Lasten suchst. Hier gibt es keinen Sprung, du belastest das System an der Stelle $r$ mit der **Last 1 in
+Richtung der gesuchten Verschiebung**, bei einer Verdrehung mit dem **Moment 1**. Der Satz von Betti für zwei Zustände mit je einer Last 1 lautet
+
+$$
+1\cdot\delta_{sr} = 1\cdot\delta_{rs} .
+$$
+
+Das ist der **Satz von Maxwell**: Die Verformung an der Stelle $r$ infolge der Last 1 bei $s$ ist gleich der Verschiebung an der Stelle $s$ infolge der
+Last 1 bei $r$. Die Biegelinie infolge der Last 1 bei $r$ ist also die gesuchte Einflusslinie.
+
+| Gesuchte Größe | Ansatz an der Stelle $x$ | Positive Richtung | Einheit von $\eta$ |
+|:------------------|:-----------------------|:------------------------------|:---------:|
+| Verschiebung $u$ | Last 1 horizontal | nach rechts | mm/kN |
+| Verschiebung $w$ | Last 1 vertikal | nach unten | mm/kN |
+| Verdrehung $\varphi$ | Moment 1 | gegen den Uhrzeigersinn | mrad/kN |
+
+$u$ und $w$ sind die globalen Verschiebungen, auch an einem schrägen Stab. $\varphi$ hat dieselbe positive Richtung wie die Knotenverdrehung. Anders als bei
+den Schnittgrößen ist die Einflusslinie einer Verformung **auch im statisch bestimmten System gekrümmt**, und sie hängt immer von den Steifigkeiten ab.
+
+**Beispiel.** Einfeldträger, $L = 6$ m, schubstarr, $EI = 48000$ kNm². Für die Durchbiegung in Feldmitte ist mit der Last bei $x \le L/2$
+
+$$
+\eta(x) = \frac{x\cdot(3 L^2 - 4 x^2)}{48\cdot EI} , \qquad \eta(L/2) = \frac{L^3}{48\cdot EI} = 0{,}09375\ \text{mm/kN} .
+$$
+
+Eine Last von 100 kN in Feldmitte ergibt $w = 100\cdot 0{,}09375 = 9{,}375$ mm. Eine Gleichlast von 10 kN/m ergibt mit der Fläche
+$\int\eta\,ds = 5 L^4/(384\,EI) = 0{,}35156$ m·mm/kN die Durchbiegung $w = 3{,}516$ mm (Test t116a).
+
 ## So gehst du vor
 
 1. Wähle im Tab Haupt die **Berechnungsart „Einflusslinien“**. Bei einer neuen Eingabe kannst du sie gleich im Dialog einstellen.
-2. Drücke im Tab System den Knopf **Einflusslinie** und tippe einen Stab oder ein Lager an. Beim Stab kreuzt du $N$, $V$ oder $M$ an und gibst die Stelle
-   $x$ ein, gezählt ab Beginn des elastischen Stabteils. Beim Lager wählst du unter den Richtungen, in denen es hält. Der Name ist
+2. Drücke im Tab System den Knopf **Einflusslinie** und tippe einen Stab oder ein Lager an. Beim Stab kreuzt du $N$, $V$, $M$ oder eine der
+   Verformungen $u$, $w$, $\varphi$ an und gibst die Stelle $x$ ein, gezählt ab Beginn des elastischen Stabteils. Beim Lager wählst du unter den Richtungen, in denen es hält. Der Name ist
    freigestellt, sonst bildet d2beam ihn selbst, zum Beispiel „M Stab 3, x = 3 m“.
 3. Fährt die Last nicht über alle Stäbe, entfernst du bei den anderen im Dialog Stab-Eigenschaften das Häkchen **„Last fährt über diesen Stab“**. Für
    mehrere Stäbe zugleich geht das über „Selektierte Stäbe editieren“. Der Lastweg ist dann im Tab System orange gezeichnet.
@@ -7711,7 +7742,8 @@ Größe mit ihrer positiven Richtung, der rote Pfeil die Last 1 an der Stelle de
 jede Ordinate ab. Im Bedienfeld wählst du entweder „Schnittgrößen“
 (die Einflusslinie) oder „Verformungen“ (den ganzen verschobenen Zustand 2). Ist beides aus, siehst du die Aufgabe: Grüne Kreise mit Pfeil zeigen, über
 welche Stäbe die Last 1 in der gewählten Richtung fährt, und das rote Symbol zeigt den Mechanismus, also das Gelenk an der Stelle $x$ (Kreis für $M$, zwei
-Parallelen für $V$, Hülse für $N$). Am Lager ist die Bindung gelöst, die zur gesuchten Größe gehört: ein Kreis für $M_y$, eine Hülse in Kraftrichtung für
+Parallelen für $V$, Hülse für $N$). Bei einer Verformung gibt es
+keinen Mechanismus, dort zeigt ein violetter Pfeil ihre positive Richtung. Am Lager ist die Bindung gelöst, die zur gesuchten Größe gehört: ein Kreis für $M_y$, eine Hülse in Kraftrichtung für
 $A_x$ und $A_z$. Im Tab Ausdruck stehen der größte und der kleinste Wert mit ihrer Stelle und die
 Ordinaten in der Ausgabeteilung der Stäbe, auch als CSV. An einem Sprung gibt es zwei Zeilen mit gleichem $x$, links und rechts vom Schnitt.
 
@@ -7776,9 +7808,10 @@ Eine Last steht jeweils unmittelbar neben dem Schnitt. d2beam liefert dieselben 
 
 ## Besonderheiten und Grenzen
 
-- **Fachwerkstäbe** haben nur eine Einflusslinie für $N$, eine Stelle $x$ gibt es dort nicht. Die Last kann nur in den Knoten stehen, dazwischen ist die
+- **Fachwerkstäbe** haben unter den Schnittgrößen nur eine Einflusslinie für $N$, eine Stelle $x$ gibt es dort nicht. $u$ und $w$ gibt es nur an den Enden, $x = 0$ oder $x = L$. Die Last kann nur in den Knoten stehen, dazwischen ist die
   Einflusslinie die gerade Verbindung.
 - **Gelenk an der Stelle $x$:** Die zugehörige Größe ist dort immer null, d2beam weist darauf hin.
+- **Verformung am Gelenk:** An einem Momentengelenk am Stabende ist $\varphi$ die Verdrehung des Stabendes, nicht die des Knotens. $u$ und $w$ am Stabende gehen nicht, wenn dort ein Normalkraftgelenk ist, d2beam meldet das.
 - **Starre Enden:** Die Stelle $x$ muss im elastischen Teil liegen. Die Last fährt auch über die starren Enden.
 - **Bettung:** Genau ist die Linie nur mit dem Rubin-Stab ohne Elementteilung. Andere Stäbe teilst du in genügend Elemente.
 - **Schubbettung $k_1$:** Zum Sprung $\Delta w$ gehört die gesamte Querkraft im Schnitt, denn auch der Boden macht den Sprung mit. Die Einflusslinie gilt darum für $V + V_G$
@@ -7827,6 +7860,7 @@ Stiel (Stab 5), Biegesteifigkeit überall $EI = 4074$ kNm². Last vertikal:
 Zur Kontrolle rechnet der App-Test t114 jedes System ein zweites Mal als gewöhnliche Statik mit einer Last von 1000 kN an mehreren Stellen, und vergleicht die
 gesuchte Größe mit $1000\cdot\eta$. Das stimmt für alle Stabarten, mit starren Enden, Federgelenken, gedrehten Lagern, Lagerfedern, Voute und Bettung
 auf 0,06 kN, das ist die Rundung der ausgegebenen Werte. Der Test t115 sucht die ungünstigste Stellung des Lastzugs noch einmal mit einem Raster von 5 mm.
+Der Test t116 macht denselben Vergleich mit der gewöhnlichen Statik für die Verformungen.
 
 # Anhang A: Nachrechnung mit SymPy {-}
 

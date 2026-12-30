@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 30. Dezember 2026, V4.7.1 (Branch `federgelenke`, main ebenso). Zusammengestellt aus den Entwürfen
+Stand 30. Dezember 2026, V4.8.0 (Branch `federgelenke`, main noch V4.7.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (30.12.2026):** V4.7.1: Rubin-Stab unabhängig mit Tschebyscheff-Polynomen nachgerechnet (Knicklasten,
+- **Stand beim Sichern (30.12.2026):** V4.8.0: **Einflusslinien für Verformungen** u, w (global) und φ an der Stelle x eines Stabes nach dem Satz von
+  Maxwell (`GROESSEN_STAB` in `einflusslinien.ts`, `lasten_von` in `cad_rechnen.ts`, Dateiversion 20, Handbuch 23.3, Tests t116). Das ist Schritt 1 von
+  Teil D der Einflusslinien, als Nächstes kommt Schritt 2 (wandernde Last, V4.9.0), siehe `einflusslinien_entwurf.md`.
+- **Davor (30.12.2026):** V4.7.1: Rubin-Stab unabhängig mit Tschebyscheff-Polynomen nachgerechnet (Knicklasten,
   Zustandslinien, Eigenfrequenzen, Steifigkeitsmatrizen des Rechenkerns; `scripts/apptest/nachrechnung/t108_tschebyscheff.py`,
   Handbuch 11.6 und 13.10), der Rechenkern ist unverändert. Der App-Test wartet jetzt auf Ereignisse statt fester Zeiten, Standard 4 Instanzen.
 - **Davor (29.12.2026):** V4.7.0: Einflusslinien, Teil C: Gleichlast in ungünstigster Stellung und Lastzug (`einfluss_lasten.ts`, Eingabe im Tab
@@ -111,25 +114,25 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Zeitverlauf (modal, FNA, Zeitintegration, zentrale Differenzen) und beim multimodalen Antwortspektrum; vorher blieb am gelenkigen Lager ein
   Moment stehen, und N, V, M sprangen zwischen den Elementen. Tests t88, t89, t69i jetzt mit 8 Elementen je Stab, Handbuch 13.9 (dazu
   16.4, 20.9, 21.5, 22.11), Zahlen und Bilder im Tutorial „Stoß“. `dist/` aktuell gebaut.
-- **Stand von main:** V4.7.1 (30.12.2026 per Fast-Forward von `federgelenke`, gepusht).
+- **Stand von main:** V4.7.1, `federgelenke` ist mit V4.8.0 voraus (30.12.2026 per Fast-Forward von `federgelenke`, gepusht).
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `scripts/apptest/lauf.sh neu` (ganz, höchstens 15 min mit 4 Instanzen;
   mit 5 Instanzen ging am 29.12.2026 der Arbeitsspeicher aus, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V4.7.0): 4236/4236 Prüfungen bestanden, 832 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V4.8.0, 30.12.2026): 4324/4324 Prüfungen bestanden, 857 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–23, 188 Seiten, Stand 30.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–23, 189 Seiten, Stand 30.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen auf die eigenen Server erst später (Nutzer 30.12.2026), nicht von selbst daran erinnern:** Auf beiden Servern läuft noch V3.2.6 vom 2.12.2026, auf Netlify V4.7.1. Ganzes `dist/` von V4.7.1 auf
+- **Hochladen auf die eigenen Server erst später (Nutzer 30.12.2026), nicht von selbst daran erinnern:** Auf beiden Servern läuft noch V3.2.6 vom 2.12.2026, auf Netlify V4.7.1. Ganzes `dist/` der dann aktuellen Version auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -145,7 +148,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
-     stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart) und C (Auswertung) sind fertig, Teil D (Lehre) erst auf Auftrag.
+     stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) Schritt 1 (Verformungen, V4.8.0) sind fertig. Offen, auf Auftrag:
+     Schritt 2 (wandernde Last, V4.9.0) und Schritt 3 (Tutorial, V4.9.1).
   1. Rubin-Stab: Vergleich mit
      Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
@@ -457,7 +461,7 @@ Offen und erledigt (chronologisch):
 
 ## 6. Dokumentation und Übersetzung
 
-- Theorie-Handbuch (188 Seiten, Kap. 1–23) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Theorie-Handbuch (189 Seiten, Kap. 1–23) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
 - Kurzdokus en, fr, it, es: seit V4.2.0 mit allen Abschnitten der deutschen, dazu ein Abschnitt zum Kinematik-Dialog. Neue Abschnitte in der
   deutschen Kurzdoku gleich mit übersetzen. Von Muttersprachlern noch nicht gelesen.

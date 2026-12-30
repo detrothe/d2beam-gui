@@ -2,6 +2,7 @@
 // Satz von Betti: Der Sprung +1 an der Stelle der gesuchten Größe erzeugt eine Biegelinie, deren Ordinaten in Richtung der
 // Last die Einflusslinie sind (Theorie-Handbuch, Kapitel Einflusslinien). Jede Einflusslinie ist ein Lastfall, der nur ihren Sprung
 // enthält. Den Sprung setzt cad_rechnen.ts an, gerechnet wird mit statik_th1 in rechnen.ts.
+// Verformungen u, w und φ (Satz von Maxwell): statt des Sprungs wirkt an der Stelle x die Last bzw. das Moment 1.
 // Eingegeben werden die Linien an den Stäben und Lagern (TCAD_Stab.einfluss, TCAD_Lager.einfluss in CCAD_element.ts).
 import { msg, str } from '@lit/localize'
 import { CADNodes } from './cad_node'
@@ -15,15 +16,23 @@ import { myFormat } from './utility'
 
 // Sprung, mit dem gerechnet wird: 1000 mm = 1 m bzw. 1000 mrad = 1
 export const EINHEITSSPRUNG = 1000.0
+// Last für die Einflusslinien der Verformungen in kN bzw. kNm: Die Wege in m sind dann die Ordinaten in mm/kN bzw. mrad/kN
+export const EINHEITSLAST = 1000.0
+
+// Größen am Stab, der Index ist TEinflusslinie.richtung: Schnittgrößen, ab ERSTE_VERFORMUNG Verformungen (u nach rechts, w nach
+// unten, φ gegen den Uhrzeigersinn wie die Knotenverdrehung)
+export const GROESSEN_STAB: ('N' | 'V' | 'M' | 'u' | 'w' | 'phi')[] = ['N', 'V', 'M', 'u', 'w', 'phi']
+export const ERSTE_VERFORMUNG = 3
 
 export type TLastrichtung = 'vertikal' | 'horizontal' | 'senkrecht'      // nach unten, nach rechts, zur gestrichelten Faser
 
 export interface TEinflusslinie {
     name: string                 // eindeutig, für die Auswahl
-    groesse: string              // N, V, M, Ax, Az, My (bei gedrehtem Lager Ax', Az')
-    einheit: string              // '' oder 'm'
+    groesse: string              // N, V, M, u, w, φ, Ax, Az, My (bei gedrehtem Lager Ax', Az')
+    einheit: string              // '' oder 'm', bei Verformungen 'mm/kN' oder 'mrad/kN'
+    verformung: boolean          // u, w, φ
     obj: any                     // Stab bzw. Lager aus dem Tab System
-    richtung: number             // Stab: 0 = N, 1 = V, 2 = M; Lager: 0 = x', 1 = z', 2 = φ
+    richtung: number             // Stab: Index in GROESSEN_STAB; Lager: 0 = x', 1 = z', 2 = φ
     am_lager: boolean
     x: number                    // nur Stab: Stelle ab Beginn des elastischen Stabteils
 }
@@ -82,10 +91,20 @@ export function lager_groesse(richtung: number, phi: number): string {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+export function groesse_text(groesse: string): string {
+    //-----------------------------------------------------------------------------------------------------------
+    if (groesse === 'phi') return 'φ'
+    return groesse
+}
+
+//---------------------------------------------------------------------------------------------------------------
 export function vorgabename_stab(groesse: string, stab_ID: number, x: number, biegestab: boolean): string {
     //-----------------------------------------------------------------------------------------------------------
-    if (!biegestab) return msg(str`${groesse} Stab ${stab_ID}`)
-    return msg(str`${groesse} Stab ${stab_ID}, x = ${myFormat(x, 0, 3)} m`)
+    // Die Normalkraft eines Fachwerkstabs hat keine Stelle x
+    const text = groesse_text(groesse)
+    const verformung = GROESSEN_STAB.findIndex((g) => g === groesse) >= ERSTE_VERFORMUNG
+    if (!biegestab && !verformung) return msg(str`${text} Stab ${stab_ID}`)
+    return msg(str`${text} Stab ${stab_ID}, x = ${myFormat(x, 0, 3)} m`)
 }
 
 //---------------------------------------------------------------------------------------------------------------
@@ -111,12 +130,15 @@ export function einfluss_sammeln() {
         const obj = list.getNext(i) as any
         if (obj.elTyp === CAD_STAB) {
             for (const linie of obj.einfluss) {
-                const richtung = ['N', 'V', 'M'].indexOf(linie.groesse)
+                const richtung = GROESSEN_STAB.indexOf(linie.groesse)
+                const verformung = richtung >= ERSTE_VERFORMUNG
                 let einheit = ''
-                if (richtung === 2) einheit = 'm'
+                if (linie.groesse === 'M') einheit = 'm'
+                if (verformung) einheit = 'mm/kN'
+                if (linie.groesse === 'phi') einheit = 'mrad/kN'
                 let name = linie.name
                 if (name === '') name = vorgabename_stab(linie.groesse, obj.ID, linie.x, stab_ist_biegestab(obj))
-                einfluss_liste.push({ name, groesse: linie.groesse, einheit, obj, richtung, am_lager: false, x: linie.x })
+                einfluss_liste.push({ name, groesse: groesse_text(linie.groesse), einheit, verformung, obj, richtung, am_lager: false, x: linie.x })
             }
         } else if (obj.elTyp === CAD_LAGER) {
             for (const linie of obj.einfluss) {
@@ -125,7 +147,7 @@ export function einfluss_sammeln() {
                 let name = linie.name
                 if (name === '') name = vorgabename_lager(linie.richtung, obj.node.phi, CADNodes[obj.index1].ID)
                 const groesse = lager_groesse(linie.richtung, obj.node.phi)
-                einfluss_liste.push({ name, groesse, einheit, obj, richtung: linie.richtung, am_lager: true, x: 0.0 })
+                einfluss_liste.push({ name, groesse, einheit, verformung: false, obj, richtung: linie.richtung, am_lager: true, x: 0.0 })
             }
         }
     }

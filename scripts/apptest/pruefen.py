@@ -5591,6 +5591,63 @@ for _m, _text in (('t115f1_meldung_anzahl', 'Der Lastzug hat 2 Lasten und 0 Abst
     PRUEFUNGEN.append((_m, f'Meldung „{_text}“', 1.0, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
 
 
+# T116: Einflusslinien für Verformungen (V4.8.0): η [mm/kN bzw. mrad/kN] mal 1000 gegen die Verformung im Zwilling mit Lasten von 1000 kN
+def verformung116(name, d, linie, lf):
+    """gesuchte Verformung im Zwilling in mm bzw. mrad, u und w global"""
+    z, nt = zwilling(name + '_last'), d['apptest']['einfluss']['nt']
+    st = [e for e in d['elements'] if e['className'] == 'TCAD_Stab'][linie[0] - 1]
+    a, b = (d['cadNodes'][st[i]] for i in ('index1', 'index2')); L = math.hypot(b['x'] - a['x'], b['z'] - a['z'])
+    if d['system'] == 1 or st['stabTyp'] == 1:
+        knoten = st['index2'] if linie[2] > L / 2 else st['index1']
+        return wert(z, 'Knotenverformungen', str(knoten + 1), 1 + 'uw'.index(linie[1]), f'## Lastfall {lf}')
+    dl = (L - st['aL'] - st['aR']) / nt; k = max(1, round(linie[2] / dl))
+    u, w, beta = zeile113(z, _lf113(lf), f'{linie[0]}.{k}' if nt > 1 else str(linie[0]), 0.0 if linie[2] == 0.0 else dl)[4:7]
+    co, si = (b['x'] - a['x']) / L, (b['z'] - a['z']) / L
+    return {'u': co * u - si * w, 'w': si * u + co * w, 'phi': -beta}[linie[1]]
+def abweichung116(z, name, nr):
+    """größte Abweichung, bezogen auf 0,0061 (Rundung der Tabellen) + 0,1 % des größten Wertes"""
+    d = modell114(name + '_el'); linie = linien114(d)[nr]; groesste = 0.0; betrag = 0.0
+    for lf, last in enumerate(d['apptest']['einfluss']['lasten'], 1):
+        etas = []
+        if last[0] == 'knoten':
+            for i, st in enumerate([e for e in d['elements'] if e['className'] == 'TCAD_Stab']):
+                if not st.get('lastgurt', True) or last[1] - 1 not in (st['index1'], st['index2']): continue
+                a, b = (d['cadNodes'][st[k]] for k in ('index1', 'index2'))
+                etas.append(eta114(z, nr, i + 1, 0.0 if st['index1'] == last[1] - 1 else math.hypot(b['x'] - a['x'], b['z'] - a['z']), last[2]))
+        else: etas.append(eta114(z, nr, *last))
+        soll = verformung116(name, d, linie, lf); betrag = max(betrag, abs(soll))
+        for eta in etas: groesste = max(groesste, abs(1000.0 * eta - soll))
+    if betrag < 0.05: raise ValueError('alle Werte fast null, der Vergleich sagt nichts')
+    return groesste / (0.0061 + 0.001 * betrag)
+for _m in ('t116a1_traeger', 't116a2_traeger_schubweich', 't116b1_rahmen_timoshenko', 't116b2_rahmen_rubin', 't116b3_rahmen_bernoulli', 't116c_voute', 't116d_bettung', 't116e1_fachwerk',
+           't116e2_fachwerkstaebe_stabwerk', 't116f_gelenk'):
+    if not os.path.exists(os.path.join(HIER, 'modelle', _m + '_el.d2beam')): continue
+    for _nr, _l in enumerate(linien114(modell114(_m + '_el'))):
+        if _m.startswith('t116e') and _l[1:] == ['u', 0.0]:            # am festen Lager
+            PRUEFUNGEN.append((_m + '_el', 'Einflusslinie u am festen Lager: alle Ordinaten null', 0.0, 0.0, lambda z, n=_nr: max(abs(v) for w in linie114(z, n)[0] for v in w[2:])))
+        elif _l[1] in ('u', 'w', 'phi'): PRUEFUNGEN.append((_m + '_el', f'Einflusslinie {_l[1]} Stab {_l[0]}, x = {_l[2]:.2f}: Abweichung zur Last 1000 kN, 1 = Schranke', 0.0, 1.0, lambda z, m=_m, n=_nr: abweichung116(z, m, n)))
+        else: PRUEFUNGEN.append((_m + '_el', f'Einflusslinie {_l[1]} Stab {_l[0]}, x = {_l[2]:.2f}, im selben Lauf: Abweichung zur Last 1000 kN', 0.0, 0.0601, lambda z, m=_m, n=_nr: abweichung114(z, m, n)))
+# Einfeldträger L = 6 m, schubstarr: w(L/2) = P x (3L² − 4x²)/(48 EI) für x ≤ L/2, φ am Anfang (gegen den Uhrzeigersinn) = −P x (L − x)(2L − x)/(6 L EI)
+def ei116(name): q = modell114(name)['qswerte'][0]; return q[2] * q[3] * 1.0e-8 * 1.0e3
+if os.path.exists(os.path.join(HIER, 'modelle', 't116a1_traeger_el.d2beam')):
+    _EI = ei116('t116a1_traeger_el')                               # 48000 kNm²
+    for _x in (1.5, 3.0):
+        PRUEFUNGEN.append(('t116a1_traeger_el', f'Formel: w in Feldmitte, Last bei {_x} m', 1000.0 * _x * (108.0 - 4.0 * _x * _x) / (48.0 * _EI), 0.00006, lambda z, x=_x: eta114(z, 0, 1, x)))
+        PRUEFUNGEN.append(('t116a1_traeger_el', f'Formel: φ am Anfang, Last bei {_x} m', -1000.0 * _x * (6.0 - _x) * (12.0 - _x) / (36.0 * _EI), 0.00006, lambda z, x=_x: eta114(z, 1, 1, x)))
+    # Gleichlast 10 kN/m: 5 q L⁴/(384 EI), Einzellast 100 kN in Feldmitte: P L³/(48 EI)
+    _soll116 = (1000.0 * 5.0 * 10.0 * 1296.0 / (384.0 * _EI), 1000.0 * 100.0 * 216.0 / (48.0 * _EI))
+    def auswertung116(z, spalte):
+        for r in z[[i for i, t in enumerate(z) if t.startswith('## Einflusslinie ')][0]:]:
+            t = r.split('\t')
+            if len(t) >= 6 and t[1].strip() == 'max': return zahl(t[spalte])
+    for _i, _was in ((3, 'aus Gleichlast'), (4, 'aus Lastzug')):
+        PRUEFUNGEN.append(('t116a3_traeger_lasten', f'w in Feldmitte [mm] {_was} nach Formel', _soll116[_i - 3], 0.0011, lambda z, s=_i: auswertung116(z, s)))
+for _m, _text in (('t116g1_meldung_phi', 'gibt es keine Verdrehung φ'), ('t116g2_meldung_fachwerk_x', 'Beim Fachwerkstab muss die Stelle x = 0 oder x = 6 m sein'),
+                  ('t116g3_meldung_stelle', 'Die Stelle x liegt nicht im elastischen Stabteil'), ('t116g4_meldung_n_gelenk', 'Am Stabende ist ein Normalkraftgelenk'),
+                  ('t116a1_traeger_el', 'φ die Verdrehung gegen den Uhrzeigersinn')):
+    PRUEFUNGEN.append((_m, f'Meldung „{_text}“', 1.0, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

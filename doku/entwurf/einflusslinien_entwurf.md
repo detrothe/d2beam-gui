@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Elementlast Versetzung und Einflusslinien"
-subtitle: "Stand 29. Dezember 2026 – Teil A (Versetzung) mit V4.5.0 und Teil B (Einflusslinien) mit V4.6.0 bis V4.6.2 und Teil C (Auswertung) mit V4.7.0 umgesetzt, Teil D noch nicht"
+subtitle: "Stand 30. Dezember 2026 – Teil A (Versetzung) mit V4.5.0 und Teil B (Einflusslinien) mit V4.6.0 bis V4.6.2 und Teil C (Auswertung) mit V4.7.0 umgesetzt, von Teil D der Schritt 1 (Verformungen) mit V4.8.0"
 lang: de
 ---
 
@@ -11,7 +11,7 @@ lang: de
 2. **Einflusslinien** (V4.6.0): eine Berechnungsart, die solche Sprünge mit dem Wert 1 selbst ansetzt und die Biegelinie als
    Einflusslinie ausgibt.
 3. **Auswertung** (V4.7.0): Gleichlast und Lastzug in ungünstigster Stellung.
-4. **Lehre** (V4.8.0): wandernde Einheitslast, Einflusslinien für Verformungen, Tutorial.
+4. **Lehre** (V4.8.0 bis V4.9.1): Einflusslinien für Verformungen, wandernde Einheitslast, Tutorial.
 
 Vorlage ist das Excel-Programm `EbenesStabwerk_EFL.xlsm` (Ordner `vorlagen/`, zum Herunterladen auf
 <https://statikverstehen.de/excel.html>). Es setzt N-, V- und M-Gelenke in das System ein, je
@@ -248,7 +248,7 @@ Dazu:
 
 # Teil C: Auswertung (V4.7.0)
 
-**Umgesetzt mit V4.7.0** (Handbuch 23.4, Tests t115, `einfluss_lasten.ts`). Die Lasten stehen im Tab Haupt und gelten für alle Einflusslinien. Voreinstellung für die Gleichlast ist
+**Umgesetzt mit V4.7.0** (Handbuch 23.5, Tests t115, `einfluss_lasten.ts`). Die Lasten stehen im Tab Haupt und gelten für alle Einflusslinien. Voreinstellung für die Gleichlast ist
 der Grundriss (Last vertikal) bzw. die Höhe (Last horizontal). Einzelne feste Lasten $F_i$ an vorgegebener Stelle gibt es nicht als eigene Eingabe. Der Lastzug zählt entlastende Lasten mit, die Gleichlast steht auch unter ihm.
 
 - **Einzellasten und Gleichlast:** $S = \sum F_i\cdot\eta_i + q\cdot\int\eta\,ds$. Die Flächen der positiven und negativen Bereiche stehen in der Tabelle,
@@ -260,13 +260,37 @@ der Grundriss (Last vertikal) bzw. die Höhe (Last horizontal). Einzelne feste L
 - Lastzug und Fahrspur brauchen eine zusammenhängende Folge von Stäben, dafür gibt es `strang_bilden`. Abknickende Fahrwege bleiben außen vor.
 - Keine fertigen Lastmodelle aus Normen, höchstens ein Beispiel im Tutorial. d2beam bleibt ein Lehrprogramm.
 
-# Teil D: Lehre (V4.8.0)
+# Teil D: Lehre (V4.8.0 bis V4.9.1)
 
-- **Wandernde Einheitslast:** Die Last fährt über das System, daneben laufen Biegelinie und Momentenlinie mit, und die Einflusslinie entsteht Punkt für
-  Punkt. So sieht man den Unterschied zwischen Momentenlinie und Einflusslinie, der am häufigsten verwechselt wird.
-- **Einflusslinien für Verformungen:** Einheitslast bzw. Einheitsmoment an der Stelle $r$ statt eines Sprungs (Satz von Maxwell).
-- Handbuch: neues Kapitel „Einflusslinien“ mit dem Excel-Programm und seinem Link im Literaturverzeichnis (wie Rubeam [33]), Versetzung im Kapitel zu den Elementlasten. Der erste Teil davon entsteht schon mit V4.5.0 und V4.6.0.
-- Tutorial mit Einfeldträger, Durchlaufträger, Rahmen und Fachwerk, Kurzdokus in allen fünf Sprachen.
+Aufgeteilt in drei Schritte (Nutzer 30.12.2026), jeder ist für sich nutzbar. Handbuch 23 und die fünf Kurzdokus wachsen in den Schritten 1 und 2 mit.
+
+## Schritt 1: Einflusslinien für Verformungen (V4.8.0)
+
+**Umgesetzt mit V4.8.0** (Handbuch 23.3, Tests t116, Dateiversion 20).
+
+- Größen $u$, $w$, $\varphi$ an der Stelle $x$ eines Stabes, einen Knoten erreicht man über $x = 0$ oder $x = L$. $u$ (nach rechts) und $w$ (nach unten)
+  sind **global**, $\varphi$ gegen den Uhrzeigersinn wie die Knotenverdrehung. Gespeichert als `groesse` `'u'`, `'w'`, `'phi'`.
+- Statt des Sprungs wirkt die Last 1 bzw. das Moment 1 (Satz von Maxwell) als gewöhnliche Einzellast (`lasten_von` in `cad_rechnen.ts`), beim
+  Fachwerkstab als Knotenlast (`einfluss_knotenlasten`). Gerechnet wird mit 1000 kN, dann sind die Wege in m die Ordinaten in mm/kN bzw. mrad/kN.
+- Gleichlast und Lastzug aus Teil C gelten auch hier, das Ergebnis ist in mm bzw. mrad. Die Ordinaten haben so viele Nachkommastellen, dass
+  der größte Wert mindestens vier gültige Ziffern hat.
+- Fachwerkstab: nur $u$ und $w$ an den Enden. $u$ oder $w$ an einem Stabende mit Normalkraftgelenk wird gemeldet, wenn die Last einen Längsanteil hat.
+
+## Schritt 2: Wandernde Last (V4.9.0)
+
+- Die Last 1 fährt über einen Fahrweg, dazu laufen Biegelinie oder $M$-, $V$-, $N$-Linie mit, und die Einflusslinie wächst Punkt für Punkt. An der Stelle $x$ ist
+  der Wert in beiden Linien markiert. So sieht man den Unterschied zwischen Momentenlinie und Einflusslinie, der am häufigsten verwechselt wird.
+- Bedienung wie beim Abspielen der Laststufen: Abspielknopf, Regler, Dauer, dazu Ziehen mit Maus oder Finger.
+- Gerechnet wird **nur auf Knopfdruck**, damit die normale Rechnung schnell bleibt (Nutzer 30.12.2026).
+- Je Laststellung ein interner Lastfall, vertikal und horizontal, „senkrecht zum Stab“ folgt durch Überlagerung. `statik_th1` zerlegt die Matrix heute für jeden
+  Lastfall neu: zuerst die Rechenzeit messen, bei Bedarf nur einmal zerlegen.
+- Zunächst **nur die Last 1**, der wandernde Lastzug kann später kommen (Nutzer 30.12.2026).
+- Prüfung (t117): Der Wert aus jeder Laststellung ist gleich der Ordinate $\eta$.
+
+## Schritt 3: Tutorial „Einflusslinien“ (V4.9.1)
+
+- Einfeldträger (Momentenlinie gegen Einflusslinie), Durchlaufträger (feldweise Belastung, Lastzug), Rahmen aus Handbuch 23 und Fachwerk mit Lastgurt.
+- `build.sh`, Beispiele und Bilder wie bei den anderen Tutorials.
 
 # Reihenfolge und Prüfung
 
@@ -277,7 +301,9 @@ der Grundriss (Last vertikal) bzw. die Höhe (Last horizontal). Einzelne feste L
 | V4.6.1 | Lastrichtung horizontal, Einflusslinien über ihr Textfeld ändern und löschen | 18 | t114 |
 | V4.6.2 | Tab Ergebnisse: Bild mit wandernder Last und Mechanismus | 18 | – |
 | V4.7.0 | Auswertung mit Gleichlast und Lastzug | 19 | t115 |
-| V4.8.0 | wandernde Last, Verformungen, Tutorial | – | t116 |
+| V4.8.0 | Einflusslinien für Verformungen | 20 | t116 |
+| V4.9.0 | wandernde Last | – | t117 |
+| V4.9.1 | Tutorial | – | – |
 
 Vor jedem Commit die volle Regression. Bestehende Ergebnisse dürfen sich nicht ändern, weil beide Teile nur etwas hinzufügen.
 
@@ -287,3 +313,9 @@ Vor jedem Commit die volle Regression. Bestehende Ergebnisse dürfen sich nicht 
 2. **Lastrichtung:** „vertikal“ und „senkrecht zum Stab“, auf Wunsch des Nutzers seit V4.6.1 auch „horizontal“ (nach rechts). $x$ läuft auch bei Schrägstäben entlang des Stabes.
 3. **$\Delta w$ bei Theorie II. Ordnung:** erst nach V4.6.0, falls es jemand braucht.
 4. **Tabellenteilung:** wie die Ausgabeteilung der Stäbe, zusätzlich die Größtwerte und beide Werte am Sprung.
+
+# Entschieden am 30. Dezember 2026
+
+1. **Verformungen:** $u$ und $w$ global (horizontal, vertikal), nicht lokal zum Stab.
+2. **Wandernde Last:** nur auf Knopfdruck rechnen.
+3. **Umfang:** zunächst nur die Last 1, ein wandernder Lastzug später.

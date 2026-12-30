@@ -552,7 +552,7 @@ export function cad_buttons() {
 </svg>`;
     einfluss_button.addEventListener("click", Einflusslinie_button);
     einfluss_button.title = msg('Eingabe Einflusslinie');
-    einfluss_button.dataset.hint = msg('Eingabe von Einflusslinien: danach einen Stab (N, V, M) oder ein Lager (Auflagergrößen) picken');
+    einfluss_button.dataset.hint = msg('Eingabe von Einflusslinien: danach einen Stab (N, V, M, u, w, φ) oder ein Lager (Auflagergrößen) picken');
     einfluss_button.id = "id_cad_einflusslinie_button";
     einfluss_button.style.display = einflusslinien ? 'inline-block' : 'none';
 
@@ -724,7 +724,7 @@ export function update_button_language() {
   knotverform_button.dataset.hint = msg('Eingabe vorgegebener Knotenverformungen (Verschiebungen, Verdrehung) an vorhandenen Knoten');
 
   einfluss_button.title = msg('Eingabe Einflusslinie');
-  einfluss_button.dataset.hint = msg('Eingabe von Einflusslinien: danach einen Stab (N, V, M) oder ein Lager (Auflagergrößen) picken');
+  einfluss_button.dataset.hint = msg('Eingabe von Einflusslinien: danach einen Stab (N, V, M, u, w, φ) oder ein Lager (Auflagergrößen) picken');
 
   cog_button.title = msg('Einstellungen');
   refresh_button.title = msg('Ansicht zurücksetzen');
