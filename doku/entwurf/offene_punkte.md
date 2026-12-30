@@ -129,7 +129,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (geprüft am 30.12.2026):** Auf beiden Servern läuft noch V3.2.6 vom 2.12.2026, auf Netlify V4.7.1. Ganzes `dist/` von V4.7.1 auf
+- **Hochladen auf die eigenen Server erst später (Nutzer 30.12.2026), nicht von selbst daran erinnern:** Auf beiden Servern läuft noch V3.2.6 vom 2.12.2026, auf Netlify V4.7.1. Ganzes `dist/` von V4.7.1 auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
