@@ -75,7 +75,7 @@ Anfänger hilft das wahrscheinlich mehr als das Ausblenden selbst. Bei schmalen 
 | Lager | starr in x, z und φ, Drehung | Federkonstanten, nichtlineare Federn |
 | Knotenlast | Px, Pz, My | Winkel, Lastfall |
 | Elementlasten | Strecken- und Einzellasten | Temperatur, Vorspannung, Spannschloss, Vorverformung, Unstetigkeit, Lastfall |
-| Querschnitt | Rechteck, Werte, Profil, E-Modul, Wichte | TQ, Polygon, Kriechen, Faktor Dehnsteifigkeit |
+| Querschnitt | Rechteck, Werte, Profil, E-Modul, Wichte, Schubfaktor | TQ, Polygon, Kriechen, Faktor Dehnsteifigkeit |
 
 Im Tab Querschnitte entfallen Norm, Schichtenquerschnitte, Bewehrungssätze, Spannglieder und Federn.
 
@@ -93,10 +93,12 @@ Die Meldung bei **kinematischen Systemen** mit der Bewegungsfigur bleibt unverä
 
 ## Eigengewicht und Schubverformung
 
-Beim Rechteck sind Wichte und Schubfaktor mit null voreingestellt. Wählt man aber ein **Profil**, trägt d2beam beide Werte von selbst ein, und das
-Eigengewicht wirkt im Lastfall 1, ohne dass man es als Last eingegeben hat. Wer $q\,L^2/8$ nachrechnet und ein etwas größeres Moment erhält, sucht
-den Fehler bei sich. Darum bleibt die Wichte sichtbar, und nach dem Rechnen steht im Tab Haupt „Eigengewicht berücksichtigt“, sobald eine Wichte größer null
-ist. Bei der Durchbiegung gilt dasselbe für den Schubfaktor.
+Beim Rechteck sind Wichte und Schubfaktor mit null voreingestellt. Wählt man ein **Profil**, trägt d2beam beide Werte von selbst ein.
+
+- **Eigengewicht:** Es wirkt im Lastfall 1 und wird im Tab Ergebnisse mit den Lasten gezeichnet (wie alle Lasten, solange keine Schnittgrößen gewählt sind).
+  Ein eigener Hinweis ist nicht nötig. „Lasten anzeigen“ bleibt im Bedienfeld, die Wichte im Querschnittsdialog.
+- **Schubverformung:** Sie sieht man im Bild nicht. Wer $5\,q\,L^4/(384\,EI)$ nachrechnet, erhält eine etwas kleinere Durchbiegung als d2beam. Darum bleibt auch der
+  Schubfaktor im Querschnittsdialog sichtbar.
 
 Die Voreinstellungen im Einsteigermodus zu ändern (etwa Wichte null), wäre bequem, verletzt aber den Grundsatz 1: Dasselbe System hätte je nach Ansicht
 verschiedene Ergebnisse.
@@ -155,7 +157,7 @@ Zusätzlich möglich: ein Link `?ansicht=einfach`, mit dem du die App für ein e
 |:-----:|:------------------------------------------------------------|:------:|
 | 1 | Schalter, Register, Tab Haupt, Werkzeugleiste mit Text, Bedienfeld, `mehr_als_einfach()` | ja |
 | 2 | Dialoge Stab, Lager, Lasten, Querschnitt, neue Eingabe | ja |
-| 3 | Lagerbilder, Hinweis zu Eigengewicht und Schub, Auswahl im Willkommen-Dialog, Link mit `?ansicht=einfach` | ja |
+| 3 | Lagerbilder, Auswahl im Willkommen-Dialog, Link mit `?ansicht=einfach` | ja |
 | 4 | Tutorial „Erste Schritte“: Einfeldträger in wenigen Minuten, geschrieben für den Einsteigermodus | ja |
 
 `mehr_als_einfach()` gehört in Stufe 1, nicht später: Ohne sie wäre schon die erste Stufe nicht sicher. In Stufe 1 bleiben die Dialoge vollständig, dort eingegebene
