@@ -134,3 +134,31 @@ export function baustein_sichtbar(baustein: TBaustein): boolean {
     //--------------------------------------------------------------------------------------------
     return umfang_gewaehlt.bausteine.includes(baustein) || umfang_zusatz.bausteine.includes(baustein);
 }
+
+//------------------------------------------------------------------------------------------------
+export function stabtyp_waehlbar(): boolean {
+    //--------------------------------------------------------------------------------------------
+    // Auswahl des Stabtyps (Tab System, Dialoge) nur, wenn es mehr als die üblichen Typen gibt
+    return stufe_sichtbar('C') || baustein_sichtbar('nichtlinear') || baustein_sichtbar('schicht') || baustein_sichtbar('voute');
+}
+
+//------------------------------------------------------------------------------------------------
+export function teilung_waehlbar(): boolean {
+    //--------------------------------------------------------------------------------------------
+    // FE-Elementteilung: bei linearer Statik nach Th. I. O. ändert sie nichts am Ergebnis
+    return stabtyp_waehlbar() || baustein_sichtbar('bettung') || baustein_sichtbar('dynamik') || baustein_sichtbar('einfluss')
+        || baustein_sichtbar('bau');
+}
+
+//------------------------------------------------------------------------------------------------
+export function umfang_fehlt(): string {
+    //--------------------------------------------------------------------------------------------
+    // was nicht gezeigt wird, durch Leerzeichen getrennt, für das Attribut „ohne“ der Dialoge (styles/umfang-css.ts)
+    const fehlt: string[] = [];
+    if (!stufe_sichtbar('B')) fehlt.push('kombi');
+    if (!stufe_sichtbar('C')) fehlt.push('th2');
+    for (const baustein of BAUSTEINE) {
+        if (!baustein_sichtbar(baustein)) fehlt.push(baustein);
+    }
+    return fehlt.join(' ');
+}

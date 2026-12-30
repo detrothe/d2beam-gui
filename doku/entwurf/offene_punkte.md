@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 30. Dezember 2026, V4.11.0 (Branch `federgelenke`, main V4.9.2). Zusammengestellt aus den Entwürfen
+Stand 30. Dezember 2026, V4.12.0 (Branch `federgelenke`, main V4.9.2). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (30.12.2026):** V4.11.0: Funktionsumfang mit neun Bausteinen, dazu Blöcke in den Tabs Querschnitte und Kombinationen; neue Nutzer starten mit
+- **Stand beim Sichern (30.12.2026):** V4.12.0: Funktionsumfang, Stufe 2: Die Eingabedialoge (Stab, Lager, Lasten, Querschnitt, neue Eingabe, selektierte Elemente)
+  zeigen nur, was zum Umfang gehört (`umfang_anwenden()` je Dialog, `src/styles/umfang-css.ts`). Neues Feld in einem Dialog: Klasse `nur_…` vergeben, auf die Voreinstellung setzen.
+- **Davor (30.12.2026):** V4.11.0: Funktionsumfang mit neun Bausteinen, dazu Blöcke in den Tabs Querschnitte und Kombinationen; neue Nutzer starten mit
   Th. I. Ordnung, bisherige (letzte Eingabe im Browser) mit allen Funktionen. Hinweis in fünf Tutorials.
 - **Davor (30.12.2026):** V4.10.0: **Funktionsumfang wählen**, Stufe 1 (`umfang_zustand.ts`, `umfang.ts`, `dr-dialog_funktionsumfang.ts`): blendet Tabs,
   Zeilen im Tab Haupt, Knöpfe und Teile des Bedienfelds aus, nur Anzeige. Neue Funktionen in `benoetigt()` und `umfang_sichtbarkeit()` eintragen.
@@ -156,7 +158,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   und auf Knopfdruck der Schubfaktor; der Rechenkern ist unverändert. Beim Kriechen
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
-  - **Funktionsumfang (Einsteigermodus):** Entwurf `einsteigermodus_entwurf.md`, Stufe 1 in V4.10.0. Offen: Dialoge (Stufe 2, vorher möglichst mit Studierenden erproben),
+  - **Funktionsumfang (Einsteigermodus):** Entwurf `einsteigermodus_entwurf.md`, Stufe 1 in V4.10.0, Stufe 2 (Dialoge) in V4.12.0. Offen: mit Studierenden erproben,
     Lagerbilder und Link `?umfang=A` (Stufe 3), Tutorial „Erste Schritte“ (Stufe 4).
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
      stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) die Schritte 1 (Verformungen, V4.8.0), 2 (wandernde Last, V4.9.0) und 3 (Tutorial, V4.9.2) sind fertig. Offen, auf Auftrag:

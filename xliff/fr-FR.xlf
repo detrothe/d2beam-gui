@@ -9259,6 +9259,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Voute (Stab <x id="0" equiv-text="${staebe(voute)}"/>)</source>
   <target>gousset (barre <x id="0" equiv-text="${staebe(voute)}"/>)</target>
 </trans-unit>
+<trans-unit id="s22f0bfd946e9a401">
+  <source>nur Gelenke</source>
+  <target>articulations seulement</target>
+</trans-unit>
+<trans-unit id="sd546e73a01011c57">
+  <source>Spannschloss (Stab <x id="0" equiv-text="${staebe(spannschloss)}"/>)</source>
+  <target>ridoir (barre <x id="0" equiv-text="${staebe(spannschloss)}"/>)</target>
+</trans-unit>
+<trans-unit id="s8d77eb4e9cb6b6fe">
+  <source>Unstetigkeit (Stab <x id="0" equiv-text="${staebe(unstetig)}"/>)</source>
+  <target>discontinuité (barre <x id="0" equiv-text="${staebe(unstetig)}"/>)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

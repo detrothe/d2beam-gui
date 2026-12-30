@@ -1,3 +1,4 @@
+import { umfang_css } from '../styles/umfang-css';
 import { SlCheckbox } from '@shoelace-style/shoelace';
 import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
@@ -6,6 +7,7 @@ import { art_der_freigabe, federkennlinien_namen } from '../pages/federkennlinie
 import {
   N_INT_MAX, default_integration, ist_bernoullistab, ist_fachwerkstab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, min_int_punkte, stabtyp_optionen,
 } from '../pages/stabtypen';
+import { baustein_sichtbar, stabtyp_waehlbar, teilung_waehlbar } from '../pages/umfang_zustand';
 import { hat_schichtquerschnitt } from '../pages/schicht_rechnen';
 import { querschnitt_auswahl_fuellen } from '../pages/querschnitt_auswahl';
 import { TBewehrungZuordnung, bewehrungssaetze, schichtquerschnitte, zuordnung_pruefen } from '../pages/schichtquerschnitt';
@@ -26,7 +28,7 @@ export class drDialogStabEigenschaften extends LitElement {
   bw_geaendert = false;  // Tabelle der Bewehrungszuordnungen geändert (bei mehreren Stäben nur dann übernehmen)
 
   static get styles() {
-    return css`
+    return [umfang_css, css`
          input,
          label {
             font-size: 1rem;
@@ -206,7 +208,7 @@ export class drDialogStabEigenschaften extends LitElement {
                width: 100%;
             }
          }
-      `;
+      `];
   }
 
   constructor() {
@@ -240,12 +242,14 @@ export class drDialogStabEigenschaften extends LitElement {
          </div>
          <p id="id_qs_hinweis" class="hinweis breit" style="display:none"></p>
 
+         <div id="id_div_stabtyp">
           <p>
             <b>${msg('Art des Stabes')}</b>
          </p>
          <p>
             <select id="id_stabtyp" @change=${this._stabtyp_geaendert}></select>
          </p>
+         </div>
          <p id="id_bernoulli_hinweis" class="hinweis breit" style="display:none">${msg('Schubstarr, der Schubfaktor des Querschnitts wirkt nicht. Auch dieser Stab hat zwei Knoten, die zusätzlichen Freiheitsgrade liegen im Inneren.')}</p>
          <p id="id_rubin_hinweis" class="hinweis breit" style="display:none">${msg('Exakte Lösung nach Theorie II. Ordnung, eine Elementteilung ist nicht nötig, auch wenn sich die Normalkraft durch Längslasten (z. B. Eigengewicht) im Stab ändert. Auch Zugkräfte werden berücksichtigt. Der Schubfaktor des Querschnitts wirkt: Stelle ihn für einen Vergleich mit anderen Programmen gleich ein (0 = schubstarr).')}</p>
          <p id="id_bw_entfaellt" class="hinweis breit" style="display:none">${msg('Mit diesem Stabtyp und Querschnitt ist keine Bewehrung möglich. Die vorhandene Bewehrung wird mit ok entfernt.')}</p>
@@ -285,8 +289,8 @@ export class drDialogStabEigenschaften extends LitElement {
          </div>
 
          <div id="id_div">
-            <p title=${msg('Wird eine Federkennlinie gewählt, ist das Gelenk elastisch: eine Feder verbindet das Stabende mit dem Knoten. Kennlinien werden im Tab Querschnitte definiert.')}>
-               <b>${msg('Gelenke')}</b> (${msg('Feder (Kennlinie)')})
+            <p>
+               <b>${msg('Gelenke')}</b> <span class="nur_bettung" title=${msg('Wird eine Federkennlinie gewählt, ist das Gelenk elastisch: eine Feder verbindet das Stabende mit dem Knoten. Kennlinien werden im Tab Querschnitte definiert.')}>(${msg('Feder (Kennlinie)')})</span>
             </p>
             <table id="stab_table">
                <thead>
@@ -305,7 +309,7 @@ export class drDialogStabEigenschaften extends LitElement {
                               >
                            </td>
                            <td>
-                              <select id=${'id_feder_' + k} title=${msg('Feder (Kennlinie)')} disabled></select>
+                              <select class="nur_bettung" id=${'id_feder_' + k} title=${msg('Feder (Kennlinie)')} disabled></select>
                            </td>`
                         )}
                      </tr>`
@@ -313,6 +317,7 @@ export class drDialogStabEigenschaften extends LitElement {
                </tbody>
             </table>
 
+            <div class="nur_bettung">
             <p><b>${msg('Starre Stabenden')}</b></p>
             <table class="zeile">
                <tr>
@@ -378,12 +383,15 @@ export class drDialogStabEigenschaften extends LitElement {
                   <p><button type="button" id="id_boden_ok" @click=${this._boden_uebernehmen}>${msg('Werte übernehmen')}</button></p>
                </div>
             </details>
+            </div>
 
+            <div id="id_div_teilung">
             <p><b>${msg('FE-Elementteilung')}</b></p>
             <p title=${msg('Der elastische Teil des Stabes wird für die Berechnung in so viele finite Elemente geteilt. Bei Theorie II. Ordnung und Bettung werden die Ergebnisse mit mehr Elementen genauer.')}>
                ${msg('Anzahl Elemente:')}
                <input type="number" step="1" min="1" id="id_nteil" name="nteil" pattern="[0-9]*" value="1" />
             </p>
+            </div>
          </div>
 
          <p id="id_p_lastgurt" hidden title=${msg('Nur für Einflusslinien: über diese Stäbe wandert die Last 1. In den übrigen Stäben werden keine Ordinaten berechnet und gezeichnet.')}>
@@ -698,6 +706,26 @@ export class drDialogStabEigenschaften extends LitElement {
   }
 
   //---------------------------------------------------------------------------------------------------------------
+  umfang_anwenden() {
+    //-------------------------------------------------------------------------------------------------------------
+    this.sprache_aktualisieren();          // Auswahl der Stabtypen
+    this.show_div();
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  // Funktionsumfang: ausgeblendet wird nur, was bei diesem Stab auf der Voreinstellung steht. Bei mehreren Stäben wird alles gezeigt,
+  // weil die Werte des ersten Stabes für alle übernommen werden
+  private _stabtyp_zeigen(): boolean {
+    let ueblich = 0;
+    if (this.system === 1) ueblich = 1;
+    return stabtyp_waehlbar() || this.mehrere || this.get_stabtyp() !== ueblich;
+  }
+
+  private _teilung_zeigen(): boolean {
+    return teilung_waehlbar() || this.mehrere || this.getNTeil() !== 1;
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
   sprache_aktualisieren() {
     const sel = this.shadowRoot?.getElementById('id_stabtyp') as HTMLSelectElement | null;
     if (sel) stabtyp_optionen(sel, this.system);
@@ -713,6 +741,10 @@ export class drDialogStabEigenschaften extends LitElement {
     const el_int = shadow?.getElementById('id_div_int') as HTMLDivElement | null;
     if (!el || !el_int) return;
     const typ = this.get_stabtyp();
+    const el_typ = shadow?.getElementById('id_div_stabtyp') as HTMLElement | null;
+    if (el_typ) el_typ.style.display = this._stabtyp_zeigen() ? 'block' : 'none';
+    const el_teilung = shadow?.getElementById('id_div_teilung') as HTMLElement | null;
+    if (el_teilung) el_teilung.style.display = this._teilung_zeigen() ? 'block' : 'none';
     el.style.display = (this.system === 0 && !ist_fachwerkstab(typ)) ? 'block' : 'none';
     const bernoulli = this.system === 0 && ist_bernoullistab(typ);
     el_int.style.display = this._mit_schichtquerschnitt() ? 'block' : 'none';
@@ -721,14 +753,16 @@ export class drDialogStabEigenschaften extends LitElement {
     const el_rubin = shadow?.getElementById('id_rubin_hinweis') as HTMLElement | null;
     if (el_rubin) el_rubin.style.display = this.system === 0 && ist_rubinstab(typ) ? 'block' : 'none';
     const el_ende = shadow?.getElementById('id_div_qs_ende') as HTMLElement | null;
-    if (el_ende) el_ende.style.display = this.system === 0 && ist_rubinstab(typ) ? 'block' : 'none';
+    const voute_zeigen = baustein_sichtbar('voute') || this.get_querschnitt_ende() !== '';
+    if (el_ende) el_ende.style.display = this.system === 0 && ist_rubinstab(typ) && voute_zeigen ? 'block' : 'none';
     // Rubin-Stab mit Voute und Bernoulli-Stab mit normalem Querschnitt: vorhandene Bewehrung entfällt (bei mehreren Stäben vielleicht an einem anderen)
     const bw_da = this.bw_vorhanden || (this.mehrere && bewehrungssaetze.length > 0);
     const el_entfaellt = shadow?.getElementById('id_bw_entfaellt') as HTMLElement | null;
     if (el_entfaellt) el_entfaellt.style.display = this._bewehrung_entfaellt() && bw_da ? 'block' : 'none';
     // Bewehrung: Schichtenquerschnitt, Timoshenko-Stab und Rubin-Stab ohne Voute (dort ideelle Querschnittswerte)
     const el_bw = shadow?.getElementById('id_div_bw') as HTMLDivElement | null;
-    if (el_bw) el_bw.style.display = this._mit_bewehrung() ? 'block' : 'none';
+    const bw_zeigen = baustein_sichtbar('bewehrung') || baustein_sichtbar('schicht') || bw_da;
+    if (el_bw) el_bw.style.display = this._mit_bewehrung() && bw_zeigen ? 'block' : 'none';
     this._int_hinweis();
   }
 
@@ -770,8 +804,7 @@ export class drDialogStabEigenschaften extends LitElement {
   set_stabtyp(typ: number) {
     //-------------------------------------------------------------------------------------------------------------
     const sel = this.shadowRoot?.getElementById('id_stabtyp') as HTMLSelectElement;
-    sel.value = String(typ);
-    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+    stabtyp_optionen(sel, this.system, typ);
     this._querschnitte_fuer_typ();
     this.show_div();
   }

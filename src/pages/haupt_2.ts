@@ -76,7 +76,7 @@ import { set_current_filename } from './haupt';
 import { mit_sanduhr } from './sanduhr';
 import { lastfall_spalten_zeigen } from './lastfall_kategorien';
 import { set_umfang_sichtbarkeit_hook, umfang_pruefen } from './umfang';
-import { baustein_sichtbar, stufe_sichtbar } from './umfang_zustand';
+import { baustein_sichtbar, stabtyp_waehlbar, stufe_sichtbar, umfang_fehlt } from './umfang_zustand';
 import type { drHaupt } from '../components/dr-haupt';
 import { spaltenbreiten_setzen } from '../components/dr-tabelle';
 import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
@@ -238,7 +238,7 @@ function umfang_sichtbarkeit(shadow: ShadowRoot) {
     const knopf = shadow.getElementById(id);
     if (knopf) knopf.style.display = grundumfang ? 'none' : '';
   }
-  cad_boxen_umfang(stufe_sichtbar('C') || baustein_sichtbar('nichtlinear') || baustein_sichtbar('schicht') || baustein_sichtbar('voute'));
+  cad_boxen_umfang(stabtyp_waehlbar());
 
   const mit_nichtlinear = baustein_sichtbar('nichtlinear');
   const mit_schicht = baustein_sichtbar('schicht');
@@ -265,6 +265,18 @@ function umfang_sichtbarkeit(shadow: ShadowRoot) {
     if (block) block.style.display = zeigen ? '' : 'none';
   }
   lastfall_spalten_zeigen(shadow, mit_ec0);
+
+  // Eingabedialoge: ausblenden per css (styles/umfang-css.ts), dann ausgeblendete Felder auf die Voreinstellung setzen. Die Dialoge
+  // behalten ihre letzten Werte, ein früher gewählter Lastfall 3 wirkte sonst unsichtbar auf neue Lasten
+  const fehlt = umfang_fehlt();
+  for (const id of ['id_dialog_stab_eigenschaften', 'id_dialog_lager', 'id_dialog_knotenlast', 'id_dialog_knotenverformung',
+    'id_dialog_elementlast', 'id_dialog_neue_eingabe', 'id_dialog_edit_selected_staebe', 'id_dialog_edit_selected_elementlasten_typ',
+    'id_dialog_rechteck']) {
+    const dialog = shadow.getElementById(id) as (HTMLElement & { umfang_anwenden(): void }) | null;
+    if (!dialog || !dialog.shadowRoot?.querySelector('dialog')) continue;      // noch nicht aufgebaut
+    dialog.setAttribute('ohne', fehlt);
+    dialog.umfang_anwenden();
+  }
 
   const panel = shadow.getElementById('id_control_panel') as drControlPanel | null;
   if (panel && panel.hasAttribute('grundumfang') !== grundumfang) {

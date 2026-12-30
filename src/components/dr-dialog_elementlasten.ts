@@ -1,8 +1,10 @@
+import { umfang_css } from '../styles/umfang-css';
 import { spannglieder } from '../pages/spannglied';
-import { SlRadioButton, SlRadioGroup, SlSelect } from "@shoelace-style/shoelace";
+import { SlRadio, SlRadioButton, SlRadioGroup, SlSelect } from "@shoelace-style/shoelace";
 import { LitElement, css, html } from "lit";
 import { property, customElement } from "lit/decorators.js";
 import { msg, localized } from '@lit/localize';
+import { baustein_sichtbar, stufe_sichtbar } from '../pages/umfang_zustand';
 
 import { alertdialog } from "../pages/confirm_dialog";
 
@@ -14,7 +16,7 @@ export class drDialogElementlasten extends LitElement {
   @property({ type: Number }) xValue = 0;
 
   static get styles() {
-    return css`
+    return [umfang_css, css`
       input,
       label {
         font-size: 1rem;
@@ -133,7 +135,7 @@ export class drDialogElementlasten extends LitElement {
       dialog::backdrop {
         background: hsl(201 50% 40% /0.5);
       }
-    `;
+    `];
   }
 
   constructor() {
@@ -150,15 +152,15 @@ export class drDialogElementlasten extends LitElement {
         <sl-radio value="0">${msg('Streckenlasten')}</sl-radio>
         <sl-radio id="id_typ_einzellasten" value="1">${msg('Einzellasten')}</sl-radio>
         <sl-radio value="2">${msg('Temperatur')}</sl-radio>
-        <sl-radio value="3">${msg('Vorspannung')}</sl-radio>
-        <sl-radio value="4">${msg('Spannschloss')}</sl-radio>
-        <sl-radio value="5">${msg('Vorverformungen')}</sl-radio>
-        <sl-radio value="6">${msg('Unstetigkeit')}</sl-radio>
+        <sl-radio class="nur_bau" value="3">${msg('Vorspannung')}</sl-radio>
+        <sl-radio class="nur_bau" value="4">${msg('Spannschloss')}</sl-radio>
+        <sl-radio class="nur_th2" value="5">${msg('Vorverformungen')}</sl-radio>
+        <sl-radio class="nur_einfluss" value="6">${msg('Unstetigkeit')}</sl-radio>
       </sl-radio-group>
 
       <hr />
 
-      <p>
+      <p class="nur_kombi">
         ${msg('Lastfall :')}
         <input type="number" id="id_lf" name="lf" pattern="[0-9.,eE+-]*" value="1" />
       </p>
@@ -370,6 +372,21 @@ export class drDialogElementlasten extends LitElement {
     console.log("dialog_abbruch");
     const shadow = this.shadowRoot;
     if (shadow) (shadow.getElementById("dialog_elementlast") as HTMLDialogElement).close("cancel");
+  }
+
+  umfang_anwenden() {
+    // ohne Kombinationen gibt es nur den Lastfall 1; eine ausgeblendete Lastart nicht ausgewählt lassen
+    if (!stufe_sichtbar('B')) this.set_lastfall(1);
+    const typ = this.get_typ();
+    let sichtbar = true;
+    if (typ === 3 || typ === 4) sichtbar = baustein_sichtbar('bau');
+    if (typ === 5) sichtbar = stufe_sichtbar('C');
+    if (typ === 6) sichtbar = baustein_sichtbar('einfluss');
+    if (!sichtbar) this.set_typ('0');
+    // ausgeblendete Lastarten auch mit den Pfeiltasten nicht erreichbar
+    for (const radio of this.shadowRoot!.querySelectorAll<SlRadio>('sl-radio.nur_bau, sl-radio.nur_th2, sl-radio.nur_einfluss')) {
+      radio.disabled = getComputedStyle(radio).display === 'none';
+    }
   }
 
   get_lastfall() {

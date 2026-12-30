@@ -4,6 +4,7 @@ import { msg, str, localized } from '@lit/localize';
 
 import { SlCheckbox, SlRadioGroup } from '@shoelace-style/shoelace';
 import { querschnitt_auswahl_fuellen } from '../pages/querschnitt_auswahl';
+import { baustein_sichtbar, stufe_sichtbar, teilung_waehlbar } from '../pages/umfang_zustand';
 
 // Vordialog beim Editieren selektierter Stäbe (Seitenmenü): was soll für alle selektierten Stäbe geändert werden?
 //   0 = nur FE-Elementteilung, 1 = nur Querschnitt, 2 = alles (danach Dialog Stab-Eigenschaften),
@@ -90,14 +91,14 @@ export class drDialogEdit_selected_staebe extends LitElement {
          <p>${msg(str`Anzahl selektierter Stäbe: ${this.nStaebe}`)}</p>
 
          <sl-radio-group id="id_option" label=${msg('Was soll geändert werden?')} value=${this.option} @sl-change=${this._handleChange}>
-            ${this.mitTeilung ? html`<sl-radio value="0">${msg('nur FE-Elementteilung')}</sl-radio>` : ''}
+            ${this.mitTeilung && teilung_waehlbar() ? html`<sl-radio value="0">${msg('nur FE-Elementteilung')}</sl-radio>` : ''}
             <sl-radio value="1">${msg('nur Querschnitt')}</sl-radio>
             <sl-radio value="2">${msg('alle Stab-Eigenschaften')}</sl-radio>
-            ${this.mitTeilung ? html`<sl-radio value="3">${msg('nur Gelenke und Federn')}</sl-radio>` : ''}
+            ${this.mitTeilung ? html`<sl-radio value="3">${baustein_sichtbar('bettung') ? msg('nur Gelenke und Federn') : msg('nur Gelenke')}</sl-radio>` : ''}
             ${this.mitTeilung && this.nKennlinien > 0 ? html`<sl-radio value="4">${msg('Federkennlinie austauschen')}</sl-radio>` : ''}
-            ${this.mitTeilung ? html`<sl-radio value="7">${msg('nur Bettung (k₀, k₁)')}</sl-radio>` : ''}
-            ${this.mitTeilung && !this.mitEinfluss ? html`<sl-radio value="5">${msg('Stabvorverformung über alle (Strang)')}</sl-radio>` : ''}
-            ${this.mitTeilung ? html`<sl-radio value="6">${msg('Spannglied anlegen (Strang)')}</sl-radio>` : ''}
+            ${this.mitTeilung && baustein_sichtbar('bettung') ? html`<sl-radio value="7">${msg('nur Bettung (k₀, k₁)')}</sl-radio>` : ''}
+            ${this.mitTeilung && !this.mitEinfluss && stufe_sichtbar('C') ? html`<sl-radio value="5">${msg('Stabvorverformung über alle (Strang)')}</sl-radio>` : ''}
+            ${this.mitTeilung && baustein_sichtbar('bau') ? html`<sl-radio value="6">${msg('Spannglied anlegen (Strang)')}</sl-radio>` : ''}
             ${this.mitEinfluss ? html`<sl-radio value="8">${msg('Weg der Last (Einflusslinien)')}</sl-radio>` : ''}
          </sl-radio-group>
 
@@ -167,6 +168,15 @@ export class drDialogEdit_selected_staebe extends LitElement {
 
    _dialog_abbruch() {
       this._dialog().close('cancel');
+   }
+
+   umfang_anwenden() {
+      // eine ausgeblendete Auswahl nicht gewählt lassen
+      if (this.option === '0' && !teilung_waehlbar()) this.option = '1';
+      if (this.option === '7' && !baustein_sichtbar('bettung')) this.option = '1';
+      if (this.option === '5' && !stufe_sichtbar('C')) this.option = '1';
+      if (this.option === '6' && !baustein_sichtbar('bau')) this.option = '1';
+      this.requestUpdate();
    }
 
    _handleChange() {

@@ -110,9 +110,25 @@ drückt (`touch_hint.ts`).
 | neue Eingabe | Stabwerk oder Fachwerk | Stabtyp, Berechnungsart |
 | Stab | Querschnitt, Gelenke (Häkchen) | Art, Kennlinien, starre Enden, Bettung, Elementteilung, Bewehrung |
 | Lager | starr in x, z und φ, Federkonstanten, Drehung | nichtlineare Federn (Kennlinie, fällt aus) |
-| Knotenlast | Px, Pz, My | Winkel, Lastfall |
+| Knotenlast | Px, Pz, My, Winkel | Lastfall |
 | Elementlasten | Strecken- und Einzellasten, Temperatur | Vorspannung, Spannschloss, Vorverformung, Unstetigkeit, Lastfall |
-| Querschnitt | Rechteck, Werte, Profil, E-Modul, Wichte, Schubfaktor, Temperaturkoeffizient | TQ, Polygon, Kriechen, Faktor Dehnsteifigkeit |
+| Querschnitt | Rechteck, Werte, Profil, E-Modul, Wichte, Schubfaktor, Temperaturkoeffizient, TQ, Polygon | Kriechen, Faktor Dehnsteifigkeit |
+
+Umgesetzt in V4.12.0. Anders als zuerst geplant bleiben sichtbar: der Winkel der Knotenlast (schräge Lasten gehören zum ersten Stoff) sowie TQ und Polygon (sie berechnen nur
+Querschnittswerte). Ein ausgeblendetes Feld steht immer auf der Voreinstellung. Weicht ein Wert ab, bleibt es sichtbar: Art des Stabes, Elementteilung, Faktor
+Dehnsteifigkeit. Sind mehrere Stäbe selektiert, zeigt der Stab-Dialog Art und Elementteilung immer, weil die Werte für alle Stäbe übernommen werden.
+
+| Feld | sichtbar ab |
+|:------------------------------|:------------------------------------------|
+| Lastfall in allen Lastdialogen | Stufe B |
+| Stabtyp | Stufe C, Material nichtlinear, Schichtenquerschnitte, Vouten; angeboten werden nur die passenden Typen |
+| Elementteilung | wie Stabtyp, dazu Bettung, Dynamik, Einflusslinien, Bauzustände |
+| Federn am Gelenk, starre Enden, Bettung | Bettung, Federgelenke, starre Enden |
+| Stabvorverformung | Stufe C |
+| Vorspannung, Spannschloss, Spannglied | Bauzustände und Vorspannung |
+| Unstetigkeit, Berechnungsart | Einflusslinien |
+| Kennlinie und Ausfall am Lager | Material nichtlinear |
+| Faktor Dehnsteifigkeit | Stufe B |
 
 Im Tab Querschnitte entfallen (seit V4.11.0) Norm, Schichtenquerschnitte, Bewehrungssätze, Spannglieder und Federn.
 
@@ -186,7 +202,8 @@ Zusätzlich möglich: ein Link `?umfang=A`, mit dem du die App für ein erstes S
   neuen Wechselimporte.
 - Register, Zeilen und Knöpfe im Shadow Root von `dr-haupt`: in `tabs_sichtbarkeit()`. Achtung: Dort setzen schon Einflusslinien und Dynamik `hidden` und `disabled`.
   Jede Bedingung muss beide Fälle in **einem** Ausdruck berücksichtigen, sonst schaltet die eine Regel wieder ein, was die andere ausblendet.
-- Dialoge haben eigene Shadow Roots. Sie bekommen beim Öffnen je Baustein ein Attribut, ausgeblendet wird per CSS mit Klassen wie `nur_bettung`.
+- Dialoge haben eigene Shadow Roots. `umfang_sichtbarkeit()` setzt an jedem das Attribut `ohne` (z. B. `ohne="kombi bettung"`) und ruft `umfang_anwenden()` auf; ausgeblendet wird per CSS mit Klassen wie
+  `nur_bettung` (`src/styles/umfang-css.ts`).
 - Knöpfe der Leiste (`cad_buttons.ts`) entstehen per DOM und werden dort ein- und ausgeblendet. Danach `cad_boxen_platzieren()`, weil sich die Breite der Leiste
   ändert.
 - Tastenkürzel und Kontextmenüs dürfen keine ausgeblendeten Dialoge öffnen.
@@ -195,7 +212,7 @@ Zusätzlich möglich: ein Link `?umfang=A`, mit dem du die App für ein erstes S
 | Stufe | Inhalt | für sich nutzbar |
 |:-----:|:------------------------------------------------------------|:------:|
 | 1 (fertig, V4.10.0) | Dialog Funktionsumfang, Zeile im Willkommen-Dialog, Register, Tab Haupt, Werkzeugleiste, Bedienfeld, `benoetigter_umfang()` | ja |
-| 2 | Dialoge Stab, Lager, Lasten, Querschnitt, neue Eingabe | ja |
+| 2 (fertig, V4.12.0) | Dialoge Stab, Lager, Lasten, Querschnitt, neue Eingabe | ja |
 | 3 | Lagerbilder, Link mit `?umfang=A` | ja |
 | 4 | Tutorial „Erste Schritte“: Einfeldträger in wenigen Minuten, geschrieben für Stufe A | ja |
 
@@ -224,7 +241,7 @@ und braucht keine Erkennung, lässt aber alle Register stehen.
 Der Nutzer hat am 30.12.2026 entschieden: Nr. 5 (Stufe A), Nr. 7 (nur die Anzeige) und Nr. 8 (Federgelenke bleiben im Baustein). Die übrigen Punkte sind in Stufe 1
 nach der Empfehlung umgesetzt; Nr. 3 und 4 wirken erst mit den Dialogen (Stufe 2).
 
-Für Stufe 2 vorgemerkt: Spannschloss und Unstetigkeit werden noch keinem Umfang zugeordnet. Sie wirken nicht unsichtbar, weil die Lasten gezeichnet werden.
+Seit V4.12.0 gehören Spannschloss zum Baustein Bauzustände und Vorspannung und Unstetigkeit zu den Einflusslinien.
 
 | Nr. | Frage | Empfehlung |
 |:---:|:----------------------------------------------|:------------------------------------------|

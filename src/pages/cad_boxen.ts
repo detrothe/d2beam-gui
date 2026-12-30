@@ -270,6 +270,7 @@ export function cad_boxen_system(system: number) {
 export function cad_boxen_umfang(im_umfang: boolean) {
     //------------------------------------------------------------------------------------------------
     stabtyp_im_umfang = im_umfang;
+    if (stabtyp_select) stabtyp_optionen(stabtyp_select, system_aktuell, default_stabtyp);
     stabtyp_box_zeigen();
 }
 
@@ -286,7 +287,7 @@ function stabtyp_box_zeigen() {
 export function cad_boxen_default_stabtyp(typ: number) {
     //------------------------------------------------------------------------------------------------
     set_default_stabtyp(typ);
-    if (stabtyp_select) stabtyp_select.value = String(default_stabtyp);
+    if (stabtyp_select) stabtyp_optionen(stabtyp_select, system_aktuell, default_stabtyp);
     querschnitt_auswahl_umschalten();
     stabtyp_box_zeigen();
 }

@@ -1,3 +1,4 @@
+import { stufe_sichtbar } from '../pages/umfang_zustand';
 import { LitElement, css, html } from 'lit';
 import { property, customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
@@ -499,6 +500,15 @@ export class drRechteckQuerSchnitt extends LitElement {
 
       this.update_mode_ui();   // <-- neu
       this._update_EA_EI();
+      this.umfang_anwenden();
+   }
+
+   //----------------------------------------------------------------------------------------------
+   umfang_anwenden() {
+      // Faktor Dehnsteifigkeit in der kleinsten Stufe nur zeigen, wenn er nicht 1 ist, dann wirkt er
+      const faktor = Number((this.shadowRoot?.getElementById('id_fakt_dehn') as HTMLInputElement).value.replace(/,/g, '.').trim());
+      const zeile = this.shadowRoot?.getElementById('id_zeile_fakt_dehn') as HTMLElement;
+      zeile.style.display = stufe_sichtbar('B') || faktor !== 1 ? '' : 'none';
    }
 
    //----------------------------------------------------------------------------------------------
@@ -620,7 +630,7 @@ export class drRechteckQuerSchnitt extends LitElement {
                      pattern="[+\\-]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)([eE][+\\-]?[0-9]+)?" /></td>
                      <td>&nbsp;[1/K]</td>
                   </tr>
-                  <tr>
+                  <tr id="id_zeile_fakt_dehn">
                      <td>${msg('Faktor Dehnsteifigkeit:')}</td>
                      <td><input id="id_fakt_dehn" type="number" step="any" value="1.0" /></td>
                      <td>

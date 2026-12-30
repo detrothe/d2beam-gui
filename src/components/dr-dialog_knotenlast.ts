@@ -1,8 +1,10 @@
+import { umfang_css } from '../styles/umfang-css';
 import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import {msg, localized} from '@lit/localize';
 
 import { SlCheckbox } from '@shoelace-style/shoelace';
+import { stufe_sichtbar } from '../pages/umfang_zustand';
 
 @localized()
 @customElement('dr-dialog_knotenlast')
@@ -12,7 +14,7 @@ export class drDialogKnotenlast extends LitElement {
    @property({ type: Number }) xValue = 0;
 
    static get styles() {
-      return css`
+      return [umfang_css, css`
          input,
          label {
             font-size: 1rem;
@@ -119,7 +121,7 @@ export class drDialogKnotenlast extends LitElement {
          dialog::backdrop {
             background: hsl(201 50% 40% /0.5);
          }
-      `;
+      `];
    }
 
    constructor() {
@@ -132,7 +134,7 @@ export class drDialogKnotenlast extends LitElement {
       return html` <dialog id="dialog_knotenlast">
          <h2>${msg('Knotenlast')}</h2>
 
-         <div id="id_div_nur_lastfall">
+         <div id="id_div_nur_lastfall" class="nur_kombi">
             <p>
                <sl-checkbox id="id_nur_lastfall" @sl-change="${this._handleChange}">${msg('nur Lastfall ändern')}</sl-checkbox>
             </p>
@@ -140,7 +142,7 @@ export class drDialogKnotenlast extends LitElement {
 
          <table>
             <tbody>
-               <tr>
+               <tr class="nur_kombi">
                   <td>${msg('Lastfall :')}</td>
                   <td><input type="number" id="id_lf" name="lf" pattern="[0-9.,eE+-]*" value="1" /></td>
                </tr>
@@ -188,6 +190,11 @@ export class drDialogKnotenlast extends LitElement {
       console.log('dialog_abbruch');
       const shadow = this.shadowRoot;
       if (shadow) (shadow.getElementById('dialog_knotenlast') as HTMLDialogElement).close('cancel');
+   }
+
+   umfang_anwenden() {
+      // ohne Kombinationen gibt es nur den Lastfall 1
+      if (!stufe_sichtbar('B')) this.set_lastfall(1);
    }
 
    get_lastfall() {

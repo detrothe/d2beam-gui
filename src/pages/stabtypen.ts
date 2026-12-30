@@ -10,6 +10,7 @@
 //   8     Rubin-Stab: exakte Lösung nach Th. II. O. ohne Elementteilung (rubinstab_entwurf.md), nur normaler Querschnitt
 
 import { msg } from '@lit/localize';
+import { baustein_sichtbar, stufe_sichtbar } from './umfang_zustand';
 
 export const STABTYP_BIEGESTAB = 0;
 export const STABTYP_SCHICHT_1 = 4;
@@ -56,10 +57,21 @@ function stabtyp_liste(system: number): { wert: number; text: string }[] {
 }
 
 //------------------------------------------------------------------------------------------------
+function im_umfang(typ: number): boolean {
+    // gehört der Stabtyp zum Funktionsumfang?
+    if (typ === 2 || typ === 3) return baustein_sichtbar('nichtlinear');
+    if (ist_rubinstab(typ)) return stufe_sichtbar('C') || baustein_sichtbar('voute');
+    if (ist_bernoullistab(typ)) return baustein_sichtbar('schicht');
+    return true;
+}
+
+//------------------------------------------------------------------------------------------------
 export function stabtyp_optionen(select: HTMLSelectElement, system: number, wert?: number) {
     // Optionen einer Combobox neu aufbauen, wert auswählen (fehlt = Auswahl behalten)
+    // Nur Typen aus dem Funktionsumfang, der ausgewählte ist immer dabei
     const alt = wert ?? Number(select.value);
-    select.replaceChildren(...stabtyp_liste(system).map((t) => new Option(t.text, String(t.wert))));
+    const typen = stabtyp_liste(system).filter((t) => im_umfang(t.wert) || t.wert === alt);
+    select.replaceChildren(...typen.map((t) => new Option(t.text, String(t.wert))));
     select.value = String(alt);
     if (select.selectedIndex < 0) select.selectedIndex = 0;
 }

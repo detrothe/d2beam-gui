@@ -1,7 +1,9 @@
+import { umfang_css } from '../styles/umfang-css';
 import { SlCheckbox } from "@shoelace-style/shoelace";
 import { LitElement, css, html } from "lit";
 import { property, customElement } from "lit/decorators.js";
 import { msg, localized } from '@lit/localize';
+import { baustein_sichtbar } from '../pages/umfang_zustand';
 
 @localized()
 @customElement("dr-dialog_lager")
@@ -9,7 +11,7 @@ export class drDialogLager extends LitElement {
   @property({ type: String }) title = "neues Lager";
 
   static get styles() {
-    return css`
+    return [umfang_css, css`
       input,
       label {
         font-size: 1rem;
@@ -145,7 +147,7 @@ export class drDialogLager extends LitElement {
           width: 100%;
         }
       }
-    `;
+    `];
   }
 
   constructor() {
@@ -213,11 +215,11 @@ export class drDialogLager extends LitElement {
         </tbody>
       </table>
 
-      <p>
+      <p class="nur_nichtlinear">
         <b>${msg('Federn nichtlinear')}</b><br />
         <small>${msg('nur bei „Materialeigenschaften nichtlinear“; mit Kennlinie gilt deren Steifigkeit c statt k')}</small>
       </p>
-      <table id="federn_nichtlinear">
+      <table id="federn_nichtlinear" class="nur_nichtlinear">
         <thead>
           <tr>
             <td></td>
@@ -297,6 +299,16 @@ export class drDialogLager extends LitElement {
         (shadow.getElementById("dialog_lager") as HTMLDialogElement).close("ok");
       }
     }
+  }
+
+  umfang_anwenden() {
+    // ohne Material nichtlinear: keine Kennlinie, kein Ausfall
+    if (baustein_sichtbar('nichtlinear')) return;
+    for (let j = 0; j < 3; j++) {
+      (this.shadowRoot?.getElementById("id_kenn_" + j) as HTMLSelectElement).value = '';
+      (this.shadowRoot?.getElementById("id_ausfall_" + j) as HTMLSelectElement).value = '0';
+    }
+    this._sperren();
   }
 
   _dialog_abbruch() {

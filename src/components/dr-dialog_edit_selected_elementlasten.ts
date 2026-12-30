@@ -1,8 +1,10 @@
+import { umfang_css } from '../styles/umfang-css';
+import { stufe_sichtbar } from '../pages/umfang_zustand';
 import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import {msg, localized} from '@lit/localize';
 
-import { SlRadioGroup } from '@shoelace-style/shoelace';
+import { SlRadio, SlRadioGroup } from '@shoelace-style/shoelace';
 
 @localized()
 @customElement('dr-dialog_edit_selected_elementlasten')
@@ -10,7 +12,7 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
    @property({ type: String }) title = 'Kopieren';
 
    static get styles() {
-      return css`
+      return [umfang_css, css`
          input,
          label {
             font-size: 1rem;
@@ -117,7 +119,7 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
          dialog::backdrop {
             background: hsl(201 50% 40% /0.5);
          }
-      `;
+      `];
    }
 
    constructor() {
@@ -131,7 +133,7 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
          <h2>${msg('Selektierte Elementlasten editieren')}</h2>
 
          <sl-radio-group id="id_option" label=${msg('Was soll geändert werden?')} name="a" value="0" @sl-change="${this._handleChange}">
-            <sl-radio value="0">${msg('nur Lastfall')}</sl-radio>
+            <sl-radio id="id_option_lastfall" class="nur_kombi" value="0">${msg('nur Lastfall')}</sl-radio>
             <sl-radio value="1">${msg('nur Werte der Streckenlasten')}</sl-radio>
             <sl-radio value="2">${msg('alles')}</sl-radio>
          </sl-radio-group>
@@ -179,6 +181,17 @@ export class drDialogEdit_selected_elementlasten extends LitElement {
       console.log('dialog_abbruch');
       const shadow = this.shadowRoot;
       if (shadow) (shadow.getElementById('dialog_edit_selected_elementloads') as HTMLDialogElement).close('cancel');
+   }
+
+   umfang_anwenden() {
+      // ohne Kombinationen gibt es nur den Lastfall 1, die Auswahl „nur Lastfall“ entfällt
+      const gruppe = this.shadowRoot?.getElementById('id_option') as SlRadioGroup;
+      const radio = this.shadowRoot?.getElementById('id_option_lastfall') as SlRadio;
+      radio.disabled = !stufe_sichtbar('B');
+      if (radio.disabled && gruppe.value === '0') {
+         gruppe.value = '1';
+         this._handleChange();
+      }
    }
 
    get_lastfall(): number {

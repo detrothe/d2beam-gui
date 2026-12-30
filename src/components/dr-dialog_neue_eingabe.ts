@@ -1,14 +1,16 @@
+import { umfang_css } from '../styles/umfang-css';
 import { LitElement, css, html } from 'lit';
 import { property, customElement } from 'lit/decorators.js';
 import {msg, localized} from '@lit/localize';
 import { STABTYP_BIEGESTAB, stabtyp_optionen } from '../pages/stabtypen';
+import { baustein_sichtbar, stabtyp_waehlbar } from '../pages/umfang_zustand';
 @localized()
 @customElement('dr-dialog_neue_eingabe')
 export class drDialogNeueEingabe extends LitElement {
    @property({ type: String }) title = 'neue Eingabe';
 
    static get styles() {
-      return css`
+      return [umfang_css, css`
          input,
          label {
             font-size: 1rem;
@@ -125,7 +127,7 @@ export class drDialogNeueEingabe extends LitElement {
          dialog::backdrop {
             background: hsl(201 50% 40% /0.5);
          }
-      `;
+      `];
    }
 
    constructor() {
@@ -139,9 +141,17 @@ export class drDialogNeueEingabe extends LitElement {
 
    //----------------------------------------------------------------------------------------------
    _system_geaendert() {
-      // Voreinstellung Stabtyp nur bei Stabwerken
+      // Voreinstellung Stabtyp nur bei Stabwerken und wenn der Funktionsumfang mehrere Stabtypen hat
       const system = Number((this.shadowRoot?.getElementById('id_system') as HTMLSelectElement).value);
-      (this.shadowRoot?.getElementById('id_p_stabtyp') as HTMLElement).style.display = system === 0 ? '' : 'none';
+      (this.shadowRoot?.getElementById('id_p_stabtyp') as HTMLElement).style.display = system === 0 && stabtyp_waehlbar() ? '' : 'none';
+   }
+
+   //----------------------------------------------------------------------------------------------
+   umfang_anwenden() {
+      const sel = this.shadowRoot?.getElementById('id_stabtyp_default') as HTMLSelectElement;
+      stabtyp_optionen(sel, 0, STABTYP_BIEGESTAB);
+      if (!baustein_sichtbar('einfluss')) (this.shadowRoot?.getElementById('id_berechnungsart') as HTMLSelectElement).value = '0';
+      this._system_geaendert();
    }
 
    //----------------------------------------------------------------------------------------------
@@ -192,7 +202,7 @@ export class drDialogNeueEingabe extends LitElement {
             <select id="id_stabtyp_default"></select>
          </p>
 
-         <p title=${msg('Die Berechnungsart lässt sich jederzeit im Tab Haupt ändern, dort gibt es auch die Dynamik.')}>
+         <p class="nur_einfluss" title=${msg('Die Berechnungsart lässt sich jederzeit im Tab Haupt ändern, dort gibt es auch die Dynamik.')}>
             ${msg('Berechnungsart:')}
             <select id="id_berechnungsart">
                <option value="0" selected>${msg('statisch')}</option>
