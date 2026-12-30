@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Erste Schritte mit d2beam</title>
+  <style>@font-face { font-family: "DejaVu Math TeX Gyre"; src: local("DejaVu Math TeX Gyre"), url("fonts/DejaVuMathTeXGyre.ttf") format("truetype"); font-display: swap; }
+  math { font-family: "DejaVu Math TeX Gyre", math; }</style>
+  <link rel="canonical" href="https://d2beam-gui.statikverstehen.de/Tutorial_Erste_Schritte_deutsch.html">
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  /* Stil des Theorie-Handbuchs, angelehnt an die Kurzdokumentation */
+  body {
+    font-family: "FreeSans", "DejaVu Sans", Arial, sans-serif;
+    font-size: 1em;
+    line-height: 150%;
+    max-width: 52em;
+    margin: 0 auto;
+    padding: 1em 1.5em 4em 1.5em;
+    color: #111;
+  }
+  h1, h2, h3 { color: #1c1c6a; line-height: 120%; }
+  h1 { font-size: 1.35em; margin-top: 2em; }
+  h2 { font-size: 1.15em; margin-top: 1.4em; }
+  h3 { font-size: 1.05em; }
+  header h1.title { font-size: 1.8em; margin-top: 0.5em; }
+  header .subtitle { font-size: 1.2em; color: #1c1c6a; }
+  header .author, header .date { color: #555; margin: 0.2em 0; }
+  a { color: #1c1c6a; text-decoration: none; }
+  nav#TOC { border: 1px solid #ccc; border-radius: 6px; padding: 0.5em 1em; background: #fafafa; }
+  nav#TOC ul { list-style: none; padding-left: 1.2em; }
+  nav#TOC > ul { padding-left: 0; }
+  figure { margin: 1.5em 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; }
+  figcaption { font-size: 0.92em; color: #333; margin-top: 0.4em; }
+  math[display="block"] { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; }
+  code { font-size: 0.92em; background: #f2f2f2; padding: 0 0.2em; border-radius: 3px; }
+  span.header-section-number { margin-right: 0.4em; }
+  @media print {
+    body { max-width: none; padding: 0; font-size: 10.5pt; }
+    nav#TOC { border: none; background: none; }
+    figure, math[display="block"] { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
+
+  /* Literaturverzeichnis: Nummer [n] hängend */
+  .literatur p {
+    padding-left: 2.2em;
+    text-indent: -2.2em;
+    margin: 0.3em 0;
+  }
+
+  /* Schmale Bildschirme (Handy): weniger Rand, Formeln etwas kleiner. Breite Formeln (Matrizen) bleiben
+     waagerecht verschiebbar, die Bildlaufleiste darunter wird schmal und hell gehalten. */
+  math[display="block"] { scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; padding-bottom: 2px; }
+  @media (max-width: 600px) {
+    body { padding: 0.8em 0.8em 3em 0.8em; }
+    math[display="block"] { font-size: 0.85em; }
+  }
+
+  /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
+  table { border-collapse: collapse; margin: 1em 0; border-top: 1.5px solid #555; border-bottom: 1.5px solid #555; }
+  th, td { padding: 0.3em 0.7em; vertical-align: top; }
+  thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
+  tbody tr { border-bottom: 1px solid #d8d8d8; }
+  tbody tr:nth-child(even) { background: #f6f6f6; }
+  </style>
+  <meta name="description" content="Erste Schritte mit d2beam: einen Einfeldträger mit Gleichlast Schritt für Schritt eingeben, rechnen und mit der Handrechnung vergleichen – Stab, Lager, Last, Auflagerkräfte, Querkraft, Moment und Durchbiegung.">
+  <style>img[src*="/knoepfe/"] { height: 2rem; width: auto; vertical-align: middle; } p a { overflow-wrap: anywhere; }</style>
+</head>
+<body>
+<!-- Link zur App nur, wenn die Seite direkt (z. B. aus einer Suchmaschine) und nicht aus der App heraus geöffnet ist -->
+<p id="app_link" hidden><a href="/"><b>&#9654; d2beam öffnen – ebene Stabwerke und Fachwerke berechnen</b></a></p>
+<script>if (window.self === window.top && document.referrer.indexOf(location.origin + '/') !== 0) document.getElementById('app_link').hidden = false;</script>
+<p class="pdf_link"><a href="Tutorial_Erste_Schritte_deutsch.pdf" target="_blank">Tutorial als PDF (zum Ausdrucken)</a></p>
+<header id="title-block-header">
+<h1 class="title">Erste Schritte mit d2beam</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<h2 id="toc-title">Inhalt</h2>
+<ul>
+<li><a href="#worum-geht-es" id="toc-worum-geht-es"><span
+class="toc-section-number">1</span> Worum geht es?</a>
+<ul>
+<li><a href="#diese-knöpfe-brauchst-du"
+id="toc-diese-knöpfe-brauchst-du"><span
+class="toc-section-number">1.1</span> Diese Knöpfe brauchst du</a></li>
+</ul></li>
+<li><a href="#den-träger-eingeben" id="toc-den-träger-eingeben"><span
+class="toc-section-number">2</span> Den Träger eingeben</a>
+<ul>
+<li><a href="#schritt-1-ein-neues-system-beginnen"
+id="toc-schritt-1-ein-neues-system-beginnen"><span
+class="toc-section-number">2.1</span> Schritt 1: Ein neues System
+beginnen</a></li>
+<li><a href="#schritt-2-den-stab-zeichnen"
+id="toc-schritt-2-den-stab-zeichnen"><span
+class="toc-section-number">2.2</span> Schritt 2: Den Stab
+zeichnen</a></li>
+<li><a href="#schritt-3-die-lager-setzen"
+id="toc-schritt-3-die-lager-setzen"><span
+class="toc-section-number">2.3</span> Schritt 3: Die Lager
+setzen</a></li>
+<li><a href="#schritt-4-die-last-aufbringen"
+id="toc-schritt-4-die-last-aufbringen"><span
+class="toc-section-number">2.4</span> Schritt 4: Die Last
+aufbringen</a></li>
+</ul></li>
+<li><a href="#rechnen-und-vergleichen"
+id="toc-rechnen-und-vergleichen"><span
+class="toc-section-number">3</span> Rechnen und vergleichen</a>
+<ul>
+<li><a href="#schritt-5-von-hand-rechnen"
+id="toc-schritt-5-von-hand-rechnen"><span
+class="toc-section-number">3.1</span> Schritt 5: Von Hand
+rechnen</a></li>
+<li><a href="#schritt-6-mit-d2beam-rechnen"
+id="toc-schritt-6-mit-d2beam-rechnen"><span
+class="toc-section-number">3.2</span> Schritt 6: Mit d2beam
+rechnen</a></li>
+<li><a href="#schritt-7-die-zahlen-ablesen"
+id="toc-schritt-7-die-zahlen-ablesen"><span
+class="toc-section-number">3.3</span> Schritt 7: Die Zahlen
+ablesen</a></li>
+</ul></li>
+<li><a href="#den-träger-verändern" id="toc-den-träger-verändern"><span
+class="toc-section-number">4</span> Den Träger verändern</a>
+<ul>
+<li><a href="#schritt-8-eine-einzellast-dazu"
+id="toc-schritt-8-eine-einzellast-dazu"><span
+class="toc-section-number">4.1</span> Schritt 8: Eine Einzellast
+dazu</a></li>
+<li><a href="#schritt-9-wenn-ein-lager-nicht-stimmt"
+id="toc-schritt-9-wenn-ein-lager-nicht-stimmt"><span
+class="toc-section-number">4.2</span> Schritt 9: Wenn ein Lager nicht
+stimmt</a></li>
+<li><a href="#selbst-ausprobieren" id="toc-selbst-ausprobieren"><span
+class="toc-section-number">4.3</span> Selbst ausprobieren</a></li>
+</ul></li>
+<li><a href="#wenn-etwas-nicht-klappt"
+id="toc-wenn-etwas-nicht-klappt"><span
+class="toc-section-number">5</span> Wenn etwas nicht klappt</a></li>
+<li><a href="#wie-geht-es-weiter" id="toc-wie-geht-es-weiter"><span
+class="toc-section-number">6</span> Wie geht es weiter?</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="worum-geht-es"><span
+class="header-section-number">1</span> Worum geht es?</h1>
+<p>Du gibst deinen ersten Träger in d2beam ein, lässt ihn rechnen und
+vergleichst das Ergebnis mit der Handrechnung. Vorkenntnisse in d2beam
+brauchst du nicht. Von der Statik solltest du Auflagerkräfte und
+Schnittgrößen am Einfeldträger kennen.</p>
+<p><strong>Die Aufgabe:</strong> Ein Einfeldträger mit der Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m trägt eine Gleichlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m. Links liegt er auf einem Festlager, rechts auf einem
+verschieblichen Lager. Gesucht sind die Auflagerkräfte, die Querkraft,
+das Moment und die Durchbiegung.</p>
+<p>So sieht der fertige Träger in d2beam aus:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/system.png"
+style="width:100.0%" alt="Der Einfeldträger, den du gleich eingibst" />
+<figcaption aria-hidden="true">Der Einfeldträger, den du gleich
+eingibst</figcaption>
+</figure>
+<h2 data-number="1.1" id="diese-knöpfe-brauchst-du"><span
+class="header-section-number">1.1</span> Diese Knöpfe brauchst du</h2>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 23%" />
+<col style="width: 65%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">Knopf</th>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">Wozu?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/stab.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Stab</td>
+<td style="text-align: left;">Stab zeichnen</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/lager.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Lager</td>
+<td style="text-align: left;">Lager an einen Knoten setzen</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/elementlast.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Elementlast</td>
+<td style="text-align: left;">Last auf einen Stab setzen</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/rechnen_aktiv.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Rechnen</td>
+<td style="text-align: left;">System berechnen</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/esc.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">esc</td>
+<td style="text-align: left;">laufende Eingabe beenden</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/select.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Auswählen</td>
+<td style="text-align: left;">Stab, Lager oder Last nachträglich
+ändern</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/loeschen.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Löschen</td>
+<td style="text-align: left;">Stab, Lager oder Last löschen</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/undo.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Rückgängig</td>
+<td style="text-align: left;">letzten Schritt zurücknehmen</td>
+</tr>
+</tbody>
+</table>
+<p>Alle stehen im Tab <strong>System</strong>. Fährst du mit der Maus
+über einen Knopf, siehst du, was er macht. Auf dem Tablet hältst du ihn
+dafür länger gedrückt.</p>
+<blockquote>
+<p><strong>Merke dir für jede Eingabe:</strong> Knopf drücken, in die
+Zeichnung klicken, <strong>esc</strong> drücken. Solange ein Knopf rot
+ist, läuft seine Eingabe noch. Neben <strong>esc</strong> steht, was
+d2beam gerade von dir erwartet.</p>
+</blockquote>
+<h1 data-number="2" id="den-träger-eingeben"><span
+class="header-section-number">2</span> Den Träger eingeben</h1>
+<h2 data-number="2.1" id="schritt-1-ein-neues-system-beginnen"><span
+class="header-section-number">2.1</span> Schritt 1: Ein neues System
+beginnen</h2>
+<p>Öffne d2beam mit diesem Link: <a
+href="https://d2beam-gui.statikverstehen.de/?umfang=A">d2beam-gui.statikverstehen.de/?umfang=A</a>.
+Er stellt den <strong>Funktionsumfang</strong> auf die kleinste Stufe,
+dann siehst du nur das, was du hier brauchst. Mehr Funktionen schaltest
+du später mit <strong>ändern</strong> wieder ein.</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/willkommen.png"
+style="width:75.0%" alt="Willkommensdialog" />
+<figcaption aria-hidden="true">Willkommensdialog</figcaption>
+</figure>
+<p>Klick auf <strong>Neues System</strong>. Im nächsten Dialog ist
+<strong>Stabwerk</strong> schon ausgewählt, also drückst du nur noch
+<strong>ok</strong>.</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/neue_eingabe.png"
+style="width:60.0%" alt="Dialog für ein neues System" />
+<figcaption aria-hidden="true">Dialog für ein neues System</figcaption>
+</figure>
+<p>d2beam wechselt in den Tab <strong>System</strong>. Du siehst ein
+Raster mit 1 m Abstand und den Nullpunkt mit den Achsen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+(nach rechts) und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+(nach unten).</p>
+<p>Oben rechts neben den Knöpfen steht <strong>Rechteck</strong>. Das
+ist der Querschnitt für deinen Stab: 30 cm breit, 40 cm hoch, mit dem
+E-Modul 30000 MN/m². Du kannst ihn im Tab <strong>Querschnitte</strong>
+ändern, für dieses Beispiel lässt du ihn so.</p>
+<h2 data-number="2.2" id="schritt-2-den-stab-zeichnen"><span
+class="header-section-number">2.2</span> Schritt 2: Den Stab
+zeichnen</h2>
+<ol type="1">
+<li>Drück den Knopf <strong>Stab</strong>.</li>
+<li>Klick auf den Nullpunkt. Dort beginnt der Stab.</li>
+<li>Fahr mit der Maus nach rechts bis zum sechsten Rasterpunkt. Klick,
+sobald dort das blaue Quadrat erscheint.</li>
+<li>Drück <strong>esc</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/stab.png"
+style="width:100.0%"
+alt="Das blaue Quadrat zeigt den Rasterpunkt, den d2beam nimmt." />
+<figcaption aria-hidden="true">Das blaue Quadrat zeigt den Rasterpunkt,
+den d2beam nimmt.</figcaption>
+</figure>
+<p>Du musst nicht genau treffen. Die angezeigte Länge gehört zum
+Fadenkreuz, darum steht dort 5,85 m. Beim Klick nimmt d2beam den
+Rasterpunkt mit dem blauen Quadrat, und der Stab wird genau 6 m
+lang.</p>
+<blockquote>
+<p><strong>Mit dem Finger:</strong> Das Fadenkreuz steht neben deinem
+Finger, damit du es sehen kannst. Setz den Finger auf, schieb das
+Fadenkreuz an die richtige Stelle und heb den Finger ab. Das Abheben ist
+der Klick.</p>
+</blockquote>
+<h2 data-number="2.3" id="schritt-3-die-lager-setzen"><span
+class="header-section-number">2.3</span> Schritt 3: Die Lager
+setzen</h2>
+<ol type="1">
+<li>Drück den Knopf <strong>Lager</strong>, tipp auf das Bild
+<strong>Festlager</strong> und drück <strong>ok</strong>.</li>
+<li>Klick auf das linke Ende des Stabes.</li>
+<li>Drück <strong>esc</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/lager.png"
+style="width:50.0%" alt="Dialog für das Lager" />
+<figcaption aria-hidden="true">Dialog für das Lager</figcaption>
+</figure>
+<p>Die Häkchen unter den Bildern zeigen, was das Lager festhält: Beim
+Festlager sind es die Verschiebungen in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+die Verdrehung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+bleibt frei.</p>
+<p>Für das rechte Lager machst du dasselbe noch einmal, diesmal mit dem
+Bild <strong>verschiebliches Lager</strong> und einem Klick auf das
+rechte Ende. Es hält nur in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.
+Die Lücke zwischen Dreieck und Strich zeigt, dass es sich seitlich
+bewegen kann.</p>
+<h2 data-number="2.4" id="schritt-4-die-last-aufbringen"><span
+class="header-section-number">2.4</span> Schritt 4: Die Last
+aufbringen</h2>
+<ol type="1">
+<li>Drück den Knopf <strong>Elementlast</strong>.
+<strong>Streckenlasten</strong> ist schon gewählt.</li>
+<li>Gib bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>a</mi></msub><annotation encoding="application/x-tex">p_a</annotation></semantics></math>
+(Anfang) und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>e</mi></msub><annotation encoding="application/x-tex">p_e</annotation></semantics></math>
+(Ende) jeweils <code>10</code> ein und drück <strong>ok</strong>.</li>
+<li>Klick irgendwo auf den Stab.</li>
+<li>Drück <strong>esc</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/last.png"
+style="width:42.0%" alt="Dialog für die Streckenlast" />
+<figcaption aria-hidden="true">Dialog für die Streckenlast</figcaption>
+</figure>
+<p>Die Felder
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>a</mi></msub><annotation encoding="application/x-tex">x_a</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>e</mi></msub><annotation encoding="application/x-tex">x_e</annotation></semantics></math>
+lässt du, wie sie sind, dann wirkt die Last auf der ganzen Länge. Eine
+positive Last „senkrecht auf Stab“ zeigt bei diesem Stab nach unten.</p>
+<p>Vergleich deinen Träger jetzt mit dem Bild am Anfang. Sieht etwas
+anders aus, nimm den Schritt mit <strong>Rückgängig</strong> zurück und
+mach ihn neu.</p>
+<h1 data-number="3" id="rechnen-und-vergleichen"><span
+class="header-section-number">3</span> Rechnen und vergleichen</h1>
+<h2 data-number="3.1" id="schritt-5-von-hand-rechnen"><span
+class="header-section-number">3.1</span> Schritt 5: Von Hand
+rechnen</h2>
+<p>Rechne zuerst selbst, dann weißt du, was herauskommen muss. Aus der
+Symmetrie folgen die Auflagerkräfte</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>B</mi><mo>=</mo><mfrac><mrow><mi>q</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><mrow><mn>10</mn><mo>⋅</mo><mn>6</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>30</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A = B = \frac{q\,L}{2} = \frac{10\cdot 6}{2} = 30\ \text{kN} .
+</annotation></semantics></math></p>
+<p>Die Querkraft beginnt links mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">+30</annotation></semantics></math>
+kN und endet rechts mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">-30</annotation></semantics></math>
+kN. In Feldmitte ist sie null, dort ist das Moment am größten:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>M</mi><mo>=</mo><mfrac><mrow><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>8</mn></mfrac><mo>=</mo><mfrac><mrow><mn>10</mn><mo>⋅</mo><msup><mn>6</mn><mn>2</mn></msup></mrow><mn>8</mn></mfrac><mo>=</mo><mn>45</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max M = \frac{q\,L^2}{8} = \frac{10\cdot 6^2}{8} = 45\ \text{kNm} .
+</annotation></semantics></math></p>
+<p>Für die Durchbiegung brauchst du die Biegesteifigkeit des
+Rechtecks:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mi>b</mi><mspace width="0.167em"></mspace><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac><mo>=</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>30</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><msup><mn>40</mn><mn>3</mn></msup></mrow><mn>12</mn></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>0016</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">m</mtext><mn>4</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mi>I</mi><mo>=</mo><mn>30</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>0016</mn><mo>=</mo><mn>48000</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">kNm</mtext><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+I = \frac{b\,h^3}{12} = \frac{0{,}30\cdot 0{,}40^3}{12} = 0{,}0016\ \text{m}^4 , \qquad
+EI = 30\cdot 10^6\cdot 0{,}0016 = 48000\ \text{kNm}^2 ,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>w</mi><mo>=</mo><mfrac><mrow><mn>5</mn><mspace width="0.167em"></mspace><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>4</mn></msup></mrow><mrow><mn>384</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>5</mn><mo>⋅</mo><mn>10</mn><mo>⋅</mo><msup><mn>6</mn><mn>4</mn></msup></mrow><mrow><mn>384</mn><mo>⋅</mo><mn>48000</mn></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>00352</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext><mo>=</mo><mn>3</mn><mo>,</mo><mn>52</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max w = \frac{5\,q\,L^4}{384\,EI} = \frac{5\cdot 10\cdot 6^4}{384\cdot 48000} = 0{,}00352\ \text{m} = 3{,}52\ \text{mm} .
+</annotation></semantics></math></p>
+<h2 data-number="3.2" id="schritt-6-mit-d2beam-rechnen"><span
+class="header-section-number">3.2</span> Schritt 6: Mit d2beam
+rechnen</h2>
+<p>Drück den blauen Knopf <strong>Rechnen</strong>. d2beam wechselt in
+den Tab <strong>Ergebnisse</strong> und zeigt die Last und die
+Auflagerkräfte:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/nach_rechnen.png"
+style="width:100.0%" alt="Last und Auflagerkräfte" />
+<figcaption aria-hidden="true">Last und Auflagerkräfte</figcaption>
+</figure>
+<p>An beiden Lagern stehen 30 kN, wie in der Handrechnung. Waagerecht
+wirkt nichts, darum steht am linken Lager zusätzlich 0,0 kN.</p>
+<p>Was du sehen möchtest, wählst du links im
+<strong>Bedienfeld</strong>. Setz die Häkchen bei
+<strong>Beschriftung</strong> und <strong>Moment</strong>:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/moment.png"
+style="width:100.0%" alt="Momentenlinie" />
+<figcaption aria-hidden="true">Momentenlinie</figcaption>
+</figure>
+<p>Das Moment ist eine Parabel mit 45 kNm in Feldmitte. Die gestrichelte
+Linie am Stab ist die <strong>gestrichelte Faser</strong>. Ein positives
+Moment erzeugt dort Zug. Es wird auf dieser Seite gezeichnet und ist
+blau, negative Werte sind rot.</p>
+<p>Nimm das Häkchen bei <strong>Moment</strong> weg und setz es bei
+<strong>Querkraft</strong>:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/querkraft.png"
+style="width:100.0%" alt="Querkraftlinie" />
+<figcaption aria-hidden="true">Querkraftlinie</figcaption>
+</figure>
+<p>Mit dem Häkchen bei <strong>Verformungen</strong> siehst du die
+Biegelinie. Sie ist stark vergrößert, in Wirklichkeit biegt sich der
+Träger nur um 3,5 mm durch:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/verformung.png"
+style="width:100.0%" alt="Biegelinie" />
+<figcaption aria-hidden="true">Biegelinie</figcaption>
+</figure>
+<h2 data-number="3.3" id="schritt-7-die-zahlen-ablesen"><span
+class="header-section-number">3.3</span> Schritt 7: Die Zahlen
+ablesen</h2>
+<p>Genauere Werte stehen im Tab <strong>Ausdruck</strong>. Die
+Schnittgrößen findest du unten in der Tabelle „Stabschnittgrößen und
+lokale Verformungen“:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/tabelle_schnitt.png"
+style="width:80.0%"
+alt="Schnittgrößen und Durchbiegung entlang des Stabes" />
+<figcaption aria-hidden="true">Schnittgrößen und Durchbiegung entlang
+des Stabes</figcaption>
+</figure>
+<p>In der Spalte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>z</mi><mi>L</mi></mrow></msub><annotation encoding="application/x-tex">w_{zL}</annotation></semantics></math>
+steht die Durchbiegung.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">von Hand</th>
+<th style="text-align: right;">d2beam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Auflagerkräfte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A = B</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">30,00</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">\max M</annotation></semantics></math>
+[kNm]</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">45,00</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">\max w</annotation></semantics></math>
+[mm]</td>
+<td style="text-align: right;">3,52</td>
+<td style="text-align: right;">3,516</td>
+</tr>
+</tbody>
+</table>
+<p>Den Träger ohne Eintippen gibt es auch als Datei: <a
+href="tutorial_erste_schritte/beispiele/einfeldtraeger.d2beam">einfeldtraeger.d2beam</a>.
+Öffnen und speichern kannst du Dateien im Tab
+<strong>Haupt</strong>.</p>
+<h1 data-number="4" id="den-träger-verändern"><span
+class="header-section-number">4</span> Den Träger verändern</h1>
+<h2 data-number="4.1" id="schritt-8-eine-einzellast-dazu"><span
+class="header-section-number">4.1</span> Schritt 8: Eine Einzellast
+dazu</h2>
+<p>In Feldmitte kommt eine Einzellast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">F = 20</annotation></semantics></math>
+kN dazu.</p>
+<ol type="1">
+<li>Geh zurück in den Tab <strong>System</strong> und drück
+<strong>Elementlast</strong>.</li>
+<li>Wähl <strong>Einzellasten</strong> und gib
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x = 3</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>z</mi></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">P_z = 20</annotation></semantics></math>
+ein.</li>
+<li>Drück <strong>ok</strong>, klick auf den Stab und drück
+<strong>esc</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/einzellast.png"
+style="width:40.0%" alt="Dialog für die Einzellast" />
+<figcaption aria-hidden="true">Dialog für die Einzellast</figcaption>
+</figure>
+<p>Überleg dir vor dem Rechnen, was herauskommt. Die Anteile aus beiden
+Lasten darfst du addieren:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>M</mi><mo>=</mo><mfrac><mrow><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>8</mn></mfrac><mo>+</mo><mfrac><mrow><mi>F</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><mn>4</mn></mfrac><mo>=</mo><mn>45</mn><mo>+</mo><mfrac><mrow><mn>20</mn><mo>⋅</mo><mn>6</mn></mrow><mn>4</mn></mfrac><mo>=</mo><mn>75</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>=</mo><mi>B</mi><mo>=</mo><mn>30</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>40</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max M = \frac{q\,L^2}{8} + \frac{F\,L}{4} = 45 + \frac{20\cdot 6}{4} = 75\ \text{kNm} , \qquad A = B = 30 + 10 = 40\ \text{kN} .
+</annotation></semantics></math></p>
+<p>Drück <strong>Rechnen</strong>:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/moment_2.png"
+style="width:100.0%"
+alt="Momentenlinie mit Gleichlast und Einzellast" />
+<figcaption aria-hidden="true">Momentenlinie mit Gleichlast und
+Einzellast</figcaption>
+</figure>
+<p>Unter der Einzellast hat die Momentenlinie jetzt einen Knick. Die
+Durchbiegung wächst auf</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>w</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>516</mn><mo>+</mo><mfrac><mrow><mi>F</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>3</mn></msup></mrow><mrow><mn>48</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mn>3</mn><mo>,</mo><mn>516</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>875</mn><mo>=</mo><mn>5</mn><mo>,</mo><mn>391</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max w = 3{,}516 + \frac{F\,L^3}{48\,EI} = 3{,}516 + 1{,}875 = 5{,}391\ \text{mm} .
+</annotation></semantics></math></p>
+<p>Diesen Wert findest du auch im Tab <strong>Ausdruck</strong>. Im
+Ausdruck teilt d2beam den Stab an der Einzellast in die Abschnitte 1.1
+und 1.2.</p>
+<p>Auch dieser Träger liegt als Datei bereit: <a
+href="tutorial_erste_schritte/beispiele/einfeldtraeger_einzellast.d2beam">einfeldtraeger_einzellast.d2beam</a>.</p>
+<h2 data-number="4.2" id="schritt-9-wenn-ein-lager-nicht-stimmt"><span
+class="header-section-number">4.2</span> Schritt 9: Wenn ein Lager nicht
+stimmt</h2>
+<p>Nimm die Einzellast mit <strong>Rückgängig</strong> wieder weg und
+mach absichtlich einen Fehler:</p>
+<ol type="1">
+<li>Drück <strong>Auswählen</strong> und klick auf das
+<strong>Dreieck</strong> des linken Lagers.</li>
+<li>Tipp im Dialog auf <strong>verschiebliches Lager</strong> und drück
+<strong>ok</strong>, danach <strong>esc</strong>.</li>
+<li>Drück <strong>Rechnen</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app/kinematisch.png"
+style="width:100.0%"
+alt="d2beam zeigt, wie sich der Träger bewegen kann." />
+<figcaption aria-hidden="true">d2beam zeigt, wie sich der Träger bewegen
+kann.</figcaption>
+</figure>
+<p>Jetzt hält kein Lager den Träger waagerecht fest. Ein solches System
+heißt <strong>kinematisch</strong>, und d2beam zeigt dir die mögliche
+Bewegung. Das gilt auch, wenn keine waagerechte Last wirkt. Schließ den
+Dialog mit <strong>ok</strong> und nimm die Änderung mit
+<strong>Rückgängig</strong> zurück.</p>
+<h2 data-number="4.3" id="selbst-ausprobieren"><span
+class="header-section-number">4.3</span> Selbst ausprobieren</h2>
+<p>Ändere das linke Lager mit <strong>Auswählen</strong> in eine
+<strong>Einspannung</strong> und rechne wieder nur mit der Gleichlast.
+Danach löschst du das rechte Lager, dann hast du einen Kragträger.
+Schätz vorher ab, wie sich das Moment verändert.</p>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">System mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+an der Einspannung [kNm]</th>
+<th style="text-align: right;">größtes Feldmoment [kNm]</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+links [kN]</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+rechts [kN]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Einfeldträger</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">45,00</td>
+<td style="text-align: right;">30,0</td>
+<td style="text-align: right;">30,0</td>
+</tr>
+<tr>
+<td style="text-align: left;">links eingespannt, rechts
+verschieblich</td>
+<td style="text-align: right;">−45,00</td>
+<td style="text-align: right;">25,31</td>
+<td style="text-align: right;">37,5</td>
+<td style="text-align: right;">22,5</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kragträger</td>
+<td style="text-align: right;">−180,00</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">60,0</td>
+<td style="text-align: right;">–</td>
+</tr>
+</tbody>
+</table>
+<p>Der Kragträger biegt sich am freien Ende um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><msup><mi>L</mi><mn>4</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>33</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">q L^4/(8\,EI) = 33{,}75</annotation></semantics></math>
+mm durch, fast zehnmal so viel wie der Einfeldträger.</p>
+<h1 data-number="5" id="wenn-etwas-nicht-klappt"><span
+class="header-section-number">5</span> Wenn etwas nicht klappt</h1>
+<table>
+<colgroup>
+<col style="width: 43%" />
+<col style="width: 56%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Was passiert?</th>
+<th style="text-align: left;">Was hilft?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Ein Klick macht etwas anderes, als du
+willst.</td>
+<td style="text-align: left;">Ein Knopf ist noch rot. Drück
+<strong>esc</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Der Stab ist zu lang oder zu kurz.</td>
+<td style="text-align: left;"><strong>Rückgängig</strong>, dann neu
+zeichnen und auf das blaue Quadrat achten.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Das Lager lässt sich nicht setzen.</td>
+<td style="text-align: left;">Lager gehen nur an Stabenden und anderen
+Knoten. Zeichne zuerst den Stab.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Last oder Lager haben falsche Werte.</td>
+<td style="text-align: left;"><strong>Auswählen</strong> und das Lager
+oder die Last anklicken.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Die Zeichnung ist verschoben.</td>
+<td style="text-align: left;">Den Knopf „Ansicht zurücksetzen“
+drücken.</td>
+</tr>
+<tr>
+<td style="text-align: left;">d2beam meldet „kinematisch“.</td>
+<td style="text-align: left;">Prüf die Lager wie in Schritt 9.</td>
+</tr>
+</tbody>
+</table>
+<h1 data-number="6" id="wie-geht-es-weiter"><span
+class="header-section-number">6</span> Wie geht es weiter?</h1>
+<ul>
+<li>Brauchst du mehrere Lastfälle, Theorie II. Ordnung oder
+Einflusslinien, dann klick im Tab <strong>Haupt</strong> beim
+Funktionsumfang auf <strong>ändern</strong>.</li>
+<li>Die <strong>Kurzdokumentation</strong> im Tab <strong>Info</strong>
+erklärt alle Knöpfe und Dialoge.</li>
+<li>Im <a href="Tutorial_Kinematik_deutsch.html">Tutorial Kinematische
+Systeme</a> lernst du, wie du fehlende Lager und falsche Gelenke
+findest.</li>
+<li>Im <a href="Tutorial_Einflusslinien_deutsch.html">Tutorial
+Einflusslinien</a> wandert eine Last über den Träger.</li>
+</ul>
+</body>
+</html>

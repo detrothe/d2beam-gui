@@ -215,7 +215,7 @@ Der Link ersetzt die gespeicherte Auswahl und verschwindet danach aus der Adress
 | 1 (fertig, V4.10.0) | Dialog Funktionsumfang, Zeile im Willkommen-Dialog, Register, Tab Haupt, Werkzeugleiste, Bedienfeld, `benoetigter_umfang()` | ja |
 | 2 (fertig, V4.12.0) | Dialoge Stab, Lager, Lasten, Querschnitt, neue Eingabe | ja |
 | 3 (fertig, V4.13.0) | Lagerbilder, Link mit `?umfang=A` | ja |
-| 4 | Tutorial „Erste Schritte“: Einfeldträger in wenigen Minuten, geschrieben für Stufe A | ja |
+| 4 (fertig, V4.13.1) | Tutorial „Erste Schritte“: Einfeldträger in wenigen Minuten, geschrieben für Stufe A | ja |
 
 `benoetigter_umfang()` gehört in Stufe 1 der Umsetzung, nicht später: Ohne sie wäre schon der erste Schritt nicht sicher. Solange die Dialoge noch vollständig sind,
 schalten dort eingegebene Besonderheiten beim nächsten Rechnen den passenden Baustein dazu.
