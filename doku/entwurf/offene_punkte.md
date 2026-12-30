@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 29. Dezember 2026, V4.7.1 (Branch `federgelenke`, main ebenso). Zusammengestellt aus den Entwürfen
+Stand 30. Dezember 2026, V4.7.1 (Branch `federgelenke`, main ebenso). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (29.12.2026):** V4.7.0: Einflusslinien, Teil C: Gleichlast in ungünstigster Stellung und Lastzug (`einfluss_lasten.ts`, Eingabe im Tab
+- **Stand beim Sichern (30.12.2026):** V4.7.1: Rubin-Stab unabhängig mit Tschebyscheff-Polynomen nachgerechnet (Knicklasten,
+  Zustandslinien, Eigenfrequenzen, Steifigkeitsmatrizen des Rechenkerns; `scripts/apptest/nachrechnung/t108_tschebyscheff.py`,
+  Handbuch 11.6 und 13.10), der Rechenkern ist unverändert. Der App-Test wartet jetzt auf Ereignisse statt fester Zeiten, Standard 4 Instanzen.
+- **Davor (29.12.2026):** V4.7.0: Einflusslinien, Teil C: Gleichlast in ungünstigster Stellung und Lastzug (`einfluss_lasten.ts`, Eingabe im Tab
   Haupt, Laststellung im Tab Ergebnisse, Dateiversion 19, Handbuch 23.4, Tests t115). Die Elementlast „Versetzung“ heißt in Oberfläche und Doku jetzt „Unstetigkeit“
   (Nutzer 29.12.2026), im Code bleibt `versetzung`. Bei Einflusslinien sind die Lasten der Statik im Tab System ausgeblendet, ihre Knöpfe
   gesperrt und der Tab Kombinationen ausgeblendet (`set_lasten_ausgeblendet` in `cad_zustand.ts`).
@@ -115,18 +118,18 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `scripts/apptest/lauf.sh neu` (ganz, höchstens 15 min mit 4 Instanzen;
   mit 5 Instanzen ging am 29.12.2026 der Arbeitsspeicher aus, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V4.4.0, 29.12.2026): 3578/3578 Prüfungen bestanden, 755 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V4.7.0): 4236/4236 Prüfungen bestanden, 832 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
   mit „Cannot read properties of null“ ab, einzeln wiederholen. Während eines Gesamtlaufs nichts anderes auf den Ports 9333–9337 und 5199 starten
   und den Rechner nicht zusätzlich belasten.
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
-- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–22, 181 Seiten, Stand 29.12.2026). Vor jedem Build das Datum
+- **Handbuch:** `doku/theorie/build.sh` (Kap. 1–23, 188 Seiten, Stand 30.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
 - **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
-- **Hochladen ausstehend (Stand 29.12.2026, nicht bestätigt):** ganzes `dist/` von V4.7.0 (enthält V4.2.0 bis V4.6.2) auf
+- **Hochladen ausstehend (geprüft am 30.12.2026):** Auf beiden Servern läuft noch V3.2.6 vom 2.12.2026, auf Netlify V4.7.1. Ganzes `dist/` von V4.7.1 auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
   vergleichen; .htaccess weicht immer ab). `dist/` liegt nicht im Repo; fehlt es, `npm run build`.
 - **Kleine Testläufe:** `vorlagen/testwerkzeuge/` (nur lokal, mit LIESMICH.md): einzelne Modelle rechnen, Bildschirmfotos,
@@ -151,7 +154,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
      Lehrprogramm bleiben (Nutzer 27.12.2026). Die Anforderungen der Norm stehen im Handbuch 16.6.
   4. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
-  5. Tutorials, Kap. 20–22 und Kurzdoku übersetzen (en/es/fr/it).
+  5. Tutorials, Kap. 20–23 und Kurzdoku übersetzen (en/es/fr/it).
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
   Memory, committen).
 
@@ -454,7 +457,7 @@ Offen und erledigt (chronologisch):
 
 ## 6. Dokumentation und Übersetzung
 
-- Theorie-Handbuch (155 Seiten, Kap. 1–22) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Theorie-Handbuch (188 Seiten, Kap. 1–23) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
 - Kurzdokus en, fr, it, es: seit V4.2.0 mit allen Abschnitten der deutschen, dazu ein Abschnitt zum Kinematik-Dialog. Neue Abschnitte in der
   deutschen Kurzdoku gleich mit übersetzen. Von Muttersprachlern noch nicht gelesen.
