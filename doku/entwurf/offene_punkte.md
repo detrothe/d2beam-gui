@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 30. Dezember 2026, V4.9.1 (Branch `federgelenke`, main noch V4.7.1). Zusammengestellt aus den Entwürfen
+Stand 30. Dezember 2026, V4.9.2 (Branch `federgelenke`, main noch V4.7.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,10 +8,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (30.12.2026):** V4.9.1: Unstetigkeit in der Statik wieder mit Strich statt Gelenksymbol, Symbole im Tab System halb so groß; Einflusslinien: erst
+- **Stand beim Sichern (30.12.2026):** V4.9.2: **Tutorial Einflusslinien** (`doku/tutorial_einflusslinien`, Schritt 3 von Teil D), in den fünf Kurzdokus verlinkt.
+- **Davor (30.12.2026):** V4.9.1: Unstetigkeit in der Statik wieder mit Strich statt Gelenksymbol, Symbole im Tab System halb so groß; Einflusslinien: erst
   Dialog (`set_neu`), dann Stab oder Lager picken (`cad_einfluss.ts`).
 - **Davor (30.12.2026):** V4.9.0: **Wandernde Last** im Tab Ergebnisse bei Einflusslinien (`wanderlast.ts`, `wanderlast_anzeige.ts`, Handbuch 23.6, Tests t117),
-  Schritt 2 von Teil D. Dazu die **Sanduhr** „Rechnet …“ ab 0,5 s Rechenzeit (`sanduhr.ts`), am iPad und in Firefox noch nicht angesehen. Als Nächstes Schritt 3 (Tutorial, V4.9.2), auf Auftrag.
+  Schritt 2 von Teil D. Dazu die **Sanduhr** „Rechnet …“ ab 0,5 s Rechenzeit (`sanduhr.ts`), am iPad und in Firefox noch nicht angesehen.
 - **Davor (30.12.2026):** V4.8.0: **Einflusslinien für Verformungen** u, w (global) und φ an der Stelle x eines Stabes nach dem Satz von
   Maxwell (`GROESSEN_STAB` in `einflusslinien.ts`, `lasten_von` in `cad_rechnen.ts`, Dateiversion 20, Handbuch 23.3, Tests t116). Das ist Schritt 1 von
   Teil D der Einflusslinien, siehe `einflusslinien_entwurf.md`.
@@ -118,7 +119,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Zeitverlauf (modal, FNA, Zeitintegration, zentrale Differenzen) und beim multimodalen Antwortspektrum; vorher blieb am gelenkigen Lager ein
   Moment stehen, und N, V, M sprangen zwischen den Elementen. Tests t88, t89, t69i jetzt mit 8 Elementen je Stab, Handbuch 13.9 (dazu
   16.4, 20.9, 21.5, 22.11), Zahlen und Bilder im Tutorial „Stoß“. `dist/` aktuell gebaut.
-- **Stand von main:** V4.7.1, `federgelenke` ist mit V4.9.1 voraus (30.12.2026 per Fast-Forward von `federgelenke`, gepusht).
+- **Stand von main:** V4.7.1, `federgelenke` ist mit V4.9.2 voraus (30.12.2026 per Fast-Forward von `federgelenke`, gepusht).
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
@@ -134,7 +135,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Übersetzungen:** `npx lit-localize extract`, neue Einheiten in `xliff/*.xlf` füllen, `npx lit-localize build`.
 - **Handbuch:** `doku/theorie/build.sh` (Kap. 1–23, 189 Seiten, Stand 30.12.2026). Vor jedem Build das Datum
   „Stand …“ im YAML-Kopf von `timoshenko_theorie.md` aktualisieren.
-- **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme) schreiben nach `public/`;
+- **Tutorials:** `doku/tutorial_*/build.sh` (Bauzustände, Antwortspektrum, Vorspannung, Stoß, Kinematische Systeme, Einflusslinien) schreiben nach `public/`;
   Bilder per `screenshots.sh` (außerhalb der Sandbox), Beispiele per `beispiele/gen_beispiele.py`.
 - **Hochladen auf die eigenen Server erst später (Nutzer 30.12.2026), nicht von selbst daran erinnern:** Auf beiden Servern läuft noch V3.2.6 vom 2.12.2026, auf Netlify V4.7.1. Ganzes `dist/` der dann aktuellen Version auf
   d2beam-gui.statikverstehen.de und d2beam.fea-apps.de; danach auf Wunsch Server-Abgleich (Dateien per curl holen, mit cmp
@@ -152,8 +153,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
-     stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) die Schritte 1 (Verformungen, V4.8.0) und 2 (wandernde Last, V4.9.0) sind fertig. Offen, auf Auftrag:
-     Schritt 3 (Tutorial, V4.9.2), später vielleicht ein wandernder Lastzug.
+     stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) die Schritte 1 (Verformungen, V4.8.0), 2 (wandernde Last, V4.9.0) und 3 (Tutorial, V4.9.2) sind fertig. Offen, auf Auftrag:
+     später vielleicht ein wandernder Lastzug.
   1. Rubin-Stab: Vergleich mit
      Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe

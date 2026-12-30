@@ -1,0 +1,268 @@
+{
+ "created_by": "d2beam-gui",
+ "version": 20,
+ "system": 0,
+ "dateiname": "einfluss_beispiel_1_lasten",
+ "nloadcases": 1,
+ "ncombinations": 0,
+ "nquerschnittsets": 1,
+ "nelteilungen": 20,
+ "einheit_kraft": "kN",
+ "einheit_bemassung": "m",
+ "n_iter": 20,
+ "THIIO_flag": "0",
+ "matprop_flag": "0",
+ "maxU_node_ID": "",
+ "maxU_dir": "1",
+ "maxU_schief": "0",
+ "neigv": 1,
+ "P_delta": "false",
+ "ausgabe_SG": "true",
+ "epsDisp_tol": "1e-9",
+ "epsForce_tol": "1e-12",
+ "stadyn": "4",
+ "dyn_neigv": 1,
+ "eig_solver": "2",
+ "niter_neigv": "500",
+ "freetxt": "",
+ "max_Lastfall": 1,
+ "raster_dx": 1,
+ "raster_dz": 1,
+ "raster_offset_x": 0,
+ "raster_offset_z": 0,
+ "raster_xmin": -1,
+ "raster_xmax": 11,
+ "raster_zmin": -4,
+ "raster_zmax": 2,
+ "fangweite_cursor": 20,
+ "maxBettung": 0,
+ "minMass": "0.0",
+ "loadcases": [
+  [
+   "Last"
+  ]
+ ],
+ "combination": [],
+ "qsclassname": [
+  "QuerschnittRechteck"
+ ],
+ "qswerte": [
+  [
+   "IPE 400",
+   "mat-1",
+   210000,
+   23130,
+   84.5,
+   40,
+   18,
+   3,
+   0,
+   0,
+   0.3,
+   20,
+   1.2e-05,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ]
+ ],
+ "cadNodes": [
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 1,
+   "x": 0,
+   "z": 0,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  },
+  {
+   "qname": "",
+   "isActive": true,
+   "ID": 2,
+   "x": 10,
+   "z": 0,
+   "nel": 2,
+   "index_FE": -1,
+   "offset_Px": 0,
+   "offset_Pz": 0,
+   "offset_My": 0
+  }
+ ],
+ "elements": [
+  {
+   "seq": 1,
+   "qname": "",
+   "className": "TCAD_Stab",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 2,
+   "index1": 0,
+   "two_obj": null,
+   "elNo": 1,
+   "stabTyp": 0,
+   "index2": 1,
+   "name_querschnitt": "IPE 400",
+   "nGelenke": 0,
+   "gelenk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sinus": 0,
+   "cosinus": 1,
+   "alpha": 0,
+   "aL": 0,
+   "aR": 0,
+   "k_0": 0,
+   "nTeil": 1,
+   "elast": [],
+   "feder": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "einfluss": [
+    {
+     "name": "V bei 4 m",
+     "groesse": "V",
+     "x": 4.0
+    },
+    {
+     "name": "M bei 4 m",
+     "groesse": "M",
+     "x": 4.0
+    },
+    {
+     "name": "w Feldmitte",
+     "groesse": "w",
+     "x": 5.0
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "qname": "",
+   "className": "TCAD_Lager",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 4,
+   "index1": 0,
+   "two_obj": null,
+   "nel": 0,
+   "node": {
+    "x": 0,
+    "z": 0,
+    "L": [
+     0,
+     0,
+     0
+    ],
+    "L_org": [
+     1,
+     1,
+     0
+    ],
+    "kx": 0,
+    "kz": 0,
+    "kphi": 0,
+    "nel": 0,
+    "is_used": false,
+    "phi": 0,
+    "co": 1,
+    "si": 0,
+    "show_phi": true,
+    "spring_index": -1,
+    "feder": [
+     null,
+     null,
+     null
+    ],
+    "ausfall": [
+     0,
+     0,
+     0
+    ]
+   },
+   "einfluss": [
+    {
+     "name": "Lager A",
+     "richtung": 1
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "qname": "",
+   "className": "TCAD_Lager",
+   "isActive": true,
+   "isSelected": false,
+   "multiSelected": false,
+   "elTyp": 4,
+   "index1": 1,
+   "two_obj": null,
+   "nel": 0,
+   "node": {
+    "x": 10,
+    "z": 0,
+    "L": [
+     0,
+     0,
+     0
+    ],
+    "L_org": [
+     0,
+     1,
+     0
+    ],
+    "kx": 0,
+    "kz": 0,
+    "kphi": 0,
+    "nel": 0,
+    "is_used": false,
+    "phi": 0,
+    "co": 1,
+    "si": 0,
+    "show_phi": true,
+    "spring_index": -1,
+    "feder": [
+     null,
+     null,
+     null
+    ],
+    "ausfall": [
+     0,
+     0,
+     0
+    ]
+   },
+   "einfluss": []
+  }
+ ],
+ "max_value_lasten": [
+  {
+   "eload": 0.0
+  }
+ ],
+ "einfluss_lasten": {
+  "q": "10",
+  "bezug": "projektion",
+  "F": "100; 100",
+  "abstand": "2",
+  "umkehren": true
+ }
+}

@@ -302,6 +302,8 @@ Aus dem Entwurf:
 
 ## Schritt 3: Tutorial „Einflusslinien“ (V4.9.2)
 
+**Umgesetzt mit V4.9.2** (`doku/tutorial_einflusslinien`), mit Einfeldträger, Dreifeldträger, Zweigelenkrahmen und Fachwerkträger. Damit ist Teil D fertig.
+
 - Einfeldträger (Momentenlinie gegen Einflusslinie), Durchlaufträger (feldweise Belastung, Lastzug), Rahmen aus Handbuch 23 und Fachwerk mit Lastgurt.
 - `build.sh`, Beispiele und Bilder wie bei den anderen Tutorials.
 

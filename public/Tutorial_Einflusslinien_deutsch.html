@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Einflusslinien – ein Tutorial für d2beam</title>
+  <style>@font-face { font-family: "DejaVu Math TeX Gyre"; src: local("DejaVu Math TeX Gyre"), url("fonts/DejaVuMathTeXGyre.ttf") format("truetype"); font-display: swap; }
+  math { font-family: "DejaVu Math TeX Gyre", math; }</style>
+  <link rel="canonical" href="https://d2beam-gui.statikverstehen.de/Tutorial_Einflusslinien_deutsch.html">
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  /* Stil des Theorie-Handbuchs, angelehnt an die Kurzdokumentation */
+  body {
+    font-family: "FreeSans", "DejaVu Sans", Arial, sans-serif;
+    font-size: 1em;
+    line-height: 150%;
+    max-width: 52em;
+    margin: 0 auto;
+    padding: 1em 1.5em 4em 1.5em;
+    color: #111;
+  }
+  h1, h2, h3 { color: #1c1c6a; line-height: 120%; }
+  h1 { font-size: 1.35em; margin-top: 2em; }
+  h2 { font-size: 1.15em; margin-top: 1.4em; }
+  h3 { font-size: 1.05em; }
+  header h1.title { font-size: 1.8em; margin-top: 0.5em; }
+  header .subtitle { font-size: 1.2em; color: #1c1c6a; }
+  header .author, header .date { color: #555; margin: 0.2em 0; }
+  a { color: #1c1c6a; text-decoration: none; }
+  nav#TOC { border: 1px solid #ccc; border-radius: 6px; padding: 0.5em 1em; background: #fafafa; }
+  nav#TOC ul { list-style: none; padding-left: 1.2em; }
+  nav#TOC > ul { padding-left: 0; }
+  figure { margin: 1.5em 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; }
+  figcaption { font-size: 0.92em; color: #333; margin-top: 0.4em; }
+  math[display="block"] { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; }
+  code { font-size: 0.92em; background: #f2f2f2; padding: 0 0.2em; border-radius: 3px; }
+  span.header-section-number { margin-right: 0.4em; }
+  @media print {
+    body { max-width: none; padding: 0; font-size: 10.5pt; }
+    nav#TOC { border: none; background: none; }
+    figure, math[display="block"] { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
+
+  /* Literaturverzeichnis: Nummer [n] hängend */
+  .literatur p {
+    padding-left: 2.2em;
+    text-indent: -2.2em;
+    margin: 0.3em 0;
+  }
+
+  /* Schmale Bildschirme (Handy): weniger Rand, Formeln etwas kleiner. Breite Formeln (Matrizen) bleiben
+     waagerecht verschiebbar, die Bildlaufleiste darunter wird schmal und hell gehalten. */
+  math[display="block"] { scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; padding-bottom: 2px; }
+  @media (max-width: 600px) {
+    body { padding: 0.8em 0.8em 3em 0.8em; }
+    math[display="block"] { font-size: 0.85em; }
+  }
+
+  /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
+  table { border-collapse: collapse; margin: 1em 0; border-top: 1.5px solid #555; border-bottom: 1.5px solid #555; }
+  th, td { padding: 0.3em 0.7em; vertical-align: top; }
+  thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
+  tbody tr { border-bottom: 1px solid #d8d8d8; }
+  tbody tr:nth-child(even) { background: #f6f6f6; }
+  </style>
+  <meta name="description" content="Tutorial zu d2beam: Einflusslinien – vier Beispiele mit Einfeldträger, Dreifeldträger, Zweigelenkrahmen und Fachwerkträger, mit Handrechnung, wandernder Last, ungünstigster Laststellung für Gleichlast und Lastzug und dem Satz von Maxwell.">
+</head>
+<body>
+<!-- Link zur App nur, wenn die Seite direkt (z. B. aus einer Suchmaschine) und nicht aus der App heraus geöffnet ist -->
+<p id="app_link" hidden><a href="/"><b>&#9654; d2beam öffnen – ebene Stabwerke und Fachwerke berechnen</b></a></p>
+<script>if (window.self === window.top && document.referrer.indexOf(location.origin + '/') !== 0) document.getElementById('app_link').hidden = false;</script>
+<p class="pdf_link"><a href="Tutorial_Einflusslinien_deutsch.pdf" target="_blank">Tutorial als PDF (zum Ausdrucken)</a></p>
+<header id="title-block-header">
+<h1 class="title">Einflusslinien – ein Tutorial für d2beam</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<h2 id="toc-title">Inhalt</h2>
+<ul>
+<li><a href="#worum-geht-es" id="toc-worum-geht-es"><span
+class="toc-section-number">1</span> Worum geht es?</a>
+<ul>
+<li><a href="#zwei-linien-die-leicht-verwechselt-werden"
+id="toc-zwei-linien-die-leicht-verwechselt-werden"><span
+class="toc-section-number">1.1</span> Zwei Linien, die leicht
+verwechselt werden</a></li>
+<li><a href="#die-einstellungen-in-d2beam"
+id="toc-die-einstellungen-in-d2beam"><span
+class="toc-section-number">1.2</span> Die Einstellungen in
+d2beam</a></li>
+</ul></li>
+<li><a href="#beispiel-1-einfeldträger"
+id="toc-beispiel-1-einfeldträger"><span
+class="toc-section-number">2</span> Beispiel 1: Einfeldträger</a>
+<ul>
+<li><a href="#die-aufgabe" id="toc-die-aufgabe"><span
+class="toc-section-number">2.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-einflusslinien-eingeben"
+id="toc-schritt-1-einflusslinien-eingeben"><span
+class="toc-section-number">2.2</span> Schritt 1: Einflusslinien
+eingeben</a></li>
+<li><a href="#schritt-2-von-hand-rechnen"
+id="toc-schritt-2-von-hand-rechnen"><span
+class="toc-section-number">2.3</span> Schritt 2: Von Hand
+rechnen</a></li>
+<li><a href="#schritt-3-rechnen-und-vergleichen"
+id="toc-schritt-3-rechnen-und-vergleichen"><span
+class="toc-section-number">2.4</span> Schritt 3: Rechnen und
+vergleichen</a></li>
+<li><a href="#schritt-4-die-last-wandern-lassen"
+id="toc-schritt-4-die-last-wandern-lassen"><span
+class="toc-section-number">2.5</span> Schritt 4: Die Last wandern
+lassen</a></li>
+<li><a href="#schritt-5-gleichlast-und-lastzug"
+id="toc-schritt-5-gleichlast-und-lastzug"><span
+class="toc-section-number">2.6</span> Schritt 5: Gleichlast und
+Lastzug</a></li>
+<li><a href="#was-du-daraus-lernst" id="toc-was-du-daraus-lernst"><span
+class="toc-section-number">2.7</span> Was du daraus lernst</a></li>
+</ul></li>
+<li><a href="#beispiel-2-durchlaufträger"
+id="toc-beispiel-2-durchlaufträger"><span
+class="toc-section-number">3</span> Beispiel 2: Durchlaufträger</a>
+<ul>
+<li><a href="#die-aufgabe-1" id="toc-die-aufgabe-1"><span
+class="toc-section-number">3.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-das-stützmoment"
+id="toc-schritt-1-das-stützmoment"><span
+class="toc-section-number">3.2</span> Schritt 1: Das
+Stützmoment</a></li>
+<li><a href="#schritt-2-die-ungünstigsten-felder"
+id="toc-schritt-2-die-ungünstigsten-felder"><span
+class="toc-section-number">3.3</span> Schritt 2: Die ungünstigsten
+Felder</a></li>
+<li><a href="#schritt-3-feldmoment-und-auflagerkraft"
+id="toc-schritt-3-feldmoment-und-auflagerkraft"><span
+class="toc-section-number">3.4</span> Schritt 3: Feldmoment und
+Auflagerkraft</a></li>
+<li><a href="#schritt-4-kontrolle-mit-einer-gewöhnlichen-rechnung"
+id="toc-schritt-4-kontrolle-mit-einer-gewöhnlichen-rechnung"><span
+class="toc-section-number">3.5</span> Schritt 4: Kontrolle mit einer
+gewöhnlichen Rechnung</a></li>
+<li><a href="#schritt-5-ständige-last-nicht-vergessen"
+id="toc-schritt-5-ständige-last-nicht-vergessen"><span
+class="toc-section-number">3.6</span> Schritt 5: Ständige Last nicht
+vergessen</a></li>
+<li><a href="#schritt-6-momentenlinie-und-einflusslinie-im-vergleich"
+id="toc-schritt-6-momentenlinie-und-einflusslinie-im-vergleich"><span
+class="toc-section-number">3.7</span> Schritt 6: Momentenlinie und
+Einflusslinie im Vergleich</a></li>
+<li><a href="#was-du-daraus-lernst-1"
+id="toc-was-du-daraus-lernst-1"><span
+class="toc-section-number">3.8</span> Was du daraus lernst</a></li>
+</ul></li>
+<li><a href="#beispiel-3-zweigelenkrahmen"
+id="toc-beispiel-3-zweigelenkrahmen"><span
+class="toc-section-number">4</span> Beispiel 3: Zweigelenkrahmen</a>
+<ul>
+<li><a href="#die-aufgabe-2" id="toc-die-aufgabe-2"><span
+class="toc-section-number">4.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-von-hand-rechnen"
+id="toc-schritt-1-von-hand-rechnen"><span
+class="toc-section-number">4.2</span> Schritt 1: Von Hand
+rechnen</a></li>
+<li><a href="#schritt-2-rechnen-und-vergleichen"
+id="toc-schritt-2-rechnen-und-vergleichen"><span
+class="toc-section-number">4.3</span> Schritt 2: Rechnen und
+vergleichen</a></li>
+<li><a href="#schritt-3-die-last-von-der-seite"
+id="toc-schritt-3-die-last-von-der-seite"><span
+class="toc-section-number">4.4</span> Schritt 3: Die Last von der
+Seite</a></li>
+<li><a href="#schritt-4-einflusslinien-für-verformungen"
+id="toc-schritt-4-einflusslinien-für-verformungen"><span
+class="toc-section-number">4.5</span> Schritt 4: Einflusslinien für
+Verformungen</a></li>
+<li><a href="#was-du-daraus-lernst-2"
+id="toc-was-du-daraus-lernst-2"><span
+class="toc-section-number">4.6</span> Was du daraus lernst</a></li>
+</ul></li>
+<li><a href="#beispiel-4-fachwerkträger"
+id="toc-beispiel-4-fachwerkträger"><span
+class="toc-section-number">5</span> Beispiel 4: Fachwerkträger</a>
+<ul>
+<li><a href="#die-aufgabe-3" id="toc-die-aufgabe-3"><span
+class="toc-section-number">5.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-nur-der-untergurt-wird-befahren"
+id="toc-schritt-1-nur-der-untergurt-wird-befahren"><span
+class="toc-section-number">5.2</span> Schritt 1: Nur der Untergurt wird
+befahren</a></li>
+<li><a href="#schritt-2-die-gurte-mit-dem-ritterschnitt"
+id="toc-schritt-2-die-gurte-mit-dem-ritterschnitt"><span
+class="toc-section-number">5.3</span> Schritt 2: Die Gurte mit dem
+Ritterschnitt</a></li>
+<li><a href="#schritt-3-die-diagonale"
+id="toc-schritt-3-die-diagonale"><span
+class="toc-section-number">5.4</span> Schritt 3: Die Diagonale</a></li>
+<li><a href="#schritt-4-die-ungünstigste-laststellung"
+id="toc-schritt-4-die-ungünstigste-laststellung"><span
+class="toc-section-number">5.5</span> Schritt 4: Die ungünstigste
+Laststellung</a></li>
+<li><a href="#schritt-5-ein-pfosten-ohne-kraft"
+id="toc-schritt-5-ein-pfosten-ohne-kraft"><span
+class="toc-section-number">5.6</span> Schritt 5: Ein Pfosten ohne
+Kraft</a></li>
+<li><a href="#was-du-daraus-lernst-3"
+id="toc-was-du-daraus-lernst-3"><span
+class="toc-section-number">5.7</span> Was du daraus lernst</a></li>
+</ul></li>
+<li><a href="#so-gehst-du-vor" id="toc-so-gehst-du-vor"><span
+class="toc-section-number">6</span> So gehst du vor</a>
+<ul>
+<li><a href="#typische-fehler" id="toc-typische-fehler"><span
+class="toc-section-number">6.1</span> Typische Fehler</a></li>
+</ul></li>
+<li><a href="#wie-geht-es-weiter" id="toc-wie-geht-es-weiter"><span
+class="toc-section-number">7</span> Wie geht es weiter?</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="worum-geht-es"><span
+class="header-section-number">1</span> Worum geht es?</h1>
+<p>Ein Fahrzeug fährt über eine Brücke, ein Kran über seinen Träger,
+Menschen stehen mal in diesem, mal in jenem Raum. Wo muss die Last
+stehen, damit das Moment an einer bestimmten Stelle am größten wird? Du
+könntest viele Laststellungen durchrechnen und vergleichen. Mit einer
+<strong>Einflusslinie</strong> siehst du die Antwort auf einen
+Blick.</p>
+<p>Dieses Tutorial zeigt dir an vier Beispielen, wie du</p>
+<ol type="1">
+<li>eine Einflusslinie <strong>liest</strong> und sie von der
+Momentenlinie unterscheidest,</li>
+<li>Einflusslinien in d2beam <strong>eingibst</strong> und mit einer
+Handrechnung kontrollierst,</li>
+<li>mit ihnen die <strong>ungünstigste Stellung</strong> von Gleichlast
+und Lastzug findest,</li>
+<li>Einflusslinien für <strong>Verformungen</strong> verwendest.</li>
+</ol>
+<p>Die Beispiele sind ein Einfeldträger, ein Durchlaufträger, ein Rahmen
+und ein Fachwerkträger.</p>
+<p>Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe und Lager
+eingeben) und die Gleichgewichtsbedingungen aus der Statik. Die Theorie
+steht im Theorie-Handbuch in Kapitel 23.</p>
+<h2 data-number="1.1"
+id="zwei-linien-die-leicht-verwechselt-werden"><span
+class="header-section-number">1.1</span> Zwei Linien, die leicht
+verwechselt werden</h2>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 39%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Momentenlinie</th>
+<th style="text-align: left;">Einflusslinie für ein Moment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Die Last</td>
+<td style="text-align: left;">steht fest</td>
+<td style="text-align: left;">wandert über das System</td>
+</tr>
+<tr>
+<td style="text-align: left;">Die Stelle, an der du das Moment
+suchst</td>
+<td style="text-align: left;">wandert</td>
+<td style="text-align: left;">steht fest</td>
+</tr>
+<tr>
+<td style="text-align: left;">Die Ordinate an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+ist</td>
+<td style="text-align: left;">das Moment <strong>an der Stelle</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></td>
+<td style="text-align: left;">das Moment an der festen Stelle, wenn die
+Last 1 <strong>bei</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+<strong>steht</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Die Ordinate der Einflusslinie heißt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+(Eta). Steht eine Last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+an einer Stelle mit der Ordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>,
+dann ist die gesuchte Größe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>⋅</mo><mi>η</mi></mrow><annotation encoding="application/x-tex">F\cdot\eta</annotation></semantics></math>.
+Bei mehreren Lasten addierst du, und bei einer Gleichlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+nimmst du die Fläche
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>η</mi></msub><annotation encoding="application/x-tex">A_\eta</annotation></semantics></math>
+unter der Einflusslinie, so weit die Last reicht:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mo>∑</mo><msub><mi>F</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>η</mi><mi>i</mi></msub><mo>+</mo><mi>q</mi><mo>⋅</mo><msub><mi>A</mi><mi>η</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M = \sum F_i\cdot\eta_i + q\cdot A_\eta .
+</annotation></semantics></math></p>
+<p>Ordinaten für Momente haben die Einheit m (kNm je kN), für Kräfte
+haben sie keine Einheit.</p>
+<h2 data-number="1.2" id="die-einstellungen-in-d2beam"><span
+class="header-section-number">1.2</span> Die Einstellungen in
+d2beam</h2>
+<ul>
+<li>Wähle im Register <strong>Haupt</strong> die Berechnungsart
+<strong>Einflusslinien</strong>. Lasten gibst du am System keine ein,
+die Last 1 kommt von d2beam.</li>
+<li>Darunter kannst du eine <strong>Gleichlast</strong> und einen
+<strong>Lastzug</strong> eingeben. d2beam sucht dann die ungünstigste
+Laststellung.</li>
+<li>Positive Ordinaten liegen auf der Seite der gestrichelten Faser und
+sind <strong>blau</strong>, negative sind <strong>rot</strong>.</li>
+<li>Größtwerte, Flächen und die Laststellungen stehen im Register
+<strong>Ausdruck</strong>.</li>
+</ul>
+<p>In allen Beispielen sind die Stäbe schubstarr, dann passen die
+Handrechnungen genau, nur beim Rahmen bleibt ein winziger
+Unterschied.</p>
+<h1 data-number="2" id="beispiel-1-einfeldträger"><span
+class="header-section-number">2</span> Beispiel 1: Einfeldträger</h1>
+<h2 data-number="2.1" id="die-aufgabe"><span
+class="header-section-number">2.1</span> Die Aufgabe</h2>
+<p>Ein Einfeldträger IPE 400 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m hat die Biegesteifigkeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi><mo>=</mo><mn>48573</mn></mrow><annotation encoding="application/x-tex">EI = 48573</annotation></semantics></math>
+kNm². Gesucht sind die Einflusslinien für</p>
+<ul>
+<li>die Querkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+und das Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x = 4</annotation></semantics></math>
+m,</li>
+<li>die Durchbiegung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+in Feldmitte,</li>
+<li>die linke Auflagerkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.</li>
+</ul>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b1_system.png"
+style="width:100.0%"
+alt="System mit den vier Einflusslinien (violett)" />
+<figcaption aria-hidden="true">System mit den vier Einflusslinien
+(violett)</figcaption>
+</figure>
+<p>Die Beispieldatei ist <a
+href="tutorial_einflusslinien/beispiele/einfluss_beispiel_1.d2beam">einfluss_beispiel_1.d2beam</a>.</p>
+<h2 data-number="2.2" id="schritt-1-einflusslinien-eingeben"><span
+class="header-section-number">2.2</span> Schritt 1: Einflusslinien
+eingeben</h2>
+<p>Drück im Register <strong>System</strong> den Knopf
+<strong>Einflusslinie</strong>. Zuerst kommt der Dialog:</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b1_dialog.png"
+style="width:45.0%"
+alt="Dialog für die Einflusslinien V und M bei x = 4 m" />
+<figcaption aria-hidden="true">Dialog für die Einflusslinien V und M bei
+x = 4 m</figcaption>
+</figure>
+<p>Kreuz
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+an und gib
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x = 4</annotation></semantics></math>
+ein. Nach <strong>ok</strong> pickst du den Stab. Lässt du den Namen
+leer, vergibt d2beam selbst einen. Danach drückst du den Knopf noch
+einmal für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x = 5</annotation></semantics></math>
+m. Für die Auflagerkraft wählst du im Dialog bei „Gesucht an einem“ das
+Lager und pickst danach das linke Lager.</p>
+<h2 data-number="2.3" id="schritt-2-von-hand-rechnen"><span
+class="header-section-number">2.3</span> Schritt 2: Von Hand
+rechnen</h2>
+<p>Die Last 1 steht an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.
+Die Auflagerkräfte sind</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><mi>L</mi><mo>−</mo><mi>s</mi></mrow><mi>L</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>=</mo><mfrac><mi>s</mi><mi>L</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A = \frac{L - s}{L} , \qquad B = \frac{s}{L} .
+</annotation></semantics></math></p>
+<p>Die Einflusslinie für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+ist damit schon fertig: eine Gerade von 1 am linken Lager bis 0 am
+rechten.</p>
+<p>Für den Schnitt bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x = 4</annotation></semantics></math>
+m nimmst du immer den Teil des Trägers, auf dem die Last
+<strong>nicht</strong> steht:</p>
+<ul>
+<li><strong>Last links vom Schnitt</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>&lt;</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">s &lt; 4</annotation></semantics></math>
+m): Rechts wirkt nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>,
+also ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>−</mi><mi>B</mi><mo>=</mo><mi>−</mi><mi>s</mi><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">V = -B = -s/10</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>B</mi><mo>⋅</mo><mn>6</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>6</mn><mo>⋅</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">M = B\cdot 6 = 0{,}6\cdot s</annotation></semantics></math>.</li>
+<li><strong>Last rechts vom Schnitt</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>&gt;</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">s &gt; 4</annotation></semantics></math>
+m): Links wirkt nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
+also ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>A</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">V = A = (10 - s)/10</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>A</mi><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">M = A\cdot 4 = 0{,}4\cdot(10 - s)</annotation></semantics></math>.</li>
+</ul>
+<p>Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">s = 4</annotation></semantics></math>
+m springt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">-0{,}4</annotation></semantics></math>
+auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">+0{,}6</annotation></semantics></math>,
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+hat dort die Spitze
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">2{,}4</annotation></semantics></math>
+m.</p>
+<h2 data-number="2.4" id="schritt-3-rechnen-und-vergleichen"><span
+class="header-section-number">2.4</span> Schritt 3: Rechnen und
+vergleichen</h2>
+<p>Drück <strong>Rechnen</strong> und wähle die Einflusslinien im
+Register <strong>Ergebnisse</strong> über ihren Namen aus.</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b1_V.png"
+style="width:90.0%" alt="Einflusslinie für die Querkraft bei x = 4 m" />
+<figcaption aria-hidden="true">Einflusslinie für die Querkraft bei x = 4
+m</figcaption>
+</figure>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b1_M.png"
+style="width:90.0%" alt="Einflusslinie für das Moment bei x = 4 m" />
+<figcaption aria-hidden="true">Einflusslinie für das Moment bei x = 4
+m</figcaption>
+</figure>
+<p>Die violetten Pfeile zeigen die gesuchte Größe, der rote Pfeil ist
+die wandernde Last 1. Beide Linien bestehen aus <strong>geraden</strong>
+Stücken. Das ist bei statisch bestimmten Systemen für Schnittgrößen und
+Auflagerkräfte immer so.</p>
+<p>Die Einflusslinie für die Durchbiegung ist dagegen gekrümmt:</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b1_w.png"
+style="width:90.0%"
+alt="Einflusslinie für die Durchbiegung in Feldmitte" />
+<figcaption aria-hidden="true">Einflusslinie für die Durchbiegung in
+Feldmitte</figcaption>
+</figure>
+<p>Es ist die Biegelinie unter einer Last 1 in Feldmitte. Warum, siehst
+du beim Rahmen in Beispiel 3.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">von Hand</th>
+<th style="text-align: right;">d2beam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mi>V</mi></msub><annotation encoding="application/x-tex">\eta_V</annotation></semantics></math>
+links / rechts vom Schnitt</td>
+<td style="text-align: right;">−0,4 / +0,6</td>
+<td style="text-align: right;">−0,4 / +0,6</td>
+</tr>
+<tr>
+<td style="text-align: left;">größtes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\eta_M</annotation></semantics></math>
+[m]</td>
+<td style="text-align: right;">2,4</td>
+<td style="text-align: right;">2,4</td>
+</tr>
+<tr>
+<td style="text-align: left;">größtes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mi>w</mi></msub><mo>=</mo><msup><mi>L</mi><mn>3</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>48</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\eta_w = L^3/(48\,EI)</annotation></semantics></math>
+[mm/kN]</td>
+<td style="text-align: right;">0,4289</td>
+<td style="text-align: right;">0,4289</td>
+</tr>
+<tr>
+<td style="text-align: left;">Fläche unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mi>M</mi></msub><annotation encoding="application/x-tex">\eta_M</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>4</mn><mo>⋅</mo><mn>10</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">2{,}4\cdot 10/2</annotation></semantics></math>
+[m²]</td>
+<td style="text-align: right;">12,0</td>
+<td style="text-align: right;">12,0</td>
+</tr>
+</tbody>
+</table>
+<h2 data-number="2.5" id="schritt-4-die-last-wandern-lassen"><span
+class="header-section-number">2.5</span> Schritt 4: Die Last wandern
+lassen</h2>
+<p>Wähle die Einflusslinie für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+und drück <strong>Wandernde Last</strong>. Die Last 1 fährt über den
+Träger. Am Träger siehst du die <strong>Momentenlinie</strong> zur
+jeweiligen Laststellung, im Kasten wächst die
+<strong>Einflusslinie</strong>:</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b1_wander.png"
+style="width:100.0%"
+alt="Die Last steht bei 7 m: oben die Momentenlinie, im Kasten die Einflusslinie." />
+<figcaption aria-hidden="true">Die Last steht bei 7 m: oben die
+Momentenlinie, im Kasten die Einflusslinie.</figcaption>
+</figure>
+<p>Halte die Last bei 7 m an. Die Momentenlinie hat ihre Spitze
+<strong>unter der Last</strong>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>⋅</mo><mn>3</mn><mi>/</mi><mn>10</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">7\cdot 3/10 = 2{,}1</annotation></semantics></math>
+m. Am Schnitt bei 4 m ist das Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>4</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>−</mo><mn>7</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0{,}4\cdot(10 - 7) = 1{,}2</annotation></semantics></math>
+m. Diesen Wert zeigt der violette Punkt in beiden Bildern: am Träger an
+der <strong>Schnittstelle</strong>, im Kasten an der
+<strong>Laststelle</strong>.</p>
+<blockquote>
+<p><strong>Vorsicht:</strong> Beim Einfeldträger sieht die Einflusslinie
+für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+bei 4 m genauso aus wie die Momentenlinie für eine Last 1 bei 4 m. Das
+ist eine Besonderheit dieses Systems. Beim Durchlaufträger in Beispiel 2
+unterscheiden sich die beiden Linien deutlich.</p>
+</blockquote>
+<h2 data-number="2.6" id="schritt-5-gleichlast-und-lastzug"><span
+class="header-section-number">2.6</span> Schritt 5: Gleichlast und
+Lastzug</h2>
+<p>Über den Träger fahren jetzt zwei Lasten von je 100 kN im Abstand von
+2 m, dazu kommt eine Gleichlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m, die an beliebiger Stelle wirken kann. Gib im Register
+<strong>Haupt</strong> die Gleichlast <code>10</code>, die Lasten
+<code>100; 100</code> und den Abstand <code>2</code> ein, oder lade <a
+href="tutorial_einflusslinien/beispiele/einfluss_beispiel_1_lasten.d2beam">einfluss_beispiel_1_lasten.d2beam</a>.</p>
+<p>Im Register <strong>Ergebnisse</strong> kannst du nun die
+Laststellung für den größten und den kleinsten Wert auswählen. Für die
+Querkraft sind das:</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b1_V_max.png"
+style="width:90.0%" alt="Laststellung für die größte Querkraft" />
+<figcaption aria-hidden="true">Laststellung für die größte
+Querkraft</figcaption>
+</figure>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b1_V_min.png"
+style="width:90.0%" alt="Laststellung für die kleinste Querkraft" />
+<figcaption aria-hidden="true">Laststellung für die kleinste
+Querkraft</figcaption>
+</figure>
+<p>Die Gleichlast steht nur dort, wo sie den gesuchten Wert vergrößert:
+für max auf dem blauen, für min auf dem roten Teil. Von Hand:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>V</mi><mo>=</mo><mn>10</mn><mo>⋅</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>6</mn><mo>⋅</mo><mn>6</mn></mrow><mn>2</mn></mfrac><mo>+</mo><mn>100</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>6</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>18</mn><mo>+</mo><mn>100</mn><mo>=</mo><mn>118</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\max V = 10\cdot\frac{0{,}6\cdot 6}{2} + 100\cdot(0{,}6 + 0{,}4) = 18 + 100 = 118\ \text{kN} ,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>&#8289;</mo><mi>V</mi><mo>=</mo><mi>−</mi><mn>10</mn><mo>⋅</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>4</mn><mo>⋅</mo><mn>4</mn></mrow><mn>2</mn></mfrac><mo>−</mo><mn>100</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>8</mn><mo>−</mo><mn>60</mn><mo>=</mo><mi>−</mi><mn>68</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min V = -10\cdot\frac{0{,}4\cdot 4}{2} - 100\cdot(0{,}2 + 0{,}4) = -8 - 60 = -68\ \text{kN} .
+</annotation></semantics></math></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 24%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Größe</th>
+<th style="text-align: center;">Lasten stehen bei</th>
+<th style="text-align: right;">aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></th>
+<th style="text-align: right;">aus 2 × 100 kN</th>
+<th style="text-align: right;">zusammen (d2beam)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: center;">4 und 6 m</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">118</td>
+</tr>
+<tr>
+<td style="text-align: left;">min
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: center;">2 und 4 m</td>
+<td style="text-align: right;">−8</td>
+<td style="text-align: right;">−60</td>
+<td style="text-align: right;">−68</td>
+</tr>
+<tr>
+<td style="text-align: left;">max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+[kNm]</td>
+<td style="text-align: center;">4 und 6 m</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">520</td>
+</tr>
+<tr>
+<td style="text-align: left;">max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+[mm]</td>
+<td style="text-align: center;">4 und 6 m</td>
+<td style="text-align: right;">26,8</td>
+<td style="text-align: right;">81,0</td>
+<td style="text-align: right;">107,8</td>
+</tr>
+<tr>
+<td style="text-align: left;">max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: center;">0 und 2 m</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">230</td>
+</tr>
+</tbody>
+</table>
+<p>Für max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+steht der Lastzug ganz links, für max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+und max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+mit der ersten Last am Schnitt. <strong>Jede Größe hat ihre eigene
+ungünstigste Laststellung.</strong></p>
+<h2 data-number="2.7" id="was-du-daraus-lernst"><span
+class="header-section-number">2.7</span> Was du daraus lernst</h2>
+<ul>
+<li>Die Einflusslinie gehört zu <strong>einer</strong> Größe an
+<strong>einer</strong> Stelle.</li>
+<li>Setz eine der Lasten des Lastzugs an die Spitze der Einflusslinie
+und die anderen auf die Seite, auf der die Linie langsamer abfällt.</li>
+<li>Bei der Querkraft brauchst du beide Vorzeichen: Der Größt- und der
+Kleinstwert gehören zu verschiedenen Laststellungen.</li>
+</ul>
+<h1 data-number="3" id="beispiel-2-durchlaufträger"><span
+class="header-section-number">3</span> Beispiel 2: Durchlaufträger</h1>
+<h2 data-number="3.1" id="die-aufgabe-1"><span
+class="header-section-number">3.1</span> Die Aufgabe</h2>
+<p>Ein Träger IPE 400 läuft über drei Felder von je
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m. Die Lager heißen von links nach rechts A, B, C und D. Die Gleichlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m kann in jedem Feld stehen oder fehlen. Gesucht sind</p>
+<ul>
+<li>das Stützmoment über dem Lager B,</li>
+<li>das Moment im Feld 1 bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x = 2{,}4</annotation></semantics></math>
+m,</li>
+<li>die Auflagerkraft B.</li>
+</ul>
+<p>Die Beispieldatei ist <a
+href="tutorial_einflusslinien/beispiele/einfluss_beispiel_2.d2beam">einfluss_beispiel_2.d2beam</a>.</p>
+<h2 data-number="3.2" id="schritt-1-das-stützmoment"><span
+class="header-section-number">3.2</span> Schritt 1: Das Stützmoment</h2>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b2_stuetz.png"
+style="width:100.0%" alt="Einflusslinie für das Stützmoment über B" />
+<figcaption aria-hidden="true">Einflusslinie für das Stützmoment über
+B</figcaption>
+</figure>
+<p>Der Träger ist statisch unbestimmt, die Einflusslinie ist jetzt
+<strong>gekrümmt</strong>. Steht die Last im Feld 1 oder 2, wird das
+Stützmoment negativ. Steht sie im Feld 3, wird es positiv.</p>
+<p>Zur Kontrolle: Mit dem Kraftgrößenverfahren bekommst du für eine Last
+1 an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+im Feld 1</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mi>−</mi><mfrac><mn>4</mn><mn>15</mn></mfrac><mo>⋅</mo><mfrac><mrow><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msup><mi>L</mi><mn>2</mn></msup><mo>−</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><msup><mi>L</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\eta = -\frac{4}{15}\cdot\frac{s\,(L^2 - s^2)}{L^2} .
+</annotation></semantics></math></p>
+<p>Der kleinste Wert liegt bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>L</mi><mi>/</mi><msqrt><mn>3</mn></msqrt><mo>=</mo><mn>3</mn><mo>,</mo><mn>464</mn></mrow><annotation encoding="application/x-tex">s = L/\sqrt{3} = 3{,}464</annotation></semantics></math>
+m, also nicht genau in der Feldmitte:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mi>−</mi><mfrac><mn>4</mn><mn>15</mn></mfrac><mo>⋅</mo><mfrac><mrow><mn>3</mn><mo>,</mo><mn>464</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>36</mn><mo>−</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>36</mn></mfrac><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>616</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\eta = -\frac{4}{15}\cdot\frac{3{,}464\cdot(36 - 12)}{36} = -0{,}616\ \text{m} .
+</annotation></semantics></math></p>
+<p>d2beam liefert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>6158</mn></mrow><annotation encoding="application/x-tex">-0{,}6158</annotation></semantics></math>
+m an derselben Stelle.</p>
+<h2 data-number="3.3" id="schritt-2-die-ungünstigsten-felder"><span
+class="header-section-number">3.3</span> Schritt 2: Die ungünstigsten
+Felder</h2>
+<p>Für eine Gleichlast brauchst du die Flächen. Sie sind für die drei
+Felder</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Feld</th>
+<th style="text-align: center;">Formel</th>
+<th style="text-align: right;">Fläche [m²]</th>
+<th style="text-align: right;">Fläche mal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+[kNm]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>15</mn></mrow><annotation encoding="application/x-tex">-L^2/15</annotation></semantics></math></td>
+<td style="text-align: right;">−2,4</td>
+<td style="text-align: right;">−24</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>20</mn></mrow><annotation encoding="application/x-tex">-L^2/20</annotation></semantics></math></td>
+<td style="text-align: right;">−1,8</td>
+<td style="text-align: right;">−18</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td
+style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">+L^2/60</annotation></semantics></math></td>
+<td style="text-align: right;">+0,6</td>
+<td style="text-align: right;">+6</td>
+</tr>
+</tbody>
+</table>
+<p>Für das kleinste Stützmoment belastest du nur die Felder mit
+negativer Fläche, also die Felder 1 und 2:</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b2_stuetz_min.png"
+style="width:100.0%"
+alt="Laststellung für das kleinste Stützmoment: Felder 1 und 2" />
+<figcaption aria-hidden="true">Laststellung für das kleinste
+Stützmoment: Felder 1 und 2</figcaption>
+</figure>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>&#8289;</mo><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>24</mn><mo>−</mo><mn>18</mn><mo>=</mo><mi>−</mi><mn>42</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min M_B = -24 - 18 = -42\ \text{kNm} .
+</annotation></semantics></math></p>
+<p>Mit der Last auf <strong>allen</strong> Feldern sind es nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>24</mn><mo>−</mo><mn>18</mn><mo>+</mo><mn>6</mn><mo>=</mo><mi>−</mi><mn>36</mn></mrow><annotation encoding="application/x-tex">-24 - 18 + 6 = -36</annotation></semantics></math>
+kNm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>−</mi><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">= -q\,L^2/10</annotation></semantics></math>.
+Mehr Last ist also nicht immer ungünstiger: Das Feld 3 entlastet das
+Lager B.</p>
+<h2 data-number="3.4" id="schritt-3-feldmoment-und-auflagerkraft"><span
+class="header-section-number">3.4</span> Schritt 3: Feldmoment und
+Auflagerkraft</h2>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b2_feld.png"
+style="width:100.0%"
+alt="Einflusslinie für das Moment im Feld 1 bei x = 2,4 m" />
+<figcaption aria-hidden="true">Einflusslinie für das Moment im Feld 1
+bei x = 2,4 m</figcaption>
+</figure>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b2_lager.png"
+style="width:100.0%" alt="Einflusslinie für die Auflagerkraft B" />
+<figcaption aria-hidden="true">Einflusslinie für die Auflagerkraft
+B</figcaption>
+</figure>
+<p>Das Feldmoment wird am größten, wenn die Felder 1 und 3 belastet sind
+und das Feld 2 leer ist. Für die Auflagerkraft B belastest du die beiden
+Felder neben dem Lager.</p>
+<table>
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 12%" />
+<col style="width: 18%" />
+<col style="width: 8%" />
+<col style="width: 18%" />
+<col style="width: 8%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Größe</th>
+<th style="text-align: right;">größtes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math></th>
+<th style="text-align: center;">belastet für max</th>
+<th style="text-align: right;">max</th>
+<th style="text-align: center;">belastet für min</th>
+<th style="text-align: right;">min</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Stützmoment B [kNm]</td>
+<td style="text-align: right;">0,154 m</td>
+<td style="text-align: center;">Feld 3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: center;">Felder 1, 2</td>
+<td style="text-align: right;">−42</td>
+</tr>
+<tr>
+<td style="text-align: left;">Feldmoment 1 [kNm]</td>
+<td style="text-align: right;">1,225 m</td>
+<td style="text-align: center;">Felder 1, 3</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: center;">Feld 2</td>
+<td style="text-align: right;">−7,2</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auflagerkraft B [kN]</td>
+<td style="text-align: right;">1,006</td>
+<td style="text-align: center;">Felder 1, 2</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: center;">Feld 3</td>
+<td style="text-align: right;">−6</td>
+</tr>
+</tbody>
+</table>
+<p>Daraus kannst du dir eine Regel merken:</p>
+<ul>
+<li><strong>Feldmoment:</strong> das Feld selbst belasten, dann jedes
+zweite.</li>
+<li><strong>Stützmoment und Auflagerkraft:</strong> die beiden
+Nachbarfelder belasten, dann jedes zweite.</li>
+</ul>
+<p>Genau über dem Lager B ist die Ordinate der Auflagerkraft 1, denn
+dort geht die Last direkt ins Lager. Der größte Wert 1,006 liegt knapp
+daneben im Feld 1.</p>
+<h2 data-number="3.5"
+id="schritt-4-kontrolle-mit-einer-gewöhnlichen-rechnung"><span
+class="header-section-number">3.5</span> Schritt 4: Kontrolle mit einer
+gewöhnlichen Rechnung</h2>
+<p>In <a
+href="tutorial_einflusslinien/beispiele/einfluss_beispiel_2_statik.d2beam">einfluss_beispiel_2_statik.d2beam</a>
+ist derselbe Träger ohne Einflusslinien gerechnet: Jedes Feld hat seinen
+eigenen Lastfall, und drei Kombinationen setzen sie zusammen. Das
+Stützmoment über B ist</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Stützmoment B [kNm]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Lastfall 1 (Feld 1)</td>
+<td style="text-align: right;">−24</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lastfall 2 (Feld 2)</td>
+<td style="text-align: right;">−18</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lastfall 3 (Feld 3)</td>
+<td style="text-align: right;">+6</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kombination Felder 1 und 2</td>
+<td style="text-align: right;">−42</td>
+</tr>
+</tbody>
+</table>
+<p>Das sind genau die Werte aus den Flächen. Der Unterschied: Bei der
+gewöhnlichen Rechnung musst du selbst wissen, welche Felder du
+belastest. Die Einflusslinie sagt es dir.</p>
+<h2 data-number="3.6" id="schritt-5-ständige-last-nicht-vergessen"><span
+class="header-section-number">3.6</span> Schritt 5: Ständige Last nicht
+vergessen</h2>
+<p>Das Eigengewicht kannst du nicht feldweise weglassen, es wirkt immer
+auf <strong>allen</strong> Feldern. Ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">g = 8</annotation></semantics></math>
+kN/m ständig vorhanden und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m veränderlich, dann nimmst du für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+die Summe aller Flächen und für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+nur die ungünstigen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>&#8289;</mo><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mn>8</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>,</mo><mn>4</mn><mo>−</mo><mn>1</mn><mo>,</mo><mn>8</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>10</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>,</mo><mn>4</mn><mo>−</mo><mn>1</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>28</mn><mo>,</mo><mn>8</mn><mo>−</mo><mn>42</mn><mo>=</mo><mi>−</mi><mn>70</mn><mo>,</mo><mn>8</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min M_B = 8\cdot(-2{,}4 - 1{,}8 + 0{,}6) + 10\cdot(-2{,}4 - 1{,}8) = -28{,}8 - 42 = -70{,}8\ \text{kNm} .
+</annotation></semantics></math></p>
+<p>Sicherheitsbeiwerte sind hier noch nicht dabei.</p>
+<h2 data-number="3.7"
+id="schritt-6-momentenlinie-und-einflusslinie-im-vergleich"><span
+class="header-section-number">3.7</span> Schritt 6: Momentenlinie und
+Einflusslinie im Vergleich</h2>
+<p>Wähle das Stützmoment B und lass die Last wandern:</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b2_wander.png"
+style="width:100.0%" alt="Die Last steht bei 2,4 m im Feld 1." />
+<figcaption aria-hidden="true">Die Last steht bei 2,4 m im Feld
+1.</figcaption>
+</figure>
+<p>Jetzt siehst du den Unterschied gut. Die
+<strong>Momentenlinie</strong> am Träger besteht aus geraden Stücken,
+hat eine Spitze unter der Last und einen Knick an jedem Lager. Die
+<strong>Einflusslinie</strong> im Kasten ist gekrümmt und am Lager B
+null, denn eine Last direkt über dem Lager erzeugt kein Moment.
+Gemeinsam haben sie nur den violetten Wert, hier
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>5376</mn></mrow><annotation encoding="application/x-tex">-0{,}5376</annotation></semantics></math>
+m. Setz zur Kontrolle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">s = 2{,}4</annotation></semantics></math>
+m in die Formel aus Schritt 1 ein.</p>
+<h2 data-number="3.8" id="was-du-daraus-lernst-1"><span
+class="header-section-number">3.8</span> Was du daraus lernst</h2>
+<ul>
+<li>Bei statisch unbestimmten Systemen sind die Einflusslinien von
+Schnittgrößen und Auflagerkräften im Allgemeinen gekrümmt.</li>
+<li>Ihr <strong>Vorzeichen</strong> sagt dir, welche Felder du belasten
+musst, noch bevor du eine Zahl ausrechnest.</li>
+<li>Veränderliche Lasten stehen nur auf den ungünstigen Bereichen,
+ständige Lasten überall.</li>
+</ul>
+<h1 data-number="4" id="beispiel-3-zweigelenkrahmen"><span
+class="header-section-number">4</span> Beispiel 3: Zweigelenkrahmen</h1>
+<h2 data-number="4.1" id="die-aufgabe-2"><span
+class="header-section-number">4.1</span> Die Aufgabe</h2>
+<p>Ein Rahmen aus HEB 300 ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">l = 8</annotation></semantics></math>
+m breit und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">h = 4</annotation></semantics></math>
+m hoch. Beide Stiele stehen auf gelenkigen Lagern, die Ecken sind
+biegesteif. Gesucht sind die Einflusslinien für das Moment in der linken
+Ecke, das Moment in der Riegelmitte und den Horizontalschub am linken
+Lager. Dazu kommen zwei Verformungen: die Verschiebung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+der linken Ecke und die Durchbiegung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+des Riegels bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x = 2</annotation></semantics></math>
+m.</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b3_system.png"
+style="width:85.0%" alt="System mit den fünf Einflusslinien" />
+<figcaption aria-hidden="true">System mit den fünf
+Einflusslinien</figcaption>
+</figure>
+<p>Die Beispieldatei ist <a
+href="tutorial_einflusslinien/beispiele/einfluss_beispiel_3.d2beam">einfluss_beispiel_3.d2beam</a>.</p>
+<h2 data-number="4.2" id="schritt-1-von-hand-rechnen"><span
+class="header-section-number">4.2</span> Schritt 1: Von Hand
+rechnen</h2>
+<p>Der Rahmen ist einfach statisch unbestimmt. Aus Formelsammlungen
+bekommst du den Horizontalschub
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+für eine lotrechte Last 1 an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+des Riegels. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mi>R</mi></msub><mo>⋅</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mi>S</mi></msub><mo>⋅</mo><mi>l</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">k = (I_R\cdot h)/(I_S\cdot l) = 0{,}5</annotation></semantics></math>
+ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mfrac><mrow><mn>3</mn><mspace width="0.167em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>l</mi><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>h</mi><mspace width="0.167em"></mspace><mi>l</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>k</mi><mo>+</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>3</mn><mspace width="0.167em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>−</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><mn>256</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+H = \frac{3\,s\,(l - s)}{2\,h\,l\,(2k + 3)} = \frac{3\,s\,(8 - s)}{256} .
+</annotation></semantics></math></p>
+<p>In der Mitte
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">s = 4</annotation></semantics></math>
+m) ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1875</mn></mrow><annotation encoding="application/x-tex">H = 0{,}1875</annotation></semantics></math>.
+Daraus folgen die Momente:</p>
+<ul>
+<li>Ecke:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>E</mi></msub><mo>=</mo><mi>−</mi><mi>H</mi><mo>⋅</mo><mi>h</mi><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">M_E = -H\cdot h = -0{,}75</annotation></semantics></math>
+m,</li>
+<li>Riegelmitte:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>R</mi></msub><mo>=</mo><mi>l</mi><mi>/</mi><mn>4</mn><mo>−</mo><mi>H</mi><mo>⋅</mo><mi>h</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>75</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">M_R = l/4 - H\cdot h = 2 - 0{,}75 = 1{,}25</annotation></semantics></math>
+m.</li>
+</ul>
+<h2 data-number="4.3" id="schritt-2-rechnen-und-vergleichen"><span
+class="header-section-number">4.3</span> Schritt 2: Rechnen und
+vergleichen</h2>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b3_eck.png"
+style="width:75.0%"
+alt="Einflusslinie für das Moment in der linken Ecke, Last vertikal" />
+<figcaption aria-hidden="true">Einflusslinie für das Moment in der
+linken Ecke, Last vertikal</figcaption>
+</figure>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b3_riegel.png"
+style="width:75.0%"
+alt="Einflusslinie für das Moment in der Riegelmitte, Last vertikal" />
+<figcaption aria-hidden="true">Einflusslinie für das Moment in der
+Riegelmitte, Last vertikal</figcaption>
+</figure>
+<p>Das Eckmoment ist überall negativ. Für die Ecke ist also die
+Gleichlast auf dem <strong>ganzen</strong> Riegel ungünstig. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m sind das von Hand
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>l</mi><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>k</mi><mo>+</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">q\,l^2/(4\,(2k + 3)) = 40</annotation></semantics></math>
+kNm.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">von Hand</th>
+<th style="text-align: right;">d2beam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Horizontalschub, Last in Riegelmitte
+(Betrag)</td>
+<td style="text-align: right;">0,1875</td>
+<td style="text-align: right;">0,1874</td>
+</tr>
+<tr>
+<td style="text-align: left;">Eckmoment, Last in Riegelmitte [m]</td>
+<td style="text-align: right;">−0,75</td>
+<td style="text-align: right;">−0,7494</td>
+</tr>
+<tr>
+<td style="text-align: left;">Riegelmoment, Last in Riegelmitte [m]</td>
+<td style="text-align: right;">1,25</td>
+<td style="text-align: right;">1,2506</td>
+</tr>
+<tr>
+<td style="text-align: left;">Eckmoment aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+[kNm]</td>
+<td style="text-align: right;">−40,0</td>
+<td style="text-align: right;">−39,97</td>
+</tr>
+<tr>
+<td style="text-align: left;">Riegelmoment aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+[kNm]</td>
+<td style="text-align: right;">40,0</td>
+<td style="text-align: right;">40,03</td>
+</tr>
+</tbody>
+</table>
+<p>Die kleinen Unterschiede sind kein Fehler: In der Formelsammlung sind
+die Stäbe <strong>dehnstarr</strong>, d2beam rechnet mit ihrer
+wirklichen Dehnsteifigkeit.</p>
+<p>Auf den Stielen ist die Einflusslinie praktisch null. Eine lotrechte
+Last am Stiel geht als Normalkraft direkt ins Lager und biegt den Rahmen
+praktisch nicht.</p>
+<h2 data-number="4.4" id="schritt-3-die-last-von-der-seite"><span
+class="header-section-number">4.4</span> Schritt 3: Die Last von der
+Seite</h2>
+<p>Stell im Register <strong>Ergebnisse</strong> die Lastrichtung auf
+<strong>Last horizontal</strong>. Du musst dafür nicht neu rechnen.</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b3_eck_h.png"
+style="width:75.0%"
+alt="Einflusslinie für das Moment in der linken Ecke, Last horizontal nach rechts" />
+<figcaption aria-hidden="true">Einflusslinie für das Moment in der
+linken Ecke, Last horizontal nach rechts</figcaption>
+</figure>
+<p>Jetzt zählen die Stiele. Greift die Last 1 an der linken Ecke an,
+nehmen beide Lager je die Hälfte auf. Das Eckmoment ist</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>E</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>⋅</mo><mi>h</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext><mo>,</mo></mrow><annotation encoding="application/x-tex">
+M_E = \frac{1}{2}\cdot h = 2{,}0\ \text{m} ,
+</annotation></semantics></math></p>
+<p>und d2beam liefert 2,0016 m. Eine waagerechte Last am Riegel wirkt
+praktisch überall gleich, egal wo sie angreift. Deshalb verläuft die
+Linie dort fast waagerecht. Windlasten nach rechts erzeugen in der
+linken Ecke ein positives Moment, lotrechte Lasten ein negatives.</p>
+<h2 data-number="4.5"
+id="schritt-4-einflusslinien-für-verformungen"><span
+class="header-section-number">4.5</span> Schritt 4: Einflusslinien für
+Verformungen</h2>
+<p>Wie weit verschiebt sich die linke Ecke, wenn die Last über den
+Riegel fährt?</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b3_u.png"
+style="width:75.0%"
+alt="Einflusslinie für die Verschiebung u der linken Ecke, Last vertikal" />
+<figcaption aria-hidden="true">Einflusslinie für die Verschiebung u der
+linken Ecke, Last vertikal</figcaption>
+</figure>
+<p>Steht die Last links, weicht der Rahmen nach <strong>rechts</strong>
+aus (blau), steht sie rechts, nach <strong>links</strong> (rot). In der
+Mitte bleibt er fast stehen, denn dann ist die Belastung symmetrisch.
+Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s = 2</annotation></semantics></math>
+m liest du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>0377</mn></mrow><annotation encoding="application/x-tex">\eta = 0{,}0377</annotation></semantics></math>
+mm/kN ab.</p>
+<p>Nun die umgekehrte Frage: Wie groß ist die Durchbiegung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+des Riegels bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x = 2</annotation></semantics></math>
+m, wenn die Last <strong>waagerecht</strong> an der linken Ecke
+zieht?</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b3_w_h.png"
+style="width:75.0%"
+alt="Einflusslinie für die Durchbiegung w des Riegels bei x = 2 m, Last horizontal" />
+<figcaption aria-hidden="true">Einflusslinie für die Durchbiegung w des
+Riegels bei x = 2 m, Last horizontal</figcaption>
+</figure>
+<p>An der linken Ecke liest du <strong>denselben</strong> Wert ab:
+0,0377 mm/kN. Das ist der <strong>Satz von Maxwell</strong>:</p>
+<blockquote>
+<p>Die Verschiebung am Ort 1 durch eine Last 1 am Ort 2 ist genauso groß
+wie die Verschiebung am Ort 2 durch eine Last 1 am Ort 1. Die Richtungen
+musst du dabei mit den Orten vertauschen.</p>
+</blockquote>
+<p>Deshalb braucht d2beam für die Einflusslinie einer Verformung nur
+<strong>eine</strong> Rechnung: Es setzt die Last 1 dorthin, wo du die
+Verformung suchst. Die Biegelinie dazu ist die Einflusslinie. So war es
+auch bei der Durchbiegung in Beispiel 1.</p>
+<p>Für Schnittgrößen geht es ähnlich. Dort bringt d2beam statt der Last
+einen Sprung oder einen Knick der Größe 1 an, für ein Moment zum
+Beispiel einen Knick. Schalte im Bedienfeld
+<strong>Schnittgrößen</strong> und <strong>Verformungen</strong> aus,
+dann zeigt dir d2beam den Mechanismus dazu.</p>
+<h2 data-number="4.6" id="was-du-daraus-lernst-2"><span
+class="header-section-number">4.6</span> Was du daraus lernst</h2>
+<ul>
+<li>Beim Rahmen gehört zu jeder Einflusslinie auch die
+<strong>Richtung</strong> der Last.</li>
+<li>Eine Einflusslinie kann auf einem ganzen Stab null sein. Lasten in
+dieser Richtung spielen dort für die gesuchte Größe keine Rolle.</li>
+<li>Ort und Ursache darfst du bei Verschiebungen vertauschen
+(Maxwell).</li>
+</ul>
+<h1 data-number="5" id="beispiel-4-fachwerkträger"><span
+class="header-section-number">5</span> Beispiel 4: Fachwerkträger</h1>
+<h2 data-number="5.1" id="die-aufgabe-3"><span
+class="header-section-number">5.1</span> Die Aufgabe</h2>
+<p>Eine Fachwerkbrücke hat sechs Felder von je 3 m und ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">h = 3</annotation></semantics></math>
+m hoch. Die Fahrbahn liegt am <strong>Untergurt</strong>. Darüber fahren
+drei Lasten von je 100 kN im Abstand von 1,5 m, dazu kommt die
+Gleichlast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m. Gesucht sind die Kräfte in vier Stäben im dritten Feld und in der
+Mitte.</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b4_system.png"
+style="width:100.0%" alt="System mit den vier gesuchten Stabkräften" />
+<figcaption aria-hidden="true">System mit den vier gesuchten
+Stabkräften</figcaption>
+</figure>
+<p>Die Beispieldatei ist <a
+href="tutorial_einflusslinien/beispiele/einfluss_beispiel_4.d2beam">einfluss_beispiel_4.d2beam</a>.</p>
+<h2 data-number="5.2"
+id="schritt-1-nur-der-untergurt-wird-befahren"><span
+class="header-section-number">5.2</span> Schritt 1: Nur der Untergurt
+wird befahren</h2>
+<p>Bei allen anderen Stäben ist im Dialog
+<strong>Stab-Eigenschaften</strong> das Häkchen „Last fährt über diesen
+Stab“ entfernt. Sonst würde die Last auch über Obergurt, Pfosten und
+Diagonalen wandern. Mehrere Stäbe änderst du auf einmal, indem du sie
+zusammen auswählst.</p>
+<p>Ein Fachwerkstab kann keine Last zwischen seinen Enden aufnehmen.
+Steht die Last zwischen zwei Knoten, verteilt sie sich nach dem
+Hebelgesetz auf beide. Deshalb verläuft die Einflusslinie zwischen den
+Knoten immer <strong>gerade</strong>.</p>
+<h2 data-number="5.3"
+id="schritt-2-die-gurte-mit-dem-ritterschnitt"><span
+class="header-section-number">5.3</span> Schritt 2: Die Gurte mit dem
+Ritterschnitt</h2>
+<p>Schneide das dritte Feld (zwischen 6 m und 9 m). Der Schnitt trifft
+den Obergurt O3, die Diagonale D3 und den Untergurt U3.</p>
+<ul>
+<li><strong>U3:</strong> Bezugspunkt ist der Obergurtknoten bei 6 m,
+dort schneiden sich O3 und D3. Also ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>U</mi></msub><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">N_U = M(6)/h</annotation></semantics></math>.
+Dabei ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">M(6)</annotation></semantics></math>
+das Moment eines Einfeldträgers mit 18 m Länge. Steht die Last bei 6 m,
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>6</mn><mo>⋅</mo><mn>12</mn><mi>/</mi><mn>18</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">M(6) = 6\cdot 12/18 = 4</annotation></semantics></math>
+m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>U</mi></msub><mo>=</mo><mn>4</mn><mi>/</mi><mn>3</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>333</mn></mrow><annotation encoding="application/x-tex">N_U = 4/3 = 1{,}333</annotation></semantics></math>.</li>
+<li><strong>O3:</strong> Bezugspunkt ist der Untergurtknoten bei 9 m.
+Also ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>O</mi></msub><mo>=</mo><mi>−</mi><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">N_O = -M(9)/h</annotation></semantics></math>.
+Steht die Last bei 9 m, ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>9</mn><mo>⋅</mo><mn>9</mn><mi>/</mi><mn>18</mn><mo>=</mo><mn>4</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">M(9) = 9\cdot 9/18 = 4{,}5</annotation></semantics></math>
+m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>O</mi></msub><mo>=</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">N_O = -1{,}5</annotation></semantics></math>.</li>
+</ul>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b4_U.png"
+style="width:100.0%" alt="Einflusslinie für den Untergurt U3" />
+<figcaption aria-hidden="true">Einflusslinie für den Untergurt
+U3</figcaption>
+</figure>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b4_O.png"
+style="width:100.0%" alt="Einflusslinie für den Obergurt O3" />
+<figcaption aria-hidden="true">Einflusslinie für den Obergurt
+O3</figcaption>
+</figure>
+<p>Du kennst die Form schon: Es sind die Einflusslinien für das Moment
+eines Einfeldträgers wie in Beispiel 1, geteilt durch die Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>.
+Der Untergurt bekommt immer Zug, der Obergurt immer Druck, egal wo die
+Last steht.</p>
+<h2 data-number="5.4" id="schritt-3-die-diagonale"><span
+class="header-section-number">5.4</span> Schritt 3: Die Diagonale</h2>
+<p>Im geschnittenen Feld nimmt nur die Diagonale D3 eine lotrechte Kraft
+auf. Sie trägt also die ganze <strong>Querkraft</strong> des Feldes und
+ist unter 45°
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>2</mn></msqrt><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math>-mal
+so groß:</p>
+<ul>
+<li>Last am Knoten bei 9 m:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>A</mi><mo>=</mo><mn>9</mn><mi>/</mi><mn>18</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">V = A = 9/18 = 0{,}5</annotation></semantics></math>,
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><msqrt><mn>2</mn></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>707</mn></mrow><annotation encoding="application/x-tex">N_D = 0{,}5\cdot\sqrt{2} = 0{,}707</annotation></semantics></math>
+(Zug),</li>
+<li>Last am Knoten bei 6 m:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>−</mi><mi>B</mi><mo>=</mo><mi>−</mi><mn>6</mn><mi>/</mi><mn>18</mn><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">V = -B = -6/18 = -1/3</annotation></semantics></math>,
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>471</mn></mrow><annotation encoding="application/x-tex">N_D = -0{,}471</annotation></semantics></math>
+(Druck).</li>
+</ul>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b4_D.png"
+style="width:100.0%" alt="Einflusslinie für die Diagonale D3" />
+<figcaption aria-hidden="true">Einflusslinie für die Diagonale
+D3</figcaption>
+</figure>
+<p>Zwischen den beiden Knoten verläuft die Linie gerade und geht bei 7,2
+m durch null. Beim Einfeldträger in Beispiel 1 war an dieser Stelle ein
+Sprung, hier verteilt sich der Übergang auf das ganze Feld.</p>
+<h2 data-number="5.5" id="schritt-4-die-ungünstigste-laststellung"><span
+class="header-section-number">5.5</span> Schritt 4: Die ungünstigste
+Laststellung</h2>
+<p>Für die Diagonale brauchst du beide Vorzeichen:</p>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b4_D_max.png"
+style="width:100.0%" alt="Laststellung für den größten Zug in D3" />
+<figcaption aria-hidden="true">Laststellung für den größten Zug in
+D3</figcaption>
+</figure>
+<figure>
+<img src="tutorial_einflusslinien/bilder/app/b4_D_min.png"
+style="width:100.0%" alt="Laststellung für den größten Druck in D3" />
+<figcaption aria-hidden="true">Laststellung für den größten Druck in
+D3</figcaption>
+</figure>
+<p>Für den größten Zug stehen die Lasten bei 9 m, 10,5 m und 12 m:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><mn>10</mn><mo>⋅</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>707</mn><mo>⋅</mo><mn>10</mn><mo>,</mo><mn>8</mn></mrow><mn>2</mn></mfrac><mo>+</mo><mn>100</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>707</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>589</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>471</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\max N_D = 10\cdot\frac{0{,}707\cdot 10{,}8}{2} + 100\cdot(0{,}707 + 0{,}589 + 0{,}471)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><mn>38</mn><mo>,</mo><mn>2</mn><mo>+</mo><mn>176</mn><mo>,</mo><mn>8</mn><mo>=</mo><mn>215</mn><mo>,</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max N_D = 38{,}2 + 176{,}8 = 215{,}0\ \text{kN} .
+</annotation></semantics></math></p>
+<p>Für den größten Druck stehen sie bei 3 m, 4,5 m und 6 m:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>&#8289;</mo><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><mi>−</mi><mn>10</mn><mo>⋅</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>471</mn><mo>⋅</mo><mn>7</mn><mo>,</mo><mn>2</mn></mrow><mn>2</mn></mfrac><mo>−</mo><mn>100</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>236</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>354</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>471</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\min N_D = -10\cdot\frac{0{,}471\cdot 7{,}2}{2} - 100\cdot(0{,}236 + 0{,}354 + 0{,}471)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>&#8289;</mo><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><mi>−</mi><mn>17</mn><mo>,</mo><mn>0</mn><mo>−</mo><mn>106</mn><mo>,</mo><mn>1</mn><mo>=</mo><mi>−</mi><mn>123</mn><mo>,</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min N_D = -17{,}0 - 106{,}1 = -123{,}0\ \text{kN} .
+</annotation></semantics></math></p>
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Stab</th>
+<th style="text-align: right;">größtes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>η</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\lvert\eta\rvert</annotation></semantics></math></th>
+<th style="text-align: right;">aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+[kN]</th>
+<th style="text-align: right;">aus 3 × 100 kN [kN]</th>
+<th style="text-align: right;">zusammen (d2beam) [kN]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Untergurt U3</td>
+<td style="text-align: right;">1,333</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">350</td>
+<td style="text-align: right;">470</td>
+</tr>
+<tr>
+<td style="text-align: left;">Obergurt O3</td>
+<td style="text-align: right;">1,5</td>
+<td style="text-align: right;">−135</td>
+<td style="text-align: right;">−400</td>
+<td style="text-align: right;">−535</td>
+</tr>
+<tr>
+<td style="text-align: left;">Diagonale D3, max</td>
+<td style="text-align: right;">0,707</td>
+<td style="text-align: right;">38,2</td>
+<td style="text-align: right;">176,8</td>
+<td style="text-align: right;">215,0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Diagonale D3, min</td>
+<td style="text-align: right;">0,471</td>
+<td style="text-align: right;">−17,0</td>
+<td style="text-align: right;">−106,1</td>
+<td style="text-align: right;">−123,0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pfosten P3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Die Diagonale bekommt je nach Laststellung Zug oder
+Druck.</strong> Du musst sie auch gegen Knicken nachweisen, obwohl sie
+unter Last auf der ganzen Brücke nur Zug hat. Mit einer einzigen
+Laststellung hättest du das übersehen.</p>
+<h2 data-number="5.6" id="schritt-5-ein-pfosten-ohne-kraft"><span
+class="header-section-number">5.6</span> Schritt 5: Ein Pfosten ohne
+Kraft</h2>
+<p>Der Pfosten P3 in der Mitte ist für <strong>jede</strong>
+Laststellung am Untergurt ein Nullstab. Das siehst du am oberen Knoten:
+Dort treffen sich nur die beiden waagerechten Obergurtstäbe und der
+Pfosten, und eine Last greift nicht an. Also kann der Pfosten keine
+Kraft haben.</p>
+<p>Probier aus, was passiert, wenn die Fahrbahn oben liegt: Entferne das
+Häkchen beim Untergurt und setz es beim Obergurt. Dann bekommt der
+Pfosten Druck, sobald die Last in seiner Nähe steht. Steht sie genau
+über ihm, ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\eta = -1</annotation></semantics></math>.</p>
+<h2 data-number="5.7" id="was-du-daraus-lernst-3"><span
+class="header-section-number">5.7</span> Was du daraus lernst</h2>
+<ul>
+<li>Leg fest, <strong>welche</strong> Stäbe befahren werden. Das ändert
+die Einflusslinien.</li>
+<li>Gurtkräfte folgen dem <strong>Moment</strong>, Diagonalkräfte der
+<strong>Querkraft</strong> eines Einfeldträgers.</li>
+<li>Bei einer Einflusslinie mit zwei Vorzeichen musst du beide
+Grenzwerte untersuchen.</li>
+</ul>
+<h1 data-number="6" id="so-gehst-du-vor"><span
+class="header-section-number">6</span> So gehst du vor</h1>
+<ol type="1">
+<li>Leg fest, welche Größe du an welcher Stelle suchst.</li>
+<li>Überleg dir vor dem Rechnen, wie die Einflusslinie ungefähr
+aussieht: Wo ist sie null? Wo hat sie einen Sprung oder einen
+Knick?</li>
+<li>Rechne und prüf <strong>eine</strong> Ordinate von Hand, am besten
+die größte.</li>
+<li>Such die ungünstigste Stellung: Gleichlast auf alle Bereiche mit
+demselben Vorzeichen, eine Last des Lastzugs an die Spitze.</li>
+<li>Rechne auch das andere Vorzeichen.</li>
+<li>Nimm für ständige Lasten immer die <strong>ganze</strong>
+Fläche.</li>
+</ol>
+<h2 data-number="6.1" id="typische-fehler"><span
+class="header-section-number">6.1</span> Typische Fehler</h2>
+<ul>
+<li><strong>Mit der Momentenlinie verwechseln:</strong> Die
+Einflusslinie zeigt nicht den Momentenverlauf im Träger. Ihre Ordinate
+gehört zum Ort der <strong>Last</strong>.</li>
+<li><strong>Alle Felder belasten:</strong> Beim Durchlaufträger war das
+Stützmoment damit um 6 kNm zu klein.</li>
+<li><strong>Ein Vorzeichen vergessen:</strong> Die Diagonale des
+Fachwerks hat Zug <strong>und</strong> Druck.</li>
+<li><strong>Größtwerte mischen:</strong> max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+und max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+gehören meistens zu verschiedenen Laststellungen und treten nicht
+gleichzeitig auf.</li>
+<li><strong>Last auf den falschen Stäben:</strong> Beim Fachwerk und
+beim Rahmen immer prüfen, wo und in welcher Richtung die Last wirklich
+wirkt.</li>
+</ul>
+<h1 data-number="7" id="wie-geht-es-weiter"><span
+class="header-section-number">7</span> Wie geht es weiter?</h1>
+<ul>
+<li><strong>Selbst ausprobieren:</strong> Verschieb beim Einfeldträger
+den Schnitt von 4 m nach 1 m. Wie ändern sich die Einflusslinien für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>?</li>
+<li><strong>Lager verschieben:</strong> Setz beim Dreifeldträger das
+Lager B auf 4 m. Welche Felder musst du jetzt für das Stützmoment
+belasten?</li>
+<li><strong>Gelenk einbauen:</strong> Gib beim Dreifeldträger zwei
+Momentengelenke so ein, dass er statisch bestimmt wird. Die
+Einflusslinien bestehen dann wieder aus geraden Stücken.</li>
+<li><strong>Theorie:</strong> Im Theorie-Handbuch steht in Kapitel 23,
+warum die Biegelinie aus einem Sprung oder Knick die Einflusslinie
+ist.</li>
+</ul>
+</body>
+</html>
