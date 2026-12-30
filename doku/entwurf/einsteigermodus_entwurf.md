@@ -54,7 +54,7 @@ Bei einer neuen statischen Berechnung nach Theorie I. Ordnung sieht man heute:
 |:-----------------|:------------------------------------------------------------|
 | Register | 10 (ohne Vorverformungen und Dynamik, die schon bei Bedarf kommen) |
 | Tab Haupt | 4 Auswahlfelder: Berechnungsart, Ordnung, Material, Bauzustände |
-| Tab System | 16 Symbole ohne Text, dazu die Boxen für Querschnitt und Stabtyp |
+| Tab System | 16 Symbole (Hilfetext mit der Maus und bei langem Drücken), dazu die Boxen für Querschnitt und Stabtyp |
 | Dialog Stab | 6 Blöcke: Querschnitt, Art, Gelenke mit Federn, starre Enden, Bettung mit Bodenkennwerten, Elementteilung |
 | Dialog Elementlasten | 7 Arten, davon braucht der Anfänger 2 |
 
@@ -88,15 +88,15 @@ und nach Theorie I. Ordnung. Darunter steht eine Zeile: „Umfang: linear elasti
 | Symbol | Einsteiger |
 |:--------------------------------------------------|:----------:|
 | rückgängig, wiederholen, löschen, auswählen | ja |
-| Knoten, Stab, Lager, Knotenlast, Elementlast | ja, **mit Text** |
-| Ansicht zurücksetzen, Kurzanleitung, Rechnen | ja, Rechnen mit Text |
+| Knoten, Stab, Lager, Knotenlast, Elementlast | ja |
+| Ansicht zurücksetzen, Kurzanleitung, Rechnen | ja |
 | Knoten bearbeiten | nein (Voraussetzung prüfen: Koordinaten müssen über „auswählen“ änderbar sein) |
 | Knotenverformung, Einstellungen, weitere Werkzeuge | nein |
 | Box Querschnitt | ja |
 | Box Stabtyp | nein, neue Stäbe sind Timoshenko-Stäbe bzw. Fachwerkstäbe |
 
-Es bleiben 12 Symbole. Sechs davon bekommen eine kurze Beschriftung („Knoten“, „Stab“, „Lager“, „Knotenlast“, „Stablast“, „Rechnen“). Für einen
-Anfänger hilft das wahrscheinlich mehr als das Ausblenden selbst. Bei schmalen Fenstern fällt der Text wieder weg.
+Es bleiben 12 Symbole. Beschriftungen sind nicht nötig: Jeder Knopf zeigt schon einen Hilfetext, wenn man mit der Maus darüberfährt oder mit dem Finger lange
+drückt (`touch_hint.ts`).
 
 ## Dialoge
 
@@ -181,14 +181,14 @@ Zusätzlich möglich: ein Link `?umfang=A`, mit dem du die App für ein erstes S
 - Register, Zeilen und Knöpfe im Shadow Root von `dr-haupt`: in `tabs_sichtbarkeit()`. Achtung: Dort setzen schon Einflusslinien und Dynamik `hidden` und `disabled`.
   Jede Bedingung muss beide Fälle in **einem** Ausdruck berücksichtigen, sonst schaltet die eine Regel wieder ein, was die andere ausblendet.
 - Dialoge haben eigene Shadow Roots. Sie bekommen beim Öffnen je Baustein ein Attribut, ausgeblendet wird per CSS mit Klassen wie `nur_bettung`.
-- Knöpfe der Leiste (`cad_buttons.ts`) entstehen per DOM: Beschriftung als `<span>`, sichtbar nur im Einsteigermodus. Danach `cad_boxen_platzieren()`, weil die Leiste
-  breiter wird.
+- Knöpfe der Leiste (`cad_buttons.ts`) entstehen per DOM und werden dort ein- und ausgeblendet. Danach `cad_boxen_platzieren()`, weil sich die Breite der Leiste
+  ändert.
 - Tastenkürzel und Kontextmenüs dürfen keine ausgeblendeten Dialoge öffnen.
 - Neue Texte in allen fünf Sprachen, Kurzdokus ergänzen.
 
 | Stufe | Inhalt | für sich nutzbar |
 |:-----:|:------------------------------------------------------------|:------:|
-| 1 | Dialog Funktionsumfang, Zeile im Willkommen-Dialog, Register, Tab Haupt, Werkzeugleiste mit Text, Bedienfeld, `benoetigter_umfang()` | ja |
+| 1 | Dialog Funktionsumfang, Zeile im Willkommen-Dialog, Register, Tab Haupt, Werkzeugleiste, Bedienfeld, `benoetigter_umfang()` | ja |
 | 2 | Dialoge Stab, Lager, Lasten, Querschnitt, neue Eingabe | ja |
 | 3 | Lagerbilder, Link mit `?umfang=A` | ja |
 | 4 | Tutorial „Erste Schritte“: Einfeldträger in wenigen Minuten, geschrieben für Stufe A | ja |
@@ -210,7 +210,7 @@ dazuschalten. Kombinationen von Bausteinen stichprobenweise; Umschalten vor und 
 - **Ob es hilft, ist nicht belegt.** Dass die Fülle Anfänger stört, ist eine Vermutung. Ein Versuch mit drei bis fünf Studierenden, die ohne Hilfe einen Einfeldträger
   rechnen, zeigt es schnell, am besten vor Stufe 2.
 
-Eine **kleinere Alternative** ohne zweiten Modus: nur die beschrifteten Knöpfe, Lagerbilder und selten gebrauchte Blöcke in den Dialogen zum Aufklappen. Das nützt allen
+Eine **kleinere Alternative** ohne zweiten Modus: nur Lagerbilder und selten gebrauchte Blöcke in den Dialogen zum Aufklappen. Das nützt allen
 und braucht keine Erkennung, lässt aber alle Register stehen.
 
 # Offene Entscheidungen
@@ -223,6 +223,5 @@ und braucht keine Erkennung, lässt aber alle Register stehen.
 | 4 | Gelenke im Stab-Dialog | ja, Gerberträger und Dreigelenkrahmen gehören zum ersten Stoff |
 | 5 | Temperatur und Stützensenkung in Stufe A | nein, eigener Baustein |
 | 6 | Voreinstellung für neue Nutzer | alle Funktionen |
-| 7 | Beschriftete Knöpfe auch in der vollen Ansicht | als Einstellung, voreingestellt aus |
-| 8 | Bestimmt die Auswahl nur die Anzeige? | ja, gerechnet wird, was im Tab Haupt steht |
-| 9 | Die vier zusätzlichen Bausteine | alle vier, sonst hätten diese Funktionen keinen Platz |
+| 7 | Bestimmt die Auswahl nur die Anzeige? | ja, gerechnet wird, was im Tab Haupt steht |
+| 8 | Die vier zusätzlichen Bausteine | alle vier, sonst hätten diese Funktionen keinen Platz |
