@@ -34,6 +34,8 @@ const warte_bis = async (ausdruck, grenze) => {
   return false;
 };
 await send('Page.enable'); await send('Runtime.enable');
+// Die Adressen der Module kommen aus der Liste der geladenen Dateien. Der Browser merkt sich nur 250, die App lädt inzwischen mehr
+await send('Page.addScriptToEvaluateOnNewDocument', { source: 'performance.setResourceTimingBufferSize(2000)' });
 for (const f of files) {
   // vorige Seite verlassen, localStorage leeren, App frisch laden
   await send('Page.navigate', { url: 'about:blank' });
@@ -344,6 +346,56 @@ for (const f of files) {
         }
         txt += 'ACHSEN' + tab + w + tab + pfeile + tab + y.join(tab) + nl;
       }
+    }
+    // Wandernde Last (Modell-Feld apptest.wander): je Lastrichtung und Fahrweg rechnen und den Wert jeder gesuchten Größe in jeder Laststellung
+    // mit der Ordinate η vergleichen. Zeile WANDER: Richtung, Fahrweg, Nummer der Einflusslinie, Stellungen, größte Abweichung, größtes |η|, Stelle
+    if (${JSON.stringify(!!(JSON.parse(inhalt).apptest ?? {}).wander)}) {
+      const id = (x) => haupt.shadowRoot.getElementById(x);
+      id('id_panel_grafik').click();
+      await sleep(1500);
+      const laden = (datei) => import(performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/' + datei)));
+      const e = await laden('einflusslinien.ts');
+      const l = await laden('einfluss_lasten.ts');
+      const w = await laden('wanderlast.ts');
+      const a = await laden('wanderlast_anzeige.ts');
+      const stand = () => JSON.stringify(e.einfluss_ergebnisse.map(linie => linie.map(s => s.abschnitte)));
+      const vorher = stand();
+      const wahl = id('id_select_lastrichtung');
+      for (const art of ['vertikal', 'horizontal', 'senkrecht']) {
+        wahl.value = art; wahl.dispatchEvent(new Event('change'));
+        const wege = l.fahrwege_bilden(e.einfluss_ergebnisse[0], art).length;
+        for (let weg = 0; weg < wege; weg++) {
+          await a.wander_starten(weg);
+          const last = w.wanderlast;
+          if (!last || last.art !== art || last.weg_nr !== weg) { txt += '##WANDER kein Ergebnis: ' + art + ' ' + weg + nl; continue; }
+          for (let nr = 0; nr < e.einfluss_liste.length; nr++) {
+            let ab = 0, groesste = 0, ort = '-';
+            for (const s of last.stellungen) {
+              const abschnitte = e.einfluss_ergebnisse[nr].find(q => q.stab.obj === s.stab.obj).abschnitte;
+              const n = abschnitte.length;
+              let eta;
+              if (s.knoten === 1) eta = abschnitte[0][0][art];
+              else if (s.knoten === 2) eta = abschnitte[n - 1][abschnitte[n - 1].length - 1][art];
+              else {
+                const elastisch = abschnitte.slice(1, n - 1);        // ohne die starren Enden
+                let k = -1;
+                if (s.links) k = elastisch.findIndex(p => Math.abs(p[p.length - 1].x - s.x) < 1e-6);
+                if (k < 0) k = elastisch.findIndex(p => s.x >= p[0].x - 1e-6 && s.x < p[p.length - 1].x - 1e-6);
+                if (k < 0) k = elastisch.length - 1;
+                eta = e.eta_im_abschnitt(elastisch[k], art, s.x);
+              }
+              const wert = w.wander_wert(last, e.einfluss_liste[nr], s);
+              groesste = Math.max(groesste, Math.abs(eta));
+              if (!(Math.abs(wert - eta) <= ab)) { ab = Math.abs(wert - eta); ort = 'Stab ' + s.stab.elNo + ' x = ' + s.x.toFixed(3); }
+            }
+            txt += ['WANDER', art, weg, nr + 1, last.stellungen.length, ab.toExponential(3), groesste.toExponential(3), ort].join(tab) + nl;
+          }
+        }
+      }
+      txt += '##WANDER Einflusslinien danach gleich: ' + (stand() === vorher) + nl;
+      txt += '##WANDER Kasten offen: ' + !!id('id_wander_box');
+      id('rechnen').click(); await sleep(2000);
+      txt += ', nach neuer Rechnung: ' + !!id('id_wander_box') + nl;
     }
     // dynamische Eigenformen wie gezeichnet (Modell-Feld apptest.eigenform_grafik: [n, …]): Maßstab und Punkte
     const efg = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).eigenform_grafik ?? [])};

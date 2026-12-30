@@ -164,7 +164,7 @@ export function einfluss_sammeln() {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function knotenweg(knoten: number, lf: number): { u: number, w: number, phi: number } {
+export function knotenweg(knoten: number, lf: number): { u: number, w: number, phi: number } {
     //-----------------------------------------------------------------------------------------------------------
     // Weg eines FE-Knotens in m bzw. rad, global (disp_print liegt im Koordinatensystem des Knotens vor, in mm und mrad)
     const ur = disp_print._(knoten + 1, 1, lf) / 1000.0

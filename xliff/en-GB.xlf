@@ -8991,6 +8991,78 @@ The file is saved in the default download folder</target>
   <source>Verformungen</source>
   <target>Deformations</target>
 </trans-unit>
+<trans-unit id="s8785053f41d7516c">
+  <source>Rechnet …</source>
+  <target>Calculating …</target>
+</trans-unit>
+<trans-unit id="se2d1d9fa14f0b743">
+  <source>Die Last 1 fährt über das System. Du siehst dabei die Zustandslinie, und die Einflusslinie wächst Punkt für Punkt.</source>
+  <target>The unit load moves across the system. You see the internal force diagram while the influence line grows point by point.</target>
+</trans-unit>
+<trans-unit id="s3e5fbe7b967be94d">
+  <source>In dieser Richtung fährt die Last über keinen Stab. Wähle eine andere Lastrichtung.</source>
+  <target>In this direction the load does not travel along any member. Choose another load direction.</target>
+</trans-unit>
+<trans-unit id="s7d05213bdfef5d08">
+  <source>Die wandernde Last konnte nicht gerechnet werden.</source>
+  <target>The moving load could not be calculated.</target>
+</trans-unit>
+<trans-unit id="s70614402514a2cf3">
+  <source>Wandernde Last</source>
+  <target>Moving load</target>
+</trans-unit>
+<trans-unit id="sf3d9de9ae91b9813">
+  <source>Momentenlinie</source>
+  <target>Bending moment diagram</target>
+</trans-unit>
+<trans-unit id="s7914f6063890e103">
+  <source>Querkraftlinie</source>
+  <target>Shear force diagram</target>
+</trans-unit>
+<trans-unit id="s1593083fe093e61d">
+  <source>Normalkraftlinie</source>
+  <target>Axial force diagram</target>
+</trans-unit>
+<trans-unit id="s54001b0faa572d60">
+  <source>Biegelinie</source>
+  <target>Deflection curve</target>
+</trans-unit>
+<trans-unit id="se29906c451991a2f">
+  <source>Fahrweg: Stab <x id="0" equiv-text="${w.wege[i]}"/></source>
+  <target>Path: member <x id="0" equiv-text="${w.wege[i]}"/></target>
+</trans-unit>
+<trans-unit id="s1c64b0ab0f37dba9">
+  <source>Stellung der Last, du kannst die Last auch im Bild ziehen</source>
+  <target>Position of the load, you can also drag the load in the picture</target>
+</trans-unit>
+<trans-unit id="sea6145e74a488a55">
+  <source>Zustandslinie am System</source>
+  <target>Diagram shown on the system</target>
+</trans-unit>
+<trans-unit id="sab4eef5e36b9b11a">
+  <source>Stäbe, über die die Last fährt</source>
+  <target>Members the load travels along</target>
+</trans-unit>
+<trans-unit id="sa495a1de466396ed">
+  <source>Du hast die Lastrichtung geändert. Beim Abspielen rechnet d2beam neu.</source>
+  <target>You changed the load direction. d2beam recalculates when you press play.</target>
+</trans-unit>
+<trans-unit id="s8d97316ffbc9087a">
+  <source>Last 1 auf Stab <x id="0" equiv-text="${stab_nr}"/> bei x = <x id="1" equiv-text="${myFormat(stellung.x, 2, 2)}"/> m</source>
+  <target>Load 1 on member <x id="0" equiv-text="${stab_nr}"/> at x = <x id="1" equiv-text="${myFormat(stellung.x, 2, 2)}"/> m</target>
+</trans-unit>
+<trans-unit id="sc0e4f242fa8366a4">
+  <source>Last 1 am Anfang von Stab <x id="0" equiv-text="${stab_nr}"/></source>
+  <target>Load 1 at the start of member <x id="0" equiv-text="${stab_nr}"/></target>
+</trans-unit>
+<trans-unit id="sa53a057d947124df">
+  <source>Last 1 am Ende von Stab <x id="0" equiv-text="${stab_nr}"/></source>
+  <target>Load 1 at the end of member <x id="0" equiv-text="${stab_nr}"/></target>
+</trans-unit>
+<trans-unit id="s3ca7eb8b840f8f4d">
+  <source>(ohne den Anteil V_G der Schubbettung, darum etwas anders als die Einflusslinie)</source>
+  <target>(without the part V_G of the shear foundation, therefore slightly different from the influence line)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

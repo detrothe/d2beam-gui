@@ -73,6 +73,7 @@ import { set_max_lastfall, zero_max_lastfall } from './cad_lastfaelle';
 import { einfluss_lasten_aus_datei } from './einfluss_lasten';
 import { reset_cad_nodes } from './cad_node';
 import { set_current_filename } from './haupt';
+import { mit_sanduhr } from './sanduhr';
 import type { drHaupt } from '../components/dr-haupt';
 import { spaltenbreiten_setzen } from '../components/dr-tabelle';
 import { drDialogEinstellungen } from '../components/dr-dialog_einstellungen';
@@ -89,7 +90,7 @@ console.log("in haupt2>")
 export function calculate() {
   //------------------------------------------------------------------------------------------------------------
 
-  return rechnen(1);
+  return mit_sanduhr('id_sanduhr_ort', false, () => rechnen(1), 'fehler_gemeldet');
 }
 
 

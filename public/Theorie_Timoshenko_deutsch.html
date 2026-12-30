@@ -487,10 +487,11 @@ Verformungen</a></li>
 <li><a href="#so-gehst-du-vor" id="toc-so-gehst-du-vor"><span class="toc-section-number">23.4</span> So gehst du vor</a></li>
 <li><a href="#auswertung-gleichlast-und-lastzug" id="toc-auswertung-gleichlast-und-lastzug"><span class="toc-section-number">23.5</span> Auswertung: Gleichlast und
 Lastzug</a></li>
-<li><a href="#besonderheiten-und-grenzen" id="toc-besonderheiten-und-grenzen"><span class="toc-section-number">23.6</span> Besonderheiten und
+<li><a href="#wandernde-last" id="toc-wandernde-last"><span class="toc-section-number">23.6</span> Die wandernde Last</a></li>
+<li><a href="#besonderheiten-und-grenzen" id="toc-besonderheiten-und-grenzen"><span class="toc-section-number">23.7</span> Besonderheiten und
 Grenzen</a></li>
-<li><a href="#beispiel-zweifeldträger" id="toc-beispiel-zweifeldträger"><span class="toc-section-number">23.7</span> Beispiel: Zweifeldträger</a></li>
-<li><a href="#beispiel-verschieblicher-rahmen" id="toc-beispiel-verschieblicher-rahmen"><span class="toc-section-number">23.8</span> Beispiel: verschieblicher
+<li><a href="#beispiel-zweifeldträger" id="toc-beispiel-zweifeldträger"><span class="toc-section-number">23.8</span> Beispiel: Zweifeldträger</a></li>
+<li><a href="#beispiel-verschieblicher-rahmen" id="toc-beispiel-verschieblicher-rahmen"><span class="toc-section-number">23.9</span> Beispiel: verschieblicher
 Rahmen</a></li>
 </ul></li>
 <li><a href="#anhang-a-nachrechnung-mit-sympy" id="toc-anhang-a-nachrechnung-mit-sympy">Anhang A: Nachrechnung mit
@@ -17508,7 +17509,69 @@ m springt die Einflusslinie von −0,4 auf 0,6:</p>
 </table>
 <p>Eine Last steht jeweils unmittelbar neben dem Schnitt. d2beam liefert
 dieselben Werte (Test t115a).</p>
-<h2 data-number="23.6" id="besonderheiten-und-grenzen"><span class="header-section-number">23.6</span> Besonderheiten und
+<h2 data-number="23.6" id="wandernde-last"><span class="header-section-number">23.6</span> Die wandernde Last</h2>
+<p>Momentenlinie und Einflusslinie sehen oft ähnlich aus, sagen aber
+etwas Verschiedenes:</p>
+<ul>
+<li>Die <strong>Momentenlinie</strong> zeigt das Moment an <strong>allen
+Stellen</strong>, die Last steht dabei fest.</li>
+<li>Die <strong>Einflusslinie</strong> für ein Moment zeigt das Moment
+an <strong>einer Stelle</strong>, die Last steht dabei nacheinander an
+allen Stellen.</li>
+</ul>
+<p>Mit dem Knopf <strong>„Wandernde Last“</strong> im Tab Ergebnisse
+siehst du beides zugleich. d2beam rechnet dann für etwa 100 Stellungen
+der Last 1 auf dem Fahrweg die Zustandslinien und öffnet einen
+Kasten:</p>
+<ul>
+<li>Mit dem <strong>Abspielknopf</strong> fährt die Last über das
+System, die Dauer stellst du daneben ein. Mit dem Regler bringst du sie
+an eine bestimmte Stelle, du kannst sie auch im Bild mit der Maus oder
+dem Finger ziehen.</li>
+<li><strong>Am System</strong> siehst du die Zustandslinie für die
+jetzige Stellung der Last, wahlweise
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+oder die Biegelinie. Der Maßstab bleibt über die ganze Fahrt
+gleich.</li>
+<li><strong>Im Kasten</strong> wächst die Einflusslinie Punkt für Punkt.
+Der violette Punkt markiert die gesuchte Größe, am System und in der
+Einflusslinie ist es derselbe Wert.</li>
+<li>Gibt es mehrere Fahrwege, wählst du einen davon aus. Wechselst du
+die Lastrichtung, rechnet d2beam beim nächsten Abspielen neu. An
+Fachwerkstäben steht die Last nur in den Knoten.</li>
+</ul>
+<p>Gerechnet wird hier nicht mit dem Sprung aus Abschnitt 23.2, sondern
+mit der gewöhnlichen Statik, jede Laststellung ist ein Lastfall mit
+einer Einzellast. Darum ist der Vergleich eine echte Kontrolle: Beide
+Wege müssen in jeder Stellung denselben Wert ergeben. Nur bei einem Stab
+mit Schubbettung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>1</mn></msub><annotation encoding="application/x-tex">k_1</annotation></semantics></math>
+gibt es für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+einen Unterschied, weil die Einflusslinie dort für die gesamte Querkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>+</mo><msub><mi>V</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">V + V_G</annotation></semantics></math>
+von Stab und Boden gilt, die Zustandslinie aber für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+im Stab.</p>
+<p><strong>Beispiel.</strong> Zweifeldträger mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m je Feld und gleichem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">EI</annotation></semantics></math>,
+gesucht ist das Moment über der Mittelstütze. Mit der Last 1 bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+im ersten Feld ist (schubstarr)</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mrow><mi>x</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>L</mi><mn>2</mn></msup><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>4</mn><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mrow><mn>4</mn><mo>,</mo><mn>8</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>36</mn><mo>−</mo><mn>23</mn><mo>,</mo><mn>04</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>144</mn></mfrac><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>432</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\eta(x) = -\frac{x\cdot(L^2 - x^2)}{4\cdot L^2} , \qquad \eta(4{,}8) = -\frac{4{,}8\cdot(36 - 23{,}04)}{144} = -0{,}432\ \text{m} .
+</annotation></semantics></math></p>
+<p>In dieser Stellung hat die Momentenlinie ihre positive Spitze unter
+der Last und über der Stütze den Wert −0,432 m. Die Einflusslinie hat an
+der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">x = 4{,}8</annotation></semantics></math>
+m die Ordinate −0,432 m, über der Stütze selbst ist sie null: Steht die
+Last genau auf der Stütze, trägt der Träger nichts (Test t117a).</p>
+<h2 data-number="23.7" id="besonderheiten-und-grenzen"><span class="header-section-number">23.7</span> Besonderheiten und
 Grenzen</h2>
 <ul>
 <li><strong>Fachwerkstäbe</strong> haben unter den Schnittgrößen nur
@@ -17559,7 +17622,7 @@ Federkennlinien und mit Lagern, die ausfallen. d2beam meldet das.</li>
 <li><strong>Bauphasen</strong> werden nicht berücksichtigt, die
 Einflusslinien gelten für das Endsystem.</li>
 </ul>
-<h2 data-number="23.7" id="beispiel-zweifeldträger"><span class="header-section-number">23.7</span> Beispiel: Zweifeldträger</h2>
+<h2 data-number="23.8" id="beispiel-zweifeldträger"><span class="header-section-number">23.8</span> Beispiel: Zweifeldträger</h2>
 <p>Träger über zwei Felder mit je
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
 m, schubstarr. Steht die Last 1 im ersten Feld an der Stelle
@@ -17623,7 +17686,7 @@ Weil
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 in beiden Feldern negativ ist, wird das Stützmoment am größten, wenn
 beide Felder belastet sind.</p>
-<h2 data-number="23.8" id="beispiel-verschieblicher-rahmen"><span class="header-section-number">23.8</span> Beispiel: verschieblicher
+<h2 data-number="23.9" id="beispiel-verschieblicher-rahmen"><span class="header-section-number">23.9</span> Beispiel: verschieblicher
 Rahmen</h2>
 <p>Der Rahmen steht in [1], S. 249, und in der Dokumentation des
 Excel-Programms [36]. Drei Riegel mit je 6 m, ein eingespannter

@@ -8991,6 +8991,78 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Verformungen</source>
   <target>Deformazioni</target>
 </trans-unit>
+<trans-unit id="s8785053f41d7516c">
+  <source>Rechnet …</source>
+  <target>Calcolo in corso …</target>
+</trans-unit>
+<trans-unit id="se2d1d9fa14f0b743">
+  <source>Die Last 1 fährt über das System. Du siehst dabei die Zustandslinie, und die Einflusslinie wächst Punkt für Punkt.</source>
+  <target>Il carico 1 si sposta sul sistema. Vedi il diagramma delle sollecitazioni mentre la linea d’influenza cresce punto per punto.</target>
+</trans-unit>
+<trans-unit id="s3e5fbe7b967be94d">
+  <source>In dieser Richtung fährt die Last über keinen Stab. Wähle eine andere Lastrichtung.</source>
+  <target>In questa direzione il carico non percorre nessuna asta. Scegli un’altra direzione del carico.</target>
+</trans-unit>
+<trans-unit id="s7d05213bdfef5d08">
+  <source>Die wandernde Last konnte nicht gerechnet werden.</source>
+  <target>Non è stato possibile calcolare il carico mobile.</target>
+</trans-unit>
+<trans-unit id="s70614402514a2cf3">
+  <source>Wandernde Last</source>
+  <target>Carico mobile</target>
+</trans-unit>
+<trans-unit id="sf3d9de9ae91b9813">
+  <source>Momentenlinie</source>
+  <target>Diagramma dei momenti</target>
+</trans-unit>
+<trans-unit id="s7914f6063890e103">
+  <source>Querkraftlinie</source>
+  <target>Diagramma del taglio</target>
+</trans-unit>
+<trans-unit id="s1593083fe093e61d">
+  <source>Normalkraftlinie</source>
+  <target>Diagramma dello sforzo normale</target>
+</trans-unit>
+<trans-unit id="s54001b0faa572d60">
+  <source>Biegelinie</source>
+  <target>Linea elastica</target>
+</trans-unit>
+<trans-unit id="se29906c451991a2f">
+  <source>Fahrweg: Stab <x id="0" equiv-text="${w.wege[i]}"/></source>
+  <target>Percorso: asta <x id="0" equiv-text="${w.wege[i]}"/></target>
+</trans-unit>
+<trans-unit id="s1c64b0ab0f37dba9">
+  <source>Stellung der Last, du kannst die Last auch im Bild ziehen</source>
+  <target>Posizione del carico, puoi anche trascinare il carico nel disegno</target>
+</trans-unit>
+<trans-unit id="sea6145e74a488a55">
+  <source>Zustandslinie am System</source>
+  <target>Diagramma mostrato sul sistema</target>
+</trans-unit>
+<trans-unit id="sab4eef5e36b9b11a">
+  <source>Stäbe, über die die Last fährt</source>
+  <target>Aste percorse dal carico</target>
+</trans-unit>
+<trans-unit id="sa495a1de466396ed">
+  <source>Du hast die Lastrichtung geändert. Beim Abspielen rechnet d2beam neu.</source>
+  <target>Hai cambiato la direzione del carico. d2beam ricalcola quando avvii la riproduzione.</target>
+</trans-unit>
+<trans-unit id="s8d97316ffbc9087a">
+  <source>Last 1 auf Stab <x id="0" equiv-text="${stab_nr}"/> bei x = <x id="1" equiv-text="${myFormat(stellung.x, 2, 2)}"/> m</source>
+  <target>Carico 1 sull’asta <x id="0" equiv-text="${stab_nr}"/> in x = <x id="1" equiv-text="${myFormat(stellung.x, 2, 2)}"/> m</target>
+</trans-unit>
+<trans-unit id="sc0e4f242fa8366a4">
+  <source>Last 1 am Anfang von Stab <x id="0" equiv-text="${stab_nr}"/></source>
+  <target>Carico 1 all’inizio dell’asta <x id="0" equiv-text="${stab_nr}"/></target>
+</trans-unit>
+<trans-unit id="sa53a057d947124df">
+  <source>Last 1 am Ende von Stab <x id="0" equiv-text="${stab_nr}"/></source>
+  <target>Carico 1 alla fine dell’asta <x id="0" equiv-text="${stab_nr}"/></target>
+</trans-unit>
+<trans-unit id="s3ca7eb8b840f8f4d">
+  <source>(ohne den Anteil V_G der Schubbettung, darum etwas anders als die Einflusslinie)</source>
+  <target>(senza la parte V_G del suolo a taglio, perciò un po’ diverso dalla linea d’influenza)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -263,6 +263,8 @@ import { ausgabe_umhuellende } from "./umhuellende"
 import { ausgabe_einflusslinien } from "./einfluss_ausgabe"
 import { einfluss_auswerten } from "./einflusslinien"
 import { einfluss_lasten_auswerten } from "./einfluss_lasten"
+import { wander_auslesen, wander_lauf } from "./wanderlast"
+import { set_wander_rechnen, wander_schliessen } from "./wanderlast_anzeige"
 import { alertdialog, AlertDialog } from "../pages/confirm_dialog";
 import { SlCheckbox } from "@shoelace-style/shoelace";
 import { cad_rechnen, get_anzahl_fehler_cad, fe_knoten_ort, lagerung_zu_wenig } from "./cad_rechnen";
@@ -486,6 +488,7 @@ export function alte_ergebnisse_loeschen() {
     const shadow = document.getElementById('id_haupt')?.shadowRoot;
     if (!shadow) return;
 
+    wander_schliessen();
     output_loeschen();   // Tab Haupt
 
     const el_ausdruck = shadow.getElementById('id_newDiv');   // Tab Ausdruck
@@ -496,6 +499,8 @@ export function alte_ergebnisse_loeschen() {
     ergebnisse_grafik_loeschen();   // Tab Ergebnisse
 }
 
+set_wander_rechnen(() => rechnen(1))
+
 //---------------------------------------------------------------------------------------------------------------
 export function rechnen(flag = 1): Promise<RechenStatus> {
     //-----------------------------------------------------------------------------------------------------------
@@ -504,6 +509,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
     console.log("in rechnen");
 
     let status: Promise<RechenStatus> = Promise.resolve('fehler');
+    wander_schliessen()                          // altes Ergebnis der wandernden Last, außer in ihrem eigenen Lauf
     if (verlauf.laeuft) return status            // nichtlineare Rechnung läuft noch (Verlaufsdialog)
 
     const elHaupt = document.getElementById('id_haupt');
@@ -1469,6 +1475,10 @@ async function calculate() {
             else if (THIIO_flag === 0) { // Theorie I.Ordnung
 
                 if (await statik_th1(stiff, R, u, newDiv, !einflusslinien) !== 0) return 1;
+                if (wander_lauf) {                               // eigener Lauf der wandernden Last: ohne Ausgabe und Grafik
+                    wander_auslesen()
+                    return 3
+                }
                 if (einflusslinien) {
                     einfluss_auswerten()
                     einfluss_lasten_auswerten()
@@ -2460,21 +2470,24 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function gleichungssystem_lastfall(iLastfall: number, stiff: number[][], R: number[]) {
+function gleichungssystem_lastfall(iLastfall: number, stiff: number[][], R: number[], mit_matrix = true) {
     //-----------------------------------------------------------------------------------------------------------
-    // Steifigkeitsmatrix und rechte Seite eines Lastfalls nach Th. I. O. aufstellen (aus statik_th1 herausgezogen)
+    // Steifigkeitsmatrix und rechte Seite eines Lastfalls nach Th. I. O. aufstellen (aus statik_th1 herausgezogen).
+    // mit_matrix = false: nur die rechte Seite, stiff enthält schon die zerlegte Matrix (wandernde Last)
     let i: number, j: number, ielem: number
     let lmj: number = 0, nod1: number
 
-    for (i = 0; i < neq; i++) stiff[i].fill(0.0);
+    if (mit_matrix) for (i = 0; i < neq; i++) stiff[i].fill(0.0);
     R.fill(0.0);
 
     for (ielem = 0; ielem < nelemTotal; ielem++) {
 
         if (el[ielem].isActive) {
 
-            el[ielem].berechneElementsteifigkeitsmatrix(0);
-            el[ielem].addiereElementsteifigkeitmatrix(stiff)
+            if (mit_matrix) {
+                el[ielem].berechneElementsteifigkeitsmatrix(0);
+                el[ielem].addiereElementsteifigkeitmatrix(stiff)
+            }
 
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if ((eload[ieload].element === ielem) && (eload[ieload].lf === iLastfall)) {
@@ -2941,11 +2954,15 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
 
         for (i = 0; i < nnodesTotal; i++) lagerkraft[i].fill(0.0)
 
-        gleichungssystem_lastfall(iLastfall, stiff, R)
+        // Wandernde Last: alle Lastfälle haben dieselbe Matrix, sie wird nur beim ersten aufgestellt und zerlegt
+        const neue_matrix = !wander_lauf || iLastfall === 1
+        gleichungssystem_lastfall(iLastfall, stiff, R, neue_matrix)
 
-        for (i = 0; i < neq; i++) {  // merken für Ausdruck in Tab Pro
-            for (j = 0; j < neq; j++) {
-                stm[i][j] = stiff[i][j]
+        if (neue_matrix) {
+            for (i = 0; i < neq; i++) {  // merken für Ausdruck in Tab Pro
+                for (j = 0; j < neq; j++) {
+                    stm[i][j] = stiff[i][j]
+                }
             }
         }
 
@@ -2956,7 +2973,11 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
         // Gleichungssystem lösen
 
         let error = -1
-        if (equation_solver === 1) {
+        if (wander_lauf) {
+            error = 0
+            if (neue_matrix) error = cholesky(stiff, R, neq, 1)
+            if (error === 0) error = cholesky(stiff, R, neq, 2)
+        } else if (equation_solver === 1) {
             error = gauss(neq, stiff, R);
         } else {
             error = cholesky_solve_equation(stiff, R);
@@ -2979,7 +3000,7 @@ async function statik_th1(stiff: number[][], R: number[], u: number[], newDiv: H
         for (i = 0; i < neq; i++) U_[i] = R[i];
 
         for (i = 0; i < neq; i++) {
-            console.log("U", i, u[i] * 1000.0)    // in mm, mrad
+            if (!wander_lauf) console.log("U", i, u[i] * 1000.0)    // in mm, mrad
             u_lf[i][iLastfall - 1] = u[i]
         }
 

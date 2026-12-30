@@ -4,6 +4,7 @@ import { msg, str } from '@lit/localize';
 import { getLocale } from './localization';
 import { enableTouchHints } from './touch_hint';
 import { rechnen } from './rechnen';
+import { mit_sanduhr } from './sanduhr';
 
 
 import {
@@ -676,7 +677,7 @@ async function Rechnen_button() {
 
   buttons_control.reset();   // laufende CAD-Eingabe beenden
 
-  const status = await rechnen(1);   // wie calculate() in haupt_2.ts (dortiger Import erzeugt einen Modulzyklus)
+  const status = await mit_sanduhr('id_tab-cad', true, () => rechnen(1), 'fehler_gemeldet');   // wie calculate() in haupt_2.ts (dortiger Import erzeugt einen Modulzyklus)
 
   const shadow = document.getElementById('id_haupt')?.shadowRoot;
   if (!shadow) return;

@@ -3,6 +3,7 @@
 // bewegen sich auf Geraden, deshalb wirken gedrehte Stäbe vergrößert gezeichnet etwas länger.
 
 import { msg, str } from '@lit/localize';
+import { sanduhr_ausblenden } from './sanduhr';
 
 export type TKinStab = {
     x1: number, z1: number, x2: number, z2: number,          // unverformt
@@ -99,6 +100,7 @@ export function kinematik_dialog(kin: TKinematik, einleitung: string): Promise<v
             daten = null
             fertig()
         }, { once: true })
+        sanduhr_ausblenden()
         offen.showModal()
         bild_nr = requestAnimationFrame(naechstes_bild)
     })

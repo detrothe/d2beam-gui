@@ -70,7 +70,7 @@ function bogenpfeil(two: any, xm: number, zm: number, radius: number, von: numbe
 }
 
 //--------------------------------------------------------------------------------------------------------
-function symbol_groesse(two: any, tr: CTrans, linie: TEinflusslinie) {
+export function symbol_groesse(two: any, tr: CTrans, linie: TEinflusslinie) {
     //----------------------------------------------------------------------------------------------------
     // positive Richtung der gesuchten Größe: Schnittgröße an beiden Schnittufern, Auflagergröße als Kraft auf das System
     if (linie.am_lager) {

@@ -5,6 +5,7 @@ import { stoss_fehler } from './stoss';
 import { antwortspektrum } from './antwortspektrum';
 import { EINHEITSLAST, EINHEITSSPRUNG, einfluss_liste, einfluss_sammeln, set_einfluss_staebe, stab_ist_biegestab, type TEinflusslinie } from './einflusslinien';
 import { einfluss_lasten_lesen } from './einfluss_lasten';
+import { wander_knotenlasten, wander_lasten, wander_lastfaelle, wander_lauf } from './wanderlast';
 import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { beton_aktiv, h0_querschnitt } from './kriechen_ec2';
@@ -159,6 +160,7 @@ function voute_pruefen(obj: TCAD_Stab): string[] {
 // Richtung bzw. das Moment 1. Beim Fachwerkstab wirkt diese Last am Knoten (einfluss_knotenlasten)
 function lasten_von(obj: TCAD_Stab): TCAD_ElLast[] {
     if (!einflusslinien) return obj.elast
+    if (wander_lauf) return wander_lasten(obj)
     const lasten: TCAD_ElLast[] = []
     for (let i = 0; i < einfluss_liste.length; i++) {
         const linie = einfluss_liste[i]
@@ -621,7 +623,8 @@ export function cad_rechnen(nur_pruefen = false) {
             // Einzellasten: an Zwischenknoten als Knotenlast; am Rand des elastischen Teils Quer-
             // anteil und Moment als Elementlast (Lastseite eines Gelenks, Hebelarm starres Ende),
             // Längsanteil als Knotenlast am Endknoten (der starre Arm liegt in Stabrichtung)
-            if (einflusslinien && !teilbar) knotenlasten_einzellast.push(...einfluss_knotenlasten(obj, L_el, nodA, nodB))
+            if (einflusslinien && wander_lauf) knotenlasten_einzellast.push(...wander_knotenlasten(obj))
+            else if (einflusslinien && !teilbar) knotenlasten_einzellast.push(...einfluss_knotenlasten(obj, L_el, nodA, nodB))
             for (const last of lasten_von(obj)) {
                 if (last.typ !== 1) continue
                 const el_last = last as TCAD_Einzellast
@@ -817,7 +820,7 @@ export function cad_rechnen(nur_pruefen = false) {
     if (einflusslinien) {
         for (let i = 0; i < einfluss_liste.length; i++) {
             const linie = einfluss_liste[i]
-            if (!linie.am_lager) continue
+            if (!linie.am_lager || wander_lauf) continue
             const ind = CADNodes[linie.obj.index1].index_FE
             if (ind < 0) continue
             if (linie.obj.node.L_org[linie.richtung] === 1) {
@@ -1569,7 +1572,8 @@ export function cad_rechnen(nur_pruefen = false) {
     }
 
     if (einflusslinien) {
-        set_nlastfaelle(einfluss_liste.length)     // die Tabellen der Lastfälle und Kombinationen bleiben unverändert
+        if (wander_lauf) set_nlastfaelle(wander_lastfaelle())
+        else set_nlastfaelle(einfluss_liste.length)     // die Tabellen der Lastfälle und Kombinationen bleiben unverändert
     } else {  // Tabellen für Lastfälle und Kombinationen initialisieren
 
         if (max_Lastfall === 0) set_max_lastfall(1);

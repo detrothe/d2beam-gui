@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 30. Dezember 2026, V4.8.0 (Branch `federgelenke`, main noch V4.7.1). Zusammengestellt aus den Entwürfen
+Stand 30. Dezember 2026, V4.9.0 (Branch `federgelenke`, main noch V4.7.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,9 +8,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (30.12.2026):** V4.8.0: **Einflusslinien für Verformungen** u, w (global) und φ an der Stelle x eines Stabes nach dem Satz von
+- **Stand beim Sichern (30.12.2026):** V4.9.0: **Wandernde Last** im Tab Ergebnisse bei Einflusslinien (`wanderlast.ts`, `wanderlast_anzeige.ts`, Handbuch 23.6, Tests t117),
+  Schritt 2 von Teil D. Dazu die **Sanduhr** „Rechnet …“ ab 0,5 s Rechenzeit (`sanduhr.ts`), am iPad und in Firefox noch nicht angesehen. Als Nächstes Schritt 3 (Tutorial, V4.9.1), auf Auftrag.
+- **Davor (30.12.2026):** V4.8.0: **Einflusslinien für Verformungen** u, w (global) und φ an der Stelle x eines Stabes nach dem Satz von
   Maxwell (`GROESSEN_STAB` in `einflusslinien.ts`, `lasten_von` in `cad_rechnen.ts`, Dateiversion 20, Handbuch 23.3, Tests t116). Das ist Schritt 1 von
-  Teil D der Einflusslinien, als Nächstes kommt Schritt 2 (wandernde Last, V4.9.0), siehe `einflusslinien_entwurf.md`.
+  Teil D der Einflusslinien, siehe `einflusslinien_entwurf.md`.
 - **Davor (30.12.2026):** V4.7.1: Rubin-Stab unabhängig mit Tschebyscheff-Polynomen nachgerechnet (Knicklasten,
   Zustandslinien, Eigenfrequenzen, Steifigkeitsmatrizen des Rechenkerns; `scripts/apptest/nachrechnung/t108_tschebyscheff.py`,
   Handbuch 11.6 und 13.10), der Rechenkern ist unverändert. Der App-Test wartet jetzt auf Ereignisse statt fester Zeiten, Standard 4 Instanzen.
@@ -114,14 +116,14 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Zeitverlauf (modal, FNA, Zeitintegration, zentrale Differenzen) und beim multimodalen Antwortspektrum; vorher blieb am gelenkigen Lager ein
   Moment stehen, und N, V, M sprangen zwischen den Elementen. Tests t88, t89, t69i jetzt mit 8 Elementen je Stab, Handbuch 13.9 (dazu
   16.4, 20.9, 21.5, 22.11), Zahlen und Bilder im Tutorial „Stoß“. `dist/` aktuell gebaut.
-- **Stand von main:** V4.7.1, `federgelenke` ist mit V4.8.0 voraus (30.12.2026 per Fast-Forward von `federgelenke`, gepusht).
+- **Stand von main:** V4.7.1, `federgelenke` ist mit V4.9.0 voraus (30.12.2026 per Fast-Forward von `federgelenke`, gepusht).
   Weiter auf `federgelenke` entwickeln, main nur auf Wunsch per Fast-Forward nachziehen, danach `dist/` hochladen.
 - **Im Branch** gilt: keine Rücksicht auf ältere gespeicherte Dateien, ids und Formate dürfen sich ändern; nur was
   schon in main war, bleibt kompatibel.
 - **Tests:** `python3 scripts/apptest/modelle.py`, dann `scripts/apptest/lauf.sh neu` (ganz, höchstens 15 min mit 4 Instanzen;
   mit 5 Instanzen ging am 29.12.2026 der Arbeitsspeicher aus, Rechner AMD 5600G mit 16 GB) bzw.
   `J=3 scripts/apptest/lauf.sh neu 't54*'`, dann `python3 scripts/apptest/pruefen.py neu`. Letzter Gesamtlauf
-  (V4.8.0, 30.12.2026): 4324/4324 Prüfungen bestanden, 857 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
+  (V4.9.0, 30.12.2026): 4586/4586 Prüfungen bestanden, 871 Ergebnisdateien. Beim Dateivergleich zweier Läufe schwanken immer
   t12c, t85a, t85a2, t85b, t85d und t86, weil die Vektoriteration mit Zufallszahlen startet, dazu die Rechenzeiten (Zeilen mit „msec“). Außerhalb der Sandbox, eigener Port: `VPORT=5299
   scripts/apptest/lauf.sh neu`; die Chrome-Profile liegen in einem temporären Ordner außerhalb des Repos (sonst
   ENOSPC beim Datei-Watcher von VS Code). Seit V3.17.0 wartet der Runner, bis die Oberfläche steht; bricht trotzdem ein Modell
@@ -148,8 +150,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
-     stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) Schritt 1 (Verformungen, V4.8.0) sind fertig. Offen, auf Auftrag:
-     Schritt 2 (wandernde Last, V4.9.0) und Schritt 3 (Tutorial, V4.9.1).
+     stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) die Schritte 1 (Verformungen, V4.8.0) und 2 (wandernde Last, V4.9.0) sind fertig. Offen, auf Auftrag:
+     Schritt 3 (Tutorial, V4.9.1), später vielleicht ein wandernder Lastzug.
   1. Rubin-Stab: Vergleich mit
      Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe

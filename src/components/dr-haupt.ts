@@ -121,7 +121,7 @@ typs_string_kombitabelle = typs_string_kombitabelle + ']';
 
 
 //########################################################################################################################
-let theFooter = '2D structural analysis of frames and trusses, v4.8.0, 30-Dec-2026, ';
+let theFooter = '2D structural analysis of frames and trusses, v4.9.0, 30-Dec-2026, ';
 //########################################################################################################################
 
 let hostname = window.location.hostname;
@@ -526,7 +526,7 @@ export class drHaupt extends LitElement {
               </td>
             </tr>
             <tr>
-              <td></td>
+              <td id="id_sanduhr_ort"></td>
               <td>
                 <sl-button id="rechnen" value="Rechnen" @click="${calculate}" style="min-width:100%;">${msg('Rechnen')}</sl-button>
               </td>
@@ -603,6 +603,7 @@ export class drHaupt extends LitElement {
                 <option value="1"></option>
                 <option value="-1"></option>
               </select>
+              <button id="id_button_wanderlast" title="${msg('Die Last 1 fährt über das System. Du siehst dabei die Zustandslinie, und die Einflusslinie wächst Punkt für Punkt.')}">${msg('Wandernde Last')}</button>
             </div>
             <div id="id_div_select_eigv">
               <select id="id_select_eigenvalue" on></select>

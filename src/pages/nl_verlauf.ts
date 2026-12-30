@@ -8,6 +8,7 @@
 // letzten konvergierten Zustand aus.
 
 import { msg } from '@lit/localize';
+import { sanduhr_ausblenden } from './sanduhr';
 import { myFormat } from './utility';
 
 type TPunkt = { u: number, lambda: number, konvergiert: boolean }
@@ -160,6 +161,7 @@ function dialog_oeffnen() {
     }
     const knopf = dialog.querySelector('#nlv_knopf') as HTMLButtonElement
     knopf.disabled = false
+    sanduhr_ausblenden()
     dialog.showModal()
     zeichnen()
 }

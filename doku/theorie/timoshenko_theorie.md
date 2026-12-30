@@ -7806,6 +7806,36 @@ nachrechnen kannst.
 
 Eine Last steht jeweils unmittelbar neben dem Schnitt. d2beam liefert dieselben Werte (Test t115a).
 
+## Die wandernde Last {#wandernde-last}
+
+Momentenlinie und Einflusslinie sehen oft ähnlich aus, sagen aber etwas Verschiedenes:
+
+- Die **Momentenlinie** zeigt das Moment an **allen Stellen**, die Last steht dabei fest.
+- Die **Einflusslinie** für ein Moment zeigt das Moment an **einer Stelle**, die Last steht dabei nacheinander an allen Stellen.
+
+Mit dem Knopf **„Wandernde Last“** im Tab Ergebnisse siehst du beides zugleich. d2beam rechnet dann für etwa 100 Stellungen der Last 1 auf dem Fahrweg die
+Zustandslinien und öffnet einen Kasten:
+
+- Mit dem **Abspielknopf** fährt die Last über das System, die Dauer stellst du daneben ein. Mit dem Regler bringst du sie an eine bestimmte Stelle, du kannst sie
+  auch im Bild mit der Maus oder dem Finger ziehen.
+- **Am System** siehst du die Zustandslinie für die jetzige Stellung der Last, wahlweise $M$, $V$, $N$ oder die Biegelinie. Der Maßstab bleibt über die ganze Fahrt gleich.
+- **Im Kasten** wächst die Einflusslinie Punkt für Punkt. Der violette Punkt markiert die gesuchte Größe, am System und in der Einflusslinie ist es derselbe Wert.
+- Gibt es mehrere Fahrwege, wählst du einen davon aus. Wechselst du die Lastrichtung, rechnet d2beam beim nächsten Abspielen neu. An Fachwerkstäben steht die Last
+  nur in den Knoten.
+
+Gerechnet wird hier nicht mit dem Sprung aus Abschnitt 23.2, sondern mit der gewöhnlichen Statik, jede Laststellung ist ein Lastfall mit einer Einzellast. Darum ist der Vergleich eine echte Kontrolle:
+Beide Wege müssen in jeder Stellung denselben Wert ergeben. Nur bei einem Stab mit Schubbettung $k_1$ gibt es für $V$ einen Unterschied, weil die Einflusslinie dort für die gesamte Querkraft
+$V + V_G$ von Stab und Boden gilt, die Zustandslinie aber für $V$ im Stab.
+
+**Beispiel.** Zweifeldträger mit $L = 6$ m je Feld und gleichem $EI$, gesucht ist das Moment über der Mittelstütze. Mit der Last 1 bei $x$ im ersten Feld ist (schubstarr)
+
+$$
+\eta(x) = -\frac{x\cdot(L^2 - x^2)}{4\cdot L^2} , \qquad \eta(4{,}8) = -\frac{4{,}8\cdot(36 - 23{,}04)}{144} = -0{,}432\ \text{m} .
+$$
+
+In dieser Stellung hat die Momentenlinie ihre positive Spitze unter der Last und über der Stütze den Wert −0,432 m. Die Einflusslinie hat an der Stelle $x = 4{,}8$ m die Ordinate
+−0,432 m, über der Stütze selbst ist sie null: Steht die Last genau auf der Stütze, trägt der Träger nichts (Test t117a).
+
 ## Besonderheiten und Grenzen
 
 - **Fachwerkstäbe** haben unter den Schnittgrößen nur eine Einflusslinie für $N$, eine Stelle $x$ gibt es dort nicht. $u$ und $w$ gibt es nur an den Enden, $x = 0$ oder $x = L$. Die Last kann nur in den Knoten stehen, dazwischen ist die

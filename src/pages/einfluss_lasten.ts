@@ -191,7 +191,7 @@ export function einfluss_bereiche(ergebnis: TEinflussStabErgebnis, art: TLastric
 }
 
 //---------------------------------------------------------------------------------------------------------------
-function fahrwege_bilden(staebe: TEinflussStabErgebnis[], art: TLastrichtung): TFahrweg[] {
+export function fahrwege_bilden(staebe: TEinflussStabErgebnis[], art: TLastrichtung): TFahrweg[] {
     //-----------------------------------------------------------------------------------------------------------
     // Zusammenhängende Stäbe auf einer Geraden, von links nach rechts (lotrecht: von oben nach unten). Eine lotrechte Last fährt nicht über einen
     // lotrechten Stab. „senkrecht zum Stab“: nur Stäbe, die gleich herum eingegeben sind, sonst wechselte die Last ihre Richtung

@@ -8991,6 +8991,78 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Verformungen</source>
   <target>Déformations</target>
 </trans-unit>
+<trans-unit id="s8785053f41d7516c">
+  <source>Rechnet …</source>
+  <target>Calcul en cours …</target>
+</trans-unit>
+<trans-unit id="se2d1d9fa14f0b743">
+  <source>Die Last 1 fährt über das System. Du siehst dabei die Zustandslinie, und die Einflusslinie wächst Punkt für Punkt.</source>
+  <target>La charge 1 se déplace sur le système. Tu vois le diagramme des efforts pendant que la ligne d’influence se construit point par point.</target>
+</trans-unit>
+<trans-unit id="s3e5fbe7b967be94d">
+  <source>In dieser Richtung fährt die Last über keinen Stab. Wähle eine andere Lastrichtung.</source>
+  <target>Dans cette direction, la charge ne parcourt aucune barre. Choisis une autre direction de charge.</target>
+</trans-unit>
+<trans-unit id="s7d05213bdfef5d08">
+  <source>Die wandernde Last konnte nicht gerechnet werden.</source>
+  <target>La charge mobile n’a pas pu être calculée.</target>
+</trans-unit>
+<trans-unit id="s70614402514a2cf3">
+  <source>Wandernde Last</source>
+  <target>Charge mobile</target>
+</trans-unit>
+<trans-unit id="sf3d9de9ae91b9813">
+  <source>Momentenlinie</source>
+  <target>Diagramme des moments</target>
+</trans-unit>
+<trans-unit id="s7914f6063890e103">
+  <source>Querkraftlinie</source>
+  <target>Diagramme des efforts tranchants</target>
+</trans-unit>
+<trans-unit id="s1593083fe093e61d">
+  <source>Normalkraftlinie</source>
+  <target>Diagramme des efforts normaux</target>
+</trans-unit>
+<trans-unit id="s54001b0faa572d60">
+  <source>Biegelinie</source>
+  <target>Déformée</target>
+</trans-unit>
+<trans-unit id="se29906c451991a2f">
+  <source>Fahrweg: Stab <x id="0" equiv-text="${w.wege[i]}"/></source>
+  <target>Parcours : barre <x id="0" equiv-text="${w.wege[i]}"/></target>
+</trans-unit>
+<trans-unit id="s1c64b0ab0f37dba9">
+  <source>Stellung der Last, du kannst die Last auch im Bild ziehen</source>
+  <target>Position de la charge, tu peux aussi déplacer la charge dans l’image</target>
+</trans-unit>
+<trans-unit id="sea6145e74a488a55">
+  <source>Zustandslinie am System</source>
+  <target>Diagramme affiché sur le système</target>
+</trans-unit>
+<trans-unit id="sab4eef5e36b9b11a">
+  <source>Stäbe, über die die Last fährt</source>
+  <target>Barres parcourues par la charge</target>
+</trans-unit>
+<trans-unit id="sa495a1de466396ed">
+  <source>Du hast die Lastrichtung geändert. Beim Abspielen rechnet d2beam neu.</source>
+  <target>Tu as changé la direction de la charge. d2beam recalcule à la lecture.</target>
+</trans-unit>
+<trans-unit id="s8d97316ffbc9087a">
+  <source>Last 1 auf Stab <x id="0" equiv-text="${stab_nr}"/> bei x = <x id="1" equiv-text="${myFormat(stellung.x, 2, 2)}"/> m</source>
+  <target>Charge 1 sur la barre <x id="0" equiv-text="${stab_nr}"/> à x = <x id="1" equiv-text="${myFormat(stellung.x, 2, 2)}"/> m</target>
+</trans-unit>
+<trans-unit id="sc0e4f242fa8366a4">
+  <source>Last 1 am Anfang von Stab <x id="0" equiv-text="${stab_nr}"/></source>
+  <target>Charge 1 au début de la barre <x id="0" equiv-text="${stab_nr}"/></target>
+</trans-unit>
+<trans-unit id="sa53a057d947124df">
+  <source>Last 1 am Ende von Stab <x id="0" equiv-text="${stab_nr}"/></source>
+  <target>Charge 1 à la fin de la barre <x id="0" equiv-text="${stab_nr}"/></target>
+</trans-unit>
+<trans-unit id="s3ca7eb8b840f8f4d">
+  <source>(ohne den Anteil V_G der Schubbettung, darum etwas anders als die Einflusslinie)</source>
+  <target>(sans la part V_G de l’appui en cisaillement, donc un peu différent de la ligne d’influence)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

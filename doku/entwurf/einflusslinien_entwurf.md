@@ -278,6 +278,19 @@ Aufgeteilt in drei Schritte (Nutzer 30.12.2026), jeder ist für sich nutzbar. Ha
 
 ## Schritt 2: Wandernde Last (V4.9.0)
 
+**Umgesetzt mit V4.9.0** (Handbuch 23.6, Tests t117). `wanderlast.ts` plant die Stellungen und liest die Zustandslinien aus, `wanderlast_anzeige.ts` zeichnet Kasten und bewegte Schicht.
+
+- Knopf „Wandernde Last“ im Tab Ergebnisse: eigener Lauf von `rechnen()`, jede Laststellung ein Lastfall, danach eine gewöhnliche Rechnung, die die Einflusslinien
+  wieder herstellt. Nur in diesem Lauf zerlegt `statik_th1` die Matrix einmal für alle Lastfälle, die normale Statik ist unverändert.
+- Etwa 100 Stellungen je Fahrweg, dazu Stabenden, Lager und die Stellen $x$; an Fachwerkstäben nur die Knoten. Gerechnet werden nur die gewählte Lastrichtung und der gewählte Fahrweg.
+- Rechenzeit (200 Lastfälle, einmal statt je Lastfall zerlegt): Fünffeldträger 0,2 statt 3,3 s, Rahmen 2×2 0,4 statt 8 s, 4×3 2 statt 64 s; 8×4 mit 100 Lastfällen 6 statt 275 s.
+- Die Vorauswahl der Zustandslinie passt zur gesuchten Größe, bei Verformungen und Lagergrößen ist es die Biegelinie. Der Maßstab bleibt über die Fahrt gleich. Zeichnet das Gerät
+  langsam, fallen Stellungen aus, die Dauer bleibt.
+- Bei Schubbettung $k_1$ zeigt die Zustandslinie $V$ ohne $V_G$, der Kasten weist darauf hin.
+- Dieselbe Sanduhr „Rechnet …“ (`sanduhr.ts`) erscheint ab 0,5 s Rechenzeit auch beim Knopf „Rechnen“ in den Tabs Haupt und System.
+
+Aus dem Entwurf:
+
 - Die Last 1 fährt über einen Fahrweg, dazu laufen Biegelinie oder $M$-, $V$-, $N$-Linie mit, und die Einflusslinie wächst Punkt für Punkt. An der Stelle $x$ ist
   der Wert in beiden Linien markiert. So sieht man den Unterschied zwischen Momentenlinie und Einflusslinie, der am häufigsten verwechselt wird.
 - Bedienung wie beim Abspielen der Laststufen: Abspielknopf, Regler, Dauer, dazu Ziehen mit Maus oder Finger.

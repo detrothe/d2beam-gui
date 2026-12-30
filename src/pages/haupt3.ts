@@ -13,6 +13,7 @@ import SlTabGroup from '@shoelace-style/shoelace/dist/components/tab-group/tab-g
 import { set_touch_support_table } from './globals';
 import { click_pan_button_cad, init_cad, init_two_cad } from './cad';
 import { click_pan_button_grafik, click_zurueck_grafik, copy_svg, init_panel, set_artboard_hoehe, select_dyn_eigenvalue_changed, select_lastrichtung_changed, select_laststellung_changed, eigenform_tempo_input, eigenform_tempo_change, select_eigenvalue_changed, select_loadcase_changed } from './grafik';
+import { wander_starten } from './wanderlast_anzeige';
 import type { drHaupt } from '../components/dr-haupt';
 import { set_unterdrueckeKontextmenue } from '..';
 
@@ -36,6 +37,7 @@ export function init_haupt3() {
         const el_select_loadcase = shadow.getElementById('id_select_loadcase');
         el_select_loadcase?.addEventListener('change', select_loadcase_changed);
         shadow.getElementById('id_select_lastrichtung')?.addEventListener('change', select_lastrichtung_changed);
+        shadow.getElementById('id_button_wanderlast')?.addEventListener('click', () => void wander_starten());
         shadow.getElementById('id_select_laststellung')?.addEventListener('change', select_laststellung_changed);
         const el_select_eigenvalue = shadow.getElementById('id_select_eigenvalue');
         el_select_eigenvalue?.addEventListener('change', select_eigenvalue_changed);

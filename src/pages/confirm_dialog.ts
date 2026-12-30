@@ -1,3 +1,4 @@
+import { sanduhr_ausblenden } from './sanduhr';
 
 export class ConfirmDialog {
 
@@ -40,6 +41,7 @@ export class ConfirmDialog {
                 this._destroy();
             }, { once: true });
 
+            sanduhr_ausblenden();
             this.dialog.showModal();
 
             this.trueButton.addEventListener("click", () => {
@@ -135,6 +137,7 @@ export class AlertDialog {
                 this._destroy();
             }, { once: true });
 
+            sanduhr_ausblenden();
             this.dialog.showModal();
 
             this.trueButton.addEventListener("click", () => this.dialog.close('true'));

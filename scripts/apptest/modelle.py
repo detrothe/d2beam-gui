@@ -4170,3 +4170,25 @@ def meldung116(name, groesse, x, typ=0, gelenk=None):
     if gelenk: st["gelenk"] = gelenk; st["nGelenke"] = 1
     m.save(name + ".d2beam")
 meldung116("t116g1_meldung_phi", "phi", 0.0, 1); meldung116("t116g2_meldung_fachwerk_x", "w", 2.0, 1); meldung116("t116g3_meldung_stelle", "w", 7.0); meldung116("t116g4_meldung_n_gelenk", "u", 6.0, 0, [0, 0, 0, 1, 0, 0])
+# t117: wandernde Last (V4.9.0). Der Runner fährt die Last 1 in allen drei Richtungen über jeden Fahrweg und vergleicht den Wert der gesuchten Größe in jeder
+#       Stellung mit der Ordinate η (Zeilen ##WANDER). a) Träger, b) Rahmen mit starren Enden, Federgelenk und Lagerfedern, Schnitte auch an den Stabenden,
+#       drei Stabtypen, c) Verformungen, d) Voute, e) Bettung, f) Fachwerke, g) Normalkraftgelenk am Stabende, Stäbe gegen den Fahrweg
+def wander117(quelle, name, linien=None):
+    """linien: je Stab eine Liste (Größe, x), x negativ = vom Ende des elastischen Teils; None: Linien der Quelle"""
+    d = json.load(open(quelle + ".d2beam")); d["version"] = 20; d["apptest"] = {"wander": True}
+    if linien is not None:
+        for e in d["elements"]:
+            if e["className"] == "TCAD_Stab": e["einfluss"] = []
+        for e, liste in zip([e for e in d["elements"] if e["className"] == "TCAD_Stab"], linien):
+            a, b = d["cadNodes"][e["index1"]], d["cadNodes"][e["index2"]]; l = math.hypot(b["x"] - a["x"], b["z"] - a["z"]) - e["aL"] - e["aR"]
+            e["einfluss"] = [{"name": "", "groesse": g, "x": l if x == "L" else x} for g, x in liste]
+    neu = M(name); neu.d = d; neu.save(name + ".d2beam")
+_enden = [(g, x) for g in "NVM" for x in (0.0, "L")]
+wander117("t114b1_traeger_timoshenko_el", "t117a1_traeger"); wander117("t114b2_traeger_schubweich_el", "t117a2_traeger_enden", [_enden + [("V", 2.5)]] * 3)
+for _n, _q in (("t117b1_rahmen_timoshenko", "t114c1_rahmen_timoshenko"), ("t117b2_rahmen_rubin", "t114c2_rahmen_rubin"), ("t117b3_rahmen_bernoulli", "t114c3_rahmen_bernoulli")): wander117(_q + "_el", _n, [_enden + [(g, 1.3) for g in "NVM"]] * 4)
+wander117("t114a_rahmen_el", "t117b4_rahmen_drehfeder"); wander117("t116b1_rahmen_timoshenko_el", "t117c1_verformung_timoshenko"); wander117("t116b2_rahmen_rubin_el", "t117c2_verformung_rubin")
+wander117("t114d_voute_el", "t117d_voute"); wander117("t114e_bettung_el", "t117e_bettung"); wander117("t114f1_fachwerk_el", "t117f1_fachwerk"); wander117("t116e1_fachwerk_el", "t117f2_fachwerktraeger"); wander117("t116e2_fachwerkstaebe_stabwerk_el", "t117f3_fachwerkstaebe")
+m = M("t117g"); _k = [m.knoten(x, 0) for x in (0, 4, 10, 13)]; _s = [m.stab(_k[1], _k[0]), m.stab(_k[1], _k[2], gelenk=(1, 0, 0, 0, 0, 0)), m.stab(_k[3], _k[2], gelenk=(0, 0, 0, 0, 0, 1))]
+m.lager(_k[0], (1, 1, 1)); m.lager(_k[2], (1, 1, 0)); m.lager(_k[3], (0, 1, 0)); _lg = [e for e in m.d["elements"] if e["className"] == "TCAD_Lager"]
+einfluss114("t117g", m, [(_s[0], g, x) for g in "NVM" for x in (0.0, 1.5, 4.0)] + [(_s[1], "V", 0.0), (_s[1], "M", 3.0), (_s[1], "u", 3.0), (_s[2], "V", 3.0), (_s[2], "phi", 3.0), (_lg[0], 0), (_lg[0], 1), (_lg[0], 2), (_lg[1], 1)], [(_s[0], 2.0, "v")], 1, 4, nelteilungen=12, version=20)
+wander117("t117g_el", "t117g_n_gelenk"); os.remove("t117g_el.d2beam"); os.remove("t117g_last.d2beam")

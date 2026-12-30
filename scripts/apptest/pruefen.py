@@ -6,6 +6,7 @@ Aufruf: python3 scripts/apptest/pruefen.py <name>     (Ordner ergebnisse/<name>/
 Die Sollwerte sind Handrechnungen bzw. exakte Lösungen der Differentialgleichung
 (siehe Theorie-Handbuch, doku/theorie/sympy/).
 """
+import glob
 import json
 import math
 import os
@@ -5646,6 +5647,24 @@ for _m, _text in (('t116g1_meldung_phi', 'gibt es keine Verdrehung φ'), ('t116g
                   ('t116g3_meldung_stelle', 'Die Stelle x liegt nicht im elastischen Stabteil'), ('t116g4_meldung_n_gelenk', 'Am Stabende ist ein Normalkraftgelenk'),
                   ('t116a1_traeger_el', 'φ die Verdrehung gegen den Uhrzeigersinn')):
     PRUEFUNGEN.append((_m, f'Meldung „{_text}“', 1.0, 0.0, lambda z, t=_text: float(any(t in r for r in z))))
+# t117: wandernde Last: Wert der gesuchten Größe in jeder Laststellung gegen die Ordinate η, je Einflusslinie über alle Richtungen und Fahrwege (Zeilen WANDER)
+def wander117(z, nr):
+    """größte Abweichung in Promille des größten Betrags der Einflusslinie"""
+    zeilen = [r.split('\t') for r in z if r.startswith('WANDER\t')]
+    zeilen = [r for r in zeilen if int(r[3]) == nr]
+    if any(r.startswith('##WANDER kein Ergebnis') for r in z) or not zeilen: raise ValueError('kein Ergebnis')
+    groesste = max(float(r[6]) for r in zeilen); abweichung = max(float(r[5]) for r in zeilen)
+    if groesste < 1.0e-9: return 1000.0 * abweichung                # Linie überall null, z. B. u am festen Lager
+    return 1000.0 * abweichung / groesste
+for _p in sorted(glob.glob(os.path.join(HIER, 'modelle', 't117*.d2beam'))):
+    _m = os.path.basename(_p)[:-7]; _nr = 0
+    for _e in modell114(_m)['elements']:
+        for _l in _e.get('einfluss') or []:
+            _nr += 1
+            if _l.get('groesse') == 'V' and _e.get('k_1', 0) > 0: continue          # η gilt dort für V + V_G, die Zustandslinie zeigt V
+            PRUEFUNGEN.append((_m, f'wandernde Last, {_nr}. Einflusslinie ({_l.get("groesse", "Lager")}): Abweichung von η [Promille]', 0.0, 0.5, lambda z, n=_nr: wander117(z, n)))
+    PRUEFUNGEN.append((_m, 'Einflusslinien nach der wandernden Last unverändert', 1.0, 0.0, lambda z: float('##WANDER Einflusslinien danach gleich: true' in z)))
+    PRUEFUNGEN.append((_m, 'neue Rechnung schließt den Kasten', 1.0, 0.0, lambda z: float('##WANDER Kasten offen: true, nach neuer Rechnung: false' in z)))
 
 
 def main():

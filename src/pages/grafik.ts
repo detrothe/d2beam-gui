@@ -35,7 +35,8 @@ import { THIIO_flag, einflusslinien } from "./rechnen_optionen";
 import { einfluss_liste, type TLastrichtung } from "./einflusslinien";
 import { einfluss_auswertungen, einfluss_mit_lasten } from "./einfluss_lasten";
 import { einfluss_verschiebung_text, einfluss_wert_text } from "./einfluss_ausgabe";
-import { einfluss_mechanismus_zeichnen, einflusslinie_zeichnen } from "./einfluss_zeichnen";
+import { einfluss_mechanismus_zeichnen, einflusslinie_zeichnen, symbol_groesse } from "./einfluss_zeichnen";
+import { set_wander_grafik_aufrufe, wander_offen, wander_zeichnen } from "./wanderlast_anzeige";
 import { maxValue_eload } from "./rechnen_zustand";
 import { max_S_kombi, max_disp_kombi, maxM_all, maxV_all, maxN_all, maxdisp_all } from "./rechnen_ergebnisse";
 import { kombiTabelle } from "./rechnen_system";
@@ -390,6 +391,29 @@ export function select_laststellung_changed() {
     laststellung = Number(el_select.value)
     drawsystem();
 }
+
+//--------------------------------------------------------------------------------------------------------
+function ansicht_merken(): () => void {
+    //----------------------------------------------------------------------------------------------------
+    // Wandernde Last: sie rechnet zwischendurch neu, danach sollen Auswahl, Zoom und Verschiebung wieder stimmen
+    const lastfall = draw_lastfall
+    const lage = [centerX, centerY, centerX_last, centerY_last, deltaXY, deltaXY_alt]
+    return () => {
+        const el_select = document.getElementById('id_haupt')?.shadowRoot?.getElementById('id_select_loadcase') as HTMLSelectElement | null
+        if (el_select && lastfall <= el_select.options.length) {
+            draw_lastfall = lastfall
+            el_select.value = String(lastfall)
+        }
+        centerX = lage[0]
+        centerY = lage[1]
+        centerX_last = lage[2]
+        centerY_last = lage[3]
+        deltaXY = lage[4]
+        deltaXY_alt = lage[5]
+    }
+}
+
+set_wander_grafik_aufrufe({ zeichnen: () => drawsystem(), ansicht_merken, lastfall: () => draw_lastfall, lastrichtung: () => lastrichtung })
 
 //--------------------------------------------------------------------------------------------------------
 function laststellung_texte() {
@@ -4612,7 +4636,7 @@ export function drawsystem(svg_id = 'artboard') {
     // Einflusslinie; bei „Verformungen“ steht dort stattdessen das verformte System, ohne beides Last und Mechanismus (weiter unten)
     const el_bild = pdf_einfluss >= 0
     if (einflusslinien && !el_bild && show_selection && flag_eingabe !== 0) laststellung_texte()
-    if (einflusslinien && (el_bild || (show_selection && flag_eingabe !== 0 && !show_verformungen && draw_sg.EL))) {
+    if (einflusslinien && (el_bild || (show_selection && flag_eingabe !== 0 && !show_verformungen && draw_sg.EL && !wander_offen()))) {
         let nr = draw_lastfall - 1
         if (el_bild) nr = pdf_einfluss
         const ew = einflusslinie_zeichnen(two, tr, nr, lastrichtung, laststellung, slmax, el_bild ? 1.0 : scaleFactor_panel, show_labels || el_bild)
@@ -4893,7 +4917,10 @@ export function drawsystem(svg_id = 'artboard') {
         draw_FW_gelenke(two);
     }
 
-    if (einflusslinien && !el_bild && show_selection && flag_eingabe !== 0 && !show_verformungen && !draw_sg.EL) {
+    if (einflusslinien && !el_bild && show_selection && flag_eingabe !== 0 && wander_offen()) {
+        const linie = einfluss_liste[draw_lastfall - 1]          // die Zustandslinien liegen in einer eigenen Schicht darüber
+        if (linie) symbol_groesse(two, tr, linie)
+    } else if (einflusslinien && !el_bild && show_selection && flag_eingabe !== 0 && !show_verformungen && !draw_sg.EL) {
         einfluss_mechanismus_zeichnen(two, tr, draw_lastfall - 1, lastrichtung, show_labels)
     }
 
@@ -4984,6 +5011,7 @@ export function drawsystem(svg_id = 'artboard') {
     // Don’t forget to tell two to draw everything to the screen
 
     two.update();
+    if (svg_id === 'artboard' && flag_eingabe !== 0) wander_zeichnen(tr, slmax, scaleFactor_panel)
     if (svg_id === 'artboard') {
         if (show_dyn_animate_eigenformen && anim_linien.length > 0) { anim_starten(); tempo_box_platzieren() }
         else anim_stoppen()

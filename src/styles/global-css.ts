@@ -169,6 +169,52 @@ export const global_css = css`
       margin-left: 2%;
    }
 
+   /* Sanduhr „Rechnet …“ (sanduhr.ts): nur transform und opacity animieren, nur das läuft auch während der Rechnung weiter */
+   #id_sanduhr_ort {
+      position: relative;
+   }
+   .sanduhr {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      margin-top: -0.9rem;
+      line-height: 1.8rem;
+      white-space: nowrap;
+      font-size: 1rem;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      animation: sanduhr_sichtbar 0.15s linear 0.5s forwards;
+   }
+   .sanduhr_mitte {
+      right: auto;
+      left: 50%;
+      width: 10rem;
+      margin-left: -5rem;
+      padding: 0.6rem 0;
+      text-align: center;
+      z-index: 150;
+      background-color: #ffffff;
+      color: #000000;
+      border: 1px solid #888;
+      border-radius: 6px;
+   }
+   .sanduhr_bild {
+      display: inline-block;
+      font-size: 1.4rem;
+      margin-right: 0.4rem;
+      will-change: transform;
+      animation: sanduhr_drehen 2s linear infinite;
+   }
+   @keyframes sanduhr_sichtbar {
+      from { opacity: 0; }
+      to { opacity: 1; }
+   }
+   @keyframes sanduhr_drehen {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+   }
+
    #output {
       width: 100%;
       height: 47.5rem;               /* 40 Zeilen */
@@ -504,6 +550,88 @@ export const global_css = css`
       margin: 0;
       padding: 4px;
       height: 2rem;
+   }
+
+   #id_button_wanderlast {
+      font-size: 1rem;
+      min-height: 2rem;
+      padding: 0 0.3rem;
+      background-color: #181818;
+      color: #f1f1f1;
+      cursor: pointer;
+   }
+
+   /* Wandernde Last (wanderlast_anzeige.ts): Kasten und die bewegte Schicht über der Zeichenfläche */
+   #id_wander_box {
+      position: absolute;
+      bottom: 1rem;
+      right: 0.5rem;
+      z-index: 95;
+      box-sizing: border-box;
+      width: min(25rem, 96%);
+      padding: 0.25rem;
+      font-size: 1rem;
+      background: white;
+      color: black;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+   }
+   #id_wander_box .wander_kopf {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.1rem 0.1rem 0.1rem 0.4rem;
+      font-weight: bold;
+      background: #eee;
+      border-radius: 3px;
+      cursor: move;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+   }
+   #id_wander_box .wander_zeile {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.3rem;
+   }
+   #id_wander_box button,
+   #id_wander_box select {
+      min-width: 2.2rem;
+      height: 2rem;
+      padding: 0 0.3rem;
+      font-size: 1rem;
+      line-height: 1.5;
+   }
+   #id_wander_regler {
+      flex: 1 1 6rem;
+      min-width: 4rem;
+   }
+   #id_wander_linie,
+   #id_wander_weg {
+      flex: 1 1 0;
+      width: 50%;
+   }
+   #id_wander_text {
+      min-height: 2.5em;
+      padding: 0.2rem 0.25rem 0;
+      font-variant-numeric: tabular-nums;
+   }
+   #id_wander_kurve svg {
+      display: block;
+   }
+   #id_wander_bild {
+      position: absolute;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+   }
+   #id_wander_bild .wander_griff {
+      pointer-events: all;
+      cursor: grab;
+      touch-action: none;
    }
 
    #id_div_select_eigv {
