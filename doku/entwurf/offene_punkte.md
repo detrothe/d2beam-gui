@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 31. Dezember 2026, V4.19.3 (Branch `federgelenke`; main steht ebenfalls auf V4.19.3). Zusammengestellt aus den Entwürfen
+Stand 31. Dezember 2026, V4.19.4 (Branch `federgelenke`; main steht auf V4.19.3). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (31.12.2026):** V4.19.3: Zeigerebene als SVG statt Canvas, im Vollbild bei 4K etwa dreimal so schnell (V4.19.2 war
+- **Stand beim Sichern (31.12.2026):** V4.19.4 (nur Handbuch und Tests): Versatz e_a/e_e nach Th. II. O. unabhängig nachgerechnet (Tests t122,
+  `nachrechnung/t122_versatz_th2.py`, auch gegen den Schichtenstab mit Offset), Handbuch 11.6 mit Hinweis zu σ bei steilen Vouten.
+- **Davor (31.12.2026):** V4.19.3: Zeigerebene als SVG statt Canvas, im Vollbild bei 4K etwa dreimal so schnell (V4.19.2 war
   am Intel-Mac nur bei halber Fenstergröße flüssig). Rechenkern unverändert.
 - **Davor (31.12.2026):** V4.19.2: Tab System: Fadenkreuz, Gummiband, Maßlinien und Fangpunkte auf einer eigenen
   **Zeigerebene** (`cad_zeiger.ts`), eine Mausbewegung zeichnet das System nicht mehr neu. Anlass: ruckelnde Maus am Intel-Mac mit zwei
@@ -79,7 +81,6 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   Th. II. O. jetzt auch mit linearen Materialeigenschaften (`kette_th2_linear` in `rechnen.ts`, Tests t110), vorher wurden sie übergangen.
 - **Davor (28.12.2026):** V4.0.0: **Rubin-Stab, Stufe 3b**: Voute (Rechteck, b und h linear) ohne Elementteilung exakt, auch
   Knicklast, zweiter Querschnitt im Dialog Stab-Eigenschaften, Dateiversion 16 (Handbuch 11.6, Tests t108). Damit ist Stufe 3 fertig.
-  Der Vergleich mit IQ 100 wartet auf ein Beispiel des Nutzers.
 - **Davor (28.12.2026):** V3.27.0: **Rubin-Stab, Stufe 3c**: Eigenfrequenzen und Eigenformen ohne Elementteilung
   exakt, längs und quer, mit Schub, Drehträgheit und Normalkraft N(x) (`dyn_…` in `rubinstab.ts`, `rubin_dyn_eigenformen` in
   `rechnen.ts`, Handbuch 13.10, Tests t107).
@@ -187,8 +188,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
      stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) die Schritte 1 (Verformungen, V4.8.0), 2 (wandernde Last, V4.9.0) und 3 (Tutorial, V4.9.2) sind fertig. Offen, auf Auftrag:
      später vielleicht ein wandernder Lastzug.
-  1. Rubin-Stab: Vergleich mit
-     Rubins Programm IQ 100, sobald der Nutzer ein Beispiel hat. Nach dem Hochladen Server-Abgleich.
+  1. Nach dem Hochladen Server-Abgleich. (Der Vergleich des Rubin-Stabes mit IQ 100 ist auf Wunsch des Nutzers gestrichen, die Eingabe
+     dort ist zu umständlich.)
   2. Zeitintegration Stufe 6 (Schichtenstab mit zyklischem Material): zuerst einen eigenen Entwurf, siehe
      `zeitintegration_entwurf.md`.
   3. Zurückgestellt: künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben, `spektrum_beben_entwurf.md`), d2beam soll ein

@@ -3009,9 +3009,27 @@ Das solltest du dabei beachten:
   Trapezlast etwas ab. Beim Rechteck mit veränderlichem $b$ und $h$ ist sie um
   $\gamma\cdot(b_a - b_e)\cdot(h_a - h_e)\cdot\frac{x}{L}\cdot(1 - \frac{x}{L})$ zu groß ($\gamma$ ist hier die Wichte). Mit einer
   Elementteilung verschwindet der Fehler.
-- Die Spannungen $\sigma = N/A \mp M/W$ gelten mit den Werten an der Stelle $x$. Einen Verlauf von $\tau$ zeigt d2beam nicht, denn
-  $\tau = V\cdot S/(I\cdot b)$ gilt nur bei konstantem Querschnitt.
+- Die Spannungen $\sigma = N/A \mp M/W$ rechnet d2beam mit den Werten an der Stelle $x$, so als wären die Ränder parallel zur Schwerachse. Bei steilen
+  Vouten sind sie nur eine Näherung, siehe unten. Einen Verlauf von $\tau$ zeigt d2beam nicht, denn $\tau = V\cdot S/(I\cdot b)$ gilt nur bei
+  konstantem Querschnitt.
 - Vorspannung gibt es mit einer Voute nicht. Eigenfrequenzen und Eigenformen sind auch mit Voute exakt (Abschnitt 13.10).
+
+**Spannungen bei steilen Vouten.** Oberer und unterer Rand sind gegen die Schwerachse um den Winkel $\alpha$ geneigt, mit
+$\tan\alpha = |h_e - h_a|/(2\cdot L)$. An einem unbelasteten Rand verläuft die Hauptspannung parallel zum Rand. Aus der angezeigten Spannung $\sigma$ in Richtung der
+Schwerachse wird
+
+$$
+\sigma_{\text{Rand}} = \frac{\sigma}{\cos^2\alpha} .
+$$
+
+| $\alpha$ | 5° | 10° | 15° | 20° |
+|:-------------------------------|-----:|-----:|-----:|-----:|
+| $\sigma_{\text{Rand}}/\sigma$ | 1,01 | 1,03 | 1,07 | 1,13 |
+
+Bis etwa 10° ist der Fehler klein, bei steileren Vouten liegt die Anzeige auf der unsicheren Seite. Dann ist auch die geradlinige Verteilung über die Höhe
+nur noch eine Näherung. Beim I-Querschnitt nehmen die geneigten Flansche außerdem einen Teil der Querkraft auf, mit dem Abstand $h_f$ der
+Flanschmitten etwa $|M_y|/h_f\cdot|h_e - h_a|/L$. Wächst $|M_y|$ zum höheren Ende hin, wird der Steg entlastet, sonst zusätzlich belastet. Am Anfang der Voute
+knickt der Flansch ab. Die Umlenkkraft dort musst du selbst nachweisen.
 
 **Gerade Ober- oder Unterkante.** Bei einer Rahmenecke läuft die Oberkante des Riegels meist gerade durch, die Voute wächst nach unten. Die
 Schwerachse ist dann ebenfalls eine Gerade, aber geneigt. Unten ist die Seite der gestrichelten Linie. d2beam rechnet so:
@@ -3047,8 +3065,27 @@ $$
 In Feldmitte bleibt $M_y = q\cdot L^2/8 - H\cdot e = 45 - 22{,}5 = 22{,}5$ kNm, die Hälfte des Wertes ohne Versatz. d2beam rechnet dasselbe. Ist ein
 Lager waagerecht verschieblich, wird $H = 0$, und der Versatz ändert die Schnittgrößen nach Theorie I. Ordnung nicht.
 
+**Beispiel: außermittiger Druck nach Theorie II. Ordnung.** Derselbe Träger, ein Lager waagerecht verschieblich, statt der Last eine Druckkraft $P = 4000$ kN
+an den Knoten, also mit $e = 20$ cm neben der Schwerachse. Mit $EI_y = 48000$ kNm² und $k = \sqrt{P/EI_y} = 0{,}2887$ 1/m ist in Feldmitte
+
+$$
+M_y = \frac{P\cdot e}{\cos(k\cdot L/2)} = \frac{4000\cdot 0{,}20}{0{,}6479} = 1234{,}8\ \text{kNm} ,
+$$
+
+$$
+w = e\cdot\left(\frac{1}{\cos(k\cdot L/2)} - 1\right) = 108{,}7\ \text{mm} .
+$$
+
+Ein einziger Rubin-Stab liefert genau diese Werte. Der Schichtenstab mit `offset` 0 (Abschnitt 20.2) kommt mit acht Elementen auf dasselbe Ergebnis. Sein Moment bezieht
+sich auf die Systemlinie und ist um $P\cdot e = 800$ kNm kleiner: 434,8 kNm.
+
+**Unterschied zum Schichtenstab.** Das Moment $T\cdot e\cdot\varphi$ am verdrehten Hebelarm rechnet nur der Rubin-Stab mit. Meist ist es sehr klein: Beim Träger aus dem
+Beispiel mit den beiden festen Lagern, aber mit den Knoten an der Unterkante und $q = 100$ kN/m, ist $H = 1164{,}3$ kN beim Rubin-Stab und 1163,2 kN beim Schichtenstab. Geometrisch exakt
+gerechnet sind es 1151,6 kN. Der Unterschied der beiden Stäbe ist also viel kleiner als der Fehler der Theorie II. Ordnung selbst.
+
 Im Tab System siehst du die versetzte Schwerachse als blaue strichpunktierte Linie. Geprüft ist das mit den App-Tests t120 und t121 gegen Modelle, in denen kurze,
-sehr steife Stäbe die Hebelarme ersetzen, und mit dem Arbeitssatz. Für Stahlbeton mit Rissen nimmst du weiter den Bernoulli-Stab mit veränderlichem
+sehr steife Stäbe die Hebelarme ersetzen, und mit dem Arbeitssatz. Der App-Test t122 vergleicht nach Theorie II. Ordnung mit der Formel für außermittigen Druck, mit dem
+Schichtenstab und mit einer unabhängigen Integration der Differentialgleichungen (Skript `t122_versatz_th2.py`). Für Stahlbeton mit Rissen nimmst du weiter den Bernoulli-Stab mit veränderlichem
 Schichtenquerschnitt (Schichtenstab).
 
 **Beispiel 4: Knicklast eines gelenkigen Stabes mit Voute.** Ändern sich $b$ und $h$ im gleichen Verhältnis $r = h_e/h_a$, dann ist
@@ -3079,7 +3116,7 @@ Gibst du den Kreisring selbst ein (Rohr mit $D = 2r + t$ und $t = 50$ cm), erhä
 damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Determinante. Mit der geometrischen
 Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam $\alpha_{cr}$ bei
 Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
-Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108, t112, t119, t120 und t121 (Rubin-Stab).
+Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108, t112, t119, t120, t121 und t122 (Rubin-Stab).
 Zur unabhängigen Kontrolle rechnet das Skript `t108_tschebyscheff.py` (Ordner `scripts/apptest/nachrechnung/`) Rubin-Stäbe mit Voute, veränderlicher
 Normalkraft und Bettung mit Tschebyscheff-Polynomen statt Potenzreihen nach: Knicklasten und Zustandslinien stimmen in allen ausgegebenen Stellen überein.
 

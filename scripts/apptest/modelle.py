@@ -4420,3 +4420,33 @@ kragarm121("t121d1", 20.0, 20.0, False, aL=0.2).save("t121d1_mit_starrem_ende.d2
 _t121d = traeger115("t121d2", (0, 6), (), [(0, "M", 3.0)])
 _st = [e for e in _t121d["elements"] if e["className"] == "TCAD_Stab"][0]; _st.update({"stabTyp": 8, "voute_lage": 3, "versatz_a": 20.0, "versatz_e": 20.0})
 lasten115(_t121d, "t121d2_mit_einflusslinie", "10", "100", "", version=23, nelteilungen=10)
+# ----------------------------------------------------------------------------------------------------------------------
+# t122: Versatz e_a und e_e nach Th. II. O. gegen die Formel für außermittigen Druck (a) und gegen nachrechnung/t122_versatz_th2.py (b bis e).
+#   Einfeldträger 6 m: a) gleicher Versatz, nur P, b) ungleicher Versatz, P und q, d) beide Lager waagerecht fest, nur q, e) Voute.
+#   c) schräger Kragarm. Alle schubstarr, ein Element
+def versatz122(name, ea, ee, P=0.0, q=0.0, fest=False, qe=None, kragarm=False):
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50; m.d["neigv"] = 3; m.d["epsForce_tol"] = "1e-9"; m.d["maxU_schief"] = "0"
+    querschnitte108(m, [qs108("G", 30, 40)] + ([qs108("E", *qe)] if qe else [])); A = m.knoten(0, 0)
+    if kragarm: B = m.knoten(4, -3); m.lager(A, (1, 1, 1)); m.knotenlast(B, 1, -0.8 * P + 12.0, 0.6 * P + 16.0, 5.0)
+    else:
+        B = m.knoten(6, 0); m.lager(A, (1, 1, 0)); m.lager(B, (1 if fest else 0, 1, 0))
+        if P: m.knotenlast(B, 1, -P, 0.0)
+    st, f, co, si = versatz121(m, A, B, "G", ea, ee, False, qe="E" if qe else None)
+    if q: m.streckenlast(st, 1, 0, q, q)
+    m.save(f"{name}.d2beam")
+versatz122("t122a_aussermittiger_druck", 20.0, 20.0, P=4000.0)
+versatz122("t122b_druck_und_last", -10.0, 25.0, P=4000.0, q=20.0)
+versatz122("t122c_kragarm", -10.0, 25.0, P=1500.0, kragarm=True)
+versatz122("t122d_lager_fest", -20.0, -20.0, q=100.0, fest=True)
+versatz122("t122e_voute", 15.0, -5.0, P=1000.0, q=20.0, qe=(20, 25))
+# f, g) wie a und d mit dem Schichtenstab: Offset 0 bzw. 40 cm, die Systemlinie liegt an der Ober- bzw. Unterkante. Bei d und g entsteht Druck,
+#   denn Zug zählt nach Th. II. O. nur der Rubin-Stab
+def offset122(name, offset, P=0.0, q=0.0, fest=False):
+    m = schicht_modell(name, 7, offset, wichte=0, kombis=[["K1", "1"]]); m.d["THIIO_flag"] = "1"; m.d["n_iter"] = 50; m.d["neigv"] = 3; m.d["epsForce_tol"] = "1e-9"
+    sq = m.d["schichtquerschnitte"][0]; sq["zeilen"] = [{"b": 30, "z": 0}, {"b": 30, "z": 40}]; sq["Ecm"] = 30000
+    A = m.knoten(0, 0); B = m.knoten(6, 0); m.lager(A, (1, 1, 0)); m.lager(B, (1 if fest else 0, 1, 0)); st = m.stab(A, B, nTeil=8); m.schicht(st)
+    if P: m.knotenlast(B, 1, -P, 0.0)
+    if q: m.streckenlast(st, 1, 0, q, q)
+    m.save(f"{name}.d2beam")
+offset122("t122f_druck_schichtenstab", 0, P=4000.0)
+offset122("t122g_lager_fest_schichtenstab", 40, q=100.0, fest=True)

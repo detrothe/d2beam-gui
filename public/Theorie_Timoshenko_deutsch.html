@@ -7408,9 +7408,10 @@ ist hier die Wichte). Mit einer Elementteilung verschwindet der
 Fehler.</li>
 <li>Die Spannungen
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mi>N</mi><mi>/</mi><mi>A</mi><mo>∓</mo><mi>M</mi><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">\sigma = N/A \mp M/W</annotation></semantics></math>
-gelten mit den Werten an der Stelle
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
-Einen Verlauf von
+rechnet d2beam mit den Werten an der Stelle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+so als wären die Ränder parallel zur Schwerachse. Bei steilen Vouten
+sind sie nur eine Näherung, siehe unten. Einen Verlauf von
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
 zeigt d2beam nicht, denn
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mi>V</mi><mo>⋅</mo><mi>S</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>⋅</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau = V\cdot S/(I\cdot b)</annotation></semantics></math>
@@ -7418,6 +7419,51 @@ gilt nur bei konstantem Querschnitt.</li>
 <li>Vorspannung gibt es mit einer Voute nicht. Eigenfrequenzen und
 Eigenformen sind auch mit Voute exakt (Abschnitt 13.10).</li>
 </ul>
+<p><strong>Spannungen bei steilen Vouten.</strong> Oberer und unterer
+Rand sind gegen die Schwerachse um den Winkel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+geneigt, mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tan</mi><mo>⁡</mo><mi>α</mi><mo>=</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>h</mi><mi>e</mi></msub><mo>−</mo><msub><mi>h</mi><mi>a</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>⋅</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tan\alpha = |h_e - h_a|/(2\cdot L)</annotation></semantics></math>.
+An einem unbelasteten Rand verläuft die Hauptspannung parallel zum Rand.
+Aus der angezeigten Spannung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+in Richtung der Schwerachse wird</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext mathvariant="normal">Rand</mtext></msub><mo>=</mo><mfrac><mi>σ</mi><mrow><msup><mi>cos</mi><mo>⁡</mo><mn>2</mn></msup><mi>α</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sigma_{\text{Rand}} = \frac{\sigma}{\cos^2\alpha} .
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></th>
+<th style="text-align: right;">5°</th>
+<th style="text-align: right;">10°</th>
+<th style="text-align: right;">15°</th>
+<th style="text-align: right;">20°</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext mathvariant="normal">Rand</mtext></msub><mi>/</mi><mi>σ</mi></mrow><annotation encoding="application/x-tex">\sigma_{\text{Rand}}/\sigma</annotation></semantics></math></td>
+<td style="text-align: right;">1,01</td>
+<td style="text-align: right;">1,03</td>
+<td style="text-align: right;">1,07</td>
+<td style="text-align: right;">1,13</td>
+</tr>
+</tbody>
+</table>
+<p>Bis etwa 10° ist der Fehler klein, bei steileren Vouten liegt die
+Anzeige auf der unsicheren Seite. Dann ist auch die geradlinige
+Verteilung über die Höhe nur noch eine Näherung. Beim I-Querschnitt
+nehmen die geneigten Flansche außerdem einen Teil der Querkraft auf, mit
+dem Abstand
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>f</mi></msub><annotation encoding="application/x-tex">h_f</annotation></semantics></math>
+der Flanschmitten etwa
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>M</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>/</mi><msub><mi>h</mi><mi>f</mi></msub><mo>⋅</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>h</mi><mi>e</mi></msub><mo>−</mo><msub><mi>h</mi><mi>a</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">|M_y|/h_f\cdot|h_e - h_a|/L</annotation></semantics></math>.
+Wächst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>M</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|M_y|</annotation></semantics></math>
+zum höheren Ende hin, wird der Steg entlastet, sonst zusätzlich
+belastet. Am Anfang der Voute knickt der Flansch ab. Die Umlenkkraft
+dort musst du selbst nachweisen.</p>
 <p><strong>Gerade Ober- oder Unterkante.</strong> Bei einer Rahmenecke
 läuft die Oberkante des Riegels meist gerade durch, die Voute wächst
 nach unten. Die Schwerachse ist dann ebenfalls eine Gerade, aber
@@ -7510,12 +7556,49 @@ ein Lager waagerecht verschieblich, wird
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H = 0</annotation></semantics></math>,
 und der Versatz ändert die Schnittgrößen nach Theorie I. Ordnung
 nicht.</p>
+<p><strong>Beispiel: außermittiger Druck nach Theorie II.
+Ordnung.</strong> Derselbe Träger, ein Lager waagerecht verschieblich,
+statt der Last eine Druckkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>4000</mn></mrow><annotation encoding="application/x-tex">P = 4000</annotation></semantics></math>
+kN an den Knoten, also mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">e = 20</annotation></semantics></math>
+cm neben der Schwerachse. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>48000</mn></mrow><annotation encoding="application/x-tex">EI_y = 48000</annotation></semantics></math>
+kNm² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><msqrt><mrow><mi>P</mi><mi>/</mi><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>2887</mn></mrow><annotation encoding="application/x-tex">k = \sqrt{P/EI_y} = 0{,}2887</annotation></semantics></math>
+1/m ist in Feldmitte</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>y</mi></msub><mo>=</mo><mfrac><mrow><mi>P</mi><mo>⋅</mo><mi>e</mi></mrow><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>⋅</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>4000</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>20</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>6479</mn></mrow></mfrac><mo>=</mo><mn>1234</mn><mo>,</mo><mn>8</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mo>,</mo></mrow><annotation encoding="application/x-tex">
+M_y = \frac{P\cdot e}{\cos(k\cdot L/2)} = \frac{4000\cdot 0{,}20}{0{,}6479} = 1234{,}8\ \text{kNm} ,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>e</mi><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>⋅</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>108</mn><mo>,</mo><mn>7</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w = e\cdot\left(\frac{1}{\cos(k\cdot L/2)} - 1\right) = 108{,}7\ \text{mm} .
+</annotation></semantics></math></p>
+<p>Ein einziger Rubin-Stab liefert genau diese Werte. Der Schichtenstab
+mit <code>offset</code> 0 (Abschnitt 20.2) kommt mit acht Elementen auf
+dasselbe Ergebnis. Sein Moment bezieht sich auf die Systemlinie und ist
+um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⋅</mo><mi>e</mi><mo>=</mo><mn>800</mn></mrow><annotation encoding="application/x-tex">P\cdot e = 800</annotation></semantics></math>
+kNm kleiner: 434,8 kNm.</p>
+<p><strong>Unterschied zum Schichtenstab.</strong> Das Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>⋅</mo><mi>e</mi><mo>⋅</mo><mi>φ</mi></mrow><annotation encoding="application/x-tex">T\cdot e\cdot\varphi</annotation></semantics></math>
+am verdrehten Hebelarm rechnet nur der Rubin-Stab mit. Meist ist es sehr
+klein: Beim Träger aus dem Beispiel mit den beiden festen Lagern, aber
+mit den Knoten an der Unterkante und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">q = 100</annotation></semantics></math>
+kN/m, ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>1164</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">H = 1164{,}3</annotation></semantics></math>
+kN beim Rubin-Stab und 1163,2 kN beim Schichtenstab. Geometrisch exakt
+gerechnet sind es 1151,6 kN. Der Unterschied der beiden Stäbe ist also
+viel kleiner als der Fehler der Theorie II. Ordnung selbst.</p>
 <p>Im Tab System siehst du die versetzte Schwerachse als blaue
 strichpunktierte Linie. Geprüft ist das mit den App-Tests t120 und t121
 gegen Modelle, in denen kurze, sehr steife Stäbe die Hebelarme ersetzen,
-und mit dem Arbeitssatz. Für Stahlbeton mit Rissen nimmst du weiter den
-Bernoulli-Stab mit veränderlichem Schichtenquerschnitt
-(Schichtenstab).</p>
+und mit dem Arbeitssatz. Der App-Test t122 vergleicht nach Theorie II.
+Ordnung mit der Formel für außermittigen Druck, mit dem Schichtenstab
+und mit einer unabhängigen Integration der Differentialgleichungen
+(Skript <code>t122_versatz_th2.py</code>). Für Stahlbeton mit Rissen
+nimmst du weiter den Bernoulli-Stab mit veränderlichem
+Schichtenquerschnitt (Schichtenstab).</p>
 <p><strong>Beispiel 4: Knicklast eines gelenkigen Stabes mit
 Voute.</strong> Ändern sich
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
@@ -7623,8 +7706,8 @@ bei Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für
 Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3).
 Nachgerechnet mit dem Skript <code>rubin_kontrolle.py</code> (Anhang A),
 die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106,
-t108, t112, t119, t120 und t121 (Rubin-Stab). Zur unabhängigen Kontrolle
-rechnet das Skript <code>t108_tschebyscheff.py</code> (Ordner
+t108, t112, t119, t120, t121 und t122 (Rubin-Stab). Zur unabhängigen
+Kontrolle rechnet das Skript <code>t108_tschebyscheff.py</code> (Ordner
 <code>scripts/apptest/nachrechnung/</code>) Rubin-Stäbe mit Voute,
 veränderlicher Normalkraft und Bettung mit Tschebyscheff-Polynomen statt
 Potenzreihen nach: Knicklasten und Zustandslinien stimmen in allen

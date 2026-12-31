@@ -5862,6 +5862,43 @@ for _m, _t in (('t121d1_mit_starrem_ende', 'geht nicht mit starren Stabenden'), 
                ('t121a2_kragarm_geneigt', 'e_a = -10 cm am Anfang und e_e = 25 cm am Ende')):
     PRUEFUNGEN.append((_m, 'Meldung „' + _t + '“', 1.0, 0.0, lambda z, t=_t: float(any(t in r for r in z))))
 
+# t122: Versatz nach Th. II. O.: a, f) außermittiger Druck mit der geschlossenen Lösung, b bis e) nachrechnung/t122_versatz_th2.py (Runge-Kutta),
+#       f, g) Schichtenstab mit Offset, M dort um die Systemlinie
+_k122 = math.sqrt(4000.0 / 48000.0)
+_M122 = 4000.0 * 0.2 / math.cos(3.0 * _k122)
+_phi122 = 200.0 * _k122 * math.tan(3.0 * _k122)
+_a122 = math.pi ** 2 * 48000.0 / 36.0 / 4000.0
+
+
+def stelle122(z, x, spalte):
+    t = tabelle(z, None, element='1')
+    return zahl([r for r in t if abs(zahl(r[0]) - x) < 1e-6][0][spalte])
+
+
+for _m, _text, _soll, _tol, _f in (
+        ('t122a_aussermittiger_druck', 'M(L/2) = P e/cos(kL/2) [kNm]', _M122, 0.0051, lambda z: stelle122(z, 3.0, 3)),
+        ('t122a_aussermittiger_druck', 'w(L/2) = e (1/cos(kL/2) − 1) [mm]', _M122 / 4.0 - 200.0, 0.00051, lambda z: stelle122(z, 3.0, 5)),
+        ('t122a_aussermittiger_druck', 'φ am Stabende = e k tan(kL/2) [mrad]', _phi122, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 3)),
+        ('t122a_aussermittiger_druck', 'α_cr[1] = π² EI/L²/P', _a122, 0.0051, lambda z: alpha_cr(z)[0]),
+        ('t122a_aussermittiger_druck', 'α_cr[2] = 4 π² EI/L²/P', 4.0 * _a122, 0.0051, lambda z: alpha_cr(z)[1]),
+        ('t122b_druck_und_last', 'φ am Stabanfang [mrad]', -15.5477, 0.0051, lambda z: wert(z, 'Knotenverformungen', '1', 3)),
+        ('t122b_druck_und_last', 'φ am Stabende [mrad]', 46.1957, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 3)),
+        ('t122b_druck_und_last', 'M am Ende der Schwerachse [kNm]', 999.3030, 0.0051, lambda z: wert(z, 'Stabendkräfte', '1', 6)),
+        ('t122c_kragarm', 'ux Kopf [mm]', 3.4581, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 1)),
+        ('t122c_kragarm', 'uz Kopf [mm]', 12.1968, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 2)),
+        ('t122c_kragarm', 'φ Kopf [mrad]', 6.5473, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 3)),
+        ('t122c_kragarm', 'Einspannmoment im Lager [kNm]', -112.9169, 0.0051, lambda z: wert(z, 'Lagerreaktionen', '1', 3)),
+        ('t122d_lager_fest', 'H [kN]', 1164.309, 0.0051, lambda z: wert(z, 'Lagerreaktionen', '2', 1)),
+        ('t122d_lager_fest', 'M(L/2) [kNm]', 234.4290, 0.0051, lambda z: stelle122(z, 3.0, 3)),
+        ('t122e_voute', 'φ am Stabanfang [mrad]', -17.3344, 0.0051, lambda z: wert(z, 'Knotenverformungen', '1', 3)),
+        ('t122e_voute', 'φ am Stabende [mrad]', 14.0541, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 3)),
+        ('t122e_voute', 'ux am Stabende [mm]', -4.4797, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 1)),
+        ('t122f_druck_schichtenstab', 'M(L/2) um die Systemlinie = P e/cos(kL/2) − P e [kNm]', _M122 - 800.0, 0.0051, lambda z: wert(z, 'Stabendkräfte', '1.4', 6)),
+        ('t122f_druck_schichtenstab', 'φ am Stabende = e k tan(kL/2) [mrad]', _phi122, 0.0051, lambda z: wert(z, 'Knotenverformungen', '2', 3)),
+        ('t122f_druck_schichtenstab', 'α_cr[1] = π² EI/L²/P', _a122, 0.0051, lambda z: alpha_cr(z)[0]),
+        ('t122g_lager_fest_schichtenstab', 'H ohne das Moment T e φ am Hebelarm [kN]', 1163.16, 0.0101, lambda z: wert(z, 'Lagerreaktionen', '2', 1))):
+    PRUEFUNGEN.append((_m, 'Th. II. O.: ' + _text, _soll, _tol, _f))
+
 
 
 def main():
