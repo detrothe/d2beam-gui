@@ -1,6 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { property, customElement } from "lit/decorators.js";
-import { localized } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 
 import { SlSelect } from "@shoelace-style/shoelace";
 
@@ -125,21 +125,30 @@ export class drDialogBemassung extends LitElement {
   }
 
   //----------------------------------------------------------------------------------------------
+  // sl-select merkt sich den Text der gewählten Zeile, nach einem Sprachwechsel stünde dort noch der alte
+
+  updated() {
+    const auswahl = this.shadowRoot?.getElementById("id_art") as SlSelect | null;
+    const zeile = auswahl?.querySelector(`sl-option[value="${auswahl.value}"]`);
+    if (auswahl && zeile) auswahl.displayLabel = (zeile.textContent ?? "").trim();
+  }
+
+  //----------------------------------------------------------------------------------------------
 
   render() {
     return html` <dialog id="dialog_bemassung">
-      <h2>Maßlinie</h2>
+      <h2>${msg('Maßlinie')}</h2>
 
-      <sl-select id="id_art" label="Maßhilfslinie" value="1">
-        <sl-option value="0">lang</sl-option>
-        <sl-option value="1">kurz</sl-option>
+      <sl-select id="id_art" label=${msg('Maßhilfslinie')} value="1">
+        <sl-option value="0">${msg('lang')}</sl-option>
+        <sl-option value="1">${msg('kurz')}</sl-option>
       </sl-select>
 
       <br>
 
       <form method="dialog">
         <sl-button id="Anmeldung" value="ok" @click="${this._dialog_ok}">ok</sl-button>
-        <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">Abbrechen</sl-button>
+        <sl-button id="Abbruch" value="cancel" @click="${this._dialog_abbruch}">${msg('Abbrechen')}</sl-button>
       </form>
     </dialog>`;
   }

@@ -5816,10 +5816,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>84%-Fraktile</source>
   <target>fractile 84 %</target>
 </trans-unit>
-<trans-unit id="s082faeadd6ed946d">
-  <source>nur bei eingefügten GFZ-Daten; welcher Wert gilt, regelt der Nationale Anhang</source>
-  <target>seulement pour des données GFZ collées ; la valeur applicable est fixée par l’Annexe nationale</target>
-</trans-unit>
 <trans-unit id="s930c9a28cb0da777">
   <source>GFZ-Daten, Perioden</source>
   <target>données GFZ, périodes</target>
@@ -9414,6 +9410,34 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s323776fcd58daed7">
   <source>Rand <x id="0" equiv-text="${grad}"/>° geneigt: Hauptspannung dort <x id="1" equiv-text="${prozent}"/> % größer als σ</source>
   <target>Bord incliné de <x id="0" equiv-text="${grad}"/>° : contrainte principale <x id="1" equiv-text="${prozent}"/> % plus grande que σ</target>
+</trans-unit>
+<trans-unit id="s0c0c75923cc8a865">
+  <source>Maßlinie</source>
+  <target>Ligne de cote</target>
+</trans-unit>
+<trans-unit id="sef2adf2bd80d08db">
+  <source>Maßhilfslinie</source>
+  <target>Ligne d’attache</target>
+</trans-unit>
+<trans-unit id="s0460dfad9060b275">
+  <source>lang</source>
+  <target>longue</target>
+</trans-unit>
+<trans-unit id="se19110d7aa48f335">
+  <source>kurz</source>
+  <target>courte</target>
+</trans-unit>
+<trans-unit id="sd06f66ac270603a2">
+  <source>Auswahl beim GFZ für übliche Hochbauten: 10 % in 50 Jahren (RP = 475 Jahre) und Mittelwert (mean), nicht Median und nicht 84-%-Fraktile. Die Bedeutung des Bauwerks erfasst γ_I, darum bleibt es auch bei Schulen und Krankenhäusern bei 475 Jahren.</source>
+  <target>Choix au GFZ pour les bâtiments courants : 10 % en 50 ans (RP = 475 ans) et la valeur moyenne (mean), pas la médiane ni le fractile à 84 %. L’importance de l’ouvrage est prise en compte par γ_I, on garde donc 475 ans aussi pour les écoles et les hôpitaux.</target>
+</trans-unit>
+<trans-unit id="s8dc165b9bc62909d">
+  <source>S_aP,R ist der Mittelwert der Spektralwerte bei T = 0,1 s, 0,15 s und 0,2 s für Fels (Anhang NA.I). Ist die Seite nicht erreichbar: Karte Bild NA.1 oder Datei SapR.csv zur Norm.</source>
+  <target>S_aP,R est la moyenne des valeurs spectrales à T = 0,1 s, 0,15 s et 0,2 s pour le rocher (Annexe NA.I). Si la page n’est pas accessible : carte Figure NA.1 ou fichier SapR.csv de la norme.</target>
+</trans-unit>
+<trans-unit id="s767a63f51014ff10">
+  <source>nur bei eingefügten GFZ-Daten; nach DIN EN 1998-1/NA:2023-11 gilt der Mittelwert</source>
+  <target>seulement pour des données GFZ collées ; selon DIN EN 1998-1/NA:2023-11, la valeur moyenne s’applique</target>
 </trans-unit>
 </body>
 </file>

@@ -16,6 +16,8 @@
 // angegebene Wiederkehrperiode, kein Bemessungsspektrum.
 // Die App kann die Seite nicht selbst abfragen (der GFZ-Server erlaubt keine Abrufe von anderen Seiten, CORS).
 
+import { msg } from '@lit/localize';
+
 export type TFraktil = 'mean' | 'median' | 'fractile84';
 
 export interface TGfzDaten {
@@ -77,6 +79,16 @@ export function gfz_lesen(text: string): TGfzDaten | null {
     if (t.startsWith('{')) return aus_json(t);
     if (!/xvalues_spectralperiod/.test(t)) return null;
     return aus_csv(t);
+}
+
+/** Welche Auswahl auf der GFZ-Seite für DIN EN 1998-1/NA:2023-11 nötig ist (NDP zu 2.1(1)P und Anhang NA.I) */
+export function gfz_auswahl(): string {
+    return msg('Auswahl beim GFZ für übliche Hochbauten: 10 % in 50 Jahren (RP = 475 Jahre) und Mittelwert (mean), nicht Median und nicht 84-%-Fraktile. Die Bedeutung des Bauwerks erfasst γ_I, darum bleibt es auch bei Schulen und Krankenhäusern bei 475 Jahren.');
+}
+
+/** Was S_aP,R ist und woher der Wert kommt, wenn die GFZ-Seite nicht erreichbar ist */
+export function gfz_sapr(): string {
+    return msg('S_aP,R ist der Mittelwert der Spektralwerte bei T = 0,1 s, 0,15 s und 0,2 s für Fels (Anhang NA.I). Ist die Seite nicht erreichbar: Karte Bild NA.1 oder Datei SapR.csv zur Norm.');
 }
 
 /** Text für „Quelle der Standortwerte“ */

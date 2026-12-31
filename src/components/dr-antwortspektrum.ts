@@ -128,7 +128,8 @@ export class drAntwortspektrum extends LitElement {
                   </div>
                   ${s.quelle ? html`<div>
                      <a class="gfz" href=${s.quelle.url} target="_blank" rel="noopener">${s.quelle.text()} ↗</a>
-                     <span class="grau">${msg('öffnet ein eigenes Fenster; Werte dann hier eintragen')}</span></div>` : ''}
+                     <span class="grau">${msg('öffnet ein eigenes Fenster; Werte dann hier eintragen')}</span>
+                     ${s.quelle.hinweis ? html`<div class="hinweis">${mit_index(s.quelle.hinweis())}</div>` : ''}</div>` : ''}
                   ${s.parameter.map((par) => this.parameter_zeile(s, par.id, p))}
                   ${this.kennwerte_zeile(s, p, 'h')}
                   ${s.richtungen.includes('v') ? this.kennwerte_zeile(s, { ...p, q: e.modal_qv }, 'v') : ''}

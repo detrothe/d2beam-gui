@@ -6,7 +6,7 @@
 import { msg } from '@lit/localize';
 import { G_ERDE } from '../zeitverlauf';
 import { interpoliere, tabelle_lesen, zahl_aus, type TKennwert, type TParameter, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
-import { gfz_lesen, type TFraktil, type TGfzDaten } from './gfz';
+import { gfz_auswahl, gfz_lesen, type TFraktil, type TGfzDaten } from './gfz';
 
 /** Werte der Tabelle: zwei Spalten T, S oder Daten der GFZ-Seite (dann die gewählte Fraktile, Einheit m/s²) */
 function werte_lesen(p: TWerte): { T: number[]; S: number[]; fehler: string; gfz: TGfzDaten | null } {
@@ -24,7 +24,7 @@ function einheit_faktor(p: TWerte, gfz: boolean): number {
     return (p.einheit === 'g' && !gfz ? G_ERDE : 1.0) * zahl_aus(p.faktor);
 }
 
-function tabellen_spektrum(id: string, name: () => string, quelle?: { text: () => string; url: string }, mit_fraktil = false): TSpektrum {
+function tabellen_spektrum(id: string, name: () => string, quelle?: TSpektrum['quelle'], mit_fraktil = false): TSpektrum {
     const parameter: TParameter[] = [
         {
             id: 'tabelle', text: () => msg('Wertetabelle T [s], S'), art: 'tabelle', vorgabe: '',
@@ -40,7 +40,7 @@ function tabellen_spektrum(id: string, name: () => string, quelle?: { text: () =
         id: 'fraktil', text: () => msg('GFZ-Werte'), art: 'auswahl', vorgabe: 'mean',
         auswahl: [{ wert: 'mean', text: () => msg('Mittelwert (mean)') }, { wert: 'median', text: () => msg('Median') },
         { wert: 'fractile84', text: () => msg('84%-Fraktile') }],
-        hilfe: () => msg('nur bei eingefügten GFZ-Daten; welcher Wert gilt, regelt der Nationale Anhang'),
+        hilfe: () => msg('nur bei eingefügten GFZ-Daten; nach DIN EN 1998-1/NA:2023-11 gilt der Mittelwert'),
     });
     return {
         id, name, quelle, parameter,
@@ -75,4 +75,4 @@ function tabellen_spektrum(id: string, name: () => string, quelle?: { text: () =
 export const tabelle_frei = tabellen_spektrum('TABELLE', () => msg('Wertetabelle'));
 
 export const tabelle_gfz = tabellen_spektrum('GFZ_TABELLE', () => msg('Wertetabelle aus der GFZ-Abfrage (Standortspektrum)'),
-    { text: () => msg('Spektrum beim GFZ abfragen'), url: 'https://d-eqhaz16.gfz.de/' }, true);
+    { text: () => msg('Spektrum beim GFZ abfragen'), url: 'https://d-eqhaz16.gfz.de/', hinweis: gfz_auswahl }, true);

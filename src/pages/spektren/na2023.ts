@@ -14,6 +14,7 @@
 // (EN 3.2.2.3), Bemessung nach EN 3.2.2.5(5) mit Gl. (3.13)–(3.16), β0 = 2,5 und q = q_v (der Aufrufer setzt p.q). Ersatzkraftverfahren wie EN 1998-1, 4.3.3.2: T_1 ≤ min(4 T_C; 2,0 s).
 
 import { msg } from '@lit/localize';
+import { gfz_auswahl, gfz_sapr } from './gfz';
 import { sd_vier_aeste, se_vier_aeste, zahl_aus, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from './spektrum';
 
 const BETA0 = 2.5;
@@ -100,7 +101,7 @@ export const na2023: TSpektrum = {
         if (!(w.ag * w.S <= 0.5)) return [];
         return [msg('a_g·S ist nicht größer als 0,5 m/s²: Fall sehr geringer Seismizität (NDP zu 3.2.1(5)P, Anmerkung 1 beachten).')];
     },
-    quelle: { text: () => msg('Spektrum beim GFZ abfragen'), url: 'https://d-eqhaz16.gfz.de/' },
+    quelle: { text: () => msg('Spektrum beim GFZ abfragen'), url: 'https://d-eqhaz16.gfz.de/', hinweis: () => gfz_auswahl() + ' ' + gfz_sapr() },
     sd_max_na_d: (p: TWerte) => { const w = werte(p, 'h'); return w.a * w.S * BETA0 / 1.5; },
     tc: (p: TWerte) => werte(p, 'h').TC,
     t1_grenze: (p: TWerte) => ({ T: Math.min(4 * werte(p, 'h').TC, 2.0), text: 'T_1 ≤ min(4 T_C; 2,0 s) (EN 1998-1, 4.3.3.2.1, Gl. 4.4)' }),

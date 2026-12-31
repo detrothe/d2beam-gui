@@ -44,7 +44,7 @@ export interface TSpektrum {
     /** Hinweise zu gültigen Werten (z. B. sehr geringe Seismizität), leer = keine */
     hinweise?(p: TWerte): string[];
     /** externe Abfrage der Standortwerte (eigenes Fenster) */
-    quelle?: { text: () => string; url: string };
+    quelle?: { text: () => string; url: string; hinweis?: () => string };   // hinweis: welche Auswahl auf der Seite nötig ist
     /** Ersatzkraftverfahren: Kontrollperiode T_C (für λ und die Grenze von T_1), undefined = nicht bekannt */
     tc?(p: TWerte): number | undefined;
     /** Ersatzkraftverfahren: größte zulässige Periode T_1 mit Fundstelle, z. B. min(4 T_C, 2 s) nach EN 1998-1 (4.4) */
