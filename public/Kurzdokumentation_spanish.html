@@ -149,93 +149,43 @@
 	<h1 id="uebersicht">
 		<a href="#">Introducción</a>
 	</h1>
-	<p>
-		Esta aplicación web se puede utilizar para analizar estructuras y vigas en
-		2D utilizando el método de elementos finitos. Hay opciones de cálculo
-		disponibles para análisis estáticos y dinámicos [1], [2], [3]. Los cálculos
-		estáticos se pueden realizar según la teoría de primer y segundo orden. Para
-		los cálculos dinámicos, actualmente se pueden determinar los valores propios
-		y los modos propios.
-		La barra de Timoshenko (tipo 0) puede tener en cuenta las
-		deformaciones por cizallamiento según la teoría de Timoshenko. El miembro de
-		la armadura es un elemento clásico de 2 nodos.
-		El punto de partida para este elemento es un elemento de viga recta
-		flexible al corte de 4 nudos [1], cuyos nudos internos se condensan para que
-		el usuario trabaje con un elemento de 2 nudos. Para los cálculos según la
-		teoría de primer orden, las matrices de elementos corresponden a la solución
-		obtenida utilizando la ecuación diferencial para la viga de Timoshenko. En
-		este caso, los resultados son, por lo tanto, exactos. Para la teoría de segundo orden, el lecho elástico y las masas
-		de los elementos se usan las funciones de forma de esta solución; el resultado es entonces una aproximación.
-	</p>
-	<p>
-		Después de hacer clic en el botón «Iniciar nuevo proyecto», puedes elegir entre calcular una estructura de
-		celosía o una estructura de marco. Al seleccionar «celosía» se simplifica la introducción de datos para las
-		estructuras de celosía. Por supuesto, las estructuras de celosía también se pueden calcular con elementos de
-		marco si se introducen articulaciones de momento para los miembros.
-		<br>
-		Los elementos tienen un nodo inicial y un nodo final, que se designan con a
-		y e, o 1 y 2.
-	</p>
-	<p></p>
-	<p></p>
-	<p>
-		Características del programa:
-	</p>
-	<ul>
-		<li>
-			<p>La sección transversal es constante en todos los elementos.</p>
-		</li>
-		<li>
 			<p>
-				Material linealmente elástico para barras.
+				Con d2beam calculas pórticos y celosías planas con el método de los elementos finitos [1], [2], [3]. El programa está pensado para la enseñanza y calcula directamente en el navegador.
 			</p>
-		</li>
-		<li>
 			<p>
-				Las deformaciones por cortante se tienen en cuenta mediante un factor de
-				corrección de cortante.
-				Si se introduce un valor de 0,
-				se calcula con elementos rígidos a cortante.
+				En la pestaña Principal eliges el tipo de cálculo:
 			</p>
-		</li>
-		<li>
+			<ul>
+				<li><b>estático:</b> deformaciones, esfuerzos internos y reacciones según la teoría de primer o segundo orden, además de la carga de pandeo α<sub>cr</sub> con su forma de pandeo. El material es lineal o no lineal, si quieres con <a href="#bauzustaende">fases constructivas</a>, fluencia y retracción.</li>
+				<li><b>estático + sismo:</b> <a href="#antwortspektrum">espectro de respuesta</a> según EC 8 (método de las fuerzas laterales y multimodal).</li>
+				<li><b>dinámico (modal):</b> frecuencias propias y formas modales, si quieres también una <a href="#zeitverlauf">historia temporal</a> por aceleración del suelo, fuerzas variables o vibración libre.</li>
+				<li><b>dinámico (integración temporal):</b> historia temporal del <a href="#zeitintegration">sistema completo</a>, también con impacto.</li>
+				<li><b>Líneas de influencia:</b> <a href="#einflusslinien">líneas de influencia</a> de esfuerzos internos, reacciones y deformaciones, con la posición más desfavorable de una carga uniforme y de un tren de cargas.</li>
+			</ul>
 			<p>
-				En la teoría de segundo orden, la imperfección se puede tener en cuenta
-				fácilmente a través de la primera forma propia.
-				En los sistemas de pórticos típicos (fijados en la parte inferior y
-				móviles en la parte superior), basta con indicar el mayor
-				desplazamiento sin especificar el nodo (entrada 0). La dirección de la
-				imperfección se establece igual
-				que el desplazamiento existente del grado de libertad correspondiente
-				del cálculo anterior según la teoría de primer orden, que también se
-				necesita para determinar las fuerzas normales.
-				<br>
-				En sistemas simples no desplazables, la primera forma propia corresponde
-				a una deformación previa de la barra y puede utilizarse en consecuencia.
-				<br>
-				La deformación previa calculada por el programa se puede verificar en la
-				representación gráfica . Si el resultado no es correcto, se debe
-				especificar el nodo deseado con la dirección en la entrada.
+				Si empiezas por primera vez, solo ves las funciones básicas: elástico lineal según la teoría de primer orden. En <a href="#umfang">Funciones visibles</a> muestras más. Para empezar tienes el <a href="Tutorial_Erste_Schritte_deutsch.html" target="_blank">tutorial Primeros pasos</a> (en alemán).
 			</p>
-		</li>
-		<li>
 			<p>
-				Fundación elástica de vigas según Winkler.
+				Con «Iniciar nuevo proyecto» en la pestaña Principal empiezas un sistema nuevo y eliges entre «Marco» y «Celosía». «Celosía» simplifica la entrada de celosías puras. Las barras de celosía también existen en los pórticos, por ejemplo para tirantes y arriostramientos. Cada barra tiene un nudo inicial y un nudo final, llamados a y e o 1 y 2.
 			</p>
-		</li>
-		<li>
 			<p>
-				Se pueden definir combinaciones de carga con los factores de seguridad
-				correspondientes.
-				En el caso de la teoría de segundo orden, solo se calculan las
-				combinaciones de carga.
+				Para las barras nuevas está preseleccionado «Timoshenko, 2 nudos». Esta barra puede tener en cuenta la deformación por cortante y es exacta en la teoría de primer orden. En la teoría de segundo orden, con apoyo elástico y con masas de los elementos es una aproximación, que mejora con más elementos por barra. La barra «Rubin (exacta)» es exacta en la teoría de segundo orden. El apartado <a href="#stabarten">sobre los tipos de barra</a> los compara todos.
 			</p>
-		</li>
-	</ul>
-	<p>
-		<br>
-		<br>
-	</p>
+			<p>
+				El <a href="Theorie_Timoshenko_deutsch.html" target="_blank">manual teórico</a> (en alemán) explica cómo calcula d2beam: desde la matriz de rigidez, la teoría de segundo orden, la dinámica, los resortes y las fases constructivas hasta la barra por capas, el espectro de respuesta y las líneas de influencia, con ejemplos para comprobar a mano.
+			</p>
+			<p>
+				Lo que debes saber:
+			</p>
+			<ul>
+				<li><b>Sección:</b> es constante en la barra. Puede ser variable (cartela, tubo cónico) en la barra de Rubin y con secciones por capas.</li>
+				<li><b>Deformación por cortante:</b> entra con el factor de cortante de la sección. Con el factor 0 la barra es rígida a cortante.</li>
+				<li><b>Material:</b> las barras son elásticas lineales. Pueden ser no lineales la <a href="#schichtenstab">barra por capas</a>, las barras de celosía «solo tracción» o «solo compresión», los <a href="#federn">resortes y las articulaciones con resorte</a> con sus curvas características y los apoyos que pueden fallar. Para ello pon las propiedades del material en la pestaña Principal en «no lineal».</li>
+				<li><b>Combinaciones:</b> las defines en la pestaña Combinaciones con un factor por caso de carga. En la teoría de segundo orden y con material no lineal, d2beam solo calcula combinaciones, no casos de carga sueltos.</li>
+				<li><b>Desplome (solo teoría de segundo orden):</b> en la pestaña Imperfección introduces el mayor desplazamiento Δ y d2beam escala a ese valor la primera forma de pandeo. En pórticos típicos (apoyados abajo, desplazables arriba) dejas vacío el ID del nudo. La dirección es la del desplazamiento según la teoría de primer orden. Comprueba el resultado con «imperfección» en la pestaña Resultados. Si no es adecuado, indica el nudo y la dirección.</li>
+				<li><b>Deformación previa de la barra:</b> la introduces como carga de elemento. En sistemas sencillos no desplazables, la primera forma de pandeo también tiene esta forma, así que puedes usar el desplome para ello.</li>
+				<li><b>Apoyo elástico:</b> las barras a flexión pueden tener apoyo elástico según Winkler, si quieres con <a href="#bettung">rigidez a cortante del suelo</a>.</li>
+			</ul>
 	<h2 id="stabarten">
 		<a href="#">Tipos de barra y secciones</a>
 	</h2>
@@ -318,7 +268,7 @@
 		<a href="#">Barra por capas: armadura y hormigón fisurado</a>
 	</h2>
 	<p>
-		La barra por capas es una barra de Bernoulli con una <b>sección por capas</b>. La necesitas para armadura con hormigón fisurado, para material no lineal y para barras de sección variable. Procede así:
+		La barra por capas es una barra de Bernoulli con una <b>sección por capas</b>. La necesitas para armadura con hormigón fisurado, para material no lineal y para barras de hormigón armado de sección variable. Procede así:
 	</p>
 	<ol>
 		<li>
@@ -383,7 +333,7 @@
 			Sistema.
 		</li>
 		<li>
-			El cálculo propiamente dicho se inicia en la pestaña Principal. Una
+			Inicias el cálculo con el botón Cálculo en la pestaña Principal o en la pestaña Sistema. Una
 			vez realizado correctamente el cálculo, en la pestaña
 			Resultados se pueden visualizar las deformaciones,
 			los esfuerzos internos, etc.
@@ -406,8 +356,7 @@
 	<p>
 		<img src="/assets/gui-icons/loeschen.png" name="loeschen" title="löschen button"
 			class="icon">
-		Botón Eliminar: elimina un elemento seleccionable y lo guarda en la
-		papelera interna.
+		Botón Eliminar: elimina el elemento en el que haces clic. Con Deshacer lo recuperas.
 	</p>
 	<p>
 		<img src="/assets/gui-icons/select.png" name="select" title="select button"
@@ -1031,13 +980,7 @@
 		o smartphone.
 	</p>
 	<p>
-		Para aprovechar mejor el espacio limitado de la pantalla de los teléfonos
-		inteligentes y las tabletas, el número de filas de las tablas de coordenadas
-		de nodos y elementos se determina introduciendo el número de nodos y
-		elementos. Por lo tanto, primero debe introducirse el nuevo número de
-		elementos y nodos y, a continuación, debe modificarse el tamaño de las
-		tablas utilizando el botón «cambiar tamaño de las tablas». El proceso puede
-		repetirse tantas veces como sea necesario.
+		El número de filas de las tablas de casos de carga y combinaciones lo ajustas con los botones + y − encima de la tabla. Los nudos, las barras y las cargas los introduces en la pestaña Sistema. La pestaña Tablas solo los muestra; los cambios que hagas allí no tienen efecto.
 	</p>
 	<p>
 	<h2 id="darstellung_2D">
@@ -1165,8 +1108,7 @@
 	</p>
 	<p>
 		Con el botón
-		<i>guardar svg</i>
-		se puede guardar la representación
+		<i>Exportar</i> de la pestaña Resultados se puede guardar la representación
 		gráfica actual en un archivo en formato svg (formato vectorial). El
 		dibujo se puede abrir con cualquier programa que admita el formato
 		vectorial svg, por ejemplo, Inkscape, Libre Office y Microsoft Office
@@ -1227,7 +1169,7 @@
 		<br>
 		El almacenamiento local (local storage) no son
 		cookies. Esta aplicación web realiza todos los
-		cálculos en el ordenador local en el navegador en JavaScript. No se
+		cálculos en el ordenador local en el navegador (JavaScript y WebAssembly). No se
 		intercambian
 		datos con un servidor web. Por lo tanto, una vez iniciado el programa,
 		ya no es necesaria ninguna conexión de red
@@ -1247,7 +1189,7 @@
 		escritorio. Para ello, se crea un icono en el escritorio. De este modo,
 		la aplicación se comporta como una aplicación instalada desde una
 		tienda.
-		Por supuesto, D2beam-gui seguirá ejecutándose en el motor del navegador
+		Por supuesto, d2beam seguirá ejecutándose en el motor del navegador
 		instalado, pero sin elementos de control como, por ejemplo,
 		la barra de direcciones. La instalación
 		varía en función del sistema operativo, la versión y el navegador.
@@ -1259,7 +1201,7 @@
 		selecciona la opción «Instalar aplicación». Aparecerá un cuadro de diálogo que
 		deberás confirmar. A continuación,
 		podrás cerrar el navegador. En el escritorio aparecerá
-		un nuevo icono con el nombre D2beam-gui.
+		un nuevo icono con el nombre d2beam.
 	</p>
 	<p>
 		Para la instalación en iOS, es necesario utilizar el navegador

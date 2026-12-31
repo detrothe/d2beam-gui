@@ -146,95 +146,43 @@
 	<h1 id="uebersicht">
 		<a href="#">Introduction</a>
 	</h1>
-	<p>
-		This web application can be used to analyze 2D frames and trusses using the
-		finite element method. Calculation options are available for static and
-		dynamic analyses [1], [2], [3]. Static calculations can be performed
-		according to first- and second-order theory. For dynamic calculations,
-		eigenvalues and eigenmodes can currently be determined.
-		<br>
-		The Timoshenko beam (type 0) can take shear deformations into
-		account according to Timoshenko's theory. The truss member is a classic
-		2-node element.
-		The starting point for this element is a 4-node straight
-		shear-flexible beam element [1], whose internal nodes are condensed so that
-		the user works with a 2-node element. For first-order theory, the element matrices correspond to the solution
-		of the differential equation of the Timoshenko beam, so the results are exact. For second-order theory, elastic
-		foundation and element masses, the shape functions from this solution are used; the result there is an
-		approximation.
-	</p>
-	<p>
-		After clicking the ‘Start new project’ button, you can choose
-		between calculating a truss or a frame structure.
-		Selecting ‘truss’ simplifies the input
-		for truss structures. Of course, truss structures can also be calculated with frame elements if you enter moment
-		joints for the members.
-		<br>
-		The elements have a start and end node, which are designated a and e, or 1
-		and
-		2.
-	</p>
-	<p></p>
-	<p></p>
-	<p>
-		Features of the program:
-	</p>
-	<ul>
-		<li>
-			<p>The cross-section is constant element by element.</p>
-		</li>
-		<li>
 			<p>
-				Linearly elastic material for beams.
+				With d2beam you analyse plane frames and trusses using the finite element method [1], [2], [3]. The program is intended for teaching and runs directly in your browser.
 			</p>
-		</li>
-		<li>
 			<p>
-				Shear deformations are taken into account using a shear correction
-				factor.
-				If a value of 0 is entered,
-				the calculation is performed using shear-rigid elements.
+				You choose the type of calculation in the Main tab:
 			</p>
-		</li>
-		<li>
+			<ul>
+				<li><b>static:</b> deformations, internal forces and support reactions according to first- or second-order theory, plus the buckling load factor α<sub>cr</sub> with its buckling mode. The material is linear or nonlinear, optionally with <a href="#bauzustaende">construction stages</a>, creep and shrinkage.</li>
+				<li><b>static + earthquake:</b> <a href="#antwortspektrum">response spectrum</a> to EC 8 (lateral force method and multimodal).</li>
+				<li><b>dynamic (modal):</b> natural frequencies and mode shapes, optionally a <a href="#zeitverlauf">time history</a> from ground acceleration, force excitation or free vibration.</li>
+				<li><b>dynamic (time integration):</b> time history of the <a href="#zeitintegration">full system</a>, including impact.</li>
+				<li><b>Influence lines:</b> <a href="#einflusslinien">influence lines</a> for internal forces, support reactions and deformations, with the most unfavourable position of a uniform load and a load train.</li>
+			</ul>
 			<p>
-				In second-order theory, the imperfection can be conveniently taken into
-				account via the first eigenmode.
-				For typical frame systems (fixed at the bottom, freely movable at the
-				top) it is sufficient to specify the largest
-				displacement without specifying the node (input 0). The direction of the
-				displacement without specifying the node (input 0). The direction of the
-				imperfection is set the same
-				as the existing displacement of the corresponding degree of freedom from
-				the previous calculation according to
-				first-order theory, which is also required to determine the normal
-				forces.
-				<br>
-				For simple non-displaceable systems, the first eigenmode corresponds to
-				a member pre-deformation and can be used accordingly.
-				<br>
-				The pre-deformation calculated by the program can be checked in the
-				graphical representation. If
-				the result is not correct, the desired node with direction
-				must be specified in the input.
+				When you start for the first time, you only see the basic functions: linear elastic, first-order theory. You show more of them under <a href="#umfang">Range of functions</a>. The <a href="Tutorial_Erste_Schritte_deutsch.html" target="_blank">First steps tutorial</a> (in German) helps you get going.
 			</p>
-		</li>
-		<li>
 			<p>
-				elastic foundation of beams according to Winkler.
+				“Start new project” in the Main tab starts a new system; you choose between “Frame” and “Truss”. “Truss” simplifies the input of pure trusses. Truss members are also available in frames, for example for ties and bracing. Each member has a start node and an end node, called a and e or 1 and 2.
 			</p>
-		</li>
-		<li>
 			<p>
-				Load combinations with associated safety factors can be defined.
-				In second-order theory, only the load combinations are calculated.
+				New members are preset to “Timoshenko, 2 nodes”. This member can take shear deformation into account and is exact in first-order theory. For second-order theory, elastic foundation and element masses it is an approximation, which improves with more elements per member. The “Rubin (exact)” member is exact in second-order theory. The section <a href="#stabarten">on member types</a> compares them all.
 			</p>
-		</li>
-	</ul>
-	<p>
-		<br>
-		<br>
-	</p>
+			<p>
+				The <a href="Theorie_Timoshenko_deutsch.html" target="_blank">theory manual</a> (in German) explains how d2beam calculates: from the stiffness matrix through second-order theory, dynamics, springs and construction stages to layered beams, response spectrum and influence lines, with examples you can check by hand.
+			</p>
+			<p>
+				What you should know:
+			</p>
+			<ul>
+				<li><b>Cross-section:</b> it is constant along the member. It can vary (haunch, conical tube) for the Rubin member and for layered cross-sections.</li>
+				<li><b>Shear deformation:</b> it enters through the shear factor of the cross-section. With a shear factor of 0 the member is rigid in shear.</li>
+				<li><b>Material:</b> members are linear elastic. The <a href="#schichtenstab">layered beam</a>, tension-only or compression-only truss members, <a href="#federn">springs and spring hinges</a> with their characteristic curves, and supports that can fail may be nonlinear. For this, set the material properties in the Main tab to “nonlinear”.</li>
+				<li><b>Combinations:</b> you define them in the Combinations tab with one factor per load case. In second-order theory and with nonlinear material, d2beam only calculates combinations, not single load cases.</li>
+				<li><b>Sway imperfection (second-order theory only):</b> in the Imperfections tab you enter the largest displacement Δ, and d2beam scales the first buckling mode to it. For typical frames (supported at the bottom, free to sway at the top) leave the node ID empty. The direction is that of the displacement from first-order theory. Check the result with “sway imperfection” in the Results tab. If it does not fit, specify the node and the direction.</li>
+				<li><b>Member imperfection:</b> you enter it as an element load. In simple non-sway systems the first buckling mode has this shape too, so you can use the sway imperfection for it.</li>
+				<li><b>Elastic foundation:</b> beams can rest on an elastic foundation according to Winkler, optionally with a <a href="#bettung">shear layer</a>.</li>
+			</ul>
 	<h2 id="stabarten">
 		<a href="#">Member types and cross-sections</a>
 	</h2>
@@ -317,7 +265,7 @@
 		<a href="#">Layered beam: reinforcement and cracked concrete</a>
 	</h2>
 	<p>
-		The layered beam is a Bernoulli beam with a <b>layered cross-section</b>. You need it for reinforcement with cracked concrete, for nonlinear material and for tapered members. Proceed as follows:
+		The layered beam is a Bernoulli beam with a <b>layered cross-section</b>. You need it for reinforcement with cracked concrete, for nonlinear material and for tapered reinforced concrete members. Proceed as follows:
 	</p>
 	<ol>
 		<li>
@@ -383,7 +331,7 @@
 			tab.
 		</li>
 		<li>
-			The actual calculation is started in the Main tab. After successful
+			You start the calculation with the Calculate button in the Main tab or in the System tab. After successful
 			calculation, the deformations, internal forces, etc. can be displayed
 			in the Results tab.
 		</li>
@@ -405,8 +353,7 @@
 	<p>
 		<img src="/assets/gui-icons/loeschen.png" name="loeschen" title="löschen button"
 			class="icon">
-		Delete button: Deletes a clickable element and saves it in the internal
-		trash can.
+		Delete button: Deletes the element you click on. Undo brings it back.
 	</p>
 	<p>
 		<img src="/assets/gui-icons/select.png" name="select" title="select button"
@@ -1162,13 +1109,7 @@
 		smartphone.
 	</p>
 	<p>
-		To make better use of the limited screen space on smartphones and tablets,
-		the number of rows in the tables for
-		node coordinates and elements are determined by entering the number of nodes
-		and elements. Therefore, the new
-		number of elements and nodes must be entered first and then the size of the
-		tables must be changed using the
-		'resize tables' button. The process can be repeated as often as necessary.
+		You set the number of rows in the tables of load cases and combinations with the + and − buttons above the table. You enter nodes, members and loads in the System tab. The Tables tab only displays them; changes made there have no effect.
 	</p>
 	<p>
 	<h2 id="darstellung_2D">
@@ -1295,9 +1236,7 @@
 	</h2>
 	</p>
 	<p>
-		With the
-		<i>save svg</i>
-		button, you can save the current graphic
+		With the <i>Export</i> button in the Results tab, you can save the current graphic
 		representation in a file in svg format
 		(vector format). The drawing can be opened with any program that
 		supports the svg vector format ,
@@ -1357,13 +1296,9 @@
 		restarting the program. The default settings can be deleted again
 		using the button below.
 		<br>
-		Local storage is not the same as
-		cookies. This web application performs all
+		Local storage is not the same as cookies. This web application performs all
 		calculations
-		Local storage does not involve
-		cookies. This web application performs all
-		calculations
-		on the local computer in the browser using JavaScript. No
+		on the local computer in the browser (JavaScript and WebAssembly). No
 		data is exchanged with a web server.
 		Therefore, once the program has started, no network connection is
 		required.
@@ -1377,10 +1312,9 @@
 	<p>
 		This application is programmed as a web application (web app), so that
 		it can be installed on the desktop under all operating systems.
-		An icon is created on the desktop for this purpose. This allows the
 		An icon is created on the desktop for this purpose. This means that the
 		app behaves like an app installed from a store .
-		D2beam-gui will of course continue to run in the browser engine of the
+		d2beam will of course continue to run in the browser engine of the
 		installed browser, but without controls such as the address bar. The
 		installation differs depending on the operating system, version, and
 		browser.
@@ -1390,7 +1324,7 @@
 		the top right-hand corner of the Chrome browser on Android.
 		the option ‘Install app’. A dialog box will appear, which must be
 		confirmed. The browser can then be
-		closed. A new icon named D2beam-gui will now appear on the desktop.
+		closed. A new icon named d2beam will now appear on the desktop.
 		The icon can be used to start the application.
 	</p>
 	<p>

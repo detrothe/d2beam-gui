@@ -148,89 +148,42 @@
 				<a href="#">Vue d'ensemble</a>
 			</h1>
 			<p>
-				Cette application web permet d'analyser des portiques et des treillis plans
-				par la méthode des éléments finis.
-				Des options de calcul sont disponibles pour les analyses statiques et dynamiques, [1], [2], [3].
-				Les calculs statiques peuvent être effectués selon la théorie du 1er et du 2nd ordre.
-				Pour les calculs dynamiques, il est actuellement possible de déterminer les valeurs
-				propres et les modes propres.
-				La barre de Timoshenko (type 0) peut prendre en compte les déformations
-				d'effort tranchant selon la théorie de Timoshenko.
-				La barre de treillis est un élément classique à 2 nœuds.
-				Cet élément est basé sur un élément de poutre droit à 4 nœuds avec déformations
-				d'effort tranchant [1], dont les nœuds intérieurs sont condensés, de sorte que
-				l'utilisateur travaille avec un élément à 2 nœuds. Pour les calculs selon la théorie du
-				1er ordre, les matrices élémentaires correspondent à la solution que l'on obtient
-				également avec l'équation différentielle de la poutre de Timoshenko. Les résultats
-				sont donc exacts dans ce cas. Pour la théorie du 2nd ordre, l’appui élastique et les masses des éléments, on
-				utilise les fonctions de forme issues de cette solution ; le résultat est alors une approximation.
+				Avec d2beam, tu calcules des portiques et des treillis plans par la méthode des éléments finis [1], [2], [3]. Le programme est destiné à l’enseignement et calcule directement dans le navigateur.
 			</p>
 			<p>
-				Après avoir cliqué sur le bouton « Commencer une nouvelle saisie », on peut choisir
-				entre le calcul d'un portique et celui d'un treillis pur.
-				Le choix « Treillis » simplifie la saisie des treillis. Bien entendu, les treillis
-				peuvent aussi être calculés avec les éléments de portique si l'on saisit des
-				articulations (rotules) aux extrémités des barres.
-				<br>
-				Les éléments ont un nœud de début et un nœud de fin, désignés par a et e,
-				ou par 1 et 2.
-			</p>
-			<p></p>
-			<p></p>
-			<p>
-				Caractéristiques du programme :
+				Dans l’onglet Principal, tu choisis le type de calcul :
 			</p>
 			<ul>
-				<li>
-					<p>La section est constante par élément</p>
-				</li>
-				<li>
-					<p>
-						Matériau élastique linéaire pour les barres.
-					</p>
-				</li>
-				<li>
-					<p>
-						Les déformations d'effort tranchant sont prises en compte par un coefficient
-						de correction de cisaillement. Si l'on saisit 0, le calcul est effectué avec
-						des éléments infiniment rigides au cisaillement.
-					</p>
-				</li>
-				<li>
-					<p>
-						En théorie du 2nd ordre, l'imperfection globale peut être prise en compte
-						facilement à l'aide du premier mode propre.
-						Pour les portiques typiques (encastrés en pied, libres de se déplacer en tête),
-						il suffit d'indiquer le plus grand déplacement sans indiquer le nœud (saisie 0).
-						Le sens de l'imperfection est pris identique au déplacement existant du degré
-						de liberté correspondant, issu du calcul préalable selon la théorie du 1er ordre,
-						qui est également nécessaire pour déterminer les efforts normaux.
-						<br>
-						Pour les systèmes simples à nœuds fixes, le 1er mode propre correspond à une
-						imperfection locale de barre et peut être utilisé comme telle.
-						<br>
-						L'imperfection calculée par le programme peut être vérifiée dans la
-						représentation graphique. Si le résultat ne convient pas, il faut indiquer
-						le nœud souhaité et la direction dans la saisie.
-					</p>
-				</li>
-				<li>
-					<p>
-						Appui élastique continu optionnel des barres fléchies selon Winkler.
-					</p>
-				</li>
-				<li>
-					<p>
-						Des combinaisons de charges avec les coefficients partiels correspondants
-						peuvent être définies. En théorie du 2nd ordre, seules les combinaisons
-						de charges sont calculées.
-					</p>
-				</li>
+				<li><b>statique :</b> déformations, efforts internes et réactions d’appui selon la théorie du 1er ou du 2nd ordre, ainsi que la charge de flambement α<sub>cr</sub> avec son mode de flambement. Le matériau est linéaire ou non linéaire, au choix avec <a href="#bauzustaende">phases de construction</a>, fluage et retrait.</li>
+				<li><b>statique + séisme :</b> <a href="#antwortspektrum">spectre de réponse</a> selon l’EC 8 (méthode des forces latérales et multimodale).</li>
+				<li><b>dynamique (modal) :</b> fréquences propres et modes propres, au choix avec une <a href="#zeitverlauf">réponse temporelle</a> sous accélération du sol, excitation par des forces ou vibration libre.</li>
+				<li><b>dynamique (intégration temporelle) :</b> réponse temporelle du <a href="#zeitintegration">système complet</a>, aussi avec choc.</li>
+				<li><b>Lignes d’influence :</b> <a href="#einflusslinien">lignes d’influence</a> des efforts internes, des réactions d’appui et des déformations, avec la position la plus défavorable d’une charge uniforme et d’un convoi.</li>
 			</ul>
 			<p>
-				<br>
-				<br>
+				Si tu débutes, tu ne vois que les fonctions de base : élastique linéaire selon la théorie du 1er ordre. Sous <a href="#umfang">Fonctions affichées</a>, tu en affiches davantage. Pour commencer, il y a le <a href="Tutorial_Erste_Schritte_deutsch.html" target="_blank">tutoriel Premiers pas</a> (en allemand).
 			</p>
+			<p>
+				Avec « Commencer une nouvelle saisie » dans l’onglet Principal, tu commences un nouveau système et tu choisis entre « Portique » et « Treillis ». « Treillis » simplifie la saisie des treillis purs. Les barres de treillis existent aussi dans les portiques, par exemple pour les tirants et les contreventements. Chaque barre a un nœud de début et un nœud de fin, appelés a et e ou 1 et 2.
+			</p>
+			<p>
+				Pour les nouvelles barres, « Timoshenko, 2 nœuds » est présélectionné. Cette barre peut tenir compte de la déformation de cisaillement et elle est exacte selon la théorie du 1er ordre. Pour la théorie du 2nd ordre, l’appui élastique et les masses des éléments, c’est une approximation qui s’améliore avec plus d’éléments par barre. La barre « Rubin (exacte) » est exacte selon la théorie du 2nd ordre. La section <a href="#stabarten">sur les types de barres</a> les compare toutes.
+			</p>
+			<p>
+				Le <a href="Theorie_Timoshenko_deutsch.html" target="_blank">manuel théorique</a> (en allemand) explique comment d2beam calcule : de la matrice de rigidité à la barre multicouche, au spectre de réponse et aux lignes d’influence, en passant par la théorie du 2nd ordre, la dynamique, les ressorts et les phases de construction, avec des exemples à vérifier à la main.
+			</p>
+			<p>
+				Ce qu’il faut savoir :
+			</p>
+			<ul>
+				<li><b>Section :</b> elle est constante dans la barre. Elle peut varier (gousset, tube conique) pour la barre de Rubin et pour les sections multicouches.</li>
+				<li><b>Déformation de cisaillement :</b> elle est prise en compte par le coefficient de cisaillement de la section. Avec le coefficient 0, la barre est indéformable au cisaillement.</li>
+				<li><b>Matériau :</b> les barres sont élastiques linéaires. Peuvent être non linéaires : la <a href="#schichtenstab">barre multicouche</a>, les barres de treillis « traction seule » ou « compression seule », les <a href="#federn">ressorts et articulations à ressort</a> avec leurs courbes caractéristiques et les appuis qui peuvent se décoller. Pour cela, règle les propriétés du matériau dans l’onglet Principal sur « non linéaire ».</li>
+				<li><b>Combinaisons :</b> tu les définis dans l’onglet Combinaisons avec un coefficient par cas de charge. Selon la théorie du 2nd ordre et avec un matériau non linéaire, d2beam ne calcule que les combinaisons, pas les cas de charge isolés.</li>
+				<li><b>Défaut d’aplomb (théorie du 2nd ordre seulement) :</b> dans l’onglet Imperfections, tu saisis le plus grand déplacement Δ et d2beam met le premier mode de flambement à cette échelle. Pour les portiques typiques (appuyés en pied, libres de se déplacer en tête), laisse l’ID du nœud vide. Le sens est celui du déplacement selon la théorie du 1er ordre. Vérifie le résultat avec « Imperfection globale » dans l’onglet Résultats. S’il ne convient pas, indique le nœud et la direction.</li>
+				<li><b>Déformation initiale de barre :</b> tu la saisis comme charge d’élément. Dans les systèmes simples à nœuds fixes, le premier mode de flambement a aussi cette forme, tu peux donc utiliser le défaut d’aplomb.</li>
+				<li><b>Appui élastique :</b> les barres fléchies peuvent reposer sur un appui élastique selon Winkler, au choix avec <a href="#bettung">couche de cisaillement</a>.</li>
+			</ul>
 			<h2 id="stabarten">
 				<a href="#">Types de barres et sections</a>
 			</h2>
@@ -313,7 +266,7 @@
 				<a href="#">Barre multicouche : armatures et béton fissuré</a>
 			</h2>
 			<p>
-				La barre multicouche est une barre de Bernoulli avec une <b>section multicouche</b>. Elle sert pour les armatures avec béton fissuré, le matériau non linéaire et les barres à section variable. Procède ainsi :
+				La barre multicouche est une barre de Bernoulli avec une <b>section multicouche</b>. Elle sert pour les armatures avec béton fissuré, le matériau non linéaire et les barres en béton armé à section variable. Procède ainsi :
 			</p>
 			<ol>
 				<li>
@@ -372,7 +325,7 @@
 					</li>
 					<li>La saisie graphique du système se fait dans l'onglet Système.</li>
 					<li>
-						Le calcul proprement dit est lancé dans l'onglet Principal. Après un calcul
+						Tu lances le calcul avec le bouton Calculer dans l’onglet Principal ou dans l’onglet Système. Après un calcul
 						réussi, les déformations, efforts internes, etc. peuvent être affichés dans
 						l'onglet Résultats.
 					</li>
@@ -403,8 +356,7 @@
 					name="loeschen"
 					title="bouton supprimer"
 					class="icon">
-				Bouton Supprimer : supprime un élément sur lequel on clique et le place dans
-				la corbeille interne.
+				Bouton Supprimer : supprime l’élément sur lequel tu cliques. Annuler le rétablit.
 			</p>
 			<p>
 				<img
@@ -1233,12 +1185,7 @@
 				tablette et tout smartphone.
 			</p>
 			<p>
-				Pour mieux utiliser l'espace d'écran limité des smartphones et des tablettes, le
-				nombre de lignes des tableaux des coordonnées des nœuds et des éléments est
-				déterminé par la saisie du nombre de nœuds et d'éléments. Il faut donc d'abord
-				saisir le nouveau nombre d'éléments et de nœuds, puis modifier la taille des
-				tableaux avec le bouton « Ajuster le tableau ». L'opération peut être répétée
-				autant de fois que nécessaire.
+				Tu règles le nombre de lignes des tableaux des cas de charge et des combinaisons avec les boutons + et − au-dessus du tableau. Tu saisis les nœuds, les barres et les charges dans l’onglet Système. L’onglet Tableaux ne fait que les afficher ; les modifications n’y ont aucun effet.
 			</p>
 			<p>
 				<h2 id="darstellung_2D">
@@ -1365,9 +1312,7 @@
 				</h2>
 			</p>
 			<p>
-				Le bouton
-				<i>save svg</i>
-				permet d'enregistrer la représentation graphique actuelle dans un fichier au
+				Le bouton <i>Exporter</i> de l’onglet Résultats permet d'enregistrer la représentation graphique actuelle dans un fichier au
 				format svg (format vectoriel).
 				Le dessin peut être importé comme image dans tout programme qui prend en charge
 				le format vectoriel svg, par exemple Inkscape, LibreOffice et Microsoft Office
@@ -1427,7 +1372,7 @@
 				<br>
 				La mémoire locale (local storage) n'est pas constituée de cookies. Cette
 				application web effectue tous les calculs sur l'ordinateur local, dans le
-				navigateur, en JavaScript. Aucune donnée n'est échangée avec un serveur web.
+				navigateur (JavaScript et WebAssembly). Aucune donnée n'est échangée avec un serveur web.
 				Après le démarrage du programme, aucune connexion réseau n'est donc plus
 				nécessaire.
 			</p>
@@ -1443,7 +1388,7 @@
 				qu'elle peut être installée sur le bureau sous tous les systèmes d'exploitation.
 				Une icône est alors créée sur le bureau. L'application se comporte ainsi comme une
 				application installée depuis un store.
-				D2beam continue bien sûr de s'exécuter dans le navigateur installé, mais sans
+				d2beam continue bien sûr de s'exécuter dans le navigateur installé, mais sans
 				éléments de commande comme la barre d'adresse. L'installation diffère selon le
 				système d'exploitation, sa version et le navigateur.
 				<br>

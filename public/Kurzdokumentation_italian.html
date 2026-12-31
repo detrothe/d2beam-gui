@@ -148,89 +148,42 @@
 				<a href="#">Panoramica</a>
 			</h1>
 			<p>
-				Con questa applicazione web si possono analizzare telai e travature reticolari
-				piane con il metodo degli elementi finiti.
-				Sono disponibili opzioni di calcolo per analisi statiche e dinamiche, [1], [2], [3].
-				I calcoli statici possono essere eseguiti secondo la teoria del I e del II ordine.
-				Nei calcoli dinamici è attualmente possibile determinare autovalori e modi propri.
-				L'asta di Timoshenko (tipo 0) può considerare le deformazioni da
-				taglio secondo la teoria di Timoshenko.
-				L'asta reticolare è un classico elemento a 2 nodi.
-				Il punto di partenza di questo elemento è un elemento trave rettilineo a 4 nodi
-				deformabile a taglio [1], i cui nodi interni vengono condensati, in modo che
-				l'utente lavori con un elemento a 2 nodi. Per i calcoli secondo la teoria del
-				I ordine, le matrici dell'elemento corrispondono alla soluzione che si ottiene
-				anche con l'equazione differenziale della trave di Timoshenko. In questo caso i
-				risultati sono quindi esatti. Per la teoria del II ordine, il suolo elastico e le masse degli elementi si usano
-				le funzioni di forma ricavate da questa soluzione; il risultato è allora un’approssimazione.
+				Con d2beam calcoli telai e travature reticolari piane con il metodo degli elementi finiti [1], [2], [3]. Il programma è pensato per la didattica e calcola direttamente nel browser.
 			</p>
 			<p>
-				Dopo aver cliccato sul pulsante «Inizia un nuovo inserimento» si può scegliere
-				tra il calcolo di un telaio e quello di una travatura reticolare pura.
-				La scelta «Travatura reticolare» semplifica l'inserimento delle reticolari.
-				Naturalmente le reticolari possono essere calcolate anche con gli elementi del
-				telaio, se si inseriscono cerniere alle estremità delle aste.
-				<br>
-				Gli elementi hanno un nodo iniziale e un nodo finale, indicati con a ed e,
-				oppure con 1 e 2.
-			</p>
-			<p></p>
-			<p></p>
-			<p>
-				Caratteristiche del programma:
+				Nella scheda Principale scegli il tipo di calcolo:
 			</p>
 			<ul>
-				<li>
-					<p>La sezione è costante per ogni elemento</p>
-				</li>
-				<li>
-					<p>
-						Materiale elastico lineare per le aste.
-					</p>
-				</li>
-				<li>
-					<p>
-						Le deformazioni da taglio vengono considerate tramite un fattore di
-						correzione del taglio. Inserendo 0 si calcola con elementi indeformabili
-						a taglio.
-					</p>
-				</li>
-				<li>
-					<p>
-						Con la teoria del II ordine l'imperfezione globale può essere considerata
-						comodamente tramite il primo modo proprio.
-						Nei telai tipici (incastrati alla base, liberi di spostarsi in sommità) è
-						sufficiente indicare lo spostamento massimo senza indicare il nodo
-						(inserimento 0). Il verso dell'imperfezione viene assunto uguale allo
-						spostamento esistente del grado di libertà corrispondente, ricavato dal
-						calcolo preliminare secondo la teoria del I ordine, necessario anche per
-						determinare gli sforzi normali.
-						<br>
-						Nei sistemi semplici a nodi fissi il 1° modo proprio corrisponde a
-						un'imperfezione locale dell'asta e può essere usato come tale.
-						<br>
-						L'imperfezione calcolata dal programma può essere verificata nella
-						rappresentazione grafica. Se il risultato non è adatto, occorre indicare
-						nell'inserimento il nodo desiderato e la direzione.
-					</p>
-				</li>
-				<li>
-					<p>
-						Suolo elastico opzionale delle aste inflesse secondo Winkler.
-					</p>
-				</li>
-				<li>
-					<p>
-						Si possono definire combinazioni di carico con i relativi coefficienti
-						parziali. Con la teoria del II ordine vengono calcolate solo le
-						combinazioni di carico.
-					</p>
-				</li>
+				<li><b>statico:</b> deformazioni, sollecitazioni e reazioni vincolari secondo la teoria del I o del II ordine, più il carico critico α<sub>cr</sub> con la sua forma di instabilità. Il materiale è lineare o non lineare, a scelta con <a href="#bauzustaende">fasi costruttive</a>, viscosità e ritiro.</li>
+				<li><b>statico + sisma:</b> <a href="#antwortspektrum">spettro di risposta</a> secondo l’EC 8 (metodo delle forze laterali e multimodale).</li>
+				<li><b>dinamico (modale):</b> frequenze proprie e modi di vibrare, a scelta con una <a href="#zeitverlauf">storia temporale</a> per accelerazione del suolo, forze variabili o vibrazione libera.</li>
+				<li><b>dinamico (integrazione nel tempo):</b> storia temporale del <a href="#zeitintegration">sistema completo</a>, anche con urto.</li>
+				<li><b>Linee di influenza:</b> <a href="#einflusslinien">linee di influenza</a> di sollecitazioni, reazioni vincolari e deformazioni, con la posizione più sfavorevole di un carico uniforme e di un treno di carichi.</li>
 			</ul>
 			<p>
-				<br>
-				<br>
+				Se cominci per la prima volta, vedi solo le funzioni di base: elastico lineare secondo la teoria del I ordine. In <a href="#umfang">Funzioni visibili</a> ne mostri altre. Per iniziare c’è il <a href="Tutorial_Erste_Schritte_deutsch.html" target="_blank">tutorial Primi passi</a> (in tedesco).
 			</p>
+			<p>
+				Con «Inizia un nuovo inserimento» nella scheda Principale cominci un nuovo sistema e scegli tra «Telaio» e «Travatura reticolare». «Travatura reticolare» semplifica l’inserimento delle reticolari pure. Le aste reticolari esistono però anche nei telai, per esempio per tiranti e controventi. Ogni asta ha un nodo iniziale e un nodo finale, chiamati a ed e oppure 1 e 2.
+			</p>
+			<p>
+				Per le nuove aste è preimpostato «Timoshenko, 2 nodi». Quest’asta può considerare la deformazione a taglio ed è esatta nella teoria del I ordine. Con la teoria del II ordine, il suolo elastico e le masse degli elementi è un’approssimazione, che migliora con più elementi per asta. L’asta «Rubin (esatta)» è esatta nella teoria del II ordine. La sezione <a href="#stabarten">sui tipi di asta</a> li confronta tutti.
+			</p>
+			<p>
+				Il <a href="Theorie_Timoshenko_deutsch.html" target="_blank">manuale teorico</a> (in tedesco) spiega come calcola d2beam: dalla matrice di rigidezza alla teoria del II ordine, alla dinamica, alle molle e alle fasi costruttive, fino all’asta a strati, allo spettro di risposta e alle linee di influenza, con esempi da verificare a mano.
+			</p>
+			<p>
+				Che cosa devi sapere:
+			</p>
+			<ul>
+				<li><b>Sezione:</b> è costante nell’asta. Può essere variabile (asta rastremata, tubo conico) nell’asta di Rubin e con le sezioni a strati.</li>
+				<li><b>Deformazione a taglio:</b> entra con il fattore di taglio della sezione. Con il fattore 0 l’asta è rigida a taglio.</li>
+				<li><b>Materiale:</b> le aste sono elastiche lineari. Possono essere non lineari l’<a href="#schichtenstab">asta a strati</a>, le aste reticolari «solo trazione» o «solo compressione», le <a href="#federn">molle e le cerniere elastiche</a> con le loro curve caratteristiche e i vincoli che possono staccarsi. Per questo imposta le proprietà del materiale nella scheda Principale su «non lineare».</li>
+				<li><b>Combinazioni:</b> le definisci nella scheda Combinazioni con un fattore per ogni caso di carico. Con la teoria del II ordine e con materiale non lineare d2beam calcola solo combinazioni, non singoli casi di carico.</li>
+				<li><b>Fuori piombo (solo teoria del II ordine):</b> nella scheda Imperfezioni inserisci lo spostamento massimo Δ e d2beam scala su questo valore la prima forma di instabilità. Nei telai tipici (vincolati alla base, spostabili in sommità) lasci vuoto l’ID del nodo. Il verso è quello dello spostamento secondo la teoria del I ordine. Controlla il risultato con «Imperfezione globale» nella scheda Risultati. Se non è adatto, indica il nodo e la direzione.</li>
+				<li><b>Imperfezione dell’asta:</b> la inserisci come carico d’elemento. Nei sistemi semplici a nodi fissi anche la prima forma di instabilità ha questa forma, quindi puoi usare il fuori piombo.</li>
+				<li><b>Suolo elastico:</b> le aste inflesse possono poggiare su suolo elastico secondo Winkler, a scelta con <a href="#bettung">rigidezza a taglio del suolo</a>.</li>
+			</ul>
 			<h2 id="stabarten">
 				<a href="#">Tipi di asta e sezioni</a>
 			</h2>
@@ -313,7 +266,7 @@
 				<a href="#">Asta a strati: armatura e calcestruzzo fessurato</a>
 			</h2>
 			<p>
-				L’asta a strati è un’asta di Bernoulli con una <b>sezione a strati</b>. Ti serve per l’armatura con calcestruzzo fessurato, per il materiale non lineare e per le aste a sezione variabile. Procedi così:
+				L’asta a strati è un’asta di Bernoulli con una <b>sezione a strati</b>. Ti serve per l’armatura con calcestruzzo fessurato, per il materiale non lineare e per le aste in cemento armato a sezione variabile. Procedi così:
 			</p>
 			<ol>
 				<li>
@@ -372,7 +325,7 @@
 					</li>
 					<li>L'inserimento grafico del sistema avviene nella scheda Sistema.</li>
 					<li>
-						Il calcolo vero e proprio viene avviato nella scheda Principale. Dopo un
+						Avvii il calcolo con il pulsante Calcola nella scheda Principale o nella scheda Sistema. Dopo un
 						calcolo riuscito, nella scheda Risultati si possono visualizzare
 						deformazioni, sollecitazioni ecc.
 					</li>
@@ -403,8 +356,7 @@
 					name="loeschen"
 					title="pulsante elimina"
 					class="icon">
-				Pulsante Elimina: elimina un elemento su cui si clicca e lo sposta nel cestino
-				interno.
+				Pulsante Elimina: elimina l’elemento su cui clicchi. Con Annulla lo recuperi.
 			</p>
 			<p>
 				<img
@@ -1064,12 +1016,7 @@
 				tastiera Bluetooth.
 			</p>
 			<p>
-				Per sfruttare meglio lo spazio limitato dello schermo di smartphone e tablet, il
-				numero di righe delle tabelle delle coordinate dei nodi e degli elementi viene
-				determinato dall'inserimento del numero di nodi ed elementi. Occorre quindi prima
-				inserire il nuovo numero di elementi e nodi e poi modificare la dimensione delle
-				tabelle con il pulsante «Adatta la tabella». L'operazione può essere ripetuta
-				quante volte si vuole.
+				Il numero di righe delle tabelle dei casi di carico e delle combinazioni lo imposti con i pulsanti + e − sopra la tabella. Nodi, aste e carichi li inserisci nella scheda Sistema. La scheda Tabelle li mostra soltanto; le modifiche fatte lì non hanno effetto.
 			</p>
 			<p>
 				<h2 id="darstellung_2D">
@@ -1197,9 +1144,7 @@
 				</h2>
 			</p>
 			<p>
-				Con il pulsante
-				<i>save svg</i>
-				si può salvare la rappresentazione grafica attuale in un file in formato svg
+				Con il pulsante <i>Esporta</i> della scheda Risultati si può salvare la rappresentazione grafica attuale in un file in formato svg
 				(formato vettoriale).
 				Il disegno può essere importato come immagine in qualsiasi programma che supporti
 				il formato vettoriale svg, ad esempio Inkscape, LibreOffice e Microsoft Office
@@ -1258,7 +1203,7 @@
 				programma. Le preferenze possono essere cancellate con il pulsante sottostante.
 				<br>
 				La memoria locale (local storage) non è costituita da cookie. Questa applicazione
-				web esegue tutti i calcoli sul computer locale, nel browser, in JavaScript. Non
+				web esegue tutti i calcoli sul computer locale, nel browser (JavaScript e WebAssembly). Non
 				vengono scambiati dati con un server web. Dopo l'avvio del programma non è quindi
 				più necessaria una connessione di rete.
 			</p>
@@ -1274,7 +1219,7 @@
 				poter essere installata sul desktop con tutti i sistemi operativi.
 				Sul desktop viene creata un'icona. L'app si comporta così come un'app installata
 				da uno store.
-				D2beam viene comunque eseguita nel browser installato, ma senza elementi di
+				d2beam viene comunque eseguita nel browser installato, ma senza elementi di
 				comando come la barra degli indirizzi. L'installazione varia a seconda del
 				sistema operativo, della sua versione e del browser.
 				<br>

@@ -93,6 +93,8 @@
 			<br>
 			<a href="#erweitert">Federn, nichtlineare Berechnung, Bauzustände, Extremwerte, Umhüllende, Einflusslinien, Zeitverlauf, Antwortspektrum, Vorspannung, Bettung</a>
 			<br>
+			<a href="#kinematik">Kinematische Systeme: wenn sich das System bewegen kann</a>
+			<br>
 			<a href="#hinweiseApp">Hinweise zur Bedienung der App</a>
 			<br>
 			<a href="#darstellung_2D">Darstellungen 2D</a>
@@ -167,111 +169,42 @@
 				<a href="#">Übersicht</a>
 			</h1>
 			<p>
-				Mit dieser Webanwendung können ebene Stab- und Fachwerke mit der Methode der
-				finiten Elemente analysiert werden.
-				Es bestehen Berechnungsoptionen für statische und dynamische Analysen zur
-				Verfügung, [1], [2], [3].
-				Statische Berechnungen können nach Theorie I. und II. Ordnung berechnet
-				werden. Bei dynamischen Berechnungen
-				werden Eigenwerte und Eigenformen bestimmt und auf Wunsch ein Zeitverlauf
-				(Bodenbeschleunigung, Kraftanregung, Ausschwingen) gerechnet, auch mit nichtlinearen Federn.
-				Für Erdbeben nach EC 8 gibt es das Antwortspektrumverfahren (Ersatzkraftverfahren und multimodal).
-				Der Timoshenko-Stab (Typ 0) kann Schubverformungen nach der
-				Theorie von Timoshenko berücksichtigen.
-				Der Fachwerkstab ist ein klassisches 2-knotiges Element.
-				Ausgangspunkt für dieses Element ist ein 4-knotiges gerades schubweiches
-				Balkenelement [1], dessen innere Knoten kondensiert werden, so dass der
-				Anwender mit einem 2-knotigem Element
-				arbeitet. Für Berechnungen nach Theorie I.Ordnung entsprechen die
-				Elementmatrizen der Lösung, die man auch mit
-				der Differentialgleichung für den Timoshenkobalken erhält. Die Ergebnisse
-				sind in diesem Fall also exakt. Für Theorie II. Ordnung, Bettung und Elementmassen werden die Ansatzfunktionen aus
-				dieser Lösung verwendet, das Ergebnis ist dort eine Näherung.
+				Mit d2beam berechnest du ebene Stabwerke und Fachwerke mit der Methode der finiten Elemente [1], [2], [3]. Das Programm ist für die Lehre gedacht und rechnet direkt im Browser.
 			</p>
 			<p>
-				Wie d2beam rechnet, erklärt das
-				<a href="Theorie_Timoshenko_deutsch.html" target="_blank">Theorie-Handbuch</a>:
-				Herleitung der Steifigkeitsmatrix und der Transformationen (gedrehte Lager, starre Enden, Gelenke),
-				Elementlasten, Elementteilung, Bettung, Theorie II. Ordnung, Knickeigenwerte, Dynamik,
-				nichtlineare Berechnung, Federn und Federgelenke mit Laststeigerung und Hysterese sowie
-				Zeitverlauf.
-			</p>
-			<p>
-				Nach Klicken des Buttons 'neue Eingabe beginnen' besteht die Auswahl
-				zwischen der Berechnung eines Stabwerks oder
-				eines reinen Fachwerks.
-				Die Wahl 'Fachwerk' vereinfacht die Eingabe
-				bei Fachwerken. Natürlich können mit den Stabwerkselementen auch Fachwerke
-				berechnet werden, wenn man
-				Momentengelenke für die
-				Stäbe eingibt.
-				<br>
-				Die Elemente haben einen Anfangs- und Endknoten, die mit a und e, bzw.
-				1 und 2 bezeichnet werden.
-			</p>
-			<p></p>
-			<p></p>
-			<p>
-				Eigenschaften des Programms:
+				Im Tab Haupt wählst du die Berechnungsart:
 			</p>
 			<ul>
-				<li>
-					<p>Der Querschnitt ist elementweise konstant, nur ein Schichtenquerschnitt kann über die Stablänge veränderlich sein (Voute).</p>
-				</li>
-				<li>
-					<p>
-						Linear elastisches Material für Stäbe. Nichtlinear sind nur der <a href="#schichtenstab">Schichtenstab</a>, Fachwerkstäbe „nur Zug“ bzw.
-							„nur Druck“, Knotenfedern und Federgelenke mit ihren Kennlinien sowie Lager, die ausfallen
-							können (Option „Materialeigenschaften nichtlinear“ im Tab Haupt).
-					</p>
-				</li>
-				<li>
-					<p>
-						Schubverformungen werden über einen Schubkorrekturfaktor berücksichtigt.
-						Bei einer Eingabe von 0 wird
-						mit schubstarren Elementen gerechnet.
-					</p>
-				</li>
-				<li>
-					<p>
-						Bei Theorie II.Ordnung kann die Schiefstellung über die erste Eigenform
-						bequem berücksichtigt werden.
-						Bei typischen Rahmensystemen (unten fest gelagert, oben frei beweglich)
-						reicht die Angabe der größten
-						Verschiebung ohne Angabe des Knotens (Eingabe 0). Die Richtung der
-						Schiefstellung wird gleich angesetzt
-						wie die vorhandene Verschiebung des zugehörigen Freiheitsgrades aus der
-						vorausgehenden Berechnung nach
-						Theorie I.Ordnung, die auch zur Bestimmung der Normalkräfte benötigt
-						wird.
-						<br>
-						Bei einfachen unverschieblichen Systemen entspricht die 1. Eigenform einer
-						Stabvorverformung und kann
-						entsprechend verwendet werden.
-						<br>
-						Die vom Programm berechnete Vorverformung kann in der grafischen
-						Darstellung überprüft werden. Sollte
-						des Ergebnis nicht passen, dann ist der gewünschte Knoten mit Richtung
-						in der Eingabe vorzugeben.
-					</p>
-				</li>
-				<li>
-					<p>
-						optionale Bettung der Biegestäbe nach Winkler.
-					</p>
-				</li>
-				<li>
-					<p>
-						Es können Lastkombinationen mit zugehörigen Sicherheitsfaktoren
-						definiert werden. Bei Theorie II.Ordnung
-						werden nur die Lastkombinationen gerechnet.
-					</p>
-				</li>
+				<li><b>statisch:</b> Verformungen, Schnittgrößen und Lagerkräfte nach Theorie I. oder II. Ordnung, dazu die Knicklast α<sub>cr</sub> mit Knickfigur. Das Material ist linear oder nichtlinear, auf Wunsch mit <a href="#bauzustaende">Bauzuständen</a>, Kriechen und Schwinden.</li>
+				<li><b>statisch + Erdbeben:</b> <a href="#antwortspektrum">Antwortspektrum</a> nach EC 8 (Ersatzkraftverfahren und multimodal).</li>
+				<li><b>dynamisch (modal):</b> Eigenfrequenzen und Eigenformen, auf Wunsch ein <a href="#zeitverlauf">Zeitverlauf</a> aus Bodenbeschleunigung, Kraftanregung oder Ausschwingen.</li>
+				<li><b>dynamisch (Zeitintegration):</b> Zeitverlauf <a href="#zeitintegration">am vollen System</a>, auch mit Stoß.</li>
+				<li><b>Einflusslinien:</b> <a href="#einflusslinien">Einflusslinien</a> für Schnittgrößen, Auflagergrößen und Verformungen, mit der ungünstigsten Stellung von Gleichlast und Lastzug.</li>
 			</ul>
 			<p>
-				<br>
-				<br>
+				Fängst du neu an, siehst du davon nur die Grundfunktionen: linear elastisch nach Theorie I. Ordnung. Unter <a href="#umfang">Funktionsumfang</a> blendest du mehr ein. Für den Einstieg gibt es das <a href="Tutorial_Erste_Schritte_deutsch.html" target="_blank">Tutorial Erste Schritte</a>.
 			</p>
+			<p>
+				Mit „neue Eingabe beginnen“ im Tab Haupt startest du ein neues System und wählst zwischen „Stabwerk“ und „Fachwerk“. „Fachwerk“ vereinfacht die Eingabe reiner Fachwerke. Fachwerkstäbe gibt es aber auch im Stabwerk, zum Beispiel für Zugbänder und Aussteifungen. Jeder Stab hat einen Anfangs- und einen Endknoten, sie heißen a und e oder 1 und 2.
+			</p>
+			<p>
+				Für neue Stäbe ist „Timoshenko, 2 Knoten“ voreingestellt. Dieser Stab kann Schubverformungen berücksichtigen und ist nach Theorie I. Ordnung exakt. Bei Theorie II. Ordnung, Bettung und Elementmassen ist er eine Näherung, die mit mehr Elementen je Stab genauer wird. Nach Theorie II. Ordnung exakt rechnet der Stab „Rubin (exakt)“. Alle Stabarten vergleicht der Abschnitt <a href="#stabarten">Stabarten und Querschnitte</a>.
+			</p>
+			<p>
+				Wie d2beam rechnet, erklärt das <a href="Theorie_Timoshenko_deutsch.html" target="_blank">Theorie-Handbuch</a>: von der Steifigkeitsmatrix über Theorie II. Ordnung, Dynamik, Federn und Bauzustände bis zu Schichtenstab, Antwortspektrum und Einflusslinien, mit Beispielen zum Nachrechnen.
+			</p>
+			<p>
+				Das solltest du wissen:
+			</p>
+			<ul>
+				<li><b>Querschnitt:</b> Er ist im Stab konstant. Veränderlich (Voute, konisches Rohr) kann er beim Rubin-Stab und bei Schichtenquerschnitten sein.</li>
+				<li><b>Schubverformung:</b> Sie geht über den Schubfaktor des Querschnitts ein. Mit dem Schubfaktor 0 ist der Stab schubstarr.</li>
+				<li><b>Material:</b> Stäbe sind linear elastisch. Nichtlinear können der <a href="#schichtenstab">Schichtenstab</a>, Fachwerkstäbe „nur Zug“ oder „nur Druck“, <a href="#federn">Federn und Federgelenke</a> mit ihren Kennlinien und Lager sein, die ausfallen. Dafür stellst du die Materialeigenschaften im Tab Haupt auf „nichtlinear“.</li>
+				<li><b>Kombinationen:</b> Du legst sie im Tab Kombinationen mit einem Faktor je Lastfall an. Nach Theorie II. Ordnung und mit nichtlinearem Material rechnet d2beam nur Kombinationen, keine einzelnen Lastfälle.</li>
+				<li><b>Schiefstellung (nur Theorie II. Ordnung):</b> Im Tab Vorverformungen gibst du die größte Verschiebung Δ ein, d2beam skaliert die erste Knickfigur darauf. Bei typischen Rahmen (unten gelagert, oben verschieblich) lässt du die Knoten-ID leer. Die Richtung ist dieselbe wie die der Verschiebung nach Theorie I. Ordnung. Sieh dir das Ergebnis mit „Schiefstellung“ im Tab Ergebnisse an. Passt es nicht, gibst du Knoten und Richtung vor.</li>
+				<li><b>Stabvorverformung:</b> Du gibst sie als Elementlast ein. Bei einfachen unverschieblichen Systemen hat auch die erste Knickfigur diese Form, dann kannst du die Schiefstellung dafür verwenden.</li>
+				<li><b>Bettung:</b> Biegestäbe können elastisch gebettet sein, nach Winkler und wahlweise mit <a href="#bettung">Schubbettung</a>.</li>
+			</ul>
 			<h2 id="stabarten">
 				<a href="#">Stabarten und Querschnitte</a>
 			</h2>
@@ -371,9 +304,9 @@
 
 			<h3 id="polygon">Querschnittsart Polygon</h3>
 			<p>
-				Im Dialog für normale Querschnitte gibt es neben Rechteck, Querschnittswerte, Profil und TQ auch das <b>Polygon</b>: Du gibst
+				Im Dialog für normale Querschnitte gibt es neben Rechteck, Querschnittswerte, Profil, TQ, I-Querschnitt, Rohr und Vollkreis auch das <b>Polygon</b>: Du gibst
 				einen symmetrischen Querschnitt zeilenweise mit der Breite b und dem Abstand z̄ von der Oberkante ein, zum Beispiel für ein
-				Trapez, einen I-Querschnitt oder einen Hohlkasten (beide Stegbreiten zusammengezählt). d2beam berechnet daraus Höhe, A,
+				Trapez, einen unsymmetrischen I-Querschnitt oder einen Hohlkasten (beide Stegbreiten zusammengezählt). d2beam berechnet daraus Höhe, A,
 				I<sub>y</sub> und z<sub>so</sub>. Danach verhält er sich wie jeder andere normale Querschnitt und funktioniert mit allen Stabarten.
 				Die Zeilen kannst du auch aus einem vorhandenen Schichtenquerschnitt übernehmen (einmalige Kopie).
 			</p>
@@ -408,7 +341,7 @@
 			</h2>
 			<p>
 				Der Schichtenstab ist ein Bernoulli-Stab mit einem <b>Schichtenquerschnitt</b>. Du brauchst ihn für Bewehrung mit
-				gerissenem Beton, für nichtlineares Material und für Vouten. So gehst du vor:
+				gerissenem Beton, für nichtlineares Material und für Vouten aus Stahlbeton. So gehst du vor:
 			</p>
 			<ol>
 				<li>
@@ -483,8 +416,7 @@
 					</li>
 					<li>Die grafische Eingabe des Systems findet im Tab System statt.</li>
 					<li>
-						Die eigentliche Berechnung wird im Tab Haupt gestartet. Nach
-						erfolgreicher Berechnung können im Tab
+						Die Berechnung startest du mit dem Button Rechnen im Tab Haupt oder im Tab System. Nach erfolgreicher Berechnung können im Tab
 						Ergebnisse
 						die Verformungen,
 						Schnittgrößen etc. dargestellt werden.
@@ -516,8 +448,7 @@
 					name="loeschen"
 					title="löschen button"
 					class="icon">
-				Löschen Button: Löscht ein anzuklickendes Element und speichert es im
-				internen Papierkorb.
+				Löschen Button: Löscht das Element, das du anklickst. Mit Undo holst du es zurück.
 			</p>
 			<p>
 				<img
@@ -1149,6 +1080,26 @@
 				<a href="Tutorial_Antwortspektrum_deutsch.html" target="_blank">Tutorial Antwortspektrum</a>.
 			</p>
 
+			<h2 id="kinematik">
+				<a href="#">Kinematische Systeme: wenn sich das System bewegen kann</a>
+			</h2>
+			<p>
+				Fehlt ein Lager oder ein Stab oder ist ein Gelenk zu viel, kann sich das System bewegen, ohne dass sich ein Stab verformt. Nach
+				dem Rechnen meldet d2beam dann „Das System ist kinematisch“ und öffnet von selbst einen Dialog, einschalten musst du nichts.
+			</p>
+			<ul>
+				<li>Die erste Zeile sagt dir, wie viele unabhängige Bewegungen es gibt. Sind es mehrere, wählst du eine in der Liste.</li>
+				<li>Die Animation zeigt die <b>Bewegungsfigur</b>: grau ist die Ausgangslage, blau sind die Stäbe, die sich bewegen, schwarze
+					Stäbe bleiben in Ruhe. Daran siehst du, was zu wenig gehalten ist.</li>
+				<li>Du kannst die Bewegung anhalten und die Größe des Ausschlags ändern. Die Größe hat keine Bedeutung, nur die Form.</li>
+				<li>Im Protokoll im Tab Haupt stehen für jede Bewegungsfigur die Verschiebungen u, w und die Verdrehung φ der Knoten, so
+					skaliert, dass die größte Verschiebung 1 ist.</li>
+			</ul>
+			<p>
+				Vier Beispiele, von Hand abgezählt und dann repariert, stehen im
+				<a href="Tutorial_Kinematik_deutsch.html" target="_blank">Tutorial Kinematische Systeme</a>.
+			</p>
+
 			<h2 id="vorspannung">
 				<a href="#">Vorspannung mit Spanngliedern</a>
 			</h2>
@@ -1422,14 +1373,7 @@
 				Maus und/oder Tastatur anschließen.
 			</p>
 			<p>
-				Um den begrenzten Bildschirmplatz auf Smartphones und Tablets besser
-				zu nutzen, werden die Anzahl der Zeilen in
-				den Tabellen für die Knotenkoordinaten und Elemente
-				durch die Eingabe der Anzahl Knoten und Elemente bestimmt. Deshalb sind
-				erst die neue Anzahl Elemente und Knoten
-				einzugeben und dann die Größe der Tabellen mit Hilfe des Buttons
-				'Tabelle anpassen' zu ändern. Der Vorgang kann beliebig oft wiederholt
-				werden.
+				Wie viele Zeilen die Tabellen der Lastfälle und Kombinationen haben, stellst du mit den Knöpfen + und − über der Tabelle ein. Knoten, Stäbe und Lasten gibst du im Tab System ein. Der Tab Tabellen zeigt sie nur an, Änderungen dort wirken nicht.
 			</p>
 			<p>
 				<h2 id="darstellung_2D">
@@ -1531,7 +1475,16 @@
 						<sub>y</sub>!
 					</li>
 					<li>
-						<b>Spannungen σ:</b> Normalspannungen am oberen und unteren Rand.
+						<b>Spannungen σ:</b> Normalspannungen am oberen und unteren Rand, mit der Maus auf dem Stab auch der Verlauf über die Querschnittshöhe.
+					</li>
+					<li>
+						<b>Schubspannungen τ:</b> Mit der Maus auf dem Stab siehst du den Verlauf über die Querschnittshöhe.
+					</li>
+					<li>
+						<b>Bodenpressung:</b> Nur bei gebetteten Stäben, siehe <a href="#bettung">Bettung</a>.
+					</li>
+					<li>
+						<b>Knickfigur:</b> Nur bei Theorie II. Ordnung. Welche Knickfigur gezeichnet wird, wählst du in der Auswahlbox.
 					</li>
 					<li>
 						<b>Flächen aller Kombinationen:</b> Bei „alle Kombinationen“ und bei Umhüllenden zusätzlich
@@ -1577,9 +1530,7 @@
 			</p>
 			<p>
 				Mit dem Button
-				<i>save svg</i>
-				kann man die aktuelle grafische
-				Darstellung in einer Datei im svg-Format
+				<i>Export</i> im Tab Ergebnisse kann man die aktuelle grafische Darstellung in einer Datei im svg-Format
 				(Vektorformat) speichern.
 				Die Zeichnung kann mit jedem Programm, das das Vektorformat svg
 				unterstützt,
@@ -1645,7 +1596,7 @@
 				Bei dem lokalen Speicher (local storage) handelt es sich nicht um
 				Cookies. Diese Webanwendung führt alle
 				Berechnungen
-				auf dem lokalen Rechner im Browser in JavaScript durch. Es werden keine
+				auf dem lokalen Rechner im Browser durch (JavaScript und WebAssembly). Es werden keine
 				Daten mit einem Webserver ausgetauscht.
 				Nach dem Programmstart ist deshalb keine Netzwerkverbindung mehr
 				erforderlich.
@@ -1665,7 +1616,7 @@
 				Dafür wird auf dem Desktop ein Icon erstellt. Damit verhält sich die
 				App wie eine aus einem Store installierte
 				App.
-				D2beam wird natürlich weiterhin im installierten Browser ausgeführt,
+				d2beam wird natürlich weiterhin im installierten Browser ausgeführt,
 				allerdings ohne Bedienelemente wie zum
 				Beispiel die Adressleiste. Die Installation
 				unterscheidet sich je nach Betriebssystem, -version und Browser.
@@ -1697,8 +1648,7 @@
 					class="bild" width="423">
 				<!--width:423px; height:111px-->
 				<br>
-				Bei neueren Chrome Versionen werden Sie unter Umständen direkt
-				gefragt, ob eine Installation gewünscht wird,
+				Bei neueren Chrome Versionen wirst du unter Umständen direkt gefragt, ob eine Installation gewünscht wird,
 				siehe Symbol rechts in der Adressleiste :
 				<img
 					src="/assets/chrome_install.png"
