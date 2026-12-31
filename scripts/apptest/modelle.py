@@ -4201,6 +4201,14 @@ def qs118(art, werte):
         h, b, tw, tf, t = 60.0, 30.0, 1.2, 2.5, 0
         A = 2 * b * tf + tw * (h - 2 * tf); I = tw * (h - 2 * tf) ** 3 / 12 + 2 * (b * tf ** 3 / 12 + b * tf * ((h - tf) / 2) ** 2)
         defq, teile = 6, [b, tf, tw, tw, h - 2 * tf]
+    elif art == "ausrundung":
+        # wie "i" mit Radius 2,7 cm: Ausrundung zahlenmäßig in 20000 Streifen je Flansch integriert
+        q = qs118("i", True); h, b, tw, tf, t = 60.0, 30.0, 1.2, 2.5, 0; radius = 2.7; n = 20000; ds = radius / n
+        A, I = q[4], q[3]
+        for k in range(n):
+            s = (k + 0.5) * ds; breite = 2 * (radius - math.sqrt(radius ** 2 - (radius - s) ** 2))
+            A += 2 * breite * ds; I += 2 * breite * ds * (h / 2 - tf - s) ** 2
+        defq, teile = 6, [b, tf, tw, tw, h - 2 * tf]
     elif art == "rohr":
         h, b, t = 60.0, 60.0, 2.0; d = h - 2 * t
         A = math.pi * (h + d) / 2 * t; I = A * (h ** 2 + d ** 2) / 16
@@ -4209,9 +4217,9 @@ def qs118(art, werte):
         h, b, t = 60.0, 60.0, 0; A = math.pi * 30.0 ** 2; I = A * 30.0 ** 2 / 4
         defq, teile = 8, [0, 0, 0, 0, 0]
     if werte: return ["t", "mat-1", 33000, I, A, h, 0, 2, 25, kappa, 0.2, h / 2, 1e-05, 0, 0, 0, 0, 0, 1]
-    return ["t", "mat-1", 33000, 1, 1, h, b, defq, 25, kappa, 0.2, h / 2, 1e-05] + teile + [1, None, [], t]
+    return ["t", "mat-1", 33000, 1, 1, h, b, defq, 25, kappa, 0.2, h / 2, 1e-05] + teile + [1, None, [], t] + ([2.7] if art == "ausrundung" else [])
 
-for _art in ("i", "rohr", "kreis"):
+for _art in ("i", "ausrundung", "rohr", "kreis"):
     for _n, _typ in (("timoshenko", 0), ("bernoulli", 5), ("rubin", 8)):
         for _q in ("masse", "werte"):
             m = rahmen94(f"t118_{_art}", typ94(_typ)); m.d["qswerte"] = [qs118(_art, _q == "werte")]; m.d["version"] = 21

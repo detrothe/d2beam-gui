@@ -5668,7 +5668,7 @@ for _p in sorted(glob.glob(os.path.join(HIER, 'modelle', 't117*.d2beam'))):
 
 
 # t118: I-Querschnitt, Rohr und Vollkreis aus den Maßen wie die Eingabe der Querschnittswerte (V4.15.0)
-for _art, _text in (('i', 'I-Querschnitt'), ('rohr', 'Rohr'), ('kreis', 'Vollkreis')):
+for _art, _text in (('i', 'I-Querschnitt'), ('ausrundung', 'I-Querschnitt mit Ausrundung'), ('rohr', 'Rohr'), ('kreis', 'Vollkreis')):
     for _n in ('timoshenko', 'bernoulli', 'rubin'):
         PRUEFUNGEN.append((f't118_{_art}_{_n}_masse', f'{_text} wie Querschnittswerte, {_n}: abweichende Werte', 0.0, 0.0,
                            lambda z, a=_art, n=_n: _t94_abweichungen(z, f't118_{a}_{n}_werte')))

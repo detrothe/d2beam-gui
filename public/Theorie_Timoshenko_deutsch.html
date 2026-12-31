@@ -2966,8 +2966,8 @@ Querschnittsarten gibst du die Maße ein, d2beam rechnet daraus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>y</mi></msub><annotation encoding="application/x-tex">I_y</annotation></semantics></math>
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math>.
-Der I-Querschnitt besteht aus drei Blechen, ohne Ausrundungen und ohne
-Schweißnähte. Sein
+Der I-Querschnitt besteht aus drei Blechen, auf Wunsch mit Ausrundungen.
+Sein
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math>
 folgt aus der Formel von oben. Für
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">h = 40</annotation></semantics></math>
@@ -2986,6 +2986,40 @@ cm⁴ und
 Das gewalzte Profil hat wegen der Ausrundungen
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>23130</mn></mrow><annotation encoding="application/x-tex">I_y = 23130</annotation></semantics></math>
 cm⁴, also gut 5 % mehr.</p>
+<p><strong>Ausrundungen.</strong> Zwischen Steg und Flansch bleibt je
+Ecke ein Quadrat
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>⋅</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">r\cdot r</annotation></semantics></math>
+minus Viertelkreis übrig. Fläche, Abstand des Schwerpunkts von der
+Innenseite des Flansches und Eigenträgheitsmoment sind</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>r</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mi>π</mi><mn>4</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><msup><mi>r</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn><mo>,</mo><mn>2146</mn><mo>⋅</mo><msup><mi>r</mi><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>e</mi><mi>r</mi></msub><mo>=</mo><mfrac><mrow><mn>10</mn><mo>−</mo><mn>3</mn><mi>π</mi></mrow><mrow><mn>12</mn><mo>−</mo><mn>3</mn><mi>π</mi></mrow></mfrac><mo>⋅</mo><mi>r</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>2234</mn><mo>⋅</mo><mi>r</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+A_r = \left(1-\frac{\pi}{4}\right)\cdot r^2 = 0{,}2146\cdot r^2, \qquad
+e_r = \frac{10-3\pi}{12-3\pi}\cdot r = 0{,}2234\cdot r,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>r</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>−</mo><mfrac><mi>π</mi><mn>16</mn></mfrac><mo>−</mo><mfrac><mn>1</mn><mrow><mn>9</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>−</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><msup><mi>r</mi><mn>4</mn></msup><mo>=</mo><mn>0</mn><mo>,</mo><mn>00755</mn><mo>⋅</mo><msup><mi>r</mi><mn>4</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+I_r = \left(\frac{1}{3}-\frac{\pi}{16}-\frac{1}{9\cdot(4-\pi)}\right)\cdot r^4 = 0{,}00755\cdot r^4 .
+</annotation></semantics></math></p>
+<p>Alle vier Ecken zusammen ergeben mit dem Steineranteil</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>A</mi><mo>=</mo><mn>4</mn><mo>⋅</mo><msub><mi>A</mi><mi>r</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>4</mn><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>I</mi><mi>r</mi></msub><mo>+</mo><msub><mi>A</mi><mi>r</mi></msub><mo>⋅</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo>−</mo><msub><mi>t</mi><mi>f</mi></msub><mo>−</mo><msub><mi>e</mi><mi>r</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta A = 4\cdot A_r, \qquad \Delta I_y = 4\cdot\left[ I_r + A_r\cdot\left( \frac{h}{2}-t_f-e_r \right)^2 \right] .
+</annotation></semantics></math></p>
+<p>Beim IPE 400 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r = 2{,}1</annotation></semantics></math>
+cm ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>A</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>79</mn></mrow><annotation encoding="application/x-tex">\Delta A = 3{,}79</annotation></semantics></math>
+cm² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>1252</mn></mrow><annotation encoding="application/x-tex">\Delta I_y = 1252</annotation></semantics></math>
+cm⁴, zusammen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>84</mn><mo>,</mo><mn>46</mn></mrow><annotation encoding="application/x-tex">A = 84{,}46</annotation></semantics></math>
+cm² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>23128</mn></mrow><annotation encoding="application/x-tex">I_y = 23128</annotation></semantics></math>
+cm⁴ wie in der Profiltabelle. Das Eigenträgheitsmoment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>r</mi></msub><annotation encoding="application/x-tex">I_r</annotation></semantics></math>
+trägt dazu fast nichts bei, der Zuwachs kommt aus dem Steineranteil. Der
+Schubfaktor wird mit den Ausrundungen etwas kleiner
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>411</mn></mrow><annotation encoding="application/x-tex">0{,}411</annotation></semantics></math>),
+weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+stärker wächst als die Schubfläche.</p>
 <p>Beim Rohr und beim Vollkreis verläuft die Schubspannung am Rand
 parallel zum Rand, die Annahme „gleichmäßig über die Breite“ passt dort
 schlecht. d2beam nimmt deshalb die Formel von Cowper [29], in der auch

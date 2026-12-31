@@ -322,12 +322,35 @@ export function grafik_rechteck(b: number, h: number): TQuerschnittGrafik {
 
 //------------------------------------------------------------------------------------------------
 /** Bemaßung für den I-Querschnitt aus Blechen */
-export function grafik_I(h: number, b: number, tw: number, tf: number): TQuerschnittGrafik {
+export function grafik_I(h: number, b: number, tw: number, tf: number, r: number): TQuerschnittGrafik {
    //---------------------------------------------------------------------------------------------
 
    const u = h - tf;
-   const y = [-b / 2, b / 2, b / 2, tw / 2, tw / 2, b / 2, b / 2, -b / 2, -b / 2, -tw / 2, -tw / 2, -b / 2];
-   const z = [0, 0, tf, tf, u, u, h, h, u, u, tf, tf];
+   const y = [-b / 2, b / 2, b / 2];
+   const z = [0, 0, tf];
+   // Ausrundung als Viertelkreis: seite = 1 rechts, −1 links vom Steg; von z_flansch (Innenseite) in Richtung z_richtung
+   const n = 12;
+   const ecke = (seite: number, z_flansch: number, z_richtung: number, vom_flansch: boolean) => {
+      if (!(r > 0)) {
+         y.push(seite * tw / 2);
+         z.push(z_flansch);
+         return;
+      }
+      for (let i = 0; i <= n; i++) {
+         let winkel = Math.PI / 2 * i / n;
+         if (!vom_flansch) winkel = Math.PI / 2 - winkel;
+         y.push(seite * (tw / 2 + r * (1 - Math.sin(winkel))));
+         z.push(z_flansch + z_richtung * r * (1 - Math.cos(winkel)));
+      }
+   };
+   ecke(1, tf, 1, true);
+   ecke(1, u, -1, false);
+   y.push(b / 2, b / 2, -b / 2, -b / 2);
+   z.push(u, h, h, u);
+   ecke(-1, u, -1, true);
+   ecke(-1, tf, 1, false);
+   y.push(-b / 2);
+   z.push(tf);
    const masse: TMass[] = [
       { richtung: 'h', p1: [-b / 2, h], p2: [b / 2, h], bezug: h, abstand_px: 18 },
       // Stegdicke in der unteren Hälfte, der Schwerpunkt steht in der Mitte

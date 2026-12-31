@@ -659,10 +659,32 @@ Werten in Streifenmitte. Bewehrung geht nicht ein. Der Wert gilt erst, wenn du i
 **ok** bestätigst. Sonst bleibt der eingetragene Schubfaktor stehen, voreingestellt ist $0$, also schubstarr.
 
 **I-Querschnitt, Rohr und Vollkreis.** Bei diesen Querschnittsarten gibst du die Maße ein, d2beam rechnet daraus $A$,
-$I_y$ und $\kappa_s$. Der I-Querschnitt besteht aus drei Blechen, ohne Ausrundungen und ohne Schweißnähte. Sein
+$I_y$ und $\kappa_s$. Der I-Querschnitt besteht aus drei Blechen, auf Wunsch mit Ausrundungen. Sein
 $\kappa_s$ folgt aus der Formel von oben. Für $h = 40$ cm, $b = 18$ cm, $t_w = 0{,}86$ cm und $t_f = 1{,}35$ cm (die Bleche
 eines IPE 400) ergibt sich $A = 80{,}7$ cm², $I_y = 21876$ cm⁴ und $\kappa_s = 0{,}419$. Das gewalzte Profil hat wegen der
 Ausrundungen $I_y = 23130$ cm⁴, also gut 5 % mehr.
+
+**Ausrundungen.** Zwischen Steg und Flansch bleibt je Ecke ein Quadrat $r\cdot r$ minus Viertelkreis übrig. Fläche,
+Abstand des Schwerpunkts von der Innenseite des Flansches und Eigenträgheitsmoment sind
+
+$$
+A_r = \left(1-\frac{\pi}{4}\right)\cdot r^2 = 0{,}2146\cdot r^2, \qquad
+e_r = \frac{10-3\pi}{12-3\pi}\cdot r = 0{,}2234\cdot r,
+$$
+
+$$
+I_r = \left(\frac{1}{3}-\frac{\pi}{16}-\frac{1}{9\cdot(4-\pi)}\right)\cdot r^4 = 0{,}00755\cdot r^4 .
+$$
+
+Alle vier Ecken zusammen ergeben mit dem Steineranteil
+
+$$
+\Delta A = 4\cdot A_r, \qquad \Delta I_y = 4\cdot\left[ I_r + A_r\cdot\left( \frac{h}{2}-t_f-e_r \right)^2 \right] .
+$$
+
+Beim IPE 400 mit $r = 2{,}1$ cm ist $\Delta A = 3{,}79$ cm² und $\Delta I_y = 1252$ cm⁴, zusammen $A = 84{,}46$ cm² und
+$I_y = 23128$ cm⁴ wie in der Profiltabelle. Das Eigenträgheitsmoment $I_r$ trägt dazu fast nichts bei, der Zuwachs kommt aus dem
+Steineranteil. Der Schubfaktor wird mit den Ausrundungen etwas kleiner ($0{,}411$), weil $A$ stärker wächst als die Schubfläche.
 
 Beim Rohr und beim Vollkreis verläuft die Schubspannung am Rand parallel zum Rand, die Annahme „gleichmäßig über die Breite“
 passt dort schlecht. d2beam nimmt deshalb die Formel von Cowper [29], in der auch die Querdehnzahl $\nu$ steht. Mit

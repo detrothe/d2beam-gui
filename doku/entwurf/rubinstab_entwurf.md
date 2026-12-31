@@ -279,21 +279,21 @@ Annahme: Die Schwerachse ist die Bezugsachse.
 
 | Schritt | Inhalt | Stand |
 |---|---|---|
-| 1 | Querschnittsarten I-Querschnitt (6), Rohr (7) und Vollkreis (8) mit $A$, $I$, $z_{so}$, $\kappa_s$ und $h_0$ aus den Maßen, für alle Stabtypen mit normalem Querschnitt (Timoshenko, Bernoulli, Rubin …) | umgesetzt, V4.15.0 |
+| 1 | Querschnittsarten I-Querschnitt (6), Rohr (7) und Vollkreis (8) mit $A$, $I$, $z_{so}$, $\kappa_s$ und $h_0$ aus den Maßen, für alle Stabtypen mit normalem Querschnitt (Timoshenko, Bernoulli, Rubin …) | umgesetzt, V4.15.0; Ausrundungen beim I-Querschnitt (Radius $r$, wahlweise, Vorschlag des Nutzers) in V4.16.0 |
 | 2 | veränderlicher Verlauf, nur beim Rubin-Stab: beide Enden dieselbe Art, mit Eigengewicht, Temperatur, Spannungen, Eigenfrequenzen und Zeichnung | offen |
 | 3 | Vergleich mit fein abgestuften Stäben und mit Rubins Turm (Kreisring, bisher nur über Ersatzrechtecke) | offen |
 | 4, wählbar | Versatz der Schwerachse bei gerader Oberkante | offen, nur auf Wunsch |
 
 **Warum es exakt geht.** Die Rekursion verlangt nur, dass $EI(x)$ ein Polynom ist. Das ist bei linearen Maßen immer so:
 
-- I-Querschnitt mit linearer Höhe, Flansche und Steg gleich dick: $I = [b\cdot h^3 - (b-t_w)\cdot(h-2t_f)^3]/12$, Grad 3; $A$ linear.
+- I-Querschnitt mit linearer Höhe, Flansche und Steg gleich dick: $I = [b\cdot h^3 - (b-t_w)\cdot(h-2t_f)^3]/12$, Grad 3; $A$ linear. Ausrundungen mit gleichem Radius ergänzen $4\cdot[I_r + A_r\cdot(h/2-t_f-e_r)^2]$, Grad 2.
 - Rohr mit linearem Durchmesser: $I = \pi/64\cdot(D^4-d^4)$, bei konstanter Wanddicke Grad 3, bei linearer Wanddicke Grad 4; $A$ Grad 1 bzw. 2.
 - Vollkreis: $I$ Grad 4, $A$ Grad 2.
 
 **Grenzen und Vorschläge für Schritt 2.**
 
-- Beim I-Querschnitt vorerst nur die Höhe veränderlich, Flansche und Steg an beiden Enden gleich.
-- Der Rubin-Stab bleibt schubstarr. Ausrundungen und Schweißnähte sind nicht enthalten.
+- Beim I-Querschnitt vorerst nur die Höhe veränderlich, Flansche, Steg und Radius an beiden Enden gleich.
+- Der Rubin-Stab bleibt schubstarr. Schweißnähte sind nicht enthalten.
 - Bei ungleichmäßiger Temperatur ist $M_T \sim I/h$ beim Rechteck ein Polynom, beim I-Querschnitt und beim Rohr nicht. Dort als Reihe je Teil entwickeln.
 - Nur doppeltsymmetrische Querschnitte.
 - Die Schubspannung $\tau$ aus $V\cdot S/(I\cdot b)$ gilt bei Vouten nicht, wie bisher Hinweis statt Bild.

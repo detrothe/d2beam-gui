@@ -473,7 +473,7 @@ export class drRechteckQuerSchnitt extends LitElement {
          definedQuerschnitt: art, width: zahl('width'), height: zahl('height'),
          flanschbreite: zahl('id_TQ_flanschbreite'), flanschhoehe,
          stegbreite_oben, stegbreite_unten: zahl('id_TQ_stegbreite_unten'),
-         steghoehe: zahl('id_TQ_steghoehe'), polygon: this.polygon, wanddicke: zahl('id_form_t')
+         steghoehe: zahl('id_TQ_steghoehe'), polygon: this.polygon, wanddicke: zahl('id_form_t'), ausrundung: zahl('id_form_r')
       });
       if (!(h0 > 0)) {
          anzeige.textContent = '(' + msg('bitte eingeben') + ')';
@@ -582,6 +582,11 @@ export class drRechteckQuerSchnitt extends LitElement {
                   <tr style="display: ${this.art === QS_I ? '' : 'none'}">
                      <td>${msg('Flanschdicke')}:</td>
                      <td><input id="id_form_tf" type="number" step="any" value="" @input="${this._form_rechnen}" /></td>
+                     <td>&nbsp;[cm]</td>
+                  </tr>
+                  <tr style="display: ${this.art === QS_I ? '' : 'none'}">
+                     <td>${msg('Ausrundung r:')}</td>
+                     <td><input id="id_form_r" type="number" step="any" min="0" value="" placeholder="0" title="${msg('Radius zwischen Steg und Flansch, leer = ohne Ausrundung')}" @input="${this._form_rechnen}" /></td>
                      <td>&nbsp;[cm]</td>
                   </tr>
                   <tr style="display: ${this.art === QS_ROHR ? '' : 'none'}">
@@ -852,6 +857,9 @@ export class drRechteckQuerSchnitt extends LitElement {
             if (!form_ok(this._form_masse(defined_querschnitt))) {
                let text = msg('Gib einen Durchmesser größer 0 ein.');
                if (defined_querschnitt === QS_I) text = msg('Gib alle Maße des I-Querschnitts mit Werten größer 0 ein. Der Steg darf nicht dicker sein als der Flansch breit, und beide Flansche zusammen müssen dünner sein als der Querschnitt hoch.');
+               if (defined_querschnitt === QS_I && form_ok({ ...this._form_masse(defined_querschnitt), r: 0 })) {
+                  text = msg('Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.');
+               }
                if (defined_querschnitt === QS_ROHR) text = msg('Gib Außendurchmesser und Wanddicke mit Werten größer 0 ein. Die Wanddicke muss kleiner sein als der halbe Durchmesser.');
                alertdialog('ok', text);
                return;
@@ -1250,7 +1258,7 @@ export class drRechteckQuerSchnitt extends LitElement {
    private _form_masse(art: number): TQuerschnittsform {
       const shadow = this.shadowRoot!;
       const zahl = (id: string) => Number((shadow.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.').trim());
-      return { art, h: zahl('height'), b: zahl('width'), tw: zahl('id_form_tw'), tf: zahl('id_form_tf'), t: zahl('id_form_t') };
+      return { art, h: zahl('height'), b: zahl('width'), tw: zahl('id_form_tw'), tf: zahl('id_form_tf'), t: zahl('id_form_t'), r: zahl('id_form_r') };
    }
 
    /** Beschriftung des ersten Maßes */
@@ -1279,6 +1287,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       setzen('id_form_tw', ist_i ? form.tw : 0);
       setzen('id_form_tf', ist_i ? form.tf : 0);
       setzen('id_form_t', form.t);
+      setzen('id_form_r', ist_i ? form.r : 0);
       // ein früher übernommener Schubfaktor rechnet bei neuen Maßen weiter mit
       const nue = Number((shadow.getElementById('querdehnzahl') as HTMLInputElement).value.replace(/,/g, '.').trim());
       const kappa = form_schubfaktor(form, nue);
@@ -1325,7 +1334,7 @@ export class drRechteckQuerSchnitt extends LitElement {
          this._grafik_hinweis(container, msg('Die Grafik wird angezeigt, sobald alle Maße mit Werten größer 0 eingegeben sind.'));
          return;
       }
-      if (form.art === QS_I) draw_querschnitt(container, grafik_I(form.h, form.b, form.tw, form.tf));
+      if (form.art === QS_I) draw_querschnitt(container, grafik_I(form.h, form.b, form.tw, form.tf, form.r));
       else if (form.art === QS_ROHR) draw_querschnitt(container, grafik_kreis(form.h, form.t));
       else draw_querschnitt(container, grafik_kreis(form.h, 0));
       this._grafik_werte(container, werte.A, werte.I, werte.zs);

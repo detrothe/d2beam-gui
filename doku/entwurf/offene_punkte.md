@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 31. Dezember 2026, V4.15.0 (Branch `federgelenke`; main steht auf V4.14.0). Zusammengestellt aus den Entwürfen
+Stand 31. Dezember 2026, V4.16.0 (Branch `federgelenke`; main steht auf V4.14.0). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (31.12.2026):** V4.15.0: Querschnittsarten **I-Querschnitt, Rohr und Vollkreis** (`querschnittsformen.ts`, Dateiversion 21, Tests t118),
+- **Stand beim Sichern (31.12.2026):** V4.16.0: I-Querschnitt wahlweise mit **Ausrundungen** (Feld `ausrundung`, Handbuch 3.3.1).
+- **Davor (31.12.2026):** V4.15.0: Querschnittsarten **I-Querschnitt, Rohr und Vollkreis** (`querschnittsformen.ts`, Dateiversion 21, Tests t118),
   Schritt 1 von Stufe 3d in `rubinstab_entwurf.md`. Als Nächstes Schritt 2: veränderlicher Verlauf (Voute, konisches Rohr) beim Rubin-Stab.
   Wählbar bleibt der Versatz der Schwerachse (Schritt 4).
 - **Davor (31.12.2026):** V4.14.0: Tutorial „Erste Schritte“ als **Kachel im Willkommensdialog** (`dr-dialog_willkommen.ts`), in der installierten App

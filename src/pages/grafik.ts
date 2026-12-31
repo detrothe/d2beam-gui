@@ -1453,7 +1453,7 @@ function spannungs_zeilen(ielem: number, lf: number, bau_a: number, th2: boolean
 // Geometrie eines Querschnitts für τ(z) beim Timoshenko-Stab: Lagen von oben (z0..z1 [m], Breite b0..b1 [m] linear),
 // Schwerpunkt zs [m von oben] und I [m⁴] aus der Geometrie (damit ∫τ b dz = V genau); null ohne Geometrie
 // (Querschnittswerte, Profil)
-// umriss: äußere Form, wenn sie nicht aus den Lagen folgt (Rohr, Vollkreis)
+// umriss: äußere Form, wenn sie nicht aus den Lagen folgt (Rohr, Vollkreis) oder die Lagen nur angenähert sind (Ausrundungen)
 type TQsGeometrie = { lagen: { z0: number, z1: number, b0: number, b1: number }[], zs: number, I: number, umriss?: { z: number, b: number }[] }
 function qs_geometrie(qname: string): TQsGeometrie | null {
     const q = querschnittset.find((qs) => qs.name === qname)
@@ -1482,7 +1482,7 @@ function qs_geometrie(qname: string): TQsGeometrie | null {
             const oben = zeilen.material[i - 1], unten = zeilen.material[i]
             if (unten.z > oben.z) lagen.push({ z0: oben.z / 100, z1: unten.z / 100, b0: oben.b / 100, b1: unten.b / 100 })
         }
-        if (form.art !== QS_I) umriss = zeilen.umriss.map((zeile) => ({ z: zeile.z / 100, b: zeile.b / 100 }))
+        if (form.art !== QS_I || form.r > 0) umriss = zeilen.umriss.map((zeile) => ({ z: zeile.z / 100, b: zeile.b / 100 }))
     } else return null
     // Schwerpunkt und I je Lage (Trapez) numerisch, 200 Streifen je Lage
     let A = 0, Sz = 0, Jz = 0

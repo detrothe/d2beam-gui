@@ -9331,6 +9331,18 @@ The file is saved in the default download folder</target>
   <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ, Polygon, I-Querschnitt, Rohr und Vollkreis: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
   <target>With the mouse: distribution of the shear stress τ over the depth of the cross-section at the cursor position (green, own scale). Rectangle, T-section, polygon, I-section, tube and solid circle: τ = V S/(I b); layered beam: τ b = −dF/dx from equilibrium of a member slice, constant in the cracked zone.</target>
 </trans-unit>
+<trans-unit id="s5d1a883377be8dcb">
+  <source>Ausrundung r:</source>
+  <target>Fillet radius r:</target>
+</trans-unit>
+<trans-unit id="s5be5deba50396eb0">
+  <source>Radius zwischen Steg und Flansch, leer = ohne Ausrundung</source>
+  <target>Radius between web and flange, empty = no fillet</target>
+</trans-unit>
+<trans-unit id="s667a6e26088a3980">
+  <source>Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.</source>
+  <target>The fillet radius does not fit: it must not be negative and has to fit beside the web and between the flanges.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

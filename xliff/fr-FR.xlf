@@ -9331,6 +9331,18 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ, Polygon, I-Querschnitt, Rohr und Vollkreis: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
   <target>Avec la souris : répartition de la contrainte de cisaillement τ sur la hauteur de la section à la position du curseur (vert, échelle propre). Rectangle, section en T, polygone, profil en I, tube et cercle plein : τ = V S/(I b) ; barre multicouche : τ b = −dF/dx par l’équilibre d’un tronçon de barre, constante dans la zone fissurée.</target>
 </trans-unit>
+<trans-unit id="s5d1a883377be8dcb">
+  <source>Ausrundung r:</source>
+  <target>Congé r :</target>
+</trans-unit>
+<trans-unit id="s5be5deba50396eb0">
+  <source>Radius zwischen Steg und Flansch, leer = ohne Ausrundung</source>
+  <target>Rayon entre l’âme et la semelle, vide = sans congé</target>
+</trans-unit>
+<trans-unit id="s667a6e26088a3980">
+  <source>Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.</source>
+  <target>Le rayon du congé ne convient pas : il ne doit pas être négatif et doit tenir à côté de l’âme et entre les semelles.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
