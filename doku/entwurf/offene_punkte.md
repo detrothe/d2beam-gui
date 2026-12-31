@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 31. Dezember 2026, V4.19.5 (Branch `federgelenke`; main steht ebenfalls auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 31. Dezember 2026, V4.19.6 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (31.12.2026):** V4.19.5: Spannungsbild mit Hinweis auf die größere Hauptspannung, wenn ein Rand über 10° geneigt ist
+- **Stand beim Sichern (31.12.2026):** V4.19.6: Tutorial „Erste Schritte“ auf **Englisch** (`first_steps_english.md`, `screenshots.sh en`, `build.sh` baut
+  beide Fassungen). Willkommensdialog und Kurzdokus öffnen es in allen Sprachen außer Deutsch. Noch nicht von Muttersprachlern gelesen.
+  Lastdialog: Lastrichtung im Auswahlfeld jetzt in der gewählten Sprache. Rechenkern unverändert.
+- **Davor (31.12.2026):** V4.19.5: Spannungsbild mit Hinweis auf die größere Hauptspannung, wenn ein Rand über 10° geneigt ist
   (Rubin-Stab mit Voute und Schichtenstab, `rand_neigung` in `voute.ts`). Rechenkern unverändert.
   Volle Regression v4195: 4924 von 4924, 959 Dateien.
 - **Davor (31.12.2026):** V4.19.4 (nur Handbuch und Tests): Versatz e_a/e_e nach Th. II. O. unabhängig nachgerechnet (Tests t122,
@@ -503,7 +506,10 @@ Offen und erledigt (chronologisch):
 ## 6. Dokumentation und Übersetzung
 
 - Theorie-Handbuch (189 Seiten, Kap. 1–23) übersetzen (en/es/fr/it) und auf fea-apps verlinken.
+- Tutorial „Erste Schritte“: Englisch fertig (V4.19.6), fr/es/it offen. Ändert sich die deutsche Fassung (z. B. nach der Erprobung),
+  `first_steps_english.md` gleich mit ändern.
 - Tutorials Bauzustände, Antwortspektrum und Vorspannung übersetzen.
+- Dialog „Maßlinie“ (`dr-dialog_bemassung.ts`) ist nur auf Deutsch, dort fehlt `msg()`.
 - Kurzdokus en, fr, it, es: seit V4.2.0 mit allen Abschnitten der deutschen, dazu ein Abschnitt zum Kinematik-Dialog. Neue Abschnitte in der
   deutschen Kurzdoku gleich mit übersetzen. Von Muttersprachlern noch nicht gelesen.
 

@@ -1,13 +1,31 @@
 // Screenshots für das Tutorial „Erste Schritte“ aus der laufenden App (vite auf Port 5201, Chrome headless auf 9349).
 // Aufruf über screenshots.sh (außerhalb der Sandbox, Chrome braucht Sockets). Der Einfeldträger wird wie im Tutorial
 // mit der Maus eingegeben, nicht aus einer Datei geladen. So fällt auf, wenn ein beschriebener Schritt nicht mehr stimmt.
+// Mit dem Argument en entstehen die Bilder und Beispieldateien der englischen Fassung (bilder/app_en, beispiele_en).
 // Die Beispieldateien werden dabei aus der Eingabe geschrieben, am Ende stehen die Ergebnisse in der Ausgabe.
 import fs from 'node:fs';
 import path from 'node:path';
 import { verbinden, sleep } from './cdp.mjs';
 const HIER = path.dirname(new URL(import.meta.url).pathname);
-const BILDER = `${HIER}/bilder/app`;
+const ENGLISCH = process.argv[2] === 'en';
+let BILDER = `${HIER}/bilder/app`;
+let BEISPIELE = `${HIER}/beispiele`;
+let ADRESSE = 'http://localhost:5201/?umfang=A';
+let TITEL_SCHNITT = 'Stabschnittgrößen';                        // Überschriften der Tabellen im Tab Ausdruck
+let TITEL_LAGER = 'Lagerreaktionen';
+let DATEI_1 = 'einfeldtraeger';
+let DATEI_2 = 'einfeldtraeger_einzellast';
+if (ENGLISCH) {
+  BILDER = `${HIER}/bilder/app_en`;
+  BEISPIELE = `${HIER}/beispiele_en`;
+  ADRESSE = 'http://localhost:5201/?umfang=A&lang=en';
+  TITEL_SCHNITT = 'Internal forces/moments';
+  TITEL_LAGER = 'Support reactions';
+  DATEI_1 = 'simply_supported_beam';
+  DATEI_2 = 'simply_supported_beam_point_load';
+}
 fs.mkdirSync(BILDER, { recursive: true });
+fs.mkdirSync(BEISPIELE, { recursive: true });
 const { ev, bild, send } = await verbinden(9349, 1280, 720);
 const B = (n) => `${BILDER}/${n}.png`;
 
@@ -53,7 +71,7 @@ const ort = async (x, z) => { const [px, pz] = await punkt(x, z); await klick(px
 const datei = async (name) => {
   const text = await ev(`(async () => (await __modul('dateien')).str_inputToJSON())()`);
   const daten = JSON.parse(text); daten.dateiname = name;
-  fs.writeFileSync(`${HIER}/beispiele/${name}.d2beam`, JSON.stringify(daten));
+  fs.writeFileSync(`${BEISPIELE}/${name}.d2beam`, JSON.stringify(daten));
   console.log(name, daten.elements.map((e) => e.className + (e.elast ?? []).map((l) => ' ' + l.className).join('')).join(', '));
 };
 const text = async (id) => console.log(await ev(`__H.getElementById('${id}').innerText`));
@@ -64,7 +82,7 @@ const nur = async (id) => { await ev(`(async () => { const c = __H.getElementByI
 
 // ---------------------------------------------------------------- Start
 await send('Page.addScriptToEvaluateOnNewDocument', { source: 'performance.setResourceTimingBufferSize(3000);' });
-await send('Page.navigate', { url: 'http://localhost:5201/?umfang=A' }); await sleep(5000);
+await send('Page.navigate', { url: ADRESSE }); await sleep(5000);
 await ev(HILFE);
 await dialogbild('willkommen', 'id_dialog_willkommen', 'dialog_willkommen');
 await druecken(`__D('id_dialog_willkommen').querySelector('.d2-neu')`);
@@ -100,7 +118,7 @@ await dialogbild('last', 'id_dialog_elementlast', 'dialog_elementlast');
 await imDialog('id_dialog_elementlast', 'OK');
 await ort(2.5, 0);
 await knopf('id_button_ESC_cad'); await zeigen(900, 600);
-await bild(B('system'), OBEN); await datei('einfeldtraeger');
+await bild(B('system'), OBEN); await datei(DATEI_1);
 
 // ---------------------------------------------------------------- Rechnen
 await knopf('id_cad_rechnen_button'); await sleep(1500); await meldung();
@@ -121,9 +139,9 @@ const tabelle = async (name, ueberschrift) => { const c = await ev(`(async () =>
   const a = p.getBoundingClientRect(), b = t.getBoundingClientRect();
   return { x: 0, y: a.y - 6 + scrollY, width: Math.max(b.right, 460) + 12, height: b.bottom - a.y + 12 }; })()`); await bild(B(name), c); };
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1800, deviceScaleFactor: 2, mobile: false }); await sleep(600);
-await tabelle('tabelle_schnitt', 'Stabschnittgrößen');
+await tabelle('tabelle_schnitt', TITEL_SCHNITT);
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 2, mobile: false }); await sleep(600);
-const kurz = async (was) => console.log(was, await ev(`(() => { const t = __H.getElementById('id_results').innerText; return t.slice(t.indexOf('Lagerreaktionen')); })()`));
+const kurz = async (was) => console.log(was, await ev(`(() => { const t = __H.getElementById('id_results').innerText; return t.slice(t.indexOf('${TITEL_LAGER}')); })()`));
 
 // ---------------------------------------------------------------- Einzellast dazu
 await tab('tab-cad');
@@ -134,13 +152,13 @@ await tippen('id_dialog_elementlast', 'id_P', '20');
 await dialogbild('einzellast', 'id_dialog_elementlast', 'dialog_elementlast');
 await imDialog('id_dialog_elementlast', 'OK');
 await ort(2.5, 0);
-await knopf('id_button_ESC_cad'); await zeigen(900, 600); await datei('einfeldtraeger_einzellast');
+await knopf('id_button_ESC_cad'); await zeigen(900, 600); await datei(DATEI_2);
 await knopf('id_cad_rechnen_button'); await sleep(1500); await meldung();
 await beschriftung(true); await nur('id_moment'); await bild(B('moment_2'), OBEN); await beschriftung(false); await kurz('mit Einzellast');
 
 // ---------------------------------------------------------------- Fehler: links verschiebliches Lager
 await tab('tab-cad');
-await druecken(`__H.querySelector('#id_cad_group button[value="undo"]')`); await datei('einfeldtraeger');
+await druecken(`__H.querySelector('#id_cad_group button[value="undo"]')`); await datei(DATEI_1);
 const lager_aendern = async (bildname) => { await knopf('id_cad_select_button'); const [x, y] = await punkt(0, 0); await klick(x, y + 14);
   console.log('Dialog Lager offen', await ev(`__D('id_dialog_lager').getElementById('dialog_lager').open`));
   await imDialog('id_dialog_lager', bildname); await imDialog('id_dialog_lager', 'Anmeldung'); await knopf('id_button_ESC_cad'); };
@@ -148,7 +166,7 @@ await lager_aendern('id_bild_verschieblich'); await zeigen(900, 600);
 await knopf('id_cad_rechnen_button'); await sleep(2000); await meldung(); await bild(B('kinematisch'));
 await ev(`[...document.querySelectorAll('dialog[open]')].forEach((d) => d.close())`);
 console.log(await ev(`__H.getElementById('output').innerText`));
-await tab('tab-cad'); await druecken(`__H.querySelector('#id_cad_group button[value="undo"]')`); await datei('einfeldtraeger');
+await tab('tab-cad'); await druecken(`__H.querySelector('#id_cad_group button[value="undo"]')`); await datei(DATEI_1);
 // zum Weiterprobieren: links Einspannung
 await lager_aendern('id_bild_eingespannt'); await knopf('id_cad_rechnen_button'); await sleep(1500); await meldung(); await kurz('Einspannung links');
 await tab('tab-cad'); await knopf('id_cad_delete_button'); { const [x, y] = await punkt(6, 0); await klick(x, y + 14); } await knopf('id_button_ESC_cad');

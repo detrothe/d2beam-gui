@@ -9257,7 +9257,7 @@ The file is saved in the default download folder</target>
 </trans-unit>
 <trans-unit id="sb9de95127ca5e3a6">
   <source>Einen Einfeldträger Schritt für Schritt eingeben, rechnen und mit der Handrechnung vergleichen. Öffnet sich in einem neuen Browser-Tab.</source>
-  <target>Enter a simply supported beam step by step, calculate it and compare with the hand calculation. In German. Opens in a new browser tab.</target>
+  <target>Enter a simply supported beam step by step, calculate it and compare with the hand calculation. Opens in a new browser tab.</target>
 </trans-unit>
 <trans-unit id="sca8df62bef601840">
   <source>Rohr</source>

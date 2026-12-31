@@ -143,6 +143,15 @@ export class drDialogElementlasten extends LitElement {
   }
 
   //----------------------------------------------------------------------------------------------
+  // sl-select merkt sich den Text der gewählten Zeile, nach einem Sprachwechsel stünde dort noch der alte
+
+  updated() {
+    const auswahl = this.shadowRoot?.getElementById("id_art") as SlSelect | null;
+    const zeile = auswahl?.querySelector(`sl-option[value="${auswahl.value}"]`);
+    if (auswahl && zeile) auswahl.displayLabel = (zeile.textContent ?? "").trim();
+  }
+
+  //----------------------------------------------------------------------------------------------
 
   render() {
     return html` <dialog id="dialog_elementlast">

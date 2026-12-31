@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>First steps with d2beam</title>
+  <style>@font-face { font-family: "DejaVu Math TeX Gyre"; src: local("DejaVu Math TeX Gyre"), url("fonts/DejaVuMathTeXGyre.ttf") format("truetype"); font-display: swap; }
+  math { font-family: "DejaVu Math TeX Gyre", math; }</style>
+  <link rel="canonical" href="https://d2beam.fea-apps.de/Tutorial_First_Steps_english.html">
+  <link rel="alternate" hreflang="de" href="https://d2beam-gui.statikverstehen.de/Tutorial_Erste_Schritte_deutsch.html">
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  /* Stil des Theorie-Handbuchs, angelehnt an die Kurzdokumentation */
+  body {
+    font-family: "FreeSans", "DejaVu Sans", Arial, sans-serif;
+    font-size: 1em;
+    line-height: 150%;
+    max-width: 52em;
+    margin: 0 auto;
+    padding: 1em 1.5em 4em 1.5em;
+    color: #111;
+  }
+  h1, h2, h3 { color: #1c1c6a; line-height: 120%; }
+  h1 { font-size: 1.35em; margin-top: 2em; }
+  h2 { font-size: 1.15em; margin-top: 1.4em; }
+  h3 { font-size: 1.05em; }
+  header h1.title { font-size: 1.8em; margin-top: 0.5em; }
+  header .subtitle { font-size: 1.2em; color: #1c1c6a; }
+  header .author, header .date { color: #555; margin: 0.2em 0; }
+  a { color: #1c1c6a; text-decoration: none; }
+  nav#TOC { border: 1px solid #ccc; border-radius: 6px; padding: 0.5em 1em; background: #fafafa; }
+  nav#TOC ul { list-style: none; padding-left: 1.2em; }
+  nav#TOC > ul { padding-left: 0; }
+  figure { margin: 1.5em 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; }
+  figcaption { font-size: 0.92em; color: #333; margin-top: 0.4em; }
+  math[display="block"] { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; }
+  code { font-size: 0.92em; background: #f2f2f2; padding: 0 0.2em; border-radius: 3px; }
+  span.header-section-number { margin-right: 0.4em; }
+  @media print {
+    body { max-width: none; padding: 0; font-size: 10.5pt; }
+    nav#TOC { border: none; background: none; }
+    figure, math[display="block"] { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+  }
+
+  /* Literaturverzeichnis: Nummer [n] hängend */
+  .literatur p {
+    padding-left: 2.2em;
+    text-indent: -2.2em;
+    margin: 0.3em 0;
+  }
+
+  /* Schmale Bildschirme (Handy): weniger Rand, Formeln etwas kleiner. Breite Formeln (Matrizen) bleiben
+     waagerecht verschiebbar, die Bildlaufleiste darunter wird schmal und hell gehalten. */
+  math[display="block"] { scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; padding-bottom: 2px; }
+  @media (max-width: 600px) {
+    body { padding: 0.8em 0.8em 3em 0.8em; }
+    math[display="block"] { font-size: 0.85em; }
+  }
+
+  /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
+  table { border-collapse: collapse; margin: 1em 0; border-top: 1.5px solid #555; border-bottom: 1.5px solid #555; }
+  th, td { padding: 0.3em 0.7em; vertical-align: top; }
+  thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
+  tbody tr { border-bottom: 1px solid #d8d8d8; }
+  tbody tr:nth-child(even) { background: #f6f6f6; }
+  </style>
+  <meta name="description" content="First steps with d2beam: enter a simply supported beam with a uniform load step by step, calculate it and compare with the hand calculation – member, supports, load, support reactions, shear force, bending moment and deflection.">
+  <style>img[src*="/knoepfe/"] { height: 2rem; width: auto; vertical-align: middle; } p a { overflow-wrap: anywhere; }</style>
+</head>
+<body>
+<!-- Link zur App nur, wenn die Seite direkt (z. B. aus einer Suchmaschine) und nicht aus der App heraus geöffnet ist -->
+<p id="app_link" hidden><a href="/?lang=en"><b>&#9654; Open d2beam – analyse plane frames and trusses</b></a></p>
+<script>if (window.self === window.top && document.referrer.indexOf(location.origin + '/') !== 0) document.getElementById('app_link').hidden = false;</script>
+<p class="pdf_link"><a href="Tutorial_First_Steps_english.pdf" target="_blank">Tutorial as PDF (for printing)</a></p>
+<header id="title-block-header">
+<h1 class="title">First steps with d2beam</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<h2 id="toc-title">Contents</h2>
+<ul>
+<li><a href="#what-is-this-about" id="toc-what-is-this-about"><span
+class="toc-section-number">1</span> What is this about?</a>
+<ul>
+<li><a href="#the-buttons-you-need" id="toc-the-buttons-you-need"><span
+class="toc-section-number">1.1</span> The buttons you need</a></li>
+</ul></li>
+<li><a href="#entering-the-beam" id="toc-entering-the-beam"><span
+class="toc-section-number">2</span> Entering the beam</a>
+<ul>
+<li><a href="#step-1-start-a-new-system"
+id="toc-step-1-start-a-new-system"><span
+class="toc-section-number">2.1</span> Step 1: Start a new
+system</a></li>
+<li><a href="#step-2-draw-the-member"
+id="toc-step-2-draw-the-member"><span
+class="toc-section-number">2.2</span> Step 2: Draw the member</a></li>
+<li><a href="#step-3-place-the-supports"
+id="toc-step-3-place-the-supports"><span
+class="toc-section-number">2.3</span> Step 3: Place the
+supports</a></li>
+<li><a href="#step-4-apply-the-load"
+id="toc-step-4-apply-the-load"><span
+class="toc-section-number">2.4</span> Step 4: Apply the load</a></li>
+</ul></li>
+<li><a href="#calculating-and-comparing"
+id="toc-calculating-and-comparing"><span
+class="toc-section-number">3</span> Calculating and comparing</a>
+<ul>
+<li><a href="#step-5-calculate-by-hand"
+id="toc-step-5-calculate-by-hand"><span
+class="toc-section-number">3.1</span> Step 5: Calculate by hand</a></li>
+<li><a href="#step-6-calculate-with-d2beam"
+id="toc-step-6-calculate-with-d2beam"><span
+class="toc-section-number">3.2</span> Step 6: Calculate with
+d2beam</a></li>
+<li><a href="#step-7-read-the-numbers"
+id="toc-step-7-read-the-numbers"><span
+class="toc-section-number">3.3</span> Step 7: Read the numbers</a></li>
+</ul></li>
+<li><a href="#changing-the-beam" id="toc-changing-the-beam"><span
+class="toc-section-number">4</span> Changing the beam</a>
+<ul>
+<li><a href="#step-8-add-a-point-load"
+id="toc-step-8-add-a-point-load"><span
+class="toc-section-number">4.1</span> Step 8: Add a point load</a></li>
+<li><a href="#step-9-when-a-support-is-wrong"
+id="toc-step-9-when-a-support-is-wrong"><span
+class="toc-section-number">4.2</span> Step 9: When a support is
+wrong</a></li>
+<li><a href="#try-it-yourself" id="toc-try-it-yourself"><span
+class="toc-section-number">4.3</span> Try it yourself</a></li>
+</ul></li>
+<li><a href="#if-something-does-not-work"
+id="toc-if-something-does-not-work"><span
+class="toc-section-number">5</span> If something does not work</a></li>
+<li><a href="#what-next" id="toc-what-next"><span
+class="toc-section-number">6</span> What next?</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="what-is-this-about"><span
+class="header-section-number">1</span> What is this about?</h1>
+<p>You enter your first beam in d2beam, calculate it and compare the
+result with your hand calculation. You do not need to know d2beam. From
+structural analysis, you should know the support reactions and internal
+forces of a simply supported beam.</p>
+<p><strong>The task:</strong> A simply supported beam with the length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m carries a uniform load
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m. It rests on a pinned support on the left and on a roller support
+on the right. Find the support reactions, the shear force, the bending
+moment and the deflection.</p>
+<p>This is what the finished beam looks like in d2beam:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/system.png"
+style="width:100.0%"
+alt="The simply supported beam you are about to enter" />
+<figcaption aria-hidden="true">The simply supported beam you are about
+to enter</figcaption>
+</figure>
+<h2 data-number="1.1" id="the-buttons-you-need"><span
+class="header-section-number">1.1</span> The buttons you need</h2>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 23%" />
+<col style="width: 65%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">Button</th>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What for?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/stab.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Member</td>
+<td style="text-align: left;">draw a member</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/lager.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Support</td>
+<td style="text-align: left;">place a support at a node</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/elementlast.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Element load</td>
+<td style="text-align: left;">put a load on a member</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/rechnen_aktiv.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Calculate</td>
+<td style="text-align: left;">calculate the system</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/esc.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">esc</td>
+<td style="text-align: left;">end the current input</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/select.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Select</td>
+<td style="text-align: left;">change a member, support or load
+later</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/loeschen.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Delete</td>
+<td style="text-align: left;">delete a member, support or load</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img
+src="tutorial_erste_schritte/bilder/knoepfe/undo.png"
+style="height:0.7cm" /></td>
+<td style="text-align: left;">Undo</td>
+<td style="text-align: left;">take back the last step</td>
+</tr>
+</tbody>
+</table>
+<p>You find all of them in the <strong>System</strong> tab. Move the
+mouse over a button to see what it does. On a tablet, press and hold the
+button instead.</p>
+<blockquote>
+<p><strong>Remember for every input:</strong> press the button, click in
+the drawing, press <strong>esc</strong>. As long as a button is red, its
+input is still active. The text next to <strong>esc</strong> tells you
+what d2beam expects next.</p>
+</blockquote>
+<h1 data-number="2" id="entering-the-beam"><span
+class="header-section-number">2</span> Entering the beam</h1>
+<h2 data-number="2.1" id="step-1-start-a-new-system"><span
+class="header-section-number">2.1</span> Step 1: Start a new system</h2>
+<p>Open d2beam with this link: <a
+href="https://d2beam.fea-apps.de/?umfang=A&amp;lang=en">d2beam.fea-apps.de/?umfang=A&amp;lang=en</a>.
+It sets the <strong>range of functions</strong> to the smallest level,
+so you only see what you need here. You can show more functions later
+with <strong>edit</strong>.</p>
+<p>If you opened this tutorial from the welcome dialog of d2beam, you do
+not need the link: press <strong>edit</strong> next to the range of
+functions there and choose “linear elastic, first-order theory”.</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/willkommen.png"
+style="width:75.0%" alt="Welcome dialog" />
+<figcaption aria-hidden="true">Welcome dialog</figcaption>
+</figure>
+<p>Click <strong>New system</strong>. In the next dialog,
+<strong>Frame</strong> is already selected, so just press
+<strong>ok</strong>.</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/neue_eingabe.png"
+style="width:60.0%" alt="Dialog for a new system" />
+<figcaption aria-hidden="true">Dialog for a new system</figcaption>
+</figure>
+<p>d2beam switches to the <strong>System</strong> tab. You see a grid
+with a spacing of 1 m and the origin with the axes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+(to the right) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+(downwards).</p>
+<p>To the right of the buttons you see <strong>Rectangle</strong>. This
+is the cross-section of your member: 30 cm wide and 40 cm deep, with a
+modulus of elasticity of 30000 MN/m². You can change it in the
+<strong>Cross-sections</strong> tab. For this example, leave it as it
+is.</p>
+<h2 data-number="2.2" id="step-2-draw-the-member"><span
+class="header-section-number">2.2</span> Step 2: Draw the member</h2>
+<ol type="1">
+<li>Press the <strong>Member</strong> button.</li>
+<li>Click the origin. This is where the member starts.</li>
+<li>Move the mouse to the right to the sixth grid point. Click as soon
+as the blue square appears there.</li>
+<li>Press <strong>esc</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/stab.png"
+style="width:100.0%"
+alt="The blue square shows the grid point d2beam will use." />
+<figcaption aria-hidden="true">The blue square shows the grid point
+d2beam will use.</figcaption>
+</figure>
+<p>You do not have to hit the point exactly. The length on the screen
+belongs to the crosshair, that is why it says 5.85 m. When you click,
+d2beam takes the grid point with the blue square, and the member is
+exactly 6 m long.</p>
+<blockquote>
+<p><strong>With your finger:</strong> The crosshair is shown beside your
+finger so that you can see it. Put your finger down, move the crosshair
+to the right place and lift your finger. Lifting it is the click.</p>
+</blockquote>
+<h2 data-number="2.3" id="step-3-place-the-supports"><span
+class="header-section-number">2.3</span> Step 3: Place the supports</h2>
+<ol type="1">
+<li>Press the <strong>Support</strong> button, tap the picture
+<strong>Pinned support</strong> and press <strong>ok</strong>.</li>
+<li>Click the left end of the member.</li>
+<li>Press <strong>esc</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/lager.png"
+style="width:50.0%" alt="Dialog for the support" />
+<figcaption aria-hidden="true">Dialog for the support</figcaption>
+</figure>
+<p>The checkboxes below the pictures show what the support restrains:
+for the pinned support these are the displacements in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.
+The rotation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+remains free.</p>
+<p>Do the same again for the right support, this time with the picture
+<strong>Roller support</strong> and a click on the right end. It only
+restrains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.
+The gap between the triangle and the line shows that it can move
+sideways.</p>
+<h2 data-number="2.4" id="step-4-apply-the-load"><span
+class="header-section-number">2.4</span> Step 4: Apply the load</h2>
+<ol type="1">
+<li>Press the <strong>Element load</strong> button. <strong>Line
+loads</strong> is already selected.</li>
+<li>Enter <code>10</code> for both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>a</mi></msub><annotation encoding="application/x-tex">p_a</annotation></semantics></math>
+(start) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>e</mi></msub><annotation encoding="application/x-tex">p_e</annotation></semantics></math>
+(end) and press <strong>ok</strong>.</li>
+<li>Click anywhere on the member.</li>
+<li>Press <strong>esc</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/last.png"
+style="width:42.0%" alt="Dialog for the line load" />
+<figcaption aria-hidden="true">Dialog for the line load</figcaption>
+</figure>
+<p>Leave the fields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>a</mi></msub><annotation encoding="application/x-tex">x_a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>e</mi></msub><annotation encoding="application/x-tex">x_e</annotation></semantics></math>
+as they are, then the load acts over the whole length. A positive load
+“perpendicular to the member” points downwards for this member.</p>
+<p>Now compare your beam with the picture at the beginning. If something
+looks different, take back the step with <strong>Undo</strong> and do it
+again.</p>
+<h1 data-number="3" id="calculating-and-comparing"><span
+class="header-section-number">3</span> Calculating and comparing</h1>
+<h2 data-number="3.1" id="step-5-calculate-by-hand"><span
+class="header-section-number">3.1</span> Step 5: Calculate by hand</h2>
+<p>Do the calculation yourself first, then you know what to expect. From
+symmetry, the support reactions are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>B</mi><mo>=</mo><mfrac><mrow><mi>q</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><mrow><mn>10</mn><mo>⋅</mo><mn>6</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>30</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A = B = \frac{q\,L}{2} = \frac{10\cdot 6}{2} = 30\ \text{kN} .
+</annotation></semantics></math></p>
+<p>The shear force starts with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">+30</annotation></semantics></math>
+kN on the left and ends with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">-30</annotation></semantics></math>
+kN on the right. It is zero at midspan, where the moment is largest:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>M</mi><mo>=</mo><mfrac><mrow><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>8</mn></mfrac><mo>=</mo><mfrac><mrow><mn>10</mn><mo>⋅</mo><msup><mn>6</mn><mn>2</mn></msup></mrow><mn>8</mn></mfrac><mo>=</mo><mn>45</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max M = \frac{q\,L^2}{8} = \frac{10\cdot 6^2}{8} = 45\ \text{kNm} .
+</annotation></semantics></math></p>
+<p>For the deflection you need the bending stiffness of the
+rectangle:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mi>b</mi><mspace width="0.167em"></mspace><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac><mo>=</mo><mfrac><mrow><mn>0.30</mn><mo>⋅</mo><msup><mn>0.40</mn><mn>3</mn></msup></mrow><mn>12</mn></mfrac><mo>=</mo><mn>0.0016</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">m</mtext><mn>4</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mi>I</mi><mo>=</mo><mn>30</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup><mo>⋅</mo><mn>0.0016</mn><mo>=</mo><mn>48000</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">kNm</mtext><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+I = \frac{b\,h^3}{12} = \frac{0.30\cdot 0.40^3}{12} = 0.0016\ \text{m}^4 , \qquad
+EI = 30\cdot 10^6\cdot 0.0016 = 48000\ \text{kNm}^2 ,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>w</mi><mo>=</mo><mfrac><mrow><mn>5</mn><mspace width="0.167em"></mspace><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>4</mn></msup></mrow><mrow><mn>384</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>5</mn><mo>⋅</mo><mn>10</mn><mo>⋅</mo><msup><mn>6</mn><mn>4</mn></msup></mrow><mrow><mn>384</mn><mo>⋅</mo><mn>48000</mn></mrow></mfrac><mo>=</mo><mn>0.00352</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext><mo>=</mo><mn>3.52</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max w = \frac{5\,q\,L^4}{384\,EI} = \frac{5\cdot 10\cdot 6^4}{384\cdot 48000} = 0.00352\ \text{m} = 3.52\ \text{mm} .
+</annotation></semantics></math></p>
+<h2 data-number="3.2" id="step-6-calculate-with-d2beam"><span
+class="header-section-number">3.2</span> Step 6: Calculate with
+d2beam</h2>
+<p>Press the blue <strong>Calculate</strong> button. d2beam switches to
+the <strong>Results</strong> tab and shows the load and the support
+reactions:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/nach_rechnen.png"
+style="width:100.0%" alt="Load and support reactions" />
+<figcaption aria-hidden="true">Load and support reactions</figcaption>
+</figure>
+<p>Both supports show 30 kN, as in the hand calculation. There is no
+horizontal load, so the left support also shows 0.0 kN.</p>
+<p>Choose what you want to see in the <strong>Control panel</strong> on
+the left. Tick <strong>labels</strong> and <strong>moment</strong>:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/moment.png"
+style="width:100.0%" alt="Bending moment diagram" />
+<figcaption aria-hidden="true">Bending moment diagram</figcaption>
+</figure>
+<p>The moment is a parabola with 45 kNm at midspan. The dashed line
+along the member is the <strong>dashed fibre</strong>. A positive moment
+causes tension there. It is drawn on this side in blue, negative values
+are red.</p>
+<p>Untick <strong>moment</strong> and tick <strong>shear
+force</strong>:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/querkraft.png"
+style="width:100.0%" alt="Shear force diagram" />
+<figcaption aria-hidden="true">Shear force diagram</figcaption>
+</figure>
+<p>Tick <strong>deformations</strong> to see the deflection curve. It is
+strongly magnified, in reality the beam only deflects by 3.5 mm:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/verformung.png"
+style="width:100.0%" alt="Deflection curve" />
+<figcaption aria-hidden="true">Deflection curve</figcaption>
+</figure>
+<h2 data-number="3.3" id="step-7-read-the-numbers"><span
+class="header-section-number">3.3</span> Step 7: Read the numbers</h2>
+<p>You find more precise values in the <strong>Output</strong> tab. The
+internal forces are at the bottom in the table “Internal forces/moments
+and local deformations”:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/tabelle_schnitt.png"
+style="width:80.0%"
+alt="Internal forces and deflection along the member" />
+<figcaption aria-hidden="true">Internal forces and deflection along the
+member</figcaption>
+</figure>
+<p>The column
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>z</mi><mi>L</mi></mrow></msub><annotation encoding="application/x-tex">w_{zL}</annotation></semantics></math>
+contains the deflection.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">by hand</th>
+<th style="text-align: right;">d2beam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Support reactions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A = B</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">30.00</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">\max M</annotation></semantics></math>
+[kNm]</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">45.00</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">\max w</annotation></semantics></math>
+[mm]</td>
+<td style="text-align: right;">3.52</td>
+<td style="text-align: right;">3.516</td>
+</tr>
+</tbody>
+</table>
+<p>d2beam shows numbers in the format of your browser language, so you
+may see a comma instead of the decimal point.</p>
+<p>The beam is also available as a file: <a
+href="tutorial_erste_schritte/beispiele_en/simply_supported_beam.d2beam">simply_supported_beam.d2beam</a>.
+You can open and save files in the <strong>Main</strong> tab.</p>
+<h1 data-number="4" id="changing-the-beam"><span
+class="header-section-number">4</span> Changing the beam</h1>
+<h2 data-number="4.1" id="step-8-add-a-point-load"><span
+class="header-section-number">4.1</span> Step 8: Add a point load</h2>
+<p>Add a point load
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">F = 20</annotation></semantics></math>
+kN at midspan.</p>
+<ol type="1">
+<li>Go back to the <strong>System</strong> tab and press <strong>Element
+load</strong>.</li>
+<li>Choose <strong>Point loads</strong> and enter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x = 3</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>z</mi></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">P_z = 20</annotation></semantics></math>.</li>
+<li>Press <strong>ok</strong>, click the member and press
+<strong>esc</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/einzellast.png"
+style="width:40.0%" alt="Dialog for the point load" />
+<figcaption aria-hidden="true">Dialog for the point load</figcaption>
+</figure>
+<p>Before you calculate, think about what the result will be. You may
+add the contributions of both loads:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>M</mi><mo>=</mo><mfrac><mrow><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>8</mn></mfrac><mo>+</mo><mfrac><mrow><mi>F</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><mn>4</mn></mfrac><mo>=</mo><mn>45</mn><mo>+</mo><mfrac><mrow><mn>20</mn><mo>⋅</mo><mn>6</mn></mrow><mn>4</mn></mfrac><mo>=</mo><mn>75</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>=</mo><mi>B</mi><mo>=</mo><mn>30</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>40</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max M = \frac{q\,L^2}{8} + \frac{F\,L}{4} = 45 + \frac{20\cdot 6}{4} = 75\ \text{kNm} , \qquad A = B = 30 + 10 = 40\ \text{kN} .
+</annotation></semantics></math></p>
+<p>Press <strong>Calculate</strong>:</p>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/moment_2.png"
+style="width:100.0%"
+alt="Bending moment diagram with uniform load and point load" />
+<figcaption aria-hidden="true">Bending moment diagram with uniform load
+and point load</figcaption>
+</figure>
+<p>The moment diagram now has a kink under the point load. The
+deflection increases to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>&#8289;</mo><mi>w</mi><mo>=</mo><mn>3.516</mn><mo>+</mo><mfrac><mrow><mi>F</mi><mspace width="0.167em"></mspace><msup><mi>L</mi><mn>3</mn></msup></mrow><mrow><mn>48</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi></mrow></mfrac><mo>=</mo><mn>3.516</mn><mo>+</mo><mn>1.875</mn><mo>=</mo><mn>5.391</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max w = 3.516 + \frac{F\,L^3}{48\,EI} = 3.516 + 1.875 = 5.391\ \text{mm} .
+</annotation></semantics></math></p>
+<p>You also find this value in the <strong>Output</strong> tab. There,
+d2beam divides the member at the point load into the parts 1.1 and
+1.2.</p>
+<p>This beam is available as a file, too: <a
+href="tutorial_erste_schritte/beispiele_en/simply_supported_beam_point_load.d2beam">simply_supported_beam_point_load.d2beam</a>.</p>
+<h2 data-number="4.2" id="step-9-when-a-support-is-wrong"><span
+class="header-section-number">4.2</span> Step 9: When a support is
+wrong</h2>
+<p>Remove the point load with <strong>Undo</strong> and make a mistake
+on purpose:</p>
+<ol type="1">
+<li>Press <strong>Select</strong> and click the
+<strong>triangle</strong> of the left support.</li>
+<li>Tap <strong>Roller support</strong> in the dialog and press
+<strong>ok</strong>, then <strong>esc</strong>.</li>
+<li>Press <strong>Calculate</strong>.</li>
+</ol>
+<figure>
+<img src="tutorial_erste_schritte/bilder/app_en/kinematisch.png"
+style="width:100.0%" alt="d2beam shows how the beam can move." />
+<figcaption aria-hidden="true">d2beam shows how the beam can
+move.</figcaption>
+</figure>
+<p>Now no support holds the beam horizontally. Such a system is called a
+<strong>mechanism</strong>, and d2beam shows you how it can move. This
+is true even if there is no horizontal load. Close the dialog with
+<strong>ok</strong> and take back the change with
+<strong>Undo</strong>.</p>
+<h2 data-number="4.3" id="try-it-yourself"><span
+class="header-section-number">4.3</span> Try it yourself</h2>
+<p>Use <strong>Select</strong> to change the left support to a
+<strong>Fixed support</strong> and calculate again with the uniform load
+only. Then delete the right support, and you have a cantilever. Estimate
+beforehand how the moment will change.</p>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">System with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+at the fixed support [kNm]</th>
+<th style="text-align: right;">largest span moment [kNm]</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+left [kN]</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+right [kN]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">simply supported beam</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">45.00</td>
+<td style="text-align: right;">30.0</td>
+<td style="text-align: right;">30.0</td>
+</tr>
+<tr>
+<td style="text-align: left;">fixed on the left, roller on the
+right</td>
+<td style="text-align: right;">−45.00</td>
+<td style="text-align: right;">25.31</td>
+<td style="text-align: right;">37.5</td>
+<td style="text-align: right;">22.5</td>
+</tr>
+<tr>
+<td style="text-align: left;">cantilever</td>
+<td style="text-align: right;">−180.00</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">60.0</td>
+<td style="text-align: right;">–</td>
+</tr>
+</tbody>
+</table>
+<p>The free end of the cantilever deflects by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><msup><mi>L</mi><mn>4</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>33.75</mn></mrow><annotation encoding="application/x-tex">q L^4/(8\,EI) = 33.75</annotation></semantics></math>
+mm, almost ten times as much as the simply supported beam.</p>
+<h1 data-number="5" id="if-something-does-not-work"><span
+class="header-section-number">5</span> If something does not work</h1>
+<table>
+<colgroup>
+<col style="width: 43%" />
+<col style="width: 56%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">What happens?</th>
+<th style="text-align: left;">What helps?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">A click does something you did not
+want.</td>
+<td style="text-align: left;">A button is still red. Press
+<strong>esc</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">The member is too long or too short.</td>
+<td style="text-align: left;"><strong>Undo</strong>, then draw it again
+and watch the blue square.</td>
+</tr>
+<tr>
+<td style="text-align: left;">The support cannot be placed.</td>
+<td style="text-align: left;">Supports only go on member ends and other
+nodes. Draw the member first.</td>
+</tr>
+<tr>
+<td style="text-align: left;">A load or support has wrong values.</td>
+<td style="text-align: left;"><strong>Select</strong>, then click the
+support or the load.</td>
+</tr>
+<tr>
+<td style="text-align: left;">The drawing has moved out of view.</td>
+<td style="text-align: left;">Press the “reset view” button.</td>
+</tr>
+<tr>
+<td style="text-align: left;">d2beam reports a mechanism.</td>
+<td style="text-align: left;">Check the supports as in step 9.</td>
+</tr>
+</tbody>
+</table>
+<h1 data-number="6" id="what-next"><span
+class="header-section-number">6</span> What next?</h1>
+<ul>
+<li>If you need several load cases, second-order theory or influence
+lines, click <strong>edit</strong> next to the range of functions in the
+<strong>Main</strong> tab.</li>
+<li>The documentation in the <strong>Info</strong> tab explains all
+buttons and dialogs.</li>
+<li>The <a href="Tutorial_Kinematik_deutsch.html">tutorial on
+mechanisms</a> (in German) shows you how to find missing supports and
+wrong hinges.</li>
+<li>In the <a href="Tutorial_Einflusslinien_deutsch.html">tutorial on
+influence lines</a> (in German), a load moves along the beam.</li>
+</ul>
+</body>
+</html>

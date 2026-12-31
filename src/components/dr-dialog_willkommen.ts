@@ -8,6 +8,7 @@ import { button_neue_eingabe, show_video } from '../pages/haupt_2';
 import { standard_querschnitt_anlegen } from '../pages/querschnitte';
 import { list } from '../pages/cad_zustand';
 import { showDialog_info } from '../pages/cad_buttons';
+import { getLocale } from '../pages/localization';
 import { haken_css } from '../styles/dialog-css';
 import { oeffne_doku_aus_dialog } from '../pages/dokument_overlay';
 import { UMFANG_EREIGNIS, umfang_text } from '../pages/umfang';
@@ -522,7 +523,12 @@ export class drDialogWillkommen extends LitElement {
 
    private _tutorial() {
       // neuer Browser-Tab, Dialog bleibt offen; auf dem iPad in der installierten App im Overlay, danach kommt der Dialog wieder
-      oeffne_doku_aus_dialog('Tutorial_Erste_Schritte_deutsch.html', () => this.schliessen(), () => this.wieder_oeffnen());
+      // in allen anderen Sprachen die englische Fassung
+      let tutorial = 'Tutorial_First_Steps_english.html';
+      if (getLocale() === 'de') {
+         tutorial = 'Tutorial_Erste_Schritte_deutsch.html';
+      }
+      oeffne_doku_aus_dialog(tutorial, () => this.schliessen(), () => this.wieder_oeffnen());
    }
 
    private _kurzinfo() {
