@@ -2773,7 +2773,7 @@ function kinematik_figur(form: number[]): TKinFigur {
             ende = 3
             gelenk = [...element[ielem].gelenk]
         }
-        const versatz = element[ielem].achsversatz           // Voute mit gerader Ober- oder Unterkante
+        const versatz = element[ielem].achsversatz           // Rubin-Stab: Schwerachse neben den Knoten
         const xa = x1 + versatz[0] + aL * co, za = z1 + versatz[1] + aL * si
         const xe = x2 + versatz[2] - aR * co, ze = z2 + versatz[3] - aR * si
         const ua = co * d[0] - si * d[1], wa = si * d[0] + co * d[1]

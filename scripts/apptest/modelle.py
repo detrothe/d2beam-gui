@@ -4355,3 +4355,68 @@ _t120d = traeger115("t120d2", (0, 6), (), [(0, "M", 3.0)])
 _m = M("t120d2"); _m.d = _t120d; querschnitte119(_m, [qs119("A", 6, MASSE119["i"][1]), qs119("E", 6, MASSE119["i"][2])])
 _st = [e for e in _t120d["elements"] if e["className"] == "TCAD_Stab"][0]; voute108(_st, "A", "E"); _st["voute_lage"] = 1
 lasten115(_t120d, "t120d2_mit_einflusslinie", "10", "100", "", version=22, nelteilungen=10)
+# ----------------------------------------------------------------------------------------------------------------------
+# t121: Rubin-Stab mit eigenem Versatz der Schwerachse e_a und e_e (V4.19.0), auch ohne Voute. Vergleichsmodelle „_ref" wie bei t120:
+#   Stab auf der Schwerachse zwischen zusätzlichen Knoten, starre kurze Stäbe zu den Systemknoten. e in cm, positiv zur gestrichelten Linie
+def versatz121(m, i, k, qs, ea, ee, ref, qe=None, **kw):
+    """wie voute120: (Stab, Länge der Schwerachse / Länge der Systemlinie, co, si)"""
+    n = m.d["cadNodes"]; dx, dz = n[k]["x"] - n[i]["x"], n[k]["z"] - n[i]["z"]; L = math.hypot(dx, dz); co, si = dx / L, dz / L
+    m.d["version"] = 23; f = 1.0; enden = [i, k]
+    if ref:
+        va, ve = ((-si * e / 100.0, co * e / 100.0) for e in (ea, ee)); f = math.hypot(dx + ve[0] - va[0], dz + ve[1] - va[1]) / L
+        for nr, (kn, v) in enumerate(((i, va), (k, ve))):
+            if v[0] == 0.0 and v[1] == 0.0: continue
+            enden[nr] = m.knoten(n[kn]["x"] + v[0], n[kn]["z"] + v[1]); m.stab(kn, enden[nr], qs="starr")["stabTyp"] = 8
+    st = m.stab(enden[0], enden[1], qs=qs, **kw); st["stabTyp"] = 8
+    if qe: st["name_querschnitt_ende"] = qe
+    if not ref: st.update({"voute_lage": 3, "versatz_a": ea, "versatz_e": ee})
+    return st, f, co, si
+def kragarm121(name, ea, ee, ref, qe=None, bewehrt=False, **kw):
+    """schräger Kragarm (4 | −3) m wie t120a; ohne Voute Rechteck 30/40 mit Schubverformung"""
+    m = M(name, nlf=11); _, gross, klein = MASSE119["i"]
+    if qe: querschnitte119(m, [qs119("G", 6, gross), qs119("K", 6, klein), STARR120])
+    else: querschnitte108(m, [qs108("G", 30, 40, wichte=25.0, schub=5.0 / 6.0), STARR120])
+    A = m.knoten(0, 0); B = m.knoten(4, -3); m.lager(A, (1, 1, 1))
+    st, f, co, si = versatz121(m, A, B, "G", ea, ee, ref, qe=qe, **kw); m.knotenlast(B, 2, 100.0, 20.0, 5.0)
+    if bewehrt: bewehrt112(m, [st], "unten"); m.d["version"] = 23
+    for lf, art in ((3, 0), (4, 1), (5, 2), (6, 3), (7, 4)): strecke120(m, st, lf, art, 12.0, 4.0, f, co, si, ref)
+    einzel120(m, st, 8, 2.0, 50.0, 30.0, 7.0, f, co, si, ref); einzel120(m, st, 8, 5.0, -40.0, 15.0, 0.0, f, co, si, ref); einzel120(m, st, 8, 0.0, 60.0, 15.0, 3.0, f, co, si, ref)
+    temperaturlast(m, st, 9, 5.0, 25.0); strecke120(m, st, 10, 0, 10.0, 20.0, f, co, si, ref, 1.0, 3.0)
+    if not qe: vorspannung(m, st, 11, 10.0)
+    return m
+def rahmen121(m, ref, lasten=True, gelenk=False, wichte=0.0, F=20.0):
+    """Zweigelenkrahmen 8 × 5 m: Systemlinie des Riegels an der Oberkante (e = h/2), Stiele nach außen versetzt, rechts nur am Kopf"""
+    querschnitte108(m, [qs108("R", 30, 60, wichte=wichte, schub=5.0 / 6.0), qs108("S", 30, 40, wichte=wichte, schub=5.0 / 6.0), STARR120])
+    k = [m.knoten(*p) for p in ((0, 0), (0, -5), (8, -5), (8, 0))]; m.lager(k[0], (1, 1, 0)); m.lager(k[3], (1, 1, 0))
+    versatz121(m, k[0], k[1], "S", -10.0, -10.0, ref)
+    st, f, co, si = versatz121(m, k[1], k[2], "R", 30.0, 30.0, ref, gelenk=(0, 0, 0, 0, 0, 1 if gelenk else 0)); versatz121(m, k[2], k[3], "S", -15.0, 0.0, ref)
+    if lasten:
+        strecke120(m, st, 1, 1, 30.0, 30.0, f, co, si, ref); m.knotenlast(k[1], 1, F, 400.0); m.knotenlast(k[2], 1, 0.0, 400.0)
+    return m
+def stuetze121(name, ref):
+    """Kragstütze 6 m mit parallel versetzter Achse, elastisch gebettet mit Schubbettung, Vorverformung mit Stich 20 mm, Th. II. O."""
+    m = M(name, th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50; m.d["neigv"] = 3; m.d["epsForce_tol"] = "1e-9"; m.d["maxU_schief"] = "0"
+    querschnitte108(m, [qs108("S", 30, 40, schub=5.0 / 6.0), STARR120]); A = m.knoten(0, 0); B = m.knoten(0, -6); m.lager(A, (1, 1, 1))
+    st, f, co, si = versatz121(m, A, B, "S", 12.0, 12.0, ref, k0=300.0, k1=50.0); m.d["version"] = 23
+    m.vorverformung(st, 1, 0.0, 20.0, 0.0); m.knotenlast(B, 1, 10.0, 600.0); return m
+def traeger121(name, e):
+    """Einfeldträger 6 m, 30/40, schubstarr, beide Lager waagerecht fest, Knoten an der Oberkante: Horizontalkraft von Hand"""
+    m = M(name, nlf=2); querschnitte108(m, [qs108("G", 30, 40)]); A = m.knoten(0, 0); B = m.knoten(6, 0); m.lager(A, (1, 1, 0)); m.lager(B, (1, 1, 0))
+    st, f, co, si = versatz121(m, A, B, "G", e, e, False, nTeil=2); m.streckenlast(st, 2, 0, 10.0, 10.0); return m
+for _ref in (False, True):
+    _z = "_ref" if _ref else ""
+    kragarm121("t121a1", 20.0, 20.0, _ref).save(f"t121a1_kragarm_parallel{_z}.d2beam")
+    kragarm121("t121a2", -10.0, 25.0, _ref, nTeil=3).save(f"t121a2_kragarm_geneigt{_z}.d2beam")
+    kragarm121("t121a3", 20.0, 20.0, _ref, bewehrt=True).save(f"t121a3_kragarm_bewehrt{_z}.d2beam")
+    kragarm121("t121a4", 15.0, -5.0, _ref, qe="K").save(f"t121a4_kragarm_voute{_z}.d2beam")
+    for _nr, _gel in ((1, False), (2, True)):
+        m = M(f"t121b{_nr}", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50; m.d["neigv"] = 3; m.d["epsForce_tol"] = "1e-9"; m.d["maxU_schief"] = "20" if _nr == 1 else "0"
+        rahmen121(m, _ref, gelenk=_gel).save(f"t121b{_nr}_rahmen_th2{'_gelenk' if _gel else ''}{_z}.d2beam")
+    stuetze121("t121b3", _ref).save(f"t121b3_stuetze_gebettet{_z}.d2beam")
+    m = dyn109(M("t121c1", nlf=1), 5, drehm="true"); rahmen121(m, _ref, lasten=False, wichte=25.0); m.save(f"t121c1_rahmen_frequenzen{_z}.d2beam")
+    m = dyn109(M("t121c2", nlf=1), 5); rahmen121(m, _ref, wichte=25.0, F=100.0); m.d["dyn_N_art"] = "lastfall"; m.d["dyn_N_nr"] = 1; m.save(f"t121c2_rahmen_frequenzen_druck{_z}.d2beam")
+traeger121("t121e", 20.0).save("t121e_traeger_an_der_oberkante.d2beam")
+kragarm121("t121d1", 20.0, 20.0, False, aL=0.2).save("t121d1_mit_starrem_ende.d2beam")
+_t121d = traeger115("t121d2", (0, 6), (), [(0, "M", 3.0)])
+_st = [e for e in _t121d["elements"] if e["className"] == "TCAD_Stab"][0]; _st.update({"stabTyp": 8, "voute_lage": 3, "versatz_a": 20.0, "versatz_e": 20.0})
+lasten115(_t121d, "t121d2_mit_einflusslinie", "10", "100", "", version=23, nelteilungen=10)

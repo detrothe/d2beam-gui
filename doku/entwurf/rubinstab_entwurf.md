@@ -283,6 +283,7 @@ Annahme: Die Schwerachse ist die Bezugsachse.
 | 2 | veränderlicher Verlauf, nur beim Rubin-Stab: beide Enden dieselbe Art, mit Eigengewicht, Temperatur, Spannungen, Eigenfrequenzen und Zeichnung | umgesetzt, V4.17.0 (`voute.ts`), alle Maße dürfen sich linear ändern |
 | 3 | Vergleich mit fein abgestuften Stäben und mit Rubins Turm (Kreisring, bisher nur über Ersatzrechtecke) | umgesetzt, V4.17.0, Tests t119, Handbuch 11.6 und 13.10 |
 | 4 | Versatz der Schwerachse bei gerader Ober- oder Unterkante | umgesetzt, V4.18.0 (auf Wunsch des Nutzers), Tests t120, Handbuch 11.6 |
+| 5 | Eigener Versatz e_a und e_e, auch ohne Voute | umgesetzt, V4.19.0 (auf Wunsch des Nutzers), Tests t121, Handbuch 11.6 |
 
 **Warum es exakt geht.** Die Rekursion verlangt nur, dass $EI(x)$ ein Polynom ist. Das ist bei linearen Maßen immer so:
 
@@ -312,6 +313,11 @@ Aufwand vor allem bei Lasten (Länge und Richtung), Ausgabe und Zeichnung.
 - `achsversatz` am Element geht in die Transformation ein, `starr_moment()` in `rubinstab.ts` ergänzt nach Th. II. O. das Moment $T\cdot e\cdot\varphi$, auch bei
   Knicklast und $K - K_G$.
 - Abgewiesen mit starren Stabenden und bei Einflusslinien. Timoshenko- und Bernoulli-Stab haben keine Voute (dafür gibt es den Schichtenstab).
+
+**Schritt 5: eigener Versatz (V4.19.0).** `voute_lage` = 3 mit `versatz_a` und `versatz_e` in cm, positiv zur gestrichelten Linie, Dateiversion 23. Gilt bei
+jedem Rubin-Stab, der Rechenkern ist derselbe wie in Schritt 4. Sind beide Werte null, gilt der Stab als nicht versetzt. Bei parallelem Versatz bleiben
+Streckenlasten in ihrer eingegebenen Lastart. Gelenke sitzen am Ende der Schwerachse, der Hebelarm bleibt biegesteif am Knoten. Im Funktionsumfang gehört
+der Versatz zum Baustein Vouten.
 
 # Stufe 3c: Eigenfrequenzen (umgesetzt, V3.27.0)
 

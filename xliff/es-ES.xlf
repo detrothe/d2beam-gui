@@ -9380,6 +9380,38 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Die Schwerachse liegt am höheren Stabende um <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm neben dem Knoten</source>
   <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: en el extremo de mayor canto el eje baricéntrico queda a <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm del nudo</target>
 </trans-unit>
+<trans-unit id="s25e63f399f02663e">
+  <source>eigene Werte e_a und e_e</source>
+  <target>valores propios e_a y e_e</target>
+</trans-unit>
+<trans-unit id="s2c219bf95214d7a8">
+  <source>am Stabanfang</source>
+  <target>al inicio de la barra</target>
+</trans-unit>
+<trans-unit id="s8995ac48713b4715">
+  <source>am Stabende</source>
+  <target>al final de la barra</target>
+</trans-unit>
+<trans-unit id="s9f96fb85f3378b5a">
+  <source>Abstand der Schwerachse vom Knoten, quer zur Stabachse, positiv zur Seite der gestrichelten Linie. Beispiel: Liegen die Knoten an der Oberkante eines Rechtecks, ist e = h/2. Die Lasten am Stab wirken in der Schwerachse, Gelenke sitzen an ihren Enden und nicht im Knoten. Geht nicht mit starren Stabenden und bei Einflusslinien.</source>
+  <target>Distancia del eje baricéntrico al nudo, perpendicular al eje de la barra, positiva hacia el lado de la línea discontinua. Ejemplo: si los nudos están en el borde superior de un rectángulo, e = h/2. Las cargas en la barra actúan en el eje baricéntrico, las articulaciones están en sus extremos y no en el nudo. No es posible con extremos rígidos ni con líneas de influencia.</target>
+</trans-unit>
+<trans-unit id="s63ef73f2452a830e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Der Versatz der Schwerachse (e_a, e_e) geht nicht mit starren Stabenden.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: el desplazamiento del eje baricéntrico (e_a, e_e) no es posible con extremos rígidos.</target>
+</trans-unit>
+<trans-unit id="s2968209565bc85d1">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Der Versatz der Schwerachse (e_a, e_e) geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: el desplazamiento del eje baricéntrico (e_a, e_e) no es posible con líneas de influencia. Usa allí el eje baricéntrico recto.</target>
+</trans-unit>
+<trans-unit id="s9089b091a7812c88">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schwerachse neben den Knoten, e_a = <x id="1" equiv-text="${myFormat(obj.versatz_a, 0, 2)}"/> cm am Anfang und e_e = <x id="2" equiv-text="${myFormat(obj.versatz_e, 0, 2)}"/> cm am Ende, positiv zur gestrichelten Linie</source>
+  <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: eje baricéntrico al lado de los nudos, e_a = <x id="1" equiv-text="${myFormat(obj.versatz_a, 0, 2)}"/> cm al inicio y e_e = <x id="2" equiv-text="${myFormat(obj.versatz_e, 0, 2)}"/> cm al final, positivo hacia la línea discontinua</target>
+</trans-unit>
+<trans-unit id="s7d550cad064e21a8">
+  <source>Versatz der Schwerachse (Stab <x id="0" equiv-text="${staebe(versatz)}"/>)</source>
+  <target>Desplazamiento del eje baricéntrico (barra <x id="0" equiv-text="${staebe(versatz)}"/>)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

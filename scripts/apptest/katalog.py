@@ -124,6 +124,7 @@ THEMEN = [
         ("t118", "I-Querschnitt, Rohr, Vollkreis"),
         ("t119", "Rubin-Stab: Voute mit I-Querschnitt, konisches Rohr"),
         ("t120", "Rubin-Stab: Voute mit gerader Ober- oder Unterkante"),
+        ("t121", "Rubin-Stab: Versatz der Schwerachse mit eigenen Werten"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t84", "Überschrift der Zeitverlaufseingabe im PDF"),
         ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),

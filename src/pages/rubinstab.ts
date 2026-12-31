@@ -184,7 +184,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         }
     }
 
-    // Voute mit gerader Ober- oder Unterkante: der Arm vom Knoten zur Schwerachse steht quer zum Stab. Dreht er sich, zählt neben N auch die
+    // Schwerachse neben den Knoten (Voute, eigene Werte): der Arm vom Knoten zur Schwerachse steht quer zum Stab. Dreht er sich, zählt neben N auch die
     // Querkraft am Stabende (Handbuch 11.6)
     protected starr_moment(ende: number): number {
         const N = this.normalkraft_ende(ende)

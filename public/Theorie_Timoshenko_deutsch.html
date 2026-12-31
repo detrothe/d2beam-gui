@@ -7460,13 +7460,60 @@ behält Richtung und Resultierende. Weil die Schwerachse etwas länger
 ist, steht im Tab Ergebnisse ein etwas kleinerer Wert je Meter, zum
 Beispiel 29,92 statt 30 kN/m. Einzellasten im Stab greifen an der
 Schwerachse an, Knotenlasten am Knoten.</li>
+<li>Ein Gelenk sitzt am Ende der Schwerachse, also zwischen dem Hebelarm
+und dem elastischen Stab. Der Hebelarm bleibt biegesteif am Knoten. Am
+Gelenk ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>y</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">M_y = 0</annotation></semantics></math>,
+am Knoten kommt trotzdem ein Moment an, zum Beispiel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>⋅</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">N\cdot e</annotation></semantics></math>
+aus der Normalkraft.</li>
 <li>Das geht nicht zusammen mit starren Stabenden und nicht bei
 Einflusslinien.</li>
 </ul>
-<p>Im Tab System siehst du die geneigte Schwerachse als blaue
-strichpunktierte Linie. Geprüft ist das mit den App-Tests t120 gegen
-Modelle, in denen kurze, sehr steife Stäbe die Hebelarme ersetzen, und
-mit dem Arbeitssatz. Für Stahlbeton mit Rissen nimmst du weiter den
+<p><strong>Eigene Werte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>a</mi></msub><annotation encoding="application/x-tex">e_a</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>e</mi></msub><annotation encoding="application/x-tex">e_e</annotation></semantics></math>.</strong>
+Den Versatz kannst du beim Rubin-Stab auch selbst eingeben, bei einer
+Voute und bei konstantem Querschnitt.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>a</mi></msub><annotation encoding="application/x-tex">e_a</annotation></semantics></math>
+gilt am Stabanfang,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>e</mi></msub><annotation encoding="application/x-tex">e_e</annotation></semantics></math>
+am Stabende, in cm und quer zur Stabachse, positiv zur Seite der
+gestrichelten Linie. Das brauchst du, wenn die Systemlinie nicht in der
+Schwerachse liegt: Liegen die Knoten an der Oberkante eines Rechtecks
+mit der Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
+ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>a</mi></msub><mo>=</mo><msub><mi>e</mi><mi>e</mi></msub><mo>=</mo><mi>h</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">e_a = e_e = h/2</annotation></semantics></math>.
+Alles andere gilt wie oben. Mit Bewehrung zählt der Abstand bis zur
+ideellen Schwerachse. Bei gleichem Versatz an beiden Enden bleibt die
+Schwerachse parallel zur Systemlinie und gleich lang.</p>
+<p><strong>Beispiel: Träger, der an der Oberkante gelagert ist.</strong>
+Rechteck 30/40 cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">q = 10</annotation></semantics></math>
+kN/m, beide Lager auch waagerecht fest, schubstarr,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">e = 20</annotation></semantics></math>
+cm. Biegt sich der Träger durch, drehen sich die Stabenden und mit ihnen
+die Hebelarme. Die festen Lager halten dagegen, es entsteht eine
+waagerechte Lagerkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mfrac><mrow><mi>q</mi><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup><mo>⋅</mo><mi>e</mi></mrow><mrow><mn>12</mn><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="true"><mfrac><msub><mi>I</mi><mi>y</mi></msub><mi>A</mi></mfrac></mstyle><mo>+</mo><msup><mi>e</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>10</mn><mo>⋅</mo><msup><mn>6</mn><mn>2</mn></msup><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>20</mn></mrow><mrow><mn>12</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>01333</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>04</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mn>112</mn><mo>,</mo><mn>5</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+H = \frac{q\cdot L^2\cdot e}{12\cdot\left(\dfrac{I_y}{A} + e^2\right)} = \frac{10\cdot 6^2\cdot 0{,}20}{12\cdot(0{,}01333 + 0{,}04)} = 112{,}5\ \text{kN} .
+</annotation></semantics></math></p>
+<p>In Feldmitte bleibt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>y</mi></msub><mo>=</mo><mi>q</mi><mo>⋅</mo><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mn>8</mn><mo>−</mo><mi>H</mi><mo>⋅</mo><mi>e</mi><mo>=</mo><mn>45</mn><mo>−</mo><mn>22</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>22</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">M_y = q\cdot L^2/8 - H\cdot e = 45 - 22{,}5 = 22{,}5</annotation></semantics></math>
+kNm, die Hälfte des Wertes ohne Versatz. d2beam rechnet dasselbe. Ist
+ein Lager waagerecht verschieblich, wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H = 0</annotation></semantics></math>,
+und der Versatz ändert die Schnittgrößen nach Theorie I. Ordnung
+nicht.</p>
+<p>Im Tab System siehst du die versetzte Schwerachse als blaue
+strichpunktierte Linie. Geprüft ist das mit den App-Tests t120 und t121
+gegen Modelle, in denen kurze, sehr steife Stäbe die Hebelarme ersetzen,
+und mit dem Arbeitssatz. Für Stahlbeton mit Rissen nimmst du weiter den
 Bernoulli-Stab mit veränderlichem Schichtenquerschnitt
 (Schichtenstab).</p>
 <p><strong>Beispiel 4: Knicklast eines gelenkigen Stabes mit
@@ -7576,7 +7623,7 @@ bei Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für
 Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3).
 Nachgerechnet mit dem Skript <code>rubin_kontrolle.py</code> (Anhang A),
 die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106,
-t108, t112, t119 und t120 (Rubin-Stab). Zur unabhängigen Kontrolle
+t108, t112, t119, t120 und t121 (Rubin-Stab). Zur unabhängigen Kontrolle
 rechnet das Skript <code>t108_tschebyscheff.py</code> (Ordner
 <code>scripts/apptest/nachrechnung/</code>) Rubin-Stäbe mit Voute,
 veränderlicher Normalkraft und Bettung mit Tschebyscheff-Polynomen statt
@@ -8957,7 +9004,7 @@ und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐌</mi><annotation encoding="application/x-tex">\mathbf M</annotation></semantics></math>,
 die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element
 und dienen nur zum Vergleich. Die App-Tests dazu heißen t107, mit Voute
-t109, t119 und t120.</p>
+t109, t119 und t120, mit eigenem Versatz t121.</p>
 <h1 data-number="14" id="nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="header-section-number">14</span> Nichtlineare Berechnung: Stäbe
 nur für Zug oder nur für Druck</h1>
 <h2 data-number="14.1" id="anwendungsbereich"><span class="header-section-number">14.1</span> Anwendungsbereich</h2>

@@ -9379,6 +9379,38 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Die Schwerachse liegt am höheren Stabende um <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm neben dem Knoten</source>
   <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: all’estremità più alta l’asse baricentrico si trova a <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm dal nodo</target>
 </trans-unit>
+<trans-unit id="s25e63f399f02663e">
+  <source>eigene Werte e_a und e_e</source>
+  <target>valori propri e_a ed e_e</target>
+</trans-unit>
+<trans-unit id="s2c219bf95214d7a8">
+  <source>am Stabanfang</source>
+  <target>all’inizio dell’asta</target>
+</trans-unit>
+<trans-unit id="s8995ac48713b4715">
+  <source>am Stabende</source>
+  <target>alla fine dell’asta</target>
+</trans-unit>
+<trans-unit id="s9f96fb85f3378b5a">
+  <source>Abstand der Schwerachse vom Knoten, quer zur Stabachse, positiv zur Seite der gestrichelten Linie. Beispiel: Liegen die Knoten an der Oberkante eines Rechtecks, ist e = h/2. Die Lasten am Stab wirken in der Schwerachse, Gelenke sitzen an ihren Enden und nicht im Knoten. Geht nicht mit starren Stabenden und bei Einflusslinien.</source>
+  <target>Distanza dell’asse baricentrico dal nodo, perpendicolare all’asse dell’asta, positiva verso il lato della linea tratteggiata. Esempio: se i nodi si trovano sul bordo superiore di un rettangolo, e = h/2. I carichi sull’asta agiscono sull’asse baricentrico, le cerniere si trovano alle sue estremità e non nel nodo. Non è possibile con estremità rigide né per le linee d’influenza.</target>
+</trans-unit>
+<trans-unit id="s63ef73f2452a830e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Der Versatz der Schwerachse (e_a, e_e) geht nicht mit starren Stabenden.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: lo spostamento dell’asse baricentrico (e_a, e_e) non è possibile con estremità rigide.</target>
+</trans-unit>
+<trans-unit id="s2968209565bc85d1">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Der Versatz der Schwerachse (e_a, e_e) geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: lo spostamento dell’asse baricentrico (e_a, e_e) non è possibile per le linee d’influenza. Usa lì l’asse baricentrico rettilineo.</target>
+</trans-unit>
+<trans-unit id="s9089b091a7812c88">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Schwerachse neben den Knoten, e_a = <x id="1" equiv-text="${myFormat(obj.versatz_a, 0, 2)}"/> cm am Anfang und e_e = <x id="2" equiv-text="${myFormat(obj.versatz_e, 0, 2)}"/> cm am Ende, positiv zur gestrichelten Linie</source>
+  <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: asse baricentrico accanto ai nodi, e_a = <x id="1" equiv-text="${myFormat(obj.versatz_a, 0, 2)}"/> cm all’inizio ed e_e = <x id="2" equiv-text="${myFormat(obj.versatz_e, 0, 2)}"/> cm alla fine, positivo verso la linea tratteggiata</target>
+</trans-unit>
+<trans-unit id="s7d550cad064e21a8">
+  <source>Versatz der Schwerachse (Stab <x id="0" equiv-text="${staebe(versatz)}"/>)</source>
+  <target>Spostamento dell’asse baricentrico (asta <x id="0" equiv-text="${staebe(versatz)}"/>)</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

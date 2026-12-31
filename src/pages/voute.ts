@@ -8,17 +8,20 @@ import { type TVoute } from './rechnen_typen';
 
 export const QS_RECHTECK = 1;
 
-// Lage der Schwerachse bei einer Voute (TCAD_Stab.voute_lage): gerade durch die Knoten, Ober- oder Unterkante gerade.
-// Unten ist die Seite der gestrichelten Faser
+// Lage der Schwerachse beim Rubin-Stab (TCAD_Stab.voute_lage): gerade durch die Knoten, bei einer Voute auch Ober- oder Unterkante
+// gerade, dazu eigene Werte e_a und e_e (auch bei konstantem Querschnitt). Unten ist die Seite der gestrichelten Faser
 export const VOUTE_MITTE = 0;
 export const VOUTE_OBEN_GERADE = 1;
 export const VOUTE_UNTEN_GERADE = 2;
+export const VERSATZ_EIGEN = 3;
 
 //------------------------------------------------------------------------------------------------
-// Versatz der Schwerachse am Anfang und Ende des Stabes quer zur Systemlinie, positiv zur Unterseite. Am niedrigeren Ende geht sie durch
-// den Knoten, dort schließt ein Stab mit konstantem Querschnitt ohne Versatz an
-export function voute_versatz(lage: number, h_a: number, h_e: number): [number, number] {
+// Versatz der Schwerachse am Anfang und Ende des Stabes quer zur Systemlinie, positiv zur Unterseite. Bei gerader Ober- oder
+// Unterkante geht sie am niedrigeren Ende durch den Knoten, dort schließt ein Stab mit konstantem Querschnitt ohne Versatz an.
+// eigene = eingegebene Werte e_a und e_e
+export function voute_versatz(lage: number, h_a: number, h_e: number, eigene: [number, number]): [number, number] {
     //--------------------------------------------------------------------------------------------
+    if (lage === VERSATZ_EIGEN) return [eigene[0], eigene[1]];
     if (lage !== VOUTE_OBEN_GERADE && lage !== VOUTE_UNTEN_GERADE) return [0.0, 0.0];
     const h_min = Math.min(h_a, h_e);
     let richtung = 1.0;

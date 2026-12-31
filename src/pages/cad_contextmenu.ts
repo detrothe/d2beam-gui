@@ -42,7 +42,7 @@ export function show_property_dialog() {
 
         el.set_stabtyp((picked_obj as TCAD_Stab).get_stabtyp())
         el.set_querschnitt_ende((picked_obj as TCAD_Stab).name_querschnitt_ende, voutenquerschnitte())
-        el.set_voute_lage((picked_obj as TCAD_Stab).voute_lage)
+        el.set_voute_lage((picked_obj as TCAD_Stab).voute_lage, (picked_obj as TCAD_Stab).versatz_a, (picked_obj as TCAD_Stab).versatz_e)
         el.set_integration((picked_obj as TCAD_Stab).int_art, (picked_obj as TCAD_Stab).n_int)
         el.set_schicht_daten((picked_obj as TCAD_Stab).qs_umgekehrt, (picked_obj as TCAD_Stab).bewehrung, false)
 
@@ -91,6 +91,9 @@ function dialog_stab_eigenschaften_closed(this: any, _e: any) {
             (picked_obj as TCAD_Stab).set_stabtyp(el.get_stabtyp());
             (picked_obj as TCAD_Stab).set_querschnitt_ende(el.get_querschnitt_ende());
             (picked_obj as TCAD_Stab).voute_lage = el.get_voute_lage();
+            const [versatz_a, versatz_e] = el.get_versatz();
+            (picked_obj as TCAD_Stab).versatz_a = versatz_a;
+            (picked_obj as TCAD_Stab).versatz_e = versatz_e;
             const int = el.get_integration();
             (picked_obj as TCAD_Stab).set_integration(int.art, int.n);
             const schicht = el.get_schicht_daten();

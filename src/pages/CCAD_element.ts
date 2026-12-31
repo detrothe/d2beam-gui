@@ -4,6 +4,7 @@ import { System } from "./globals";
 import { TLoads, TMass, TNode } from "./rechnen_typen";
 import { berechnungErforderlich } from "./globals";
 import { default_integration, default_stabtyp, ist_rubinstab } from "./stabtypen";
+import { VERSATZ_EIGEN } from "./voute";
 import type { TBewehrungZuordnung } from "./schichtquerschnitt";
 
 //―――――――――――――――――――――――――――――――――――――――――――――
@@ -95,7 +96,9 @@ export class TCAD_Stab extends TCAD_Element {
     index2 = -1;
     name_querschnitt = ''
     name_querschnitt_ende = ''           // Rubin-Stab mit Voute: Rechteckquerschnitt am Stabende, '' = konstant (ab Dateiversion 16)
-    voute_lage = 0                       // Voute: 0 Schwerachse gerade, 1 Oberkante gerade, 2 Unterkante gerade (ab Dateiversion 22, voute.ts)
+    voute_lage = 0                       // Voute: 0 Schwerachse gerade, 1 Oberkante gerade, 2 Unterkante gerade (ab Dateiversion 22, voute.ts), 3 eigene Werte
+    versatz_a = 0.0                      // Rubin-Stab, eigene Werte: Schwerachse neben dem Knoten am Stabanfang in cm, positiv zur gestrichelten Linie
+    versatz_e = 0.0                      // dasselbe am Stabende (ab Dateiversion 23)
     nGelenke = 0
     gelenk = [0, 0, 0, 0, 0, 0]
     feder: (string | null)[] = [null, null, null, null, null, null]   // Name der Federkennlinie je Gelenk (nur mit gelenk[i] = 1)
@@ -141,10 +144,22 @@ export class TCAD_Stab extends TCAD_Element {
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――
-    // Lage der Schwerachse, nur mit einem anderen Querschnitt am Stabende wirksam
+    // Lage der Schwerachse: Ober- oder Unterkante gerade nur mit einem anderen Querschnitt am Stabende wirksam, eigene Werte bei
+    // jedem Rubin-Stab
     get_voute_lage(): number {
+        if (this.voute_lage === VERSATZ_EIGEN) {
+            if (System === 1 || !ist_rubinstab(this.stabTyp)) return 0
+            if (this.versatz_a === 0.0 && this.versatz_e === 0.0) return 0
+            return VERSATZ_EIGEN
+        }
         if (this.get_querschnitt_ende() === '') return 0
         return this.voute_lage
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    // eigene Werte e_a und e_e in m
+    get_versatz_eigen(): [number, number] {
+        return [this.versatz_a / 100.0, this.versatz_e / 100.0]
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――

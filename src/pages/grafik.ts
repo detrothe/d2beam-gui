@@ -4756,7 +4756,7 @@ export function drawsystem(svg_id = 'artboard') {
                     else line.linewidth = 5 / devicePixelRatio;
                     if (zv_versatz) line.stroke = '#b0b0b0'     // unverschobene Lage blass
                     const dicke = line.linewidth
-                    for (const arm of achsarme(ielem)) {        // Voute mit gerader Ober- oder Unterkante
+                    for (const arm of achsarme(ielem)) {        // Rubin-Stab: Schwerachse neben den Knoten
                         const arm_linie = two.makeLine(tr.xPix(arm[0]), tr.zPix(arm[1]), tr.xPix(arm[2]), tr.zPix(arm[3]))
                         arm_linie.linewidth = dicke
                         arm_linie.stroke = line.stroke
@@ -5659,7 +5659,7 @@ function zv_knotenverschiebung(ik: number, i: number): number[] {
 //--------------------------------------------------------------------------------------------------------
 function achsarme(ielem: number): number[][] {
     //----------------------------------------------------------------------------------------------------
-    // Voute mit gerader Ober- oder Unterkante: Linien [x, z, x, z] vom Knoten zur Schwerachse
+    // Schwerachse neben den Knoten: Linien [x, z, x, z] vom Knoten zur Schwerachse
     const v = stab[ielem].achsversatz
     const arme: number[][] = []
     if (!v) return arme

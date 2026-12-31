@@ -9,6 +9,7 @@ import {
 } from '../pages/stabtypen';
 import { baustein_sichtbar, stabtyp_waehlbar, teilung_waehlbar } from '../pages/umfang_zustand';
 import { hat_schichtquerschnitt } from '../pages/schicht_rechnen';
+import { VERSATZ_EIGEN, VOUTE_MITTE, VOUTE_OBEN_GERADE, VOUTE_UNTEN_GERADE } from '../pages/voute';
 import { querschnitt_auswahl_fuellen } from '../pages/querschnitt_auswahl';
 import { TBewehrungZuordnung, bewehrungssaetze, schichtquerschnitte, zuordnung_pruefen } from '../pages/schichtquerschnitt';
 
@@ -240,14 +241,28 @@ export class drDialogStabEigenschaften extends LitElement {
             <p>${msg('Querschnitt am Stabende')}</p>
             <p><select id="id_querschnitt_ende" @change=${this.show_div}></select></p>
             <p class="hinweis breit">${msg('Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Der Stab ist schubstarr.')}</p>
-            <div id="id_div_voute_lage" style="display:none">
-               <p>${msg('Lage der Schwerachse')}</p>
-               <p><select id="id_voute_lage">
-                  <option value="0">${msg('gerade durch die Knoten')}</option>
-                  <option value="1">${msg('Oberkante gerade')}</option>
-                  <option value="2">${msg('Unterkante gerade')}</option>
-               </select></p>
-               <p class="hinweis breit">${msg('Ober- oder Unterkante gerade: Am niedrigeren Stabende geht die Schwerachse durch den Knoten, am höheren liegt sie um den halben Höhenunterschied daneben. Unten ist die Seite der gestrichelten Linie. Geht nicht mit starren Stabenden und bei Einflusslinien.')}</p>
+         </div>
+         <div id="id_div_voute_lage" style="display:none">
+            <p>${msg('Lage der Schwerachse')}</p>
+            <p><select id="id_voute_lage" @change=${this.show_div}>
+               <option value="0">${msg('gerade durch die Knoten')}</option>
+               <option value="1">${msg('Oberkante gerade')}</option>
+               <option value="2">${msg('Unterkante gerade')}</option>
+               <option value="3">${msg('eigene Werte e_a und e_e')}</option>
+            </select></p>
+            <p id="id_kante_hinweis" class="hinweis breit" style="display:none">${msg('Ober- oder Unterkante gerade: Am niedrigeren Stabende geht die Schwerachse durch den Knoten, am höheren liegt sie um den halben Höhenunterschied daneben. Unten ist die Seite der gestrichelten Linie. Geht nicht mit starren Stabenden und bei Einflusslinien.')}</p>
+            <div id="id_div_versatz" style="display:none">
+               <table class="zeile">
+                  <tr>
+                     <td>${msg('am Stabanfang')} e<sub>a</sub></td>
+                     <td><input type="number" step="any" id="id_versatz_a" value="" /> cm</td>
+                  </tr>
+                  <tr>
+                     <td>${msg('am Stabende')} e<sub>e</sub></td>
+                     <td><input type="number" step="any" id="id_versatz_e" value="" /> cm</td>
+                  </tr>
+               </table>
+               <p class="hinweis breit">${msg('Abstand der Schwerachse vom Knoten, quer zur Stabachse, positiv zur Seite der gestrichelten Linie. Beispiel: Liegen die Knoten an der Oberkante eines Rechtecks, ist e = h/2. Die Lasten am Stab wirken in der Schwerachse, Gelenke sitzen an ihren Enden und nicht im Knoten. Geht nicht mit starren Stabenden und bei Einflusslinien.')}</p>
             </div>
          </div>
          <p id="id_qs_hinweis" class="hinweis breit" style="display:none"></p>
@@ -630,20 +645,38 @@ export class drDialogStabEigenschaften extends LitElement {
   }
 
   //---------------------------------------------------------------------------------------------------------------
-  // Voute: Lage der Schwerachse, siehe voute.ts
-  set_voute_lage(lage: number) {
+  // Rubin-Stab: Lage der Schwerachse, siehe voute.ts. Eigene Werte e_a und e_e in cm
+  set_voute_lage(lage: number, versatz_a: number, versatz_e: number) {
     //-------------------------------------------------------------------------------------------------------------
     const el = this.shadowRoot?.getElementById('id_voute_lage') as HTMLSelectElement | null;
     if (el) el.value = String(lage);
+    const el_a = this.shadowRoot?.getElementById('id_versatz_a') as HTMLInputElement | null;
+    const el_e = this.shadowRoot?.getElementById('id_versatz_e') as HTMLInputElement | null;
+    if (el_a) el_a.value = String(versatz_a);
+    if (el_e) el_e.value = String(versatz_e);
     this.show_div();
   }
 
   //---------------------------------------------------------------------------------------------------------------
   get_voute_lage(): number {
     //-------------------------------------------------------------------------------------------------------------
-    if (!this._mit_voute()) return 0;
+    if (this.system !== 0 || !ist_rubinstab(this.get_stabtyp())) return VOUTE_MITTE;
     const el = this.shadowRoot?.getElementById('id_voute_lage') as HTMLSelectElement | null;
-    return Number(el?.value ?? 0);
+    const lage = Number(el?.value ?? 0);
+    if (lage !== VERSATZ_EIGEN && !this._mit_voute()) return VOUTE_MITTE;      // Ober- und Unterkante gerade nur mit Voute
+    return lage;
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  get_versatz(): [number, number] {
+    //-------------------------------------------------------------------------------------------------------------
+    // e_a und e_e in cm, ein leeres Feld bedeutet null (Schwerachse durch den Knoten)
+    if (this.get_voute_lage() !== VERSATZ_EIGEN) return [0.0, 0.0];
+    const el_a = this.shadowRoot?.getElementById('id_versatz_a') as HTMLInputElement;
+    const el_e = this.shadowRoot?.getElementById('id_versatz_e') as HTMLInputElement;
+    const versatz_a = Number(el_a.value.replace(/,/g, '.').trim());
+    const versatz_e = Number(el_e.value.replace(/,/g, '.').trim());
+    return [versatz_a, versatz_e];
   }
 
   //---------------------------------------------------------------------------------------------------------------
@@ -789,7 +822,22 @@ export class drDialogStabEigenschaften extends LitElement {
     const voute_zeigen = baustein_sichtbar('voute') || this.get_querschnitt_ende() !== '';
     if (el_ende) el_ende.style.display = this.system === 0 && ist_rubinstab(typ) && voute_zeigen ? 'block' : 'none';
     const el_lage = shadow?.getElementById('id_div_voute_lage') as HTMLElement | null;
-    if (el_lage) el_lage.style.display = this._mit_voute() ? 'block' : 'none';
+    const lage = this.get_voute_lage();
+    const lage_zeigen = this.system === 0 && ist_rubinstab(typ) && (voute_zeigen || lage !== VOUTE_MITTE);
+    if (el_lage) el_lage.style.display = lage_zeigen ? 'block' : 'none';
+    const el_auswahl = shadow?.getElementById('id_voute_lage') as HTMLSelectElement | null;
+    if (el_auswahl) {
+      for (const option of el_auswahl.options) {                  // Ober- und Unterkante gerade nur mit Voute
+        const nur_voute = option.value === String(VOUTE_OBEN_GERADE) || option.value === String(VOUTE_UNTEN_GERADE);
+        option.hidden = nur_voute && !this._mit_voute();
+        option.disabled = option.hidden;
+      }
+      el_auswahl.value = String(lage);
+    }
+    const el_kante = shadow?.getElementById('id_kante_hinweis') as HTMLElement | null;
+    if (el_kante) el_kante.style.display = this._mit_voute() && lage !== VERSATZ_EIGEN ? 'block' : 'none';
+    const el_versatz = shadow?.getElementById('id_div_versatz') as HTMLElement | null;
+    if (el_versatz) el_versatz.style.display = lage === VERSATZ_EIGEN ? 'block' : 'none';
     // Rubin-Stab mit Voute und Bernoulli-Stab mit normalem Querschnitt: vorhandene Bewehrung entfällt (bei mehreren Stäben vielleicht an einem anderen)
     const bw_da = this.bw_vorhanden || (this.mehrere && bewehrungssaetze.length > 0);
     const el_entfaellt = shadow?.getElementById('id_bw_entfaellt') as HTMLElement | null;

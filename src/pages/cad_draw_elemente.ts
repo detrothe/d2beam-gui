@@ -1,4 +1,4 @@
-import { VOUTE_MITTE, voute_versatz } from './voute';
+import { VERSATZ_EIGEN, VOUTE_MITTE, voute_versatz } from './voute';
 import Two from 'two.js'
 import { ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar } from './stabtypen';
 import { polygon_bei, satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
@@ -812,15 +812,24 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
 
 
 //--------------------------------------------------------------------------------------------------------
-function draw_schwerachse(obj: TCAD_Stab, tr: CTrans) {
+function schwerachse_versatz(obj: TCAD_Stab): [number, number] {
     //----------------------------------------------------------------------------------------------------
-    // Voute mit gerader Ober- oder Unterkante: geneigte Schwerachse (strichpunktiert) und Hebelarm am höheren Stabende
-    const group = new Two.Group();
+    // Rubin-Stab: Abstand der Schwerachse von den Knoten am Anfang und Ende in m, positiv zur gestrichelten Linie
     const h_a = (querschnittset.find((q) => q.name === obj.name_querschnitt)?.height ?? 0) / 100;       // von cm in m
     const h_e = (querschnittset.find((q) => q.name === obj.get_querschnitt_ende())?.height ?? 0) / 100;
-    const versatz = voute_versatz(obj.get_voute_lage(), h_a, h_e);
+    const lage = obj.get_voute_lage();
+    if (lage !== VERSATZ_EIGEN && (!(h_a > 0) || !(h_e > 0))) return [0.0, 0.0];
+    return voute_versatz(lage, h_a, h_e, obj.get_versatz_eigen());
+}
+
+//--------------------------------------------------------------------------------------------------------
+function draw_schwerachse(obj: TCAD_Stab, tr: CTrans) {
+    //----------------------------------------------------------------------------------------------------
+    // Schwerachse neben den Knoten (gerade Ober- oder Unterkante, eigene Werte): Achse strichpunktiert, dazu die Hebelarme
+    const group = new Two.Group();
+    const versatz = schwerachse_versatz(obj);
     const L = stab_laenge(obj);
-    if (!(h_a > 0) || !(h_e > 0) || !(L > 0)) return group;
+    if (!(L > 0)) return group;
 
     const [xa, za] = stab_punkt(obj, tr, 0.0, versatz[0]);
     const [xe, ze] = stab_punkt(obj, tr, L, versatz[1]);
@@ -907,10 +916,11 @@ function draw_stab_gelenke(obj: TCAD_Stab, tr: CTrans) {
     let index1 = obj.index1
     let index2 = obj.index2
 
-    x1 = Math.round(tr.xPix(get_cad_node_X(index1) + co * aL));
-    z1 = Math.round(tr.zPix(get_cad_node_Z(index1) + si * aL));
-    x2 = Math.round(tr.xPix(get_cad_node_X(index2) - co * aR));
-    z2 = Math.round(tr.zPix(get_cad_node_Z(index2) - si * aR));
+    const [e_a, e_e] = schwerachse_versatz(obj);     // Gelenke sitzen an den Enden der Schwerachse
+    x1 = Math.round(tr.xPix(get_cad_node_X(index1) + co * aL - si * e_a));
+    z1 = Math.round(tr.zPix(get_cad_node_Z(index1) + si * aL + co * e_a));
+    x2 = Math.round(tr.xPix(get_cad_node_X(index2) - co * aR - si * e_e));
+    z2 = Math.round(tr.zPix(get_cad_node_Z(index2) - si * aR + co * e_e));
 
     if (obj.gelenk[2] > 0) {                         // Momentengelenk links
         dx = co * distL; //(a + radius)
@@ -1440,7 +1450,7 @@ function stab_hoehen(st: TCAD_Stab): THoehen | null {
         const h_e = (querschnittset.find((q) => q.name === ende)?.height ?? 0) / 100;
         const L = stab_laenge(st) - st.aL - st.aR;
         if (h_e > 0 && L > 0) {
-            const [e_a, e_e] = voute_versatz(st.get_voute_lage(), h, h_e);
+            const [e_a, e_e] = voute_versatz(st.get_voute_lage(), h, h_e, st.get_versatz_eigen());
             return (x: number) => {
                 const xi = Math.min(1, Math.max(0, x / L));
                 const hx = h + (h_e - h) * xi;
@@ -1450,6 +1460,14 @@ function stab_hoehen(st: TCAD_Stab): THoehen | null {
         }
     }
     const zso = ql!.zso / 100 > 0 && ql!.zso / 100 < h ? ql!.zso / 100 : h / 2;
+    if (st.get_voute_lage() === VERSATZ_EIGEN) {             // Rubin-Stab: Schwerachse neben den Knoten
+        const [e_a, e_e] = st.get_versatz_eigen();
+        const L = stab_laenge(st);
+        return (x: number) => {
+            const e = e_a + (e_e - e_a) * Math.min(1, Math.max(0, x / L));
+            return [zso - e, h - zso + e];
+        };
+    }
     return () => [zso, h - zso];
 }
 

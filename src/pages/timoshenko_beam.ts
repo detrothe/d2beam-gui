@@ -66,7 +66,7 @@ export class CTimoshenko_beam extends CElement {
     sl0 = 0.0   // Stablänge gesamt mit starren Enden
     aL = 0.0   // starres Ende Links
     aR = 0.0   // starres Ende rechts
-    achsversatz = [0.0, 0.0, 0.0, 0.0]   // Voute mit gerader Ober- oder Unterkante: Stabachse ab dem Knoten [x1, z1, x2, z2], global
+    achsversatz = [0.0, 0.0, 0.0, 0.0]   // Rubin-Stab mit Schwerachse neben den Knoten: Stabachse ab dem Knoten [x1, z1, x2, z2], global
     dx = 0.0
     dz = 0.0
     normalkraft = 0.0

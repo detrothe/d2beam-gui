@@ -3027,9 +3027,27 @@ Schwerachse ist dann ebenfalls eine Gerade, aber geneigt. Unten ist die Seite de
 - Stellen $x$ und Lasten gibst du weiter auf der Systemlinie ein. Eine Streckenlast behält Richtung und Resultierende. Weil die Schwerachse etwas länger
   ist, steht im Tab Ergebnisse ein etwas kleinerer Wert je Meter, zum Beispiel 29,92 statt 30 kN/m. Einzellasten im Stab greifen an der Schwerachse an,
   Knotenlasten am Knoten.
+- Ein Gelenk sitzt am Ende der Schwerachse, also zwischen dem Hebelarm und dem elastischen Stab. Der Hebelarm bleibt biegesteif am Knoten. Am Gelenk
+  ist $M_y = 0$, am Knoten kommt trotzdem ein Moment an, zum Beispiel $N\cdot e$ aus der Normalkraft.
 - Das geht nicht zusammen mit starren Stabenden und nicht bei Einflusslinien.
 
-Im Tab System siehst du die geneigte Schwerachse als blaue strichpunktierte Linie. Geprüft ist das mit den App-Tests t120 gegen Modelle, in denen kurze,
+**Eigene Werte $e_a$ und $e_e$.** Den Versatz kannst du beim Rubin-Stab auch selbst eingeben, bei einer Voute und bei konstantem Querschnitt. $e_a$ gilt
+am Stabanfang, $e_e$ am Stabende, in cm und quer zur Stabachse, positiv zur Seite der gestrichelten Linie. Das brauchst du, wenn die Systemlinie nicht in
+der Schwerachse liegt: Liegen die Knoten an der Oberkante eines Rechtecks mit der Höhe $h$, ist $e_a = e_e = h/2$. Alles andere gilt wie oben. Mit
+Bewehrung zählt der Abstand bis zur ideellen Schwerachse. Bei gleichem Versatz an beiden Enden bleibt die Schwerachse parallel zur Systemlinie und gleich lang.
+
+**Beispiel: Träger, der an der Oberkante gelagert ist.** Rechteck 30/40 cm, $L = 6$ m, $q = 10$ kN/m, beide Lager auch waagerecht fest, schubstarr,
+$e = 20$ cm. Biegt sich der Träger durch, drehen sich die Stabenden und mit ihnen die Hebelarme. Die festen Lager halten dagegen, es entsteht eine
+waagerechte Lagerkraft $H$:
+
+$$
+H = \frac{q\cdot L^2\cdot e}{12\cdot\left(\dfrac{I_y}{A} + e^2\right)} = \frac{10\cdot 6^2\cdot 0{,}20}{12\cdot(0{,}01333 + 0{,}04)} = 112{,}5\ \text{kN} .
+$$
+
+In Feldmitte bleibt $M_y = q\cdot L^2/8 - H\cdot e = 45 - 22{,}5 = 22{,}5$ kNm, die Hälfte des Wertes ohne Versatz. d2beam rechnet dasselbe. Ist ein
+Lager waagerecht verschieblich, wird $H = 0$, und der Versatz ändert die Schnittgrößen nach Theorie I. Ordnung nicht.
+
+Im Tab System siehst du die versetzte Schwerachse als blaue strichpunktierte Linie. Geprüft ist das mit den App-Tests t120 und t121 gegen Modelle, in denen kurze,
 sehr steife Stäbe die Hebelarme ersetzen, und mit dem Arbeitssatz. Für Stahlbeton mit Rissen nimmst du weiter den Bernoulli-Stab mit veränderlichem
 Schichtenquerschnitt (Schichtenstab).
 
@@ -3061,7 +3079,7 @@ Gibst du den Kreisring selbst ein (Rohr mit $D = 2r + t$ und $t = 50$ cm), erhä
 damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Determinante. Mit der geometrischen
 Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam $\alpha_{cr}$ bei
 Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
-Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108, t112, t119 und t120 (Rubin-Stab).
+Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108, t112, t119, t120 und t121 (Rubin-Stab).
 Zur unabhängigen Kontrolle rechnet das Skript `t108_tschebyscheff.py` (Ordner `scripts/apptest/nachrechnung/`) Rubin-Stäbe mit Voute, veränderlicher
 Normalkraft und Bettung mit Tschebyscheff-Polynomen statt Potenzreihen nach: Knicklasten und Zustandslinien stimmen in allen ausgegebenen Stellen überein.
 
@@ -3693,7 +3711,7 @@ erste Eigenform erfasst $8/\pi^2 = 81{,}06$ % der Masse.
 **Grenzen.** Zeitverlauf und Antwortspektrum brauchen eine Massenmatrix, die nicht von $\omega$ abhängt. Dafür nimmst du Timoshenko- oder
 Bernoulli-Stäbe. Mit dem Rubin-Stab kannst du vorher prüfen, wie fein du sie teilen musst. Die Matrizen $\mathbf K$ und $\mathbf M$,
 die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element und dienen nur zum Vergleich. Die App-Tests dazu
-heißen t107, mit Voute t109, t119 und t120.
+heißen t107, mit Voute t109, t119 und t120, mit eigenem Versatz t121.
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 

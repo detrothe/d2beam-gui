@@ -5828,6 +5828,42 @@ for _m, _t in (('t120d1_mit_starrem_ende', 'geht nicht mit starren Stabenden'), 
     PRUEFUNGEN.append((_m, 'Meldung „' + _t + '“', 1.0, 0.0, lambda z, t=_t: float(any(t in r for r in z))))
 
 
+# T121: Rubin-Stab mit eigenem Versatz der Schwerachse e_a, e_e (V4.19.0). Von Hand: Schnittgrößen am Kragarm aus dem Gleichgewicht; Einfeldträger
+# mit den Knoten an der Oberkante und festen Lagern, H = q L² e/12/(I/A + e²). Sonst gegen „_ref" (starre kurze Stäbe, siehe modelle.py)
+def kragarm121(e_a, e_e):
+    """Kragarm von (0, 0) nach (4, −3), am Kopf Px = 100, Pz = 20 kN, My = 5 kNm: N, V, M am Anfang der Schwerachse, e in m"""
+    xa, za = 0.6 * e_a, 0.8 * e_a
+    xe, ze = 4.0 + 0.6 * e_e, -3.0 + 0.8 * e_e
+    L = math.hypot(xe - xa, ze - za)
+    c, s = (xe - xa) / L, (ze - za) / L
+    return 100.0 * c + 20.0 * s, -100.0 * s + 20.0 * c, 5.0 + (-3.0 - za) * 100.0 - (4.0 - xa) * 20.0
+
+
+_LF121 = [f'## Lastfall {_n}' for _n in range(1, 12)]
+for _m, _ea, _ee, _el in (('t121a1_kragarm_parallel', 0.20, 0.20, '1.1'), ('t121a2_kragarm_geneigt', -0.10, 0.25, '1.1'),
+                          ('t121a3_kragarm_bewehrt', 0.20, 0.20, '1.1'), ('t121a4_kragarm_voute', 0.15, -0.05, '1.1')):
+    for _i, _text in enumerate(('N [kN]', 'V [kN]', 'M [kNm]')):
+        PRUEFUNGEN.append((_m, 'LF 2: Gleichgewicht an der versetzten Schwerachse, Stabanfang ' + _text, kragarm121(_ea, _ee)[_i], 0.0051, lambda z, i=_i, e=_el: wert(z, 'Stabendkräfte', e, i + 1, '## Lastfall 2')))
+    _faelle = _LF121 if _m != 't121a4_kragarm_voute' else _LF121[:10]      # Vorspannung σ_V (LF 11) geht nicht mit Voute
+    PRUEFUNGEN.append((_m, 'alle Lastfälle: Kopfverformungen wie mit starren Stäben, größter Unterschied', 0.0, 0.0101, lambda z, r=_m + '_ref', f=_faelle: groesste_abweichung120(z, r, 'Knotenverformungen', f, ('2',))))
+    PRUEFUNGEN.append((_m, 'alle Lastfälle: Lagerkräfte wie mit starren Stäben, größter Unterschied', 0.0, 0.0101, lambda z, r=_m + '_ref', f=_faelle: groesste_abweichung120(z, r, 'Lagerreaktionen', f, ('1',))))
+for _m, _kn, _la in (('t121b1_rahmen_th2', ('1', '2', '3', '4'), ('1', '4')), ('t121b2_rahmen_th2_gelenk', ('1', '2', '3', '4'), ('1', '4')), ('t121b3_stuetze_gebettet', ('1', '2'), ('1',))):
+    PRUEFUNGEN.append((_m, 'Th. II. O.: Knotenverformungen wie mit starren Stäben, größter Unterschied', 0.0, 0.0301, lambda z, r=_m + '_ref', k=_kn: groesste_abweichung120(z, r, 'Knotenverformungen', ['## Kombination 1'], k)))
+    PRUEFUNGEN.append((_m, 'Th. II. O.: Lagerkräfte wie mit starren Stäben, größter Unterschied', 0.0, 0.0201, lambda z, r=_m + '_ref', k=_la: groesste_abweichung120(z, r, 'Lagerreaktionen', ['## Kombination 1'], k)))
+    for _n in (0, 1, 2):
+        PRUEFUNGEN.append((_m, f'α_cr[{_n + 1}] wie mit starren Stäben, Unterschied', 0.0, 0.0101, lambda z, n=_n, r=_m + '_ref': alpha_cr(z)[n] - alpha_cr(zwilling(r))[n]))
+for _m in ('t121c1_rahmen_frequenzen', 't121c2_rahmen_frequenzen_druck'):
+    for _n in range(5):
+        PRUEFUNGEN.append((_m, f'Frequenz {_n + 1} [Hz] wie mit starren Stäben, Unterschied', 0.0, 0.0101, lambda z, n=_n, r=_m + '_ref': frequenzen(z)[n] - frequenzen(zwilling(r))[n]))
+_H121 = 10.0 * 6.0 ** 2 * 0.2 / 12.0 / (0.4 ** 2 / 12.0 + 0.2 ** 2)          # 112,5 kN
+PRUEFUNGEN.append(('t121e_traeger_an_der_oberkante', 'LF 2: H = q L² e/12/(I/A + e²) [kN]', _H121, 0.0051, lambda z: abs(wert(z, 'Lagerreaktionen', '1', 1, '## Lastfall 2'))))
+PRUEFUNGEN.append(('t121e_traeger_an_der_oberkante', 'LF 2: Feldmitte M = q L²/8 − H e [kNm]', 45.0 - _H121 * 0.2, 0.0051, lambda z: abs(wert(z, 'Stabendkräfte', '1.1', 6, '## Lastfall 2'))))
+for _m, _t in (('t121d1_mit_starrem_ende', 'geht nicht mit starren Stabenden'), ('t121d2_mit_einflusslinie', 'geht nicht bei Einflusslinien'),
+               ('t121a2_kragarm_geneigt', 'e_a = -10 cm am Anfang und e_e = 25 cm am Ende')):
+    PRUEFUNGEN.append((_m, 'Meldung „' + _t + '“', 1.0, 0.0, lambda z, t=_t: float(any(t in r for r in z))))
+
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

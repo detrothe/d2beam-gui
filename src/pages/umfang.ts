@@ -117,6 +117,7 @@ function benoetigt(eingabe: any): TBedarf[] {
     // Stäbe in der Reihenfolge der Eingabe, das ist auch ihre Nummer in den Ergebnissen
     const voute: number[] = [];
     const rubin: number[] = [];
+    const versatz: number[] = [];
     const vorverformt: number[] = [];
     const unstetig: number[] = [];
     const nur_zug_druck: number[] = [];
@@ -141,7 +142,9 @@ function benoetigt(eingabe: any): TBedarf[] {
         nr++;
         const typ = Number(element.stabTyp ?? 0);
         const qname_ende = element.name_querschnitt_ende ?? '';
+        const mit_versatz = Number(element.voute_lage ?? 0) === 3 && (ungleich_null(element.versatz_a) || ungleich_null(element.versatz_e));
         if (typ === 8 && qname_ende !== '' && qname_ende !== element.name_querschnitt) voute.push(nr);
+        else if (typ === 8 && mit_versatz) versatz.push(nr);
         else if (typ === 8) rubin.push(nr);
         if (typ === 2 || typ === 3) nur_zug_druck.push(nr);
         if (typ >= 4 && typ <= 7) bernoulli.push(nr);
@@ -156,9 +159,10 @@ function benoetigt(eingabe: any): TBedarf[] {
     }
 
     const staebe = (liste: number[]) => liste.join(', ');
+    if (versatz.length > 0) bedarf.push({ baustein: 'voute', grund: () => msg(str`Versatz der Schwerachse (Stab ${staebe(versatz)})`) });
     if (voute.length > 0) bedarf.push({ baustein: 'voute', grund: () => msg(str`Voute (Stab ${staebe(voute)})`) });
     // den Stabtyp Rubin zeigt auch der Baustein Vouten
-    const mit_rubin = voute.length > 0 || umfang_gewaehlt.bausteine.includes('voute');
+    const mit_rubin = voute.length > 0 || versatz.length > 0 || umfang_gewaehlt.bausteine.includes('voute');
     if (rubin.length > 0 && !mit_rubin) bedarf.push({ stufe: 'C', grund: () => msg(str`Rubin-Stab (Stab ${staebe(rubin)})`) });
     if (vorverformt.length > 0) bedarf.push({ stufe: 'C', grund: () => msg(str`Vorverformung (Stab ${staebe(vorverformt)})`) });
     if (massen) bedarf.push({ baustein: 'dynamik', grund: () => msg('Knotenmassen') });

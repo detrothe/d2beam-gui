@@ -10,7 +10,7 @@ import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { beton_aktiv } from './kriechen_ec2';
 import { form_aus_querschnitt, form_ok, h0_aller_arten, ist_querschnittsform } from './querschnittsformen';
-import { VOUTE_MITTE, ist_voutenart, voute_versatz, voute_form, voute_masse, voute_steigung, voute_zeichen } from './voute';
+import { VERSATZ_EIGEN, VOUTE_MITTE, ist_voutenart, voute_versatz, voute_form, voute_masse, voute_steigung, voute_zeichen } from './voute';
 import { bewehrung_grenzen, bezugsachse, hat_schichtquerschnitt, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
 import { spann_grenze_eingehalten, spann_grenzen_satz } from './spann_grenzen';
@@ -80,7 +80,7 @@ interface TTeilPlan {
     elem0: number          // Index des ersten Teilelements
     co: number
     si: number
-    versatz: [number, number, number, number]   // Voute: Anfang und Ende der Schwerachse ab dem Knoten [x1, z1, x2, z2], global
+    versatz: [number, number, number, number]   // Rubin-Stab: Anfang und Ende der Schwerachse ab dem Knoten [x1, z1, x2, z2], global
     co_ein: number         // Richtung und Länge der eingegebenen Systemlinie, ohne Versatz wie co, si und L_el
     si_ein: number
     dehnung: number        // L_el / elastische Länge auf der Systemlinie
@@ -122,21 +122,28 @@ function voute_teil(obj: TCAD_Stab, xi1: number, xi2: number): TVoute | null {
     return { a: voute_form(ganz, xi1), e: voute_form(ganz, xi2) }
 }
 
-// Voute mit gerader Ober- oder Unterkante: Anfang und Ende der Schwerachse ab dem Knoten [x1, z1, x2, z2] in m, global.
+// Voute mit gerader Ober- oder Unterkante, eigene Werte e_a und e_e: Anfang und Ende der Schwerachse ab dem Knoten [x1, z1, x2, z2] in m, global.
 // co, si = Richtung der Systemlinie
 function achsversatz(obj: TCAD_Stab, co: number, si: number): [number, number, number, number] {
-    const q = voute_querschnitte(obj)
     const lage = obj.get_voute_lage()
-    if (!q || lage === VOUTE_MITTE) return [0.0, 0.0, 0.0, 0.0]
-    const [e_a, e_e] = voute_versatz(lage, q.qa.height / 100.0, q.qe.height / 100.0)
+    if (System === FACHWERK || lage === VOUTE_MITTE) return [0.0, 0.0, 0.0, 0.0]
+    let h_a = 0.0
+    let h_e = 0.0
+    const q = voute_querschnitte(obj)
+    if (q) {
+        h_a = q.qa.height / 100.0
+        h_e = q.qe.height / 100.0
+    }
+    const [e_a, e_e] = voute_versatz(lage, h_a, h_e, obj.get_versatz_eigen())
     if (e_a === 0.0 && e_e === 0.0) return [0.0, 0.0, 0.0, 0.0]
     return [-si * e_a, co * e_a, -si * e_e, co * e_e]
 }
 
-// Streckenlast der Lastart art als [Lastart, Faktor] auf den Teilelementen. Liegt der Stab auf der geneigten Schwerachse einer Voute, bleiben
+// Streckenlast der Lastart art als [Lastart, Faktor] auf den Teilelementen. Liegt der Stab auf einer geneigten Schwerachse neben den Knoten, bleiben
 // Richtung und Resultierende wie auf der Systemlinie: dann nur die globalen Lastarten 1 (z) und 3 (x) je m Schwerachse
 function streckenlast_anteile(plan: TTeilPlan, art: number): [number, number][] {
-    if (plan.versatz.every((v) => v === 0.0)) return [[art, 1.0]]
+    const drehung = Math.abs(plan.co - plan.co_ein) + Math.abs(plan.si - plan.si_ein)
+    if (drehung < 1.0e-12) return [[art, 1.0]]              // ohne Versatz oder parallel verschoben
     let gx = 0.0
     let gz = 0.0
     if (art === 0) {
@@ -203,16 +210,24 @@ function voute_pruefen(obj: TCAD_Stab): string[] {
     if (1.0 + voute_steigung({ a: form_aus_querschnitt(q.qa), e: form_aus_querschnitt(q.qe) }) > VOUTE_MAX * (1.0 + 1.0e-9)) {
         texte.push(msg(str`Stab ${obj.ID}: Die Maße des Querschnitts dürfen sich im Stab höchstens um den Faktor ${VOUTE_MAX} ändern.`))
     }
-    if (obj.get_voute_lage() !== VOUTE_MITTE) {
-        if (obj.aL > 0.0 || obj.aR > 0.0) {
-            texte.push(msg(str`Stab ${obj.ID}: Eine Voute mit gerader Ober- oder Unterkante geht nicht mit starren Stabenden.`))
-        }
-        if (einflusslinien) {
-            texte.push(msg(str`Stab ${obj.ID}: Eine Voute mit gerader Ober- oder Unterkante geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.`))
-        }
-    }
     if (lasten_von(obj).some((last) => last.typ === 3)) {
         texte.push(msg(str`Stab ${obj.ID}: Vorspannung geht nicht mit veränderlichem Querschnitt.`))
+    }
+    return texte
+}
+
+// Fehlermeldungen zu einer Schwerachse neben den Knoten
+function versatz_pruefen(obj: TCAD_Stab): string[] {
+    const texte: string[] = []
+    const lage = obj.get_voute_lage()
+    if (lage === VOUTE_MITTE) return texte
+    const starr = obj.aL > 0.0 || obj.aR > 0.0
+    if (lage === VERSATZ_EIGEN) {
+        if (starr) texte.push(msg(str`Stab ${obj.ID}: Der Versatz der Schwerachse (e_a, e_e) geht nicht mit starren Stabenden.`))
+        if (einflusslinien) texte.push(msg(str`Stab ${obj.ID}: Der Versatz der Schwerachse (e_a, e_e) geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.`))
+    } else {
+        if (starr) texte.push(msg(str`Stab ${obj.ID}: Eine Voute mit gerader Ober- oder Unterkante geht nicht mit starren Stabenden.`))
+        if (einflusslinien) texte.push(msg(str`Stab ${obj.ID}: Eine Voute mit gerader Ober- oder Unterkante geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.`))
     }
     return texte
 }
@@ -409,6 +424,7 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (obj.get_querschnitt_ende() !== '') {
                     for (const text of voute_pruefen(obj)) fehler(text)
                 }
+                for (const text of versatz_pruefen(obj)) fehler(text)
             } else if (ist_bernoulli) {
                 hat_bernoulli = true
                 if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
@@ -615,7 +631,7 @@ export function cad_rechnen(nur_pruefen = false) {
             const L = Math.sqrt(dx * dx + dz * dz)
             const co_ein = L > 1e-12 ? dx / L : 1.0
             const si_ein = L > 1e-12 ? dz / L : 0.0
-            // Voute mit gerader Ober- oder Unterkante: der Stab liegt auf seiner geneigten Schwerachse
+            // Schwerachse neben den Knoten: der Stab liegt auf seiner Schwerachse, starre Arme führen zu den Knoten
             const versatz = achsversatz(obj, co_ein, si_ein)
             let co = co_ein
             let si = si_ein
@@ -968,7 +984,7 @@ export function cad_rechnen(nur_pruefen = false) {
                 element[ielem].x2 = node[nod2].x;
                 element[ielem].z1 = node[nod1].z;
                 element[ielem].z2 = node[nod2].z;
-                if (erstes) {                               // Voute: Schwerachse neben dem Knoten
+                if (erstes) {                               // Rubin-Stab: Schwerachse neben dem Knoten
                     element[ielem].achsversatz[0] = plan.versatz[0]
                     element[ielem].achsversatz[1] = plan.versatz[1]
                     element[ielem].x1 += plan.versatz[0]
@@ -1084,11 +1100,14 @@ export function cad_rechnen(nur_pruefen = false) {
                 const masse_a = voute_masse(v.a).map((wert) => myFormat(wert * 100.0, 0, 2)).join('/')
                 const masse_e = voute_masse(v.e).map((wert) => myFormat(wert * 100.0, 0, 2)).join('/')
                 write(msg(str`Stab ${obj.elNo}: veränderlicher Querschnitt, ${zeichen} = ${masse_a} cm am Anfang und ${masse_e} cm am Ende`))
-                if (plan.versatz.some((wert) => wert !== 0.0)) {
+                if (obj.get_voute_lage() !== VERSATZ_EIGEN && plan.versatz.some((wert) => wert !== 0.0)) {
                     const e = Math.max(Math.hypot(plan.versatz[0], plan.versatz[1]), Math.hypot(plan.versatz[2], plan.versatz[3]))
                     write(msg(str`Stab ${obj.elNo}: Die Schwerachse liegt am höheren Stabende um ${myFormat(e * 100.0, 0, 2)} cm neben dem Knoten`))
                 }
                 if (voute_mit_schubfaktor(obj)) write_hinweis(msg(str`Hinweis: Stab ${obj.elNo} rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.`))
+            }
+            if (System !== FACHWERK && obj.get_voute_lage() === VERSATZ_EIGEN) {
+                write(msg(str`Stab ${obj.elNo}: Schwerachse neben den Knoten, e_a = ${myFormat(obj.versatz_a, 0, 2)} cm am Anfang und e_e = ${myFormat(obj.versatz_e, 0, 2)} cm am Ende, positiv zur gestrichelten Linie`))
             }
             if (n > 1) write(msg(str`Stab ${obj.elNo}: Elemente ${el_name(plan.elem0)} bis ${el_name(plan.elem0 + n - 1)}`))
             if (obj.k_0 > 0.0 && (obj.k_1 ?? 0.0) > 0.0) {
