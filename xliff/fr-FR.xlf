@@ -9279,6 +9279,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Federn am Lager, Temperatur, Spannschloss und Stützensenkung sind immer dabei.</source>
   <target>Les ressorts aux appuis, la température, les ridoirs et le tassement d’appui sont toujours inclus.</target>
 </trans-unit>
+<trans-unit id="sb873aba2fc30e5e2">
+  <source>Tutorial „Erste Schritte“</source>
+  <target>Tutoriel « Premiers pas »</target>
+</trans-unit>
+<trans-unit id="sb9de95127ca5e3a6">
+  <source>Einen Einfeldträger Schritt für Schritt eingeben, rechnen und mit der Handrechnung vergleichen. Öffnet sich in einem neuen Browser-Tab.</source>
+  <target>Saisis pas à pas une poutre sur deux appuis, calcule-la et compare avec le calcul à la main. En allemand. S’ouvre dans un nouvel onglet du navigateur.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

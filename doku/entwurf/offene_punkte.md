@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 31. Dezember 2026, V4.13.1 (Branch `federgelenke`, main V4.9.2). Zusammengestellt aus den Entwürfen
+Stand 31. Dezember 2026, V4.14.0 (Branch `federgelenke`, main V4.9.2). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (31.12.2026):** V4.13.1: Funktionsumfang, Stufe 4: **Tutorial „Erste Schritte“** (`doku/tutorial_erste_schritte/`, Einfeldträger mit Gleichlast
+- **Stand beim Sichern (31.12.2026):** V4.14.0: Tutorial „Erste Schritte“ als **Kachel im Willkommensdialog** (`dr-dialog_willkommen.ts`), in der installierten App
+  auf dem iPad im Overlay (`oeffne_doku_aus_dialog()` in `dokument_overlay.ts`), dort noch nicht angesehen.
+- **Davor (31.12.2026):** V4.13.1: Funktionsumfang, Stufe 4: **Tutorial „Erste Schritte“** (`doku/tutorial_erste_schritte/`, Einfeldträger mit Gleichlast
   und Einzellast, geschrieben für Stufe A), verlinkt in allen Kurzdokus. Rechenkern und Bedienung unverändert.
 - **Davor (30.12.2026):** V4.13.0: Funktionsumfang, Stufe 3: **Lagerbilder** zum Antippen im Lager-Dialog (`LAGERBILDER` in `dr-dialog_lager.ts`), **Link `?umfang=A`**
   (`umfang_aus_link()` in `umfang_zustand.ts`), Spannschloss immer sichtbar (gehört zur Aussteifung, Nutzer 30.12.2026).
@@ -164,7 +166,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 - **Vorschläge für den nächsten Schritt:**
   - **Funktionsumfang (Einsteigermodus):** Entwurf `einsteigermodus_entwurf.md`, Stufe 1 in V4.10.0, Stufe 2 (Dialoge) in V4.12.0, Stufe 3 (Lagerbilder, Link `?umfang=A`) in V4.13.0,
     Stufe 4 (Tutorial „Erste Schritte“) in V4.13.1. Offen: mit Studierenden erproben.
-    Vorschlag vom 31.12.2026, noch nicht beauftragt: Tutorial „Erste Schritte“ im Willkommensdialog neben den Einführungsvideos verlinken.
+    Das Tutorial ist seit V4.14.0 im Willkommensdialog verlinkt.
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
      stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) die Schritte 1 (Verformungen, V4.8.0), 2 (wandernde Last, V4.9.0) und 3 (Tutorial, V4.9.2) sind fertig. Offen, auf Auftrag:
      später vielleicht ein wandernder Lastzug.

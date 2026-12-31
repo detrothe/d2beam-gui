@@ -42,6 +42,9 @@ länger gedrückt.
 Er stellt den **Funktionsumfang** auf die kleinste Stufe, dann siehst du nur das, was du hier brauchst. Mehr Funktionen schaltest du
 später mit **ändern** wieder ein.
 
+Hast du das Tutorial aus dem Willkommensdialog von d2beam geöffnet, geht es auch ohne den Link: Drück dort beim Funktionsumfang auf
+**ändern** und wähl „linear elastisch, Th. I. Ordnung“.
+
 ![Willkommensdialog](bilder/app/willkommen.png){width=75%}
 
 Klick auf **Neues System**. Im nächsten Dialog ist **Stabwerk** schon ausgewählt, also drückst du nur noch **ok**.

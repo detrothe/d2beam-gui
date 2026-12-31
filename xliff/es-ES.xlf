@@ -9280,6 +9280,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Federn am Lager, Temperatur, Spannschloss und Stützensenkung sind immer dabei.</source>
   <target>Los resortes en los apoyos, la temperatura, los tensores y el asiento de apoyos siempre están incluidos.</target>
 </trans-unit>
+<trans-unit id="sb873aba2fc30e5e2">
+  <source>Tutorial „Erste Schritte“</source>
+  <target>Tutorial «Primeros pasos»</target>
+</trans-unit>
+<trans-unit id="sb9de95127ca5e3a6">
+  <source>Einen Einfeldträger Schritt für Schritt eingeben, rechnen und mit der Handrechnung vergleichen. Öffnet sich in einem neuen Browser-Tab.</source>
+  <target>Introduce paso a paso una viga biapoyada, calcúlala y compárala con el cálculo a mano. En alemán. Se abre en una nueva pestaña del navegador.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

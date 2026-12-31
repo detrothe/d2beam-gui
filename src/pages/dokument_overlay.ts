@@ -21,6 +21,7 @@ function ist_apple_standalone(): boolean {
 let overlay: HTMLDivElement | null = null;
 let overlay_frame: HTMLIFrameElement | null = null;
 let verlauf: string[] = [];      // im Overlay geöffnete Seiten, „zurück“ geht eine Seite zurück
+let nach_schliessen: (() => void) | null = null;   // Aufruf nach dem Schließen des Overlays, z. B. Willkommensdialog wieder zeigen
 
 function schliesse_dokument_overlay() {
   if (!overlay) return;
@@ -29,6 +30,11 @@ function schliesse_dokument_overlay() {
   overlay_frame = null;
   verlauf = [];
   document.removeEventListener('keydown', taste_gedrueckt);
+  const aufruf = nach_schliessen;
+  nach_schliessen = null;
+  if (aufruf !== null) {
+    aufruf();
+  }
 }
 
 function taste_gedrueckt(ev: KeyboardEvent) {
@@ -116,6 +122,20 @@ function fange_links_ab(iframe: HTMLIFrameElement, oeffne: (url: string) => void
     }
     oeffne(url.href);
   });
+}
+
+//---------------------------------------------------------------------------------------------------------------
+export function oeffne_doku_aus_dialog(datei: string, dialog_schliessen: () => void, dialog_oeffnen: () => void) {
+  //-------------------------------------------------------------------------------------------------------------
+  // HTML-Dokument aus einem modalen Dialog heraus öffnen: im neuen Tab, in der installierten App unter iOS/iPadOS im
+  // Overlay. Ein modaler Dialog läge über dem Overlay, darum wird er so lange geschlossen.
+  if (ist_apple_standalone()) {
+    dialog_schliessen();
+    zeige_dokument_overlay(new URL(datei, document.baseURI).href);
+    nach_schliessen = dialog_oeffnen;
+  } else {
+    window.open(datei, '_blank', 'noopener');
+  }
 }
 
 //---------------------------------------------------------------------------------------------------------------

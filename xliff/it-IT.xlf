@@ -9279,6 +9279,14 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Federn am Lager, Temperatur, Spannschloss und Stützensenkung sind immer dabei.</source>
   <target>Le molle ai vincoli, la temperatura, i tenditori e i cedimenti dei vincoli sono sempre inclusi.</target>
 </trans-unit>
+<trans-unit id="sb873aba2fc30e5e2">
+  <source>Tutorial „Erste Schritte“</source>
+  <target>Tutorial «Primi passi»</target>
+</trans-unit>
+<trans-unit id="sb9de95127ca5e3a6">
+  <source>Einen Einfeldträger Schritt für Schritt eingeben, rechnen und mit der Handrechnung vergleichen. Öffnet sich in einem neuen Browser-Tab.</source>
+  <target>Inserisci passo dopo passo una trave appoggiata, calcolala e confrontala con il calcolo a mano. In tedesco. Si apre in una nuova scheda del browser.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

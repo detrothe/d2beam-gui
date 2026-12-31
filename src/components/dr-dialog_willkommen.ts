@@ -9,6 +9,7 @@ import { standard_querschnitt_anlegen } from '../pages/querschnitte';
 import { list } from '../pages/cad_zustand';
 import { showDialog_info } from '../pages/cad_buttons';
 import { haken_css } from '../styles/dialog-css';
+import { oeffne_doku_aus_dialog } from '../pages/dokument_overlay';
 import { UMFANG_EREIGNIS, umfang_text } from '../pages/umfang';
 import { funktionsumfang_waehlen } from './dr-dialog_funktionsumfang';
 
@@ -236,6 +237,15 @@ export class drDialogWillkommen extends LitElement {
       .d2-start-grid.d2-drei {
          grid-template-columns: repeat(3, minmax(0, 1fr));
       }
+      /* vier Kacheln: in breiten Fenstern nebeneinander, dafür wird der Dialog breiter, sonst zwei je Zeile */
+      @media (min-width: 1020px) {
+         dialog.d2-breit {
+            width: 980px;
+         }
+         .d2-start-grid.d2-vier {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+         }
+      }
       .d2-start-tile {
          display: flex;
          flex-direction: column;
@@ -393,7 +403,8 @@ export class drDialogWillkommen extends LitElement {
             font-size: 1.5rem;
          }
          .d2-start-grid,
-         .d2-start-grid.d2-drei {
+         .d2-start-grid.d2-drei,
+         .d2-start-grid.d2-vier {
             grid-template-columns: minmax(0, 1fr);
          }
          .d2-start-tile {
@@ -509,6 +520,11 @@ export class drDialogWillkommen extends LitElement {
       show_video(); // neuer Browser-Tab, Dialog bleibt offen
    }
 
+   private _tutorial() {
+      // neuer Browser-Tab, Dialog bleibt offen; auf dem iPad in der installierten App im Overlay, danach kommt der Dialog wieder
+      oeffne_doku_aus_dialog('Tutorial_Erste_Schritte_deutsch.html', () => this.schliessen(), () => this.wieder_oeffnen());
+   }
+
    private _kurzinfo() {
       showDialog_info(); // legt sich über den Willkommensdialog, der bleibt offen
    }
@@ -545,13 +561,16 @@ export class drDialogWillkommen extends LitElement {
    }
 
    render() {
-      let gridKlasse = 'd2-start-grid';
+      // drei Kacheln, mit „Letztes System öffnen“ sind es vier
+      let dialogKlasse = '';
+      let gridKlasse = 'd2-start-grid d2-drei';
       if (this.letztesVorhanden) {
-         gridKlasse = 'd2-start-grid d2-drei';
+         dialogKlasse = 'd2-breit';
+         gridKlasse = 'd2-start-grid d2-vier';
       }
 
       return html`
-         <dialog id="dialog_willkommen" aria-labelledby="d2-start-title" @close="${this._closed}">
+         <dialog id="dialog_willkommen" class="${dialogKlasse}" aria-labelledby="d2-start-title" @close="${this._closed}">
             <section class="d2-start">
                <button type="button" class="d2-close" @click="${this.schliessen}"
                   title="${msg('Schließen')}" aria-label="${msg('Schließen')}">×</button>
@@ -571,6 +590,12 @@ export class drDialogWillkommen extends LitElement {
                   </div>
 
                   ${this.render_letztes()}
+
+                  <button type="button" class="d2-start-tile" id="id_willkommen_tutorial" @click="${this._tutorial}">
+                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14"/><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2z"/></svg>
+                     <span class="d2-title">${msg('Tutorial „Erste Schritte“')}</span>
+                     <span class="d2-desc">${msg('Einen Einfeldträger Schritt für Schritt eingeben, rechnen und mit der Handrechnung vergleichen. Öffnet sich in einem neuen Browser-Tab.')}</span>
+                  </button>
 
                   <button type="button" class="d2-start-tile" @click="${this._videos}">
                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
