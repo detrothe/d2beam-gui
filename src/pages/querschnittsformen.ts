@@ -135,13 +135,14 @@ export function h0_aller_arten(q: TH0Querschnitt & { wanddicke: number, ausrundu
 }
 
 //------------------------------------------------------------------------------------------------
-// Breite des Materials in Zeilen von oben nach unten (beim Rohr beide Wände zusammen) und äußerer Umriss.
+// Breite des Materials in Zeilen von oben nach unten (beim Rohr beide Wände zusammen), äußerer Umriss und
+// Hohlraum des Rohres (sonst leer).
 // Kreise werden durch Trapeze angenähert, Unterteilung gleichmäßig im Winkel, beim Rohr auch an den Rändern des Hohlraums
-export function form_zeilen(f: TQuerschnittsform): { material: TFormZeile[], umriss: TFormZeile[] } {
+export function form_zeilen(f: TQuerschnittsform): { material: TFormZeile[], umriss: TFormZeile[], hohlraum: TFormZeile[] } {
     //--------------------------------------------------------------------------------------------
     if (f.art === QS_I) {
         const zeilen = i_zeilen(f);
-        return { material: zeilen, umriss: zeilen };
+        return { material: zeilen, umriss: zeilen, hohlraum: [] };
     }
     const n = 48;
     const R = f.h / 2.0;
@@ -156,11 +157,14 @@ export function form_zeilen(f: TQuerschnittsform): { material: TFormZeile[], umr
     hoehen.sort((a, b) => a - b);
     const material: TFormZeile[] = [];
     const umriss: TFormZeile[] = [];
+    const hohlraum: TFormZeile[] = [];
     for (let i = 0; i < hoehen.length; i++) {
         if (i > 0 && hoehen[i] - hoehen[i - 1] < 1.0e-9 * R) continue;
         const aussen = sehne(R, hoehen[i]);
         umriss.push({ b: aussen, z: R + hoehen[i] });
-        material.push({ b: aussen - sehne(r, hoehen[i]), z: R + hoehen[i] });
+        const innen = sehne(r, hoehen[i]);
+        material.push({ b: aussen - innen, z: R + hoehen[i] });
+        if (r > 0.0 && Math.abs(hoehen[i]) <= r * (1.0 + 1.0e-9)) hohlraum.push({ b: innen, z: R + hoehen[i] });
     }
-    return { material, umriss };
+    return { material, umriss, hohlraum };
 }

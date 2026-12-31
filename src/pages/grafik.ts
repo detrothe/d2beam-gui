@@ -1454,13 +1454,15 @@ function spannungs_zeilen(ielem: number, lf: number, bau_a: number, th2: boolean
 // Geometrie eines Querschnitts für τ(z) beim Timoshenko-Stab: Lagen von oben (z0..z1 [m], Breite b0..b1 [m] linear),
 // Schwerpunkt zs [m von oben] und I [m⁴] aus der Geometrie (damit ∫τ b dz = V genau); null ohne Geometrie
 // (Querschnittswerte, Profil)
-// umriss: äußere Form, wenn sie nicht aus den Lagen folgt (Rohr, Vollkreis) oder die Lagen nur angenähert sind (Ausrundungen)
-type TQsGeometrie = { lagen: { z0: number, z1: number, b0: number, b1: number }[], zs: number, I: number, umriss?: { z: number, b: number }[] }
+// umriss: äußere Form, wenn sie nicht aus den Lagen folgt (Rohr, Vollkreis) oder die Lagen nur angenähert sind (Ausrundungen),
+// hohlraum: innerer Rand des Rohres, sonst leer
+type TQsGeometrie = { lagen: { z0: number, z1: number, b0: number, b1: number }[], zs: number, I: number, umriss?: { z: number, b: number }[], hohlraum: { z: number, b: number }[] }
 function qs_geometrie(qname: string): TQsGeometrie | null {
     const q = querschnittset.find((qs) => qs.name === qname)
     if (!q || q.className !== 'QuerschnittRechteck') return null
     let lagen: TQsGeometrie['lagen']
     let umriss: TQsGeometrie['umriss']
+    let hohlraum: TQsGeometrie['hohlraum'] = []
     if (q.definedQuerschnitt === 1 && q.height > 0 && q.width > 0) {
         lagen = [{ z0: 0, z1: q.height / 100, b0: q.width / 100, b1: q.width / 100 }]
     } else if (q.definedQuerschnitt === 4 && q.flanschbreite > 0 && q.flanschhoehe > 0 && q.steghoehe > 0) {
@@ -1483,6 +1485,7 @@ function qs_geometrie(qname: string): TQsGeometrie | null {
             const oben = zeilen.material[i - 1], unten = zeilen.material[i]
             if (unten.z > oben.z) lagen.push({ z0: oben.z / 100, z1: unten.z / 100, b0: oben.b / 100, b1: unten.b / 100 })
         }
+        hohlraum = zeilen.hohlraum.map((zeile) => ({ z: zeile.z / 100, b: zeile.b / 100 }))
         if (form.art !== QS_I || form.r > 0) umriss = zeilen.umriss.map((zeile) => ({ z: zeile.z / 100, b: zeile.b / 100 }))
     } else return null
     // Schwerpunkt und I je Lage (Trapez) numerisch, 200 Streifen je Lage
@@ -1495,7 +1498,7 @@ function qs_geometrie(qname: string): TQsGeometrie | null {
         }
     }
     const zs = Sz / A
-    return { lagen, zs, I: Jz - A * zs * zs, umriss }
+    return { lagen, zs, I: Jz - A * zs * zs, umriss, hohlraum }
 }
 
 // τ(z) [N/mm²] = −V S(z) / (I b(z)) mit S(z) = ∫ oben bis z von b (t − zs) dt (V in kN); z [m von oben], zbar [cm];
@@ -1852,6 +1855,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     let ao: number, au: number
     let stahl: { z: number, s: number, As: number, fliesst?: boolean, riss?: boolean, w?: number }[] = []
     let umriss: { z: number, b: number }[] = []
+    let hohlraum: { z: number, b: number }[] = []           // Rohr: innerer Rand
     let schichtgrenzen = true                               // Rohr und Vollkreis: keine waagerechten Linien im Umriss
     let verlauf: { z: number, s: number }[] = []
     let zustand: TSchichtSpannungen['zustand'] = undefined
@@ -1887,7 +1891,9 @@ function draw_spannungsschnitt(x0: number, z0: number) {
             if (form.art === QS_RECHTECK) {
                 umriss.push({ z: ao, b: form.b }, { z: au, b: form.b })
             } else {
-                umriss = form_zeilen(form).umriss.map((zeile) => ({ z: ao + zeile.z, b: zeile.b }))
+                const zeilen = form_zeilen(form)
+                umriss = zeilen.umriss.map((zeile) => ({ z: ao + zeile.z, b: zeile.b }))
+                hohlraum = zeilen.hohlraum.map((zeile) => ({ z: ao + zeile.z, b: zeile.b }))
                 schichtgrenzen = false
             }
             if (show_schub) schub_hinweis = msg('τ-Verlauf nicht bei veränderlichem Querschnitt')
@@ -1895,6 +1901,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
             const top = ao                                       // Oberkante in a-Koordinaten (Achse aus dem Element)
             if (geo.umriss) {
                 umriss = geo.umriss.map((zeile) => ({ z: top + zeile.z, b: zeile.b }))
+                hohlraum = geo.hohlraum.map((zeile) => ({ z: top + zeile.z, b: zeile.b }))
                 schichtgrenzen = false
             } else {
                 for (const l of geo.lagen) umriss.push({ z: top + l.z0, b: l.b0 }, { z: top + l.z1, b: l.b1 })
@@ -1927,10 +1934,23 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     // der Höhe), mit den Schichtgrenzen, hinter dem Spannungsbild
     if (umriss.length > 1) {
         const Q = (a: number, d: number): [number, number] => [tr.xPix(xs - si * a * hf + co * d * hf), tr.zPix(zs + co * a * hf + si * d * hf)]
-        const rand = [...umriss.map((r) => Q(r.z, r.b / 2)), ...[...umriss].reverse().map((r) => Q(r.z, -r.b / 2))]
+        const randpunkte = (zeilen: { z: number, b: number }[]) => [...zeilen.map((r) => Q(r.z, r.b / 2)), ...[...zeilen].reverse().map((r) => Q(r.z, -r.b / 2))]
+        const rand = randpunkte(umriss)
         const qs_pfad = new Two.Path(rand.map(([a, b]) => new Two.Anchor(a, b)), true)
         qs_pfad.fill = 'rgba(160,160,160,0.25)'; qs_pfad.stroke = '#808080'; qs_pfad.linewidth = 1 / dpr
         group.add(qs_pfad)
+        if (hohlraum.length > 1) {
+            // Rohr: Fläche nur zwischen den Rändern. Außen herum, dann innen rückwärts, so bleibt der Hohlraum frei
+            const innen = randpunkte(hohlraum)
+            const ring = [...rand, rand[0], innen[0], ...[...innen].reverse()]
+            const ring_pfad = new Two.Path(ring.map(([a, b]) => new Two.Anchor(a, b)), true)
+            ring_pfad.fill = 'rgba(160,160,160,0.25)'; ring_pfad.noStroke()
+            group.add(ring_pfad)
+            const innen_pfad = new Two.Path(innen.map(([a, b]) => new Two.Anchor(a, b)), true)
+            innen_pfad.noFill(); innen_pfad.stroke = '#808080'; innen_pfad.linewidth = 1 / dpr
+            group.add(innen_pfad)
+            qs_pfad.noFill()
+        }
         for (let k = 1; schichtgrenzen && k + 1 < umriss.length; k++) {
             const [x1, z1] = Q(umriss[k].z, -umriss[k].b / 2), [x2, z2] = Q(umriss[k].z, umriss[k].b / 2)
             const l = new Two.Line(x1, z1, x2, z2)
@@ -2080,19 +2100,31 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     const text_bei = (a: number, abstand: number, inhalt: string, farbe: string, groesse: number, quer = 0) => {
         const [bx, bz] = P(a, 0)
         const r = Math.sign(a) || 1
-        // quer: senkrecht zur Lesrichtung versetzt (Bildschirm nach unten)
-        const tx = bx + r * nx * abstand / dpr, tz = bz + r * nz * abstand / dpr + quer / dpr
+        // quer: um eine Zeile versetzt (Bildschirm nach unten), wie die Schriftgröße nicht durch dpr geteilt
+        const tx = bx + r * nx * abstand / dpr, tz = bz + r * nz * abstand / dpr + quer
         const txt = new Two.Text(inhalt, tx, tz, { ...style_txt_werte, size: groesse, fill: farbe })
         txt.alignment = Math.abs(nx) < 0.5 ? 'center' : ((r * nx > 0) ? 'left' : 'right')
         txt.baseline = 'middle'
         group.add(txt)
     }
+    // zweite Zeile neben „σ oben“ und „σ unten“: beim liegenden Stab vom Querschnitt weg (auch bei Stäben von rechts nach links),
+    // beim stehenden oben darüber und unten darunter
+    const liegend = Math.abs(nx) < 0.5
+    let zeile_oben = -14
+    let zeile_unten = 14
+    if (liegend && nz < 0.0) {
+        zeile_oben = 14
+        zeile_unten = -14
+    }
     if (mit_sigma) {
         text_bei(ao, 12, msg('σ oben') + ' = ' + spannung_text(so), so >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
         text_bei(au, 12, msg('σ unten') + ' = ' + spannung_text(su), su >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
     }
-    if (schub_hinweis !== '') text_bei(ao, 12, schub_hinweis, '#c00000', 11)
-    text_bei(au, Math.abs(nx) < 0.5 ? 27 : 12, (Math.abs(nx) < 0.5 ? '' : '  ') + msg('Element') + ' ' + el_name(best) + ', x = ' + myFormat(stab[best].aL + x, 2, 2) + ' m', '#333333', 11, 15)
+    if (schub_hinweis !== '') {
+        if (mit_sigma) text_bei(ao, 12, schub_hinweis, '#c00000', 11, zeile_oben)      // über „σ oben“
+        else text_bei(ao, 12, schub_hinweis, '#c00000', 11)
+    }
+    text_bei(au, 12, (liegend ? '' : '  ') + msg('Element') + ' ' + el_name(best) + ', x = ' + myFormat(stab[best].aL + x, 2, 2) + ' m', '#333333', 11, zeile_unten)
     if (zustand) {
         // Zustand II: Nulllinie (gestrichelt), Rissbereich, Fließen; ohne Gleichgewicht ein Hinweis
         if (zustand.nulllinie !== null) {
@@ -2112,7 +2144,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         if (zustand.druckversagen) info += ', ' + msg('Beton auf Druck versagt')
         if (zustand.ohne_zuggurt) info += ', ' + msg('ohne Ø der Lage keine Zugversteifung')
         if (!zustand.konvergiert) info = msg('Zustand II: kein Gleichgewicht im Querschnitt (Tragfähigkeit überschritten?)')
-        text_bei(au, Math.abs(nx) < 0.5 ? 42 : 12, (Math.abs(nx) < 0.5 ? '' : '  ') + info, zustand.konvergiert ? '#333333' : '#c00000', 11, Math.abs(nx) < 0.5 ? 15 : 30)
+        text_bei(au, 12, (liegend ? '' : '  ') + info, zustand.konvergiert ? '#333333' : '#c00000', 11, 2 * zeile_unten)
     }
     two.add(group)
     cursorSchnitt = group

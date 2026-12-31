@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 31. Dezember 2026, V4.19.0 (Branch `federgelenke`; main steht auf V4.18.0). Zusammengestellt aus den Entwürfen
+Stand 31. Dezember 2026, V4.19.1 (Branch `federgelenke`; main steht auf V4.18.0). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,12 +8,12 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (31.12.2026):** V4.19.0: Rubin-Stab mit **eigenem Versatz e_a und e_e** der Schwerachse, auch ohne Voute (`voute_lage` 3, `versatz_a`,
+- **Stand beim Sichern (31.12.2026):** V4.19.1: Spannungsbild: Hinweis zu τ steht über „σ oben“, Rohr als Ring gezeichnet. Rechenkern unverändert.
+- **Davor (31.12.2026):** V4.19.0: Rubin-Stab mit **eigenem Versatz e_a und e_e** der Schwerachse, auch ohne Voute (`voute_lage` 3, `versatz_a`,
   `versatz_e`, Dateiversion 23, Handbuch 11.6, Tests t121). Gelenke sitzen am Ende der Schwerachse, auch in der Zeichnung im Tab System.
 - **Davor (31.12.2026):** V4.18.1: Kurzdokumentationen (Tab Info) in fünf Sprachen durchgesehen, Einleitung neu geschrieben. Rechenkern unverändert.
 - **Davor (31.12.2026):** V4.18.0: Rubin-Stab, Voute mit **gerader Ober- oder Unterkante** (Versatz der Schwerachse, Feld `voute_lage`,
   Dateiversion 22, Handbuch 11.6, Tests t120), Schritt 4 von Stufe 3d in `rubinstab_entwurf.md`, damit ist die Stufe fertig.
-  Beobachtet, nicht geändert: Im Spannungsbild überlagert der Hinweis zu τ die Beschriftung „σ oben“, und ein Rohr wird dort als volle Scheibe gezeichnet.
 - **Davor (31.12.2026):** V4.17.0: Rubin-Stab mit **veränderlichem I-Querschnitt, Rohr und Vollkreis** (Voute, konisches Rohr; `voute.ts`,
   Handbuch 11.6, Tests t119), Schritte 2 und 3 von Stufe 3d in `rubinstab_entwurf.md`.
 - **Davor (31.12.2026):** V4.16.0: I-Querschnitt wahlweise mit **Ausrundungen** (Feld `ausrundung`, Handbuch 3.3.1).
