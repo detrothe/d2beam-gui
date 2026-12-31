@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 31. Dezember 2026, V4.19.2 (Branch `federgelenke`; main steht auf V4.18.0). Zusammengestellt aus den Entwürfen
+Stand 31. Dezember 2026, V4.19.3 (Branch `federgelenke`; main steht auf V4.18.0). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (31.12.2026):** V4.19.2: Tab System: Fadenkreuz, Gummiband, Maßlinien und Fangpunkte auf einer eigenen
+- **Stand beim Sichern (31.12.2026):** V4.19.3: Zeigerebene als SVG statt Canvas, im Vollbild bei 4K etwa dreimal so schnell (V4.19.2 war
+  am Intel-Mac nur bei halber Fenstergröße flüssig). Rechenkern unverändert.
+- **Davor (31.12.2026):** V4.19.2: Tab System: Fadenkreuz, Gummiband, Maßlinien und Fangpunkte auf einer eigenen
   **Zeigerebene** (`cad_zeiger.ts`), eine Mausbewegung zeichnet das System nicht mehr neu. Anlass: ruckelnde Maus am Intel-Mac mit zwei
   4K-Bildschirmen, dort noch zu erproben. Verschieben und Zoomen zeichnen weiter alles neu. Rechenkern unverändert.
 - **Davor (31.12.2026):** V4.19.1: Spannungsbild: Hinweis zu τ steht über „σ oben“, Rohr als Ring gezeichnet. Rechenkern unverändert.

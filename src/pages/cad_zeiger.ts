@@ -14,7 +14,9 @@ let bild_angefordert = false;
 export function zeiger_ebene_anlegen(artboard: HTMLElement) {
     //--------------------------------------------------------------------------------------------
     zeiger_ebene_entfernen();
-    two_zeiger = new Two({ fullscreen: false, type: Two.Types.canvas }).appendTo(artboard);
+    // SVG statt Canvas: der Browser frischt nur die geänderten Stellen auf. Eine Canvas legt er bei jeder Bewegung in voller Fenstergröße
+    // neu über die Zeichnung, das dauert bei 4K im Vollbild etwa dreimal so lang
+    two_zeiger = new Two({ fullscreen: false, type: Two.Types.svg }).appendTo(artboard);
 
     artboard.style.display = 'grid';
     two.renderer.domElement.style.gridArea = '1 / 1';
