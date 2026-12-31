@@ -1,6 +1,7 @@
 import { verlauf_zuruecksetzen } from './verlauf';
 import { msg } from '@lit/localize';
 import Two from 'two.js';
+import { two_zeiger, zeichnung_nachziehen, zeiger_ebene_anlegen, zeiger_ebene_entfernen, zeiger_ebene_leeren, zeiger_zeichnen } from './cad_zeiger';
 
 import { CTrans } from './trans';
 import { draw_arrow_alpha } from './grafik';
@@ -387,6 +388,7 @@ export function init_two_cad(svg_id = 'artboard_cad') {
 
          let parent = domElement.parentElement;
          if (parent) parent.removeChild(domElement);
+         zeiger_ebene_entfernen();
          const id_cad = shadow.getElementById('id_panel_CAD') as any;
          id_cad.removeEventListener('keydown', keydown);
       }
@@ -410,6 +412,7 @@ export function init_two_cad(svg_id = 'artboard_cad') {
 
       if (svg_id === 'artboard_cad') {
          domElement = two.renderer.domElement;
+         zeiger_ebene_anlegen(artboard);
 
          domElement.addEventListener('wheel', wheel, { passive: false });
          domElement.addEventListener('pointerdown', pointerdown, false);
@@ -492,6 +495,7 @@ export function init_cad(flag: number) {
          two.width = breite = 1500;
          two.height = hoehe = 1500;
       }
+      zeiger_ebene_leeren();
 
       xminv = raster_xmin
       xmaxv = raster_xmax
@@ -808,12 +812,13 @@ function pointerdown(ev: PointerEvent) {
       let xo = ev.offsetX + dx_offset
       let yo = ev.offsetY + dy_offset
 
-      if (cursorLineh) two.remove(cursorLineh);
-      if (cursorLinev) two.remove(cursorLinev);
+      if (cursorLineh) two_zeiger.remove(cursorLineh);
+      if (cursorLinev) two_zeiger.remove(cursorLinev);
       let len = tr.Pix0(get_fangweite_cursor());
-      cursorLineh = two.makeLine(xo - len, yo, xo + len, yo);
-      cursorLinev = two.makeLine(xo, yo - len, xo, yo + len);
-      two.update();
+      cursorLineh = two_zeiger.makeLine(xo - len, yo, xo + len, yo);
+      cursorLinev = two_zeiger.makeLine(xo, yo - len, xo, yo + len);
+      zeichnung_nachziehen();
+      zeiger_zeichnen();
    }
 }
 
@@ -951,6 +956,8 @@ function pointerup(ev: PointerEvent) {
 function penDown(ev: PointerEvent) {
    //----------------------------------------------------------------------------------------------------
 
+   zeiger_zeichnen();      // läuft erst nach dieser Funktion, zeigt also den Stand nach dem Antippen
+
    ev.preventDefault();
 
 
@@ -1019,7 +1026,7 @@ function penDown(ev: PointerEvent) {
          if (index > -1) {
             let x = get_cad_node_X(index);
             let z = get_cad_node_Z(index);
-            nodePoint = two.makeRoundedRectangle(
+            nodePoint = two_zeiger.makeRoundedRectangle(
                tr.xPix(x),
                tr.zPix(z),
                15 / devicePixelRatio,
@@ -1043,7 +1050,7 @@ function penDown(ev: PointerEvent) {
             }
             let gefunden = findNextRasterPoint(xc, zc);
             if (gefunden) {
-               rasterPoint = two.makeRectangle(
+               rasterPoint = two_zeiger.makeRectangle(
                   tr.xPix(xRasterPoint),
                   tr.zPix(zRasterPoint),
                   5,
@@ -1241,34 +1248,34 @@ function mousemove(ev: MouseEvent) {
       let xo = ev.offsetX + dx_offset
       let yo = ev.offsetY + dy_offset
 
-      if (cursorLineh) two.remove(cursorLineh);
-      if (cursorLinev) two.remove(cursorLinev);
+      if (cursorLineh) two_zeiger.remove(cursorLineh);
+      if (cursorLinev) two_zeiger.remove(cursorLinev);
 
 
       if (foundSelectNode) {
-         two.remove(selectNode);
+         two_zeiger.remove(selectNode);
          foundSelectNode = false;
       }
 
       let len = tr.Pix0(get_fangweite_cursor());
-      cursorLineh = two.makeLine(xo - len, yo, xo + len, yo);
-      cursorLinev = two.makeLine(xo, yo - len, xo, yo + len);
+      cursorLineh = two_zeiger.makeLine(xo - len, yo, xo + len, yo);
+      cursorLinev = two_zeiger.makeLine(xo, yo - len, xo, yo + len);
 
       if (buttons_control.cad_eingabe_aktiv) {
 
          if (rubberband_drawn) {
-            two.remove(rubberband);
+            two_zeiger.remove(rubberband);
          }
          if (foundRasterPoint) {
-            two.remove(rasterPoint);
+            two_zeiger.remove(rasterPoint);
             foundRasterPoint = false;
          }
          if (foundNodePoint) {
-            two.remove(nodePoint);
+            two_zeiger.remove(nodePoint);
             foundNodePoint = false;
          }
          if (masslinien_drawn) {
-            two.remove(masslinien_band);
+            two_zeiger.remove(masslinien_band);
             set_masslinien_drawn(false);
          }
 
@@ -1316,14 +1323,14 @@ function mousemove(ev: MouseEvent) {
             let zm = (yo + start_y) / 2. - (cosinus * 11 - sinus * 1) // devicePixelRatio
 
             let str = 'L=' + myFormat(tr.World0(sl), 2, 2) + 'm'
-            const txt1 = two.makeText(str, xm, zm, style_txt)
+            const txt1 = two_zeiger.makeText(str, xm, zm, style_txt)
             txt1.fill = '#000000'
             txt1.alignment = 'center'
             txt1.baseline = 'middle'
             txt1.rotation = alpha
             rubberband.add(txt1);
 
-            two.add(rubberband);
+            two_zeiger.add(rubberband);
 
             set_rubberband_drawn(true);
          }
@@ -1334,23 +1341,23 @@ function mousemove(ev: MouseEvent) {
                band.linewidth = 1; /// devicePixelRatio;
                band.dashes = [2, 2];
                rubberband.add(band);
-               two.add(rubberband);
+               two_zeiger.add(rubberband);
 
                set_rubberband_drawn(true);
                set_masslinien_drawn(true);
 
                set_masslinien_band(drawBemassung_band(tr, start_x_wc, start_z_wc, end_x_wc, end_z_wc, tr.xWorld(xo), tr.zWorld(yo), buttons_control.art));
-               two.add(masslinien_band);
+               two_zeiger.add(masslinien_band);
             }
          }
 
          if (txt_mouseCoord) {
-            two.remove(txt_mouseCoord);
+            two_zeiger.remove(txt_mouseCoord);
          }
          let xc = tr.xWorld(xo);
          let zc = tr.zWorld(yo);
          let txt = 'x: ' + myFormat(xc, 2, 2) + ' | z: ' + myFormat(zc, 2, 2);
-         txt_mouseCoord = two.makeText(txt, two.width - 100, two.height - 20, style_txt);
+         txt_mouseCoord = two_zeiger.makeText(txt, two.width - 100, two.height - 20, style_txt);
          txt_mouseCoord.fill = '#000000';
          txt_mouseCoord.baseline = 'middle';
          txt_mouseCoord.alignment = 'left';
@@ -1359,7 +1366,7 @@ function mousemove(ev: MouseEvent) {
 
          let index = fang_nur_stabknoten() ? find_nearest_stab_node(xc, zc) : find_nearest_cad_node(xc, zc);
          if (index > -1) {
-            nodePoint = two.makeRoundedRectangle(tr.xPix(get_cad_node_X(index)), tr.zPix(get_cad_node_Z(index)), 15 / devicePixelRatio, 15 / devicePixelRatio, 4);
+            nodePoint = two_zeiger.makeRoundedRectangle(tr.xPix(get_cad_node_X(index)), tr.zPix(get_cad_node_Z(index)), 15 / devicePixelRatio, 15 / devicePixelRatio, 4);
             nodePoint.fill = '#001111';
             foundNodePoint = true;
             xNodePoint = get_cad_node_X(index);
@@ -1367,7 +1374,7 @@ function mousemove(ev: MouseEvent) {
          } else {
             let gefunden = findNextRasterPoint(xc, zc);
             if (gefunden) {
-               rasterPoint = two.makeRectangle(tr.xPix(xRasterPoint), tr.zPix(zRasterPoint), 5, 5);
+               rasterPoint = two_zeiger.makeRectangle(tr.xPix(xRasterPoint), tr.zPix(zRasterPoint), 5, 5);
                rasterPoint.fill = '#0000ff';
                rasterPoint.stroke = '#0000ff';
                foundRasterPoint = true;
@@ -1382,7 +1389,7 @@ function mousemove(ev: MouseEvent) {
 
          let index = find_nearest_cad_node(xc, zc);
          if (index > -1) {
-            selectNode = two.makeRoundedRectangle(tr.xPix(get_cad_node_X(index)), tr.zPix(get_cad_node_Z(index)), 15 / devicePixelRatio, 15 / devicePixelRatio, 4);
+            selectNode = two_zeiger.makeRoundedRectangle(tr.xPix(get_cad_node_X(index)), tr.zPix(get_cad_node_Z(index)), 15 / devicePixelRatio, 15 / devicePixelRatio, 4);
             foundSelectNode = true;
          }
 
@@ -1394,13 +1401,16 @@ function mousemove(ev: MouseEvent) {
          timer.zc = tr.zWorld(yo);
       }
 
-      two.update();
+      zeichnung_nachziehen();
+      zeiger_zeichnen();
    }
 }
 
 //--------------------------------------------------------------------------------------------------------
 function mouseup(ev: any) {
    //----------------------------------------------------------------------------------------------------
+
+   zeiger_zeichnen();      // läuft erst nach dieser Funktion, zeigt also den Stand nach dem Klick
 
    console.log('in mouseup', ev.button);
    ev.preventDefault();
@@ -1458,11 +1468,11 @@ function mouseup(ev: any) {
          if (buttons_control.input_started === 0) {
 
             if (foundRasterPoint) {
-               two.remove(rasterPoint);
+               two_zeiger.remove(rasterPoint);
                foundRasterPoint = false;
             }
             if (foundNodePoint) {
-               two.remove(nodePoint);
+               two_zeiger.remove(nodePoint);
                foundNodePoint = false;
             }
             // find next CAD node
@@ -1472,7 +1482,7 @@ function mouseup(ev: any) {
             if (index > -1) {
                let x = get_cad_node_X(index);
                let z = get_cad_node_Z(index);
-               nodePoint = two.makeRoundedRectangle(tr.xPix(x), tr.zPix(z), 15 / devicePixelRatio, 15 / devicePixelRatio, 4);
+               nodePoint = two_zeiger.makeRoundedRectangle(tr.xPix(x), tr.zPix(z), 15 / devicePixelRatio, 15 / devicePixelRatio, 4);
                nodePoint.fill = '#001111';
                foundNodePoint = true;
                start_x = tr.xPix(x);
@@ -1490,7 +1500,7 @@ function mouseup(ev: any) {
                }
                let gefunden = findNextRasterPoint(xc, zc);
                if (gefunden) {
-                  rasterPoint = two.makeRectangle(
+                  rasterPoint = two_zeiger.makeRectangle(
                      tr.xPix(xRasterPoint),
                      tr.zPix(zRasterPoint),
                      5,
@@ -1620,7 +1630,7 @@ function mouseup(ev: any) {
                set_rubberband_drawn(false);
             }
          } else if (buttons_control.input_started === 1) {          // Eingabe Stabende
-            two.remove(rubberband);
+            two_zeiger.remove(rubberband);
             set_rubberband_drawn(false);
 
             if (foundNodePoint) {
@@ -1629,7 +1639,7 @@ function mouseup(ev: any) {
                end_x = tr.xPix(xNodePoint)
                end_y = tr.zPix(zNodePoint)
 
-               two.remove(nodePoint);
+               two_zeiger.remove(nodePoint);
                foundNodePoint = false;
             } else {
                if (buttons_control.bemassung_aktiv) {
@@ -1642,7 +1652,7 @@ function mouseup(ev: any) {
                   end_x = tr.xPix(xRasterPoint)
                   end_y = tr.zPix(zRasterPoint)
 
-                  two.remove(rasterPoint);
+                  two_zeiger.remove(rasterPoint);
                   foundRasterPoint = false;
                } else {
                   end_x_wc = tr.xWorld(xo);
@@ -1764,14 +1774,14 @@ function mouseup(ev: any) {
                pkt3_x_wc = xNodePoint;
                pkt3_z_wc = zNodePoint;
 
-               two.remove(nodePoint);
+               two_zeiger.remove(nodePoint);
                foundNodePoint = false;
             }
             else if (foundRasterPoint) {
                pkt3_x_wc = xRasterPoint;
                pkt3_z_wc = zRasterPoint;
 
-               two.remove(rasterPoint);
+               two_zeiger.remove(rasterPoint);
                foundRasterPoint = false;
             } else {
                pkt3_x_wc = tr.xWorld(xo);
@@ -1811,9 +1821,9 @@ function cad_aktion_beenden() {
    //--------------------------------------------------------------------------------------------
    // Taste Esc und esc-Button im Tab System: laufende Aktion (z. B. begonnene Stabeingabe) beenden
 
-   if (rubberband_drawn) two.remove(rubberband);
-   if (masslinien_drawn) two.remove(masslinien_band);
-   if (rubberband_drawn || masslinien_drawn) two.update();
+   if (rubberband_drawn) two_zeiger.remove(rubberband);
+   if (masslinien_drawn) two_zeiger.remove(masslinien_band);
+   if (rubberband_drawn || masslinien_drawn) zeiger_zeichnen();
 
    set_rubberband_drawn(false);
    set_masslinien_drawn(false);

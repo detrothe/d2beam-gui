@@ -2,8 +2,9 @@
 // Aus cad_buttons.ts ausgelagert (V3.8.8), damit Zeichen- und Werkzeugmodule cad_buttons.ts nicht importieren.
 // cad_buttons.ts meldet init_obj_mode, cad_select.ts die Mehrfachauswahl beim Laden an.
 import {
-    rubberband_drawn, rubberband, set_rubberband_drawn, masslinien_drawn, masslinien_band, set_masslinien_drawn, two, timer,
+    rubberband_drawn, rubberband, set_rubberband_drawn, masslinien_drawn, masslinien_band, set_masslinien_drawn, timer,
 } from './cad_zustand';
+import { two_zeiger, zeiger_zeichnen } from './cad_zeiger';
 import { init_cad } from './cad_aufrufe';
 import { backgroundColor_button, set_help_text } from './cad_hilfe';
 
@@ -168,12 +169,14 @@ class Cbuttons_control {
       el.style.backgroundColor = backgroundColor;
 
       if (rubberband_drawn) {
-        two.remove(rubberband);
+        two_zeiger.remove(rubberband);
         set_rubberband_drawn(false);
+        zeiger_zeichnen();
       }
       if (masslinien_drawn) {
-        two.remove(masslinien_band);
+        two_zeiger.remove(masslinien_band);
         set_masslinien_drawn(false);
+        zeiger_zeichnen();
       }
 
       timer.element_selected = false;
