@@ -450,6 +450,13 @@ DIN 4149 (Hessen laut HLNUG noch so). Eine Übernahme war nicht zu finden, die L
 Mittelwert nach Anhang NA.I, der ZDB hatte 2022 den Median (NA.J) gefordert. `SapR.csv` gibt es seit der Ausgabe 2021-07.
 Entscheidung: d2beam hält sich aus der Normung heraus, in Tutorial und Handbuch kommt dazu nichts.
 
+**Offen: Beispiel 4 „Schule in Darmstadt“ noch einmal überprüfen** (Tutorial Antwortspektrum, Wunsch des Nutzers vom 31.12.2026):
+- S_aP,R beim GFZ für je eine Stelle im Westen und im Osten abfragen, sobald der Server wieder läuft (bisher auf beiden Seiten 0,9096 m/s²).
+- Untergrund: West C-S, Ost A-R (Angabe des Nutzers und Karte NA.G.1). Erdbebenzone 1 nach DIN 4149 ist nur aus der Karte abgelesen.
+- Grenze a_g·S = 0,5 m/s²: Nachweis nötig ab S_aP,R = 0,80 (West) bzw. 1,04 m/s² (Ost), das Ergebnis kann also kippen.
+- Nutzlast: Kategorie A wie in Beispiel 1, eine wirkliche Schule hätte Kategorie C (ψ₂ = 0,6).
+- Danach anpassen: `gen_beispiele.py`, `gen_spektren.py`, `screenshots.sh 4`, Text, Handbuch 21.3.
+
 Entwurf: `antwortspektrum_entwurf.md`, Handbuch Kap. 21. Erledigt (V3.6.7–V3.7.7): Spektren DIN 4149:2005,
 DIN EN 1998-1/NA:2011-01, DIN EN 1998-1/NA:2023-11 (S_aP,R, 475/975/2 475 Jahre, geologische Klasse unbekannt),
 EN 1998-1 empfohlen, Wertetabelle frei und aus der GFZ-Abfrage (Text/CSV, JSON einfügen); Ersatzkraftverfahren in x
