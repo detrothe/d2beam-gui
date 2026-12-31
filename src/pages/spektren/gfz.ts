@@ -83,7 +83,10 @@ export function gfz_lesen(text: string): TGfzDaten | null {
 
 /** Welche Auswahl auf der GFZ-Seite für DIN EN 1998-1/NA:2023-11 nötig ist (NDP zu 2.1(1)P und Anhang NA.I) */
 export function gfz_auswahl(): string {
-    return msg('Beim GFZ für übliche Hochbauten 10 % in 50 Jahren (RP = 475 Jahre) wählen. Es gilt die Kurve Mittelwert (mean, grün), nicht Median (blau) und nicht 84-%-Fraktile (rot). Die Bedeutung des Bauwerks erfasst γ_I, darum bleibt es auch bei Schulen und Krankenhäusern bei 475 Jahren.');
+    const auswahl = msg('Beim GFZ für übliche Hochbauten 10 % in 50 Jahren (RP = 475 Jahre) wählen. Es gilt die Kurve Mittelwert (mean, grün), nicht Median (blau) und nicht 84-%-Fraktile (rot). Die Bedeutung des Bauwerks erfasst γ_I, darum bleibt es auch bei Schulen und Krankenhäusern bei 475 Jahren.');
+    // Die Werte liegen im Raster von 0,1° vor, dazwischen wird linear interpoliert (Anhang NA.I)
+    const lage = msg('Mit der genauen Lage des Bauwerks abfragen, nicht nur mit dem Namen der Stadt: Der Wert kann sich auch innerhalb einer Stadt ändern.');
+    return auswahl + ' ' + lage;
 }
 
 // Geprüft für Darmstadt, 475 Jahre: (0,9924 + 0,9616 + 0,7749) / 3 = 0,9096 m/s², so steht es auch über dem Diagramm

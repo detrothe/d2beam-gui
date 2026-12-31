@@ -9439,6 +9439,10 @@ The file is saved in the default download folder</target>
   <source>S_aP,R steht dort fertig über dem Diagramm: Mittel der grünen Werte bei T = 0,1 s, 0,15 s und 0,2 s für Fels (Anhang NA.I). Ist die Seite nicht erreichbar: Karte Bild NA.1 oder Datei SapR.csv zur Norm.</source>
   <target>S_aP,R is given there above the diagram, ready to use: mean of the green values at T = 0.1 s, 0.15 s and 0.2 s for rock (Annex NA.I). If the page is not available: map Figure NA.1 or the file SapR.csv supplied with the standard.</target>
 </trans-unit>
+<trans-unit id="s61e3a2de8463ad89">
+  <source>Mit der genauen Lage des Bauwerks abfragen, nicht nur mit dem Namen der Stadt: Der Wert kann sich auch innerhalb einer Stadt ändern.</source>
+  <target>Query with the exact location of the structure, not just the name of the city: the value can change even within a city.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

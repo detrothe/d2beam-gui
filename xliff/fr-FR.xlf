@@ -9439,6 +9439,10 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>S_aP,R steht dort fertig über dem Diagramm: Mittel der grünen Werte bei T = 0,1 s, 0,15 s und 0,2 s für Fels (Anhang NA.I). Ist die Seite nicht erreichbar: Karte Bild NA.1 oder Datei SapR.csv zur Norm.</source>
   <target>S_aP,R y figure déjà calculé au-dessus du diagramme : moyenne des valeurs vertes à T = 0,1 s, 0,15 s et 0,2 s pour le rocher (Annexe NA.I). Si la page n’est pas accessible : carte Figure NA.1 ou fichier SapR.csv de la norme.</target>
 </trans-unit>
+<trans-unit id="s61e3a2de8463ad89">
+  <source>Mit der genauen Lage des Bauwerks abfragen, nicht nur mit dem Namen der Stadt: Der Wert kann sich auch innerhalb einer Stadt ändern.</source>
+  <target>Fais la recherche avec l’emplacement exact de l’ouvrage, pas seulement avec le nom de la ville : la valeur peut varier même à l’intérieur d’une ville.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
