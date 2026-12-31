@@ -56,3 +56,15 @@ d["antwortspektrum"]["multimodal"] = {"aktiv": True, "ueberlagerung": "CQC", "xi
 d["antwortspektrum"]["verschiebung"] = {"qd": "", "nu": "0.5", "grenze": "0.005", "ebenen": "-3; -6", "theta_faktor": True, "qd_b": False, "elastisch": True}
 json.dump(d, open(os.path.join(HIER, "antwortspektrum_beispiel_2.d2beam"), "w"), indent=1, ensure_ascii=False)
 print("antwortspektrum_beispiel_2.d2beam")
+
+# Beispiel 4: dieselbe Stütze als Teil einer Schule in Darmstadt (γ_I = 1,2), DIN EN 1998-1/NA:2023-11, S_aP,R = 0,9096 m/s²
+# (GFZ, 475 Jahre), westlich (C-S) und östlich (A-R) der Rheingrabenverwerfung
+for ort, untergrund in (("west", "C-S"), ("ost", "A-R")):
+    name = "antwortspektrum_beispiel_4_" + ort
+    d = grundmodell(name)
+    d["antwortspektrum"] = {"id": "NA2023",
+                            "p": {"SaPR": "0.9096", "wiederkehr": "475", "untergrund": untergrund, "gamma_I": "1.2", "q": "1.5"},
+                            "quelle_text": "GFZ D-EQHAZ16, Darmstadt (8.65° O, 49.87° N), 10% in 50a: RP=475a", "quelle_datum": "",
+                            "ersatzkraft": {"aktiv": True, "verteilung": "eigenform", "lambda": "1.0", "T1": "", "lf": 3}}
+    json.dump(d, open(os.path.join(HIER, name + ".d2beam"), "w"), indent=1, ensure_ascii=False)
+    print(name + ".d2beam")

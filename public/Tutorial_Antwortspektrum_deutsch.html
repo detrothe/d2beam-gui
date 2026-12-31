@@ -226,7 +226,7 @@
   tbody tr { border-bottom: 1px solid #d8d8d8; }
   tbody tr:nth-child(even) { background: #f6f6f6; }
   </style>
-  <meta name="description" content="Tutorial zu d2beam: Erdbeben nach EC 8 mit dem Antwortspektrum an einer Kragstütze – Massen aus Lasten, Ersatzkraftverfahren, multimodales Verfahren, Verschiebungen, Stockwerksverschiebung und θ.">
+  <meta name="description" content="Tutorial zu d2beam: Erdbeben nach EC 8 mit dem Antwortspektrum an einer Kragstütze – Massen aus Lasten, Ersatzkraftverfahren, multimodales Verfahren, Verschiebungen, Stockwerksverschiebung und θ, Vergleich von DIN 4149 und DIN EN 1998-1/NA:2023-11 für Darmstadt.">
 </head>
 <body>
 <!-- Link zur App nur, wenn die Seite direkt (z. B. aus einer Suchmaschine) und nicht aus der App heraus geöffnet ist -->
@@ -330,8 +330,33 @@ vergleichen</a></li>
 id="toc-was-du-daraus-lernst-2"><span
 class="toc-section-number">4.5</span> Was du daraus lernst</a></li>
 </ul></li>
+<li><a href="#beispiel-4-eine-schule-in-darmstadt-alte-und-neue-norm"
+id="toc-beispiel-4-eine-schule-in-darmstadt-alte-und-neue-norm"><span
+class="toc-section-number">5</span> Beispiel 4: eine Schule in
+Darmstadt, alte und neue Norm</a>
+<ul>
+<li><a href="#die-aufgabe-3" id="toc-die-aufgabe-3"><span
+class="toc-section-number">5.1</span> Die Aufgabe</a></li>
+<li><a href="#schritt-1-den-standortwert-holen"
+id="toc-schritt-1-den-standortwert-holen"><span
+class="toc-section-number">5.2</span> Schritt 1: Den Standortwert
+holen</a></li>
+<li><a href="#schritt-2-muss-überhaupt-nachgewiesen-werden"
+id="toc-schritt-2-muss-überhaupt-nachgewiesen-werden"><span
+class="toc-section-number">5.3</span> Schritt 2: Muss überhaupt
+nachgewiesen werden?</a></li>
+<li><a href="#schritt-3-rechnen-und-vergleichen"
+id="toc-schritt-3-rechnen-und-vergleichen"><span
+class="toc-section-number">5.4</span> Schritt 3: Rechnen und
+vergleichen</a></li>
+<li><a href="#was-du-daraus-lernst-3"
+id="toc-was-du-daraus-lernst-3"><span
+class="toc-section-number">5.5</span> Was du daraus lernst</a></li>
+<li><a href="#typische-fehler-2" id="toc-typische-fehler-2"><span
+class="toc-section-number">5.6</span> Typische Fehler</a></li>
+</ul></li>
 <li><a href="#wie-geht-es-weiter" id="toc-wie-geht-es-weiter"><span
-class="toc-section-number">5</span> Wie geht es weiter?</a></li>
+class="toc-section-number">6</span> Wie geht es weiter?</a></li>
 </ul>
 </nav>
 <h1 data-number="1" id="worum-geht-es"><span
@@ -360,11 +385,13 @@ vergleichst (Beispiel 2),</li>
 <li>die <strong>Verschiebungen</strong>, die
 <strong>Stockwerksverschiebung</strong> und den Beiwert
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
-für die Theorie II. Ordnung ausrechnest (Beispiel 3).</li>
+für die Theorie II. Ordnung ausrechnest (Beispiel 3),</li>
+<li>den <strong>Standort</strong> nach der neuen Norm eingibst und
+siehst, was sich gegenüber DIN 4149 geändert hat (Beispiel 4).</li>
 </ol>
-<p>Alle drei Beispiele benutzen dieselbe Stütze. So siehst du, was sich
-von Verfahren zu Verfahren ändert und was gleich bleibt. Die Zahlen sind
-von Hand nachgerechnet; du kannst sie mit dem Taschenrechner
+<p>Alle Beispiele benutzen dieselbe Stütze. So siehst du, was sich von
+Verfahren zu Verfahren ändert und was gleich bleibt. Die Zahlen sind von
+Hand nachgerechnet; du kannst sie mit dem Taschenrechner
 nachvollziehen.</p>
 <p>Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und
 Lasten eingeben, Lastfälle und Kombinationen). Die Theorie dahinter
@@ -1077,8 +1104,267 @@ Verschiebungen.</li>
 zeigt, ob die Normalkraft das Tragwerk im Beben merklich weicher macht.
 Bei schlanken, hoch belasteten Stützen kommt man schnell über 0,1.</li>
 </ul>
-<h1 data-number="5" id="wie-geht-es-weiter"><span
-class="header-section-number">5</span> Wie geht es weiter?</h1>
+<h1 data-number="5"
+id="beispiel-4-eine-schule-in-darmstadt-alte-und-neue-norm"><span
+class="header-section-number">5</span> Beispiel 4: eine Schule in
+Darmstadt, alte und neue Norm</h1>
+<h2 data-number="5.1" id="die-aufgabe-3"><span
+class="header-section-number">5.1</span> Die Aufgabe</h2>
+<p>Die Spektren haben sich mit den Normen stark geändert. DIN 4149:2005
+und DIN EN 1998-1/NA:2011 teilen Deutschland in
+<strong>Erdbebenzonen</strong> ein. DIN EN 1998-1/NA:2023-11 gibt
+stattdessen für jeden Ort die <strong>spektrale
+Antwortbeschleunigung</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>
+an und hat auch die Beiwerte für den Untergrund neu festgelegt. Was das
+ausmacht, siehst du an einer Stadt mit zwei ganz verschiedenen
+Untergründen.</p>
+<p>Darmstadt liegt am Rand des Rheingrabens, und eine Verwerfung teilt
+die Stadt:</p>
+<ul>
+<li>Im <strong>Westen</strong> steht Sand über mächtigen Ablagerungen
+an. Mitteldichter Sand ist Baugrundklasse C, das tiefe Sedimentbecken
+die geologische Untergrundklasse S, zusammen <strong>C-S</strong>.</li>
+<li>Im <strong>Osten</strong> steht Tiefengestein an. Ist es
+unverwittert, gilt <strong>A-R</strong>.</li>
+</ul>
+<p>Die Stütze aus Beispiel 1 soll jetzt zu einer Schule gehören, also
+Bedeutungskategorie III mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>I</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma_I = 1{,}2</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>
+bleibt. Damit du nur die Wirkung des Spektrums siehst, bleiben auch
+Lasten, Massen und Perioden wie in Beispiel 1. (In einer wirklichen
+Schule wäre die Nutzlast Kategorie C mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\psi_2 = 0{,}6</annotation></semantics></math>,
+die Masse also etwas größer.)</p>
+<p>Die Beispieldateien sind <a
+href="tutorial_antwortspektrum/beispiele/antwortspektrum_beispiel_4_west.d2beam">antwortspektrum_beispiel_4_west.d2beam</a>
+und <a
+href="tutorial_antwortspektrum/beispiele/antwortspektrum_beispiel_4_ost.d2beam">antwortspektrum_beispiel_4_ost.d2beam</a>.</p>
+<h2 data-number="5.2" id="schritt-1-den-standortwert-holen"><span
+class="header-section-number">5.2</span> Schritt 1: Den Standortwert
+holen</h2>
+<p>Wähl im Dialog <strong>Antwortspektrum</strong> die Norm <strong>DIN
+EN 1998-1/NA:2023-11</strong> und klick auf <strong>Spektrum beim GFZ
+abfragen</strong>. Auf der Seite des GFZ gibst du den Ort ein und wählst
+<strong>10 % in 50 Jahren (475 Jahre)</strong>. Über dem Diagramm steht
+für Darmstadt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>9096</mn></mrow><annotation encoding="application/x-tex">S_{aP,R} = 0{,}9096</annotation></semantics></math>
+m/s². Den Wert trägst du ein.</p>
+<p>Das GFZ zeigt drei Kurven: Mittelwert, Median und 84-%-Fraktile. Nach
+der Norm (Anhang NA.I) gilt der <strong>Mittelwert</strong>, und zwar
+gemittelt über die Perioden 0,1 s, 0,15 s und 0,2 s:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>9924</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>9616</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>7749</mn></mrow><mn>3</mn></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>9096</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">m/s</mtext><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_{aP,R} = \frac{0{,}9924 + 0{,}9616 + 0{,}7749}{3} = 0{,}9096\ \text{m/s}^2 .
+</annotation></semantics></math></p>
+<p>Mit dem Median kämen nur 0,780 m/s² heraus, 14 % zu wenig. Der Wert
+gilt für Fels (A-R) und ist deshalb auf beiden Seiten der Verwerfung
+derselbe. Den Untergrund bringst du erst mit der Auswahl
+<strong>Untergrundverhältnisse</strong> hinein.</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b4_dialog_spektrum.png"
+alt="Dialog Antwortspektrum für den Westen: S_{aP,R}, Untergrund C-S und \gamma_I = 1{,}2" />
+<figcaption aria-hidden="true">Dialog Antwortspektrum für den Westen:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>,
+Untergrund C-S und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>I</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma_I = 1{,}2</annotation></semantics></math></figcaption>
+</figure>
+<h2 data-number="5.3"
+id="schritt-2-muss-überhaupt-nachgewiesen-werden"><span
+class="header-section-number">5.3</span> Schritt 2: Muss überhaupt
+nachgewiesen werden?</h2>
+<p>Ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>⋅</mo><mi>S</mi><mo>≤</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">a_g\cdot S \le 0{,}5</annotation></semantics></math>
+m/s², liegt nach dem Nationalen Anhang ein Fall <strong>sehr geringer
+Seismizität</strong> vor. DIN EN 1998 braucht dann nicht beachtet zu
+werden (3.2.1(5)P). Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub><mo>=</mo><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><mi>/</mi><mn>2</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>364</mn></mrow><annotation encoding="application/x-tex">a_{gR} = S_{aP,R}/2{,}5 = 0{,}364</annotation></semantics></math>
+m/s² und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>364</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>437</mn></mrow><annotation encoding="application/x-tex">a_g = 1{,}2\cdot 0{,}364 = 0{,}437</annotation></semantics></math>
+m/s² wird</p>
+<ul>
+<li>im Westen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>⋅</mo><mi>S</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>437</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>30</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>568</mn></mrow><annotation encoding="application/x-tex">a_g\cdot S = 0{,}437\cdot 1{,}30 = 0{,}568</annotation></semantics></math>
+m/s²: Der Nachweis ist nötig.</li>
+<li>im Osten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>⋅</mo><mi>S</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>437</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>00</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>437</mn></mrow><annotation encoding="application/x-tex">a_g\cdot S = 0{,}437\cdot 1{,}00 = 0{,}437</annotation></semantics></math>
+m/s²: Der Nachweis kann entfallen. d2beam weist im Dialog darauf
+hin.</li>
+</ul>
+<p>Ein Wohnhaus
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>I</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\gamma_I = 1{,}0</annotation></semantics></math>)
+läge auch im Westen mit 0,473 m/s² knapp unter der Grenze.</p>
+<h2 data-number="5.4" id="schritt-3-rechnen-und-vergleichen"><span
+class="header-section-number">5.4</span> Schritt 3: Rechnen und
+vergleichen</h2>
+<p>Rechne beide Dateien. Im Westen steht im Ausdruck:</p>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b4_ausdruck_west.png"
+alt="Ausdruck: Ersatzkraftverfahren für den Westen von Darmstadt" />
+<figcaption aria-hidden="true">Ausdruck: Ersatzkraftverfahren für den
+Westen von Darmstadt</figcaption>
+</figure>
+<p>Von Hand:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>8446</mn></mrow><annotation encoding="application/x-tex">T_1 = 0{,}8446</annotation></semantics></math>
+s liegt hinter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">T_C = 0{,}5</annotation></semantics></math>
+s, also</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>a</mi><mi>g</mi></msub><mo>⋅</mo><mi>S</mi><mo>⋅</mo><mfrac><mrow><mn>2</mn><mo>,</mo><mn>5</mn></mrow><mi>q</mi></mfrac><mo>⋅</mo><mfrac><msub><mi>T</mi><mi>C</mi></msub><msub><mi>T</mi><mn>1</mn></msub></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>4366</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>30</mn><mo>⋅</mo><mfrac><mrow><mn>2</mn><mo>,</mo><mn>5</mn></mrow><mrow><mn>1</mn><mo>,</mo><mn>5</mn></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>5</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>8446</mn></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>560</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">m/s</mtext><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+S_d(T_1) = a_g\cdot S\cdot\frac{2{,}5}{q}\cdot\frac{T_C}{T_1}
+= 0{,}4366\cdot 1{,}30\cdot\frac{2{,}5}{1{,}5}\cdot\frac{0{,}5}{0{,}8446} = 0{,}560\ \text{m/s}^2 ,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>m</mi><mo>⋅</mo><mi>λ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>560</mn><mo>⋅</mo><mn>30</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>=</mo><mn>16</mn><mo>,</mo><mn>80</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_b = S_d(T_1)\cdot m\cdot\lambda = 0{,}560\cdot 30\cdot 1{,}0 = 16{,}80\ \text{kN} .
+</annotation></semantics></math></p>
+<p>Stell jetzt im Dialog die Norm auf <strong>DIN 4149:2005-04</strong>
+um: Erdbebenzone 1, derselbe Untergrund,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>I</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma_I = 1{,}2</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">q = 1{,}5</annotation></semantics></math>.
+Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">a_g = 0{,}4</annotation></semantics></math>
+m/s² bekommst du die Spalten „alt“:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">West, alt</th>
+<th style="text-align: right;">West, neu</th>
+<th style="text-align: right;">Ost, alt</th>
+<th style="text-align: right;">Ost, neu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>I</mi></msub><mo>⋅</mo><msub><mi>a</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\gamma_I\cdot a_g</annotation></semantics></math>
+bzw.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>I</mi></msub><mo>⋅</mo><msub><mi>a</mi><mrow><mi>g</mi><mi>R</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\gamma_I\cdot a_{gR}</annotation></semantics></math>
+[m/s²]</td>
+<td style="text-align: right;">0,480</td>
+<td style="text-align: right;">0,437</td>
+<td style="text-align: right;">0,480</td>
+<td style="text-align: right;">0,437</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></td>
+<td style="text-align: right;">0,75</td>
+<td style="text-align: right;">1,30</td>
+<td style="text-align: right;">1,00</td>
+<td style="text-align: right;">1,00</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>
+[s]</td>
+<td style="text-align: right;">0,5</td>
+<td style="text-align: right;">0,5</td>
+<td style="text-align: right;">0,2</td>
+<td style="text-align: right;">0,2</td>
+</tr>
+<tr>
+<td style="text-align: left;">Plateau von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>d</mi></msub><annotation encoding="application/x-tex">S_d</annotation></semantics></math>
+[m/s²]</td>
+<td style="text-align: right;">0,600</td>
+<td style="text-align: right;">0,946</td>
+<td style="text-align: right;">0,800</td>
+<td style="text-align: right;">0,728</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_d(T_1)</annotation></semantics></math>
+[m/s²]</td>
+<td style="text-align: right;">0,355</td>
+<td style="text-align: right;">0,560</td>
+<td style="text-align: right;">0,189</td>
+<td style="text-align: right;">0,172</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>b</mi></msub><annotation encoding="application/x-tex">F_b</annotation></semantics></math>
+[kN]</td>
+<td style="text-align: right;">10,66</td>
+<td style="text-align: right;">16,80</td>
+<td style="text-align: right;">5,68</td>
+<td style="text-align: right;">5,17</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mtext mathvariant="normal">Fuß</mtext></msub><annotation encoding="application/x-tex">M_\text{Fuß}</annotation></semantics></math>
+aus E [kNm]</td>
+<td style="text-align: right;">51,29</td>
+<td style="text-align: right;">80,86</td>
+<td style="text-align: right;">27,35</td>
+<td style="text-align: right;">24,88</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="tutorial_antwortspektrum/bilder/app/b4_spektren.png"
+alt="Bemessungsspektren nach DIN 4149 und nach DIN EN 1998-1/NA:2023-11 für die beiden Seiten der Verwerfung" />
+<figcaption aria-hidden="true">Bemessungsspektren nach DIN 4149 und nach
+DIN EN 1998-1/NA:2023-11 für die beiden Seiten der
+Verwerfung</figcaption>
+</figure>
+<p>Im Westen wächst die Erdbebenkraft um 58 %, im Osten sinkt sie um 9
+%. Der Grund ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>:
+Nach DIN 4149 <strong>vermindert</strong> das tiefe Sediment die
+Beschleunigung
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">S = 0{,}75</annotation></semantics></math>),
+nach dem heutigen Nationalen Anhang <strong>verstärkt</strong> es sie
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">S = 1{,}30</annotation></semantics></math>).
+Für steife Bauwerke auf dem Plateau hat sich sogar die Reihenfolge
+umgedreht: Früher war der Osten ungünstiger, heute ist es der
+Westen.</p>
+<p>Im Osten meldet d2beam außerdem, dass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>845</mn></mrow><annotation encoding="application/x-tex">T_1 = 0{,}845</annotation></semantics></math>
+s größer ist als
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mspace width="0.167em"></mspace><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">4\,T_C = 0{,}8</annotation></semantics></math>
+s. Das Ersatzkraftverfahren ist dort nicht mehr zulässig, für einen
+Nachweis nimmst du das multimodale Verfahren aus Beispiel 2. Hier dienen
+die Zahlen nur dem Vergleich.</p>
+<h2 data-number="5.5" id="was-du-daraus-lernst-3"><span
+class="header-section-number">5.5</span> Was du daraus lernst</h2>
+<ul>
+<li>Der <strong>Untergrund</strong> entscheidet oft mehr als der Ort.
+Zwei Schulen in derselben Stadt bekommen Kräfte, die sich um mehr als
+das Dreifache unterscheiden.</li>
+<li>Eine alte Berechnung nach DIN 4149 lässt sich <strong>nicht</strong>
+mit einem festen Faktor auf die neue Norm umrechnen. Je nach Untergrund
+wird die Kraft größer oder kleiner.</li>
+<li>Achte bei Unterlagen auf die <strong>Ausgabe</strong> der Norm.
+Zwischen den Entwürfen und der Ausgabe 2023-11 wurde mehrfach
+überarbeitet, dabei haben sich auch Tabellennummern und Formelzeichen
+geändert.</li>
+</ul>
+<h2 data-number="5.6" id="typische-fehler-2"><span
+class="header-section-number">5.6</span> Typische Fehler</h2>
+<ul>
+<li><strong>Median statt Mittelwert:</strong> Der Wert über dem
+GFZ-Diagramm ist schon der richtige. Lies nichts aus der blauen Kurve
+ab.</li>
+<li><strong>Längere Wiederkehrperiode für die Schule:</strong> Es bleibt
+bei 475 Jahren, die Bedeutung steckt in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>I</mi></msub><annotation encoding="application/x-tex">\gamma_I</annotation></semantics></math>.</li>
+<li><strong>A-R für jeden Fels:</strong> Verwittertes Gestein ist B-R
+oder C-R mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">S = 1{,}25</annotation></semantics></math>
+bzw.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">1{,}50</annotation></semantics></math>.
+Dann läge die Schule auch im Osten über der Grenze von 0,5 m/s².</li>
+</ul>
+<h1 data-number="6" id="wie-geht-es-weiter"><span
+class="header-section-number">6</span> Wie geht es weiter?</h1>
 <ul>
 <li><strong>Vertikalkomponente:</strong> Bei weit gespannten oder lang
 auskragenden Bauteilen verlangt EN 1998-1, 4.3.3.5.2, auch das vertikale
@@ -1095,10 +1381,8 @@ bleibt linear.</li>
 Antwortspektrum am System am Ende des Bauablaufs; der Grundzustand kann
 das Ende einer Bauphase sein (Tutorial Bauzustände, Theorie-Handbuch
 Kapitel 17 und 21).</li>
-<li><strong>Andere Normen:</strong> Im Dialog gibt es auch DIN
-4149:2005, DIN EN 1998-1/NA:2023-11 (mit
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>a</mi><mi>P</mi><mo>,</mo><mi>R</mi></mrow></msub><annotation encoding="application/x-tex">S_{aP,R}</annotation></semantics></math>
-vom GFZ), die empfohlenen Werte der EN 1998-1 und eine freie
+<li><strong>Andere Normen:</strong> Im Dialog gibt es außer den hier
+benutzten auch die empfohlenen Werte der EN 1998-1 und eine freie
 Wertetabelle.</li>
 </ul>
 </body>

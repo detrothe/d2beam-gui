@@ -96,6 +96,28 @@ const grafik = async (auswahl_text, name) => {
 };
 
 //--------------------------------------------------------------------------------------------------------------------
+// Beispiel 4: Darmstadt nach DIN EN 1998-1/NA:2023-11; „screenshots.sh 4“ macht nur diese Bilder
+async function beispiel_4() {
+  const B4 = (n) => `${BILDER}/b4_${n}.png`;
+  await fenster(1800);
+  await laden(`${HIER}/beispiele/antwortspektrum_beispiel_4_west.d2beam`);
+  await dialog_auf();
+  await bild(B4('dialog_spektrum'), await ev(`(() => { const d = __AS().shadowRoot.getElementById('dialog_as'); d.scrollTop = 0;
+    const k = Array.from(d.querySelectorAll('h3, div.zeile')).find((z) => z.textContent.trim().startsWith('Ersatzkraftverfahren in x'));
+    const rd = d.getBoundingClientRect(); return { x: rd.x, y: rd.y, width: rd.width, height: k.getBoundingClientRect().y - rd.y - 4 } })()`));
+  await dialog_zu();
+  await fenster(900);
+  await rechnen();
+  await fenster(1600);
+  await ev(`__tab('tab-ergebnisse')`);
+  await bild(B4('ausdruck_west'), await ev(`__abschnitt('Antwortspektrum: Ersatzkraftverfahren in x', 1)`));
+}
+if (process.argv[2] === '4') {
+  await beispiel_4();
+  process.exit(0);
+}
+
+//--------------------------------------------------------------------------------------------------------------------
 // Beispiel 1: Ersatzkraftverfahren
 await laden(`${HIER}/beispiele/antwortspektrum_beispiel_1.d2beam`);
 const B = (n) => `${BILDER}/b1_${n}.png`;
@@ -150,4 +172,5 @@ const sel = await ev(`Array.from(__H.getElementById('id_select_loadcase').option
 console.log('Auswahl:', sel);
 await fenster(700);
 await grafik('Antwortspektrum', B2('grafik_multimodal'));
+await beispiel_4();
 process.exit(0);

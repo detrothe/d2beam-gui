@@ -18,9 +18,10 @@ Dieses Tutorial zeigt dir an einer einfachen Kragstütze, wie du in d2beam
 3. dieselbe Stütze mit dem **multimodalen Antwortspektrumverfahren** rechnest und beide Verfahren vergleichst
    (Beispiel 2),
 4. die **Verschiebungen**, die **Stockwerksverschiebung** und den Beiwert $\theta$ für die Theorie II. Ordnung
-   ausrechnest (Beispiel 3).
+   ausrechnest (Beispiel 3),
+5. den **Standort** nach der neuen Norm eingibst und siehst, was sich gegenüber DIN 4149 geändert hat (Beispiel 4).
 
-Alle drei Beispiele benutzen dieselbe Stütze. So siehst du, was sich von Verfahren zu Verfahren ändert und was
+Alle Beispiele benutzen dieselbe Stütze. So siehst du, was sich von Verfahren zu Verfahren ändert und was
 gleich bleibt. Die Zahlen sind von Hand nachgerechnet; du kannst sie mit dem Taschenrechner nachvollziehen.
 
 Du brauchst dafür Grundkenntnisse in d2beam (Knoten, Stäbe, Lager und Lasten eingeben, Lastfälle und
@@ -378,6 +379,113 @@ Grundeigenform ansetzt, sind die Verschiebungen größer ($d_s = 26{,}18$ mm obe
 - $\theta$ zeigt, ob die Normalkraft das Tragwerk im Beben merklich weicher macht. Bei schlanken, hoch belasteten
   Stützen kommt man schnell über 0,1.
 
+# Beispiel 4: eine Schule in Darmstadt, alte und neue Norm
+
+## Die Aufgabe
+
+Die Spektren haben sich mit den Normen stark geändert. DIN 4149:2005 und DIN EN 1998-1/NA:2011 teilen Deutschland in
+**Erdbebenzonen** ein. DIN EN 1998-1/NA:2023-11 gibt stattdessen für jeden Ort die **spektrale Antwortbeschleunigung**
+$S_{aP,R}$ an und hat auch die Beiwerte für den Untergrund neu festgelegt. Was das ausmacht, siehst du an einer Stadt mit zwei ganz
+verschiedenen Untergründen.
+
+Darmstadt liegt am Rand des Rheingrabens, und eine Verwerfung teilt die Stadt:
+
+- Im **Westen** steht Sand über mächtigen Ablagerungen an. Mitteldichter Sand ist Baugrundklasse C, das tiefe
+  Sedimentbecken die geologische Untergrundklasse S, zusammen **C-S**.
+- Im **Osten** steht Tiefengestein an. Ist es unverwittert, gilt **A-R**.
+
+Die Stütze aus Beispiel 1 soll jetzt zu einer Schule gehören, also Bedeutungskategorie III mit $\gamma_I = 1{,}2$; $q = 1{,}5$
+bleibt. Damit du nur die Wirkung des Spektrums siehst, bleiben auch Lasten, Massen und Perioden wie in Beispiel 1. (In einer
+wirklichen Schule wäre die Nutzlast Kategorie C mit $\psi_2 = 0{,}6$, die Masse also etwas größer.)
+
+Die Beispieldateien sind
+[antwortspektrum_beispiel_4_west.d2beam](beispiele/antwortspektrum_beispiel_4_west.d2beam) und
+[antwortspektrum_beispiel_4_ost.d2beam](beispiele/antwortspektrum_beispiel_4_ost.d2beam).
+
+## Schritt 1: Den Standortwert holen
+
+Wähl im Dialog **Antwortspektrum** die Norm **DIN EN 1998-1/NA:2023-11** und klick auf **Spektrum beim GFZ abfragen**. Auf der Seite
+des GFZ gibst du den Ort ein und wählst **10 % in 50 Jahren (475 Jahre)**. Über dem Diagramm steht für Darmstadt
+$S_{aP,R} = 0{,}9096$ m/s². Den Wert trägst du ein.
+
+Das GFZ zeigt drei Kurven: Mittelwert, Median und 84-%-Fraktile. Nach der Norm (Anhang NA.I) gilt der **Mittelwert**, und zwar
+gemittelt über die Perioden 0,1 s, 0,15 s und 0,2 s:
+
+$$
+S_{aP,R} = \frac{0{,}9924 + 0{,}9616 + 0{,}7749}{3} = 0{,}9096\ \text{m/s}^2 .
+$$
+
+Mit dem Median kämen nur 0,780 m/s² heraus, 14 % zu wenig. Der Wert gilt für Fels (A-R) und ist deshalb auf beiden Seiten der
+Verwerfung derselbe. Den Untergrund bringst du erst mit der Auswahl **Untergrundverhältnisse** hinein.
+
+![Dialog Antwortspektrum für den Westen: $S_{aP,R}$, Untergrund C-S und $\gamma_I = 1{,}2$](bilder/app/b4_dialog_spektrum.png)
+
+## Schritt 2: Muss überhaupt nachgewiesen werden?
+
+Ist $a_g\cdot S \le 0{,}5$ m/s², liegt nach dem Nationalen Anhang ein Fall **sehr geringer Seismizität** vor. DIN EN 1998 braucht dann
+nicht beachtet zu werden (3.2.1(5)P). Mit $a_{gR} = S_{aP,R}/2{,}5 = 0{,}364$ m/s² und $a_g = 1{,}2\cdot 0{,}364 = 0{,}437$ m/s²
+wird
+
+- im Westen $a_g\cdot S = 0{,}437\cdot 1{,}30 = 0{,}568$ m/s²: Der Nachweis ist nötig.
+- im Osten $a_g\cdot S = 0{,}437\cdot 1{,}00 = 0{,}437$ m/s²: Der Nachweis kann entfallen. d2beam weist im Dialog darauf hin.
+
+Ein Wohnhaus ($\gamma_I = 1{,}0$) läge auch im Westen mit 0,473 m/s² knapp unter der Grenze.
+
+## Schritt 3: Rechnen und vergleichen
+
+Rechne beide Dateien. Im Westen steht im Ausdruck:
+
+![Ausdruck: Ersatzkraftverfahren für den Westen von Darmstadt](bilder/app/b4_ausdruck_west.png)
+
+Von Hand: $T_1 = 0{,}8446$ s liegt hinter $T_C = 0{,}5$ s, also
+
+$$
+S_d(T_1) = a_g\cdot S\cdot\frac{2{,}5}{q}\cdot\frac{T_C}{T_1}
+= 0{,}4366\cdot 1{,}30\cdot\frac{2{,}5}{1{,}5}\cdot\frac{0{,}5}{0{,}8446} = 0{,}560\ \text{m/s}^2 ,
+$$
+
+$$
+F_b = S_d(T_1)\cdot m\cdot\lambda = 0{,}560\cdot 30\cdot 1{,}0 = 16{,}80\ \text{kN} .
+$$
+
+Stell jetzt im Dialog die Norm auf **DIN 4149:2005-04** um: Erdbebenzone 1, derselbe Untergrund, $\gamma_I = 1{,}2$ und
+$q = 1{,}5$. Mit $a_g = 0{,}4$ m/s² bekommst du die Spalten „alt“:
+
+| | West, alt | West, neu | Ost, alt | Ost, neu |
+|:-----------------------------|---------:|---------:|---------:|---------:|
+| $\gamma_I\cdot a_g$ bzw. $\gamma_I\cdot a_{gR}$ [m/s²] | 0,480 | 0,437 | 0,480 | 0,437 |
+| $S$ | 0,75 | 1,30 | 1,00 | 1,00 |
+| $T_C$ [s] | 0,5 | 0,5 | 0,2 | 0,2 |
+| Plateau von $S_d$ [m/s²] | 0,600 | 0,946 | 0,800 | 0,728 |
+| $S_d(T_1)$ [m/s²] | 0,355 | 0,560 | 0,189 | 0,172 |
+| $F_b$ [kN] | 10,66 | 16,80 | 5,68 | 5,17 |
+| $M_\text{Fuß}$ aus E [kNm] | 51,29 | 80,86 | 27,35 | 24,88 |
+
+![Bemessungsspektren nach DIN 4149 und nach DIN EN 1998-1/NA:2023-11 für die beiden Seiten der Verwerfung](bilder/app/b4_spektren.png)
+
+Im Westen wächst die Erdbebenkraft um 58 %, im Osten sinkt sie um 9 %. Der Grund ist $S$: Nach DIN 4149 **vermindert** das tiefe
+Sediment die Beschleunigung ($S = 0{,}75$), nach dem heutigen Nationalen Anhang **verstärkt** es sie ($S = 1{,}30$). Für steife
+Bauwerke auf dem Plateau hat sich sogar die Reihenfolge umgedreht: Früher war der Osten ungünstiger, heute ist es der Westen.
+
+Im Osten meldet d2beam außerdem, dass $T_1 = 0{,}845$ s größer ist als $4\,T_C = 0{,}8$ s. Das Ersatzkraftverfahren ist dort nicht
+mehr zulässig, für einen Nachweis nimmst du das multimodale Verfahren aus Beispiel 2. Hier dienen die Zahlen nur dem Vergleich.
+
+## Was du daraus lernst
+
+- Der **Untergrund** entscheidet oft mehr als der Ort. Zwei Schulen in derselben Stadt bekommen Kräfte, die sich um mehr als das
+  Dreifache unterscheiden.
+- Eine alte Berechnung nach DIN 4149 lässt sich **nicht** mit einem festen Faktor auf die neue Norm umrechnen. Je nach Untergrund
+  wird die Kraft größer oder kleiner.
+- Achte bei Unterlagen auf die **Ausgabe** der Norm. Zwischen den Entwürfen und der Ausgabe 2023-11 wurde mehrfach überarbeitet,
+  dabei haben sich auch Tabellennummern und Formelzeichen geändert.
+
+## Typische Fehler
+
+- **Median statt Mittelwert:** Der Wert über dem GFZ-Diagramm ist schon der richtige. Lies nichts aus der blauen Kurve ab.
+- **Längere Wiederkehrperiode für die Schule:** Es bleibt bei 475 Jahren, die Bedeutung steckt in $\gamma_I$.
+- **A-R für jeden Fels:** Verwittertes Gestein ist B-R oder C-R mit $S = 1{,}25$ bzw. $1{,}50$. Dann läge die Schule auch im Osten über
+  der Grenze von 0,5 m/s².
+
 # Wie geht es weiter?
 
 - **Vertikalkomponente:** Bei weit gespannten oder lang auskragenden Bauteilen verlangt EN 1998-1, 4.3.3.5.2, auch
@@ -388,5 +496,5 @@ Grundeigenform ansetzt, sind die Verschiebungen größer ($d_s = 26{,}18$ mm obe
   Theorie II. Ordnung bzw. nichtlinear; $E$ bleibt linear.
 - **Bauablauf:** Mit Bauzuständen rechnen Eigenwerte und Antwortspektrum am System am Ende des Bauablaufs; der
   Grundzustand kann das Ende einer Bauphase sein (Tutorial Bauzustände, Theorie-Handbuch Kapitel 17 und 21).
-- **Andere Normen:** Im Dialog gibt es auch DIN 4149:2005, DIN EN 1998-1/NA:2023-11 (mit $S_{aP,R}$ vom GFZ), die
+- **Andere Normen:** Im Dialog gibt es außer den hier benutzten auch die
   empfohlenen Werte der EN 1998-1 und eine freie Wertetabelle.

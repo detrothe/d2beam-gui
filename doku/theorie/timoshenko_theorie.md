@@ -6470,6 +6470,21 @@ $$
 a_{gR} = \frac{S_{aP,R}}{2{,}5}, \qquad a_g = \gamma_I\cdot a_{gR} .
 $$
 
+**Mittelwert, nicht Median.** Das GFZ gibt für jede Periode drei Werte an: Mittelwert, Median und 84-%-Fraktile. Sie stammen aus
+dem logischen Baum der Gefährdungsberechnung, also aus vielen Rechnungen mit verschiedenen Annahmen. Nach dem normativen Anhang NA.I
+ist $S_{aP,R}$ der **Mittelwert** der Ergebnisse, gemittelt über die Spektralwerte bei $T = 0{,}1$ s, $0{,}15$ s und $0{,}2$ s. Die
+Fraktilwerte (16 %, 50 % = Median, 84 %) stehen nur im informativen Anhang NA.J. Für Darmstadt und 475 Jahre ist
+
+$$
+S_{aP,R} = \frac{0{,}9924 + 0{,}9616 + 0{,}7749}{3} = 0{,}9096\ \text{m/s}^2 ;
+$$
+
+genau diesen Wert schreibt das GFZ über das Diagramm. Aus dem Median ergäben sich $0{,}780$ m/s², 14 % zu wenig und auf der
+unsicheren Seite, aus der 84-%-Fraktile $1{,}343$ m/s². Die Wiederkehrperiode bleibt für alle Bedeutungskategorien 475 Jahre
+(NDP zu 2.1(1)P); die Bedeutung des Bauwerks erfasst $\gamma_I$.
+
+Für das Spektrum gilt:
+
 - $T_B = 0{,}10$ s, $T_D = 2{,}0$ s, $T_C$ je Untergrundverhältnis nach Tabelle NA.1 (0,20 s für A-R bis 0,50 s für
   C-S).
 - $S$ nach Tabelle NA.2 in drei Stufen von $S_{aP,R}$ ($\le 1{,}0$; $\le 2{,}0$; $> 2{,}0$ m/s²); bei kräftigeren
@@ -6486,6 +6501,25 @@ $$
   $T_C = 0{,}20$ s, $T_D = 1{,}20$ s.
 - Ist $a_g\cdot S \le 0{,}5$ m/s², liegt nach NDP zu 3.2.1(5)P ein Fall **sehr geringer Seismizität** vor. Der Dialog
   weist darauf hin; Anmerkung 1 des NA nennt Fälle, in denen trotzdem ein Nachweis nötig sein kann.
+
+**Alte und neue Beiwerte im Vergleich.** DIN 4149:2005 und der NA von 2011 haben dieselben $S$ und $T_C$. Die Ausgabe 2021-07 hat
+beide neu festgelegt, die Ausgabe 2023-11 hat diese Werte übernommen und die Karte der geologischen Untergrundklassen neu erstellt. In der Tabelle heißt „alt“ 2005 und 2011,
+„neu“ 2023; das neue $S$ gilt in drei Stufen von $S_{aP,R}$ in m/s²:
+
+| | $S$ alt | neu, $\le 1$ | neu, $\le 2$ | neu, $> 2$ | $T_C$ alt | $T_C$ neu |
+|:-----|------:|--------:|--------:|--------:|-------:|-------:|
+| A-R | 1,00 | 1,00 | 1,00 | 1,00 | 0,20 | 0,20 |
+| B-R | 1,25 | 1,25 | 1,20 | 1,20 | 0,25 | 0,25 |
+| C-R | 1,50 | 1,50 | 1,30 | 1,15 | 0,30 | 0,30 |
+| B-T | 1,00 | 1,05 | 1,00 | 1,00 | 0,30 | 0,25 |
+| C-T | 1,25 | 1,45 | 1,25 | 1,10 | 0,40 | 0,40 |
+| B-S | – | 1,30 | 1,15 | 0,95 | – | 0,40 |
+| C-S | 0,75 | 1,30 | 1,15 | 0,95 | 0,50 | 0,50 |
+
+Am stärksten hat sich C-S geändert, die tiefen Sedimentbecken wie der Rheingraben: Früher wurde die Beschleunigung dort auf drei
+Viertel abgemindert, heute wird sie bei schwachen Beben um 30 % erhöht. Eine Berechnung nach DIN 4149 lässt sich deshalb nicht mit
+einem festen Faktor umrechnen. Das Tutorial Antwortspektrum zeigt das in Beispiel 4 für Darmstadt. In Entwürfen und älteren Unterlagen zur neuen Norm
+weichen Tabellennummern und Formelzeichen zum Teil ab.
 
 **EN 1998-1 (empfohlene Werte)** [19]. Spektrum Typ 1 oder 2, Baugrundklasse A bis E nach Tabelle 3.2 bzw. 3.3,
 $a_{gR}$ als Zahl, $a_0 = 2/3$ und Untergrenze $\beta\cdot a_g$. Für Länder, deren Nationaler Anhang die empfohlenen
