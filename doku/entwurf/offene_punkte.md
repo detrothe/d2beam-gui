@@ -444,6 +444,12 @@ Entwurf: `schichtenstab_entwurf.md`.
 
 ## 3a. Antwortspektrum (EC 8)
 
+**Stand der bauaufsichtlichen Einführung (31.12.2026, nur zur Kenntnis):** Die MVV TB 2026/1 (DIBt, 18.12.2026, A 1.2.9, S. 17) nennt
+DIN EN 1998-1 mit NA:2023-11 statt DIN 4149:2005-04. Verbindlich wird das erst, wenn ein Land sie übernimmt; bis dahin gilt dort
+DIN 4149 (Hessen laut HLNUG noch so). Eine Übernahme war nicht zu finden, die Länderübersicht des DIBt ist vom 26.06.2026.
+Mittelwert nach Anhang NA.I, der ZDB hatte 2022 den Median (NA.J) gefordert. `SapR.csv` gibt es seit der Ausgabe 2021-07.
+Entscheidung: d2beam hält sich aus der Normung heraus, in Tutorial und Handbuch kommt dazu nichts.
+
 Entwurf: `antwortspektrum_entwurf.md`, Handbuch Kap. 21. Erledigt (V3.6.7–V3.7.7): Spektren DIN 4149:2005,
 DIN EN 1998-1/NA:2011-01, DIN EN 1998-1/NA:2023-11 (S_aP,R, 475/975/2 475 Jahre, geologische Klasse unbekannt),
 EN 1998-1 empfohlen, Wertetabelle frei und aus der GFZ-Abfrage (Text/CSV, JSON einfügen); Ersatzkraftverfahren in x
