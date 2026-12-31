@@ -405,8 +405,8 @@ Die Beispieldateien sind
 ## Schritt 1: Den Standortwert holen
 
 Wähl im Dialog **Antwortspektrum** die Norm **DIN EN 1998-1/NA:2023-11** und klick auf **Spektrum beim GFZ abfragen**. Auf der Seite
-des GFZ gibst du den Ort ein und wählst **10 % in 50 Jahren (475 Jahre)**. Über dem Diagramm steht für Darmstadt
-$S_{aP,R} = 0{,}9096$ m/s². Den Wert trägst du ein.
+des GFZ gibst du den Ort ein und wählst **10 % in 50 Jahren (475 Jahre)**. Über dem Diagramm steht für die Stelle
+8,65° O, 49,87° N in Darmstadt $S_{aP,R} = 0{,}9096$ m/s². Den Wert trägst du ein.
 
 Das GFZ zeigt drei Kurven: Mittelwert, Median und 84-%-Fraktile. Nach der Norm (Anhang NA.I) gilt der **Mittelwert**, und zwar
 gemittelt über die Perioden 0,1 s, 0,15 s und 0,2 s:
@@ -415,8 +415,12 @@ $$
 S_{aP,R} = \frac{0{,}9924 + 0{,}9616 + 0{,}7749}{3} = 0{,}9096\ \text{m/s}^2 .
 $$
 
-Mit dem Median kämen nur 0,780 m/s² heraus, 14 % zu wenig. Der Wert gilt für Fels (A-R) und ist deshalb auf beiden Seiten der
-Verwerfung derselbe. Den Untergrund bringst du erst mit der Auswahl **Untergrundverhältnisse** hinein.
+Mit dem Median kämen nur 0,780 m/s² heraus, 14 % zu wenig. Der Wert gilt immer für Fels (A-R). Den Untergrund bringst du erst mit
+der Auswahl **Untergrundverhältnisse** hinein.
+
+$S_{aP,R}$ hängt vom Ort ab und kann sich auch innerhalb einer Stadt ändern. Frag deshalb immer mit der **genauen Lage des Bauwerks** ab,
+nicht nur mit dem Namen der Stadt. Hier rechnen wir im Westen und im Osten mit demselben Wert, damit du nur den Einfluss des
+Untergrunds siehst.
 
 ![Dialog Antwortspektrum für den Westen: $S_{aP,R}$, Untergrund C-S und $\gamma_I = 1{,}2$](bilder/app/b4_dialog_spektrum.png)
 
@@ -428,6 +432,9 @@ wird
 
 - im Westen $a_g\cdot S = 0{,}437\cdot 1{,}30 = 0{,}568$ m/s²: Der Nachweis ist nötig.
 - im Osten $a_g\cdot S = 0{,}437\cdot 1{,}00 = 0{,}437$ m/s²: Der Nachweis kann entfallen. d2beam weist im Dialog darauf hin.
+
+Die Grenze liegt für die Schule im Westen bei $S_{aP,R} = 0{,}5\cdot 2{,}5/(1{,}2\cdot 1{,}30) = 0{,}80$ m/s², im Osten bei
+$0{,}5\cdot 2{,}5/1{,}2 = 1{,}04$ m/s². Ein etwas anderer Standortwert kann die Antwort also umdrehen.
 
 Ein Wohnhaus ($\gamma_I = 1{,}0$) läge auch im Westen mit 0,473 m/s² knapp unter der Grenze.
 
@@ -481,6 +488,8 @@ mehr zulässig, für einen Nachweis nimmst du das multimodale Verfahren aus Beis
 
 ## Typische Fehler
 
+- **Untergrund nur nach der Karte:** Nahe einer Verwerfung kann der Untergrund auf kurzer Strecke wechseln. Baugrundklasse und
+  geologische Untergrundklasse klärst du für das Grundstück mit dem Baugrundgutachten.
 - **Median statt Mittelwert:** Der Wert über dem GFZ-Diagramm ist schon der richtige. Lies nichts aus der blauen Kurve ab.
 - **Längere Wiederkehrperiode für die Schule:** Es bleibt bei 475 Jahren, die Bedeutung steckt in $\gamma_I$.
 - **A-R für jeden Fels:** Verwittertes Gestein ist B-R oder C-R mit $S = 1{,}25$ bzw. $1{,}50$. Dann läge die Schule auch im Osten über

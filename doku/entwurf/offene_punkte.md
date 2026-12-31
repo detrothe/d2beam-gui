@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 31. Dezember 2026, V4.19.9 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 31. Dezember 2026, V4.19.10 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (31.12.2026):** V4.19.9 (nur Doku): Tutorial Antwortspektrum mit **Beispiel 4 Darmstadt** (Schule, Westen C-S und
+- **Stand beim Sichern (31.12.2026):** V4.19.10 (nur Doku): Beispiel Darmstadt: S_aP,R gilt nur für die abgefragte Stelle. **Offen:** wenn das
+  GFZ wieder läuft, S_aP,R an mehreren Stellen in Darmstadt abfragen (West und Ost), der Nutzer sieht es sich selbst an.
+- **Davor (31.12.2026):** V4.19.9 (nur Doku): Tutorial Antwortspektrum mit **Beispiel 4 Darmstadt** (Schule, Westen C-S und
   Osten A-R, DIN 4149 gegen NA:2023-11; `screenshots.sh 4`, `bilder/gen_spektren.py`). Handbuch 21.3: Mittelwert statt Median, Tabelle
   der alten und neuen S und T_C. Rechenkern unverändert.
 - **Davor (31.12.2026):** V4.19.8: Dialog Antwortspektrum mit Hinweis, was beim GFZ zu wählen ist (475 Jahre, Mittelwert; nach
