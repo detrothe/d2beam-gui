@@ -9428,17 +9428,17 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>kurz</source>
   <target>corta</target>
 </trans-unit>
-<trans-unit id="sd06f66ac270603a2">
-  <source>Auswahl beim GFZ für übliche Hochbauten: 10 % in 50 Jahren (RP = 475 Jahre) und Mittelwert (mean), nicht Median und nicht 84-%-Fraktile. Die Bedeutung des Bauwerks erfasst γ_I, darum bleibt es auch bei Schulen und Krankenhäusern bei 475 Jahren.</source>
-  <target>Selección en el GFZ para edificios corrientes: 10 % en 50 años (RP = 475 años) y el valor medio (mean), no la mediana ni el fractil del 84 %. La importancia de la construcción se tiene en cuenta con γ_I, por eso también para escuelas y hospitales valen 475 años.</target>
-</trans-unit>
-<trans-unit id="s8dc165b9bc62909d">
-  <source>S_aP,R ist der Mittelwert der Spektralwerte bei T = 0,1 s, 0,15 s und 0,2 s für Fels (Anhang NA.I). Ist die Seite nicht erreichbar: Karte Bild NA.1 oder Datei SapR.csv zur Norm.</source>
-  <target>S_aP,R es la media de los valores espectrales en T = 0,1 s, 0,15 s y 0,2 s para roca (Anexo NA.I). Si la página no está disponible: mapa Figura NA.1 o archivo SapR.csv de la norma.</target>
-</trans-unit>
 <trans-unit id="s767a63f51014ff10">
   <source>nur bei eingefügten GFZ-Daten; nach DIN EN 1998-1/NA:2023-11 gilt der Mittelwert</source>
   <target>solo con datos GFZ pegados; según DIN EN 1998-1/NA:2023-11 vale el valor medio</target>
+</trans-unit>
+<trans-unit id="s2f8ebea956778a43">
+  <source>Beim GFZ für übliche Hochbauten 10 % in 50 Jahren (RP = 475 Jahre) wählen. Es gilt die Kurve Mittelwert (mean, grün), nicht Median (blau) und nicht 84-%-Fraktile (rot). Die Bedeutung des Bauwerks erfasst γ_I, darum bleibt es auch bei Schulen und Krankenhäusern bei 475 Jahren.</source>
+  <target>En el GFZ, para edificios corrientes elige 10 % en 50 años (RP = 475 años). Vale la curva del valor medio (mean, verde), no la mediana (azul) ni el fractil del 84 % (rojo). La importancia de la construcción se tiene en cuenta con γ_I, por eso también para escuelas y hospitales valen 475 años.</target>
+</trans-unit>
+<trans-unit id="s252440fb4231cc83">
+  <source>S_aP,R steht dort fertig über dem Diagramm: Mittel der grünen Werte bei T = 0,1 s, 0,15 s und 0,2 s für Fels (Anhang NA.I). Ist die Seite nicht erreichbar: Karte Bild NA.1 oder Datei SapR.csv zur Norm.</source>
+  <target>S_aP,R aparece allí ya calculado sobre el diagrama: media de los valores verdes en T = 0,1 s, 0,15 s y 0,2 s para roca (Anexo NA.I). Si la página no está disponible: mapa Figura NA.1 o archivo SapR.csv de la norma.</target>
 </trans-unit>
 </body>
 </file>
