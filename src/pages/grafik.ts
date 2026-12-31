@@ -1,6 +1,6 @@
 
 import { QS_I, form_aus_querschnitt, form_ok, form_zeilen, ist_querschnittsform } from './querschnittsformen';
-import { QS_RECHTECK, voute_form } from './voute';
+import { QS_RECHTECK, STEILE_VOUTE, rand_neigung, voute_form } from './voute';
 import { komb_titel, nbau_r } from './kombination_nl';
 import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, huelle_lager, KOMP, qs_oben_unten, spannung_qs, spannungen_el, hat_spannungen, type THuelleEl, type TStarr } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
@@ -13,7 +13,7 @@ import { type TLaststeigerung } from "./rechnen_typen";
 import { el_gruppe, el_name } from './elementnamen';
 import { spann_tabellen } from './ausgabe_schicht';
 import { kurve_wert, spannglied_im_stab, spannglied_kurve, spannglied_pruefen, spannglieder } from './spannglied';
-import { msg } from '@lit/localize';
+import { msg, str } from '@lit/localize';
 import Two from 'two.js'
 
 import { CTrans } from './trans';
@@ -1861,12 +1861,17 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     let zustand: TSchichtSpannungen['zustand'] = undefined
     let schub: { z: number, zbar: number, tau: number }[] = []
     let schub_hinweis = ''
+    let neigung = 0.0                                       // Voute: steilster Rand gegen die Stabachse [°]
     if (typeof schicht.spannungen_bei === 'function') {
         const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
         const N = zl[i - 1].N + t * (zl[i].N - zl[i - 1].N), M = zl[i - 1].M + t * (zl[i].M - zl[i - 1].M)
         const sp = schicht.spannungen_bei(x, N, M, lf_index)
         ao = sp.zo; au = sp.zu; so = sp.so; su = sp.su; stahl = sp.stahl; umriss = sp.zeilen
         verlauf = sp.verlauf; zustand = sp.zustand
+        const l_stab = element[best].sl
+        const [oben_a, unten_a] = schicht.oben_unten_bei(0.0)
+        const [oben_e, unten_e] = schicht.oben_unten_bei(l_stab)
+        neigung = Math.max(rand_neigung(oben_a, oben_e, l_stab), rand_neigung(unten_a, unten_e, l_stab))
         // Schubspannung τ(z) aus dem Gleichgewicht (τ b = −dF/dx, wie bei den Hauptspannungen): V und dN/dx aus der
         // Zustandslinie; 60 Höhen, an jeder Bewehrungslage knapp darüber und darunter (Sprung der Kraft F)
         if (show_schub && typeof schicht.hauptspannungen_bei === 'function' && au > ao) {
@@ -1888,6 +1893,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         const voute = stab[best].voute
         if (voute) {                                         // Querschnitt an der Stelle x, für τ gilt −V S/(I b) dort nicht
             const form = voute_form(voute, x / element[best].sl)
+            neigung = rand_neigung(voute.a.h / 2.0, voute.e.h / 2.0, element[best].sl)
             if (form.art === QS_RECHTECK) {
                 umriss.push({ z: ao, b: form.b }, { z: au, b: form.b })
             } else {
@@ -2120,8 +2126,16 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         text_bei(ao, 12, msg('σ oben') + ' = ' + spannung_text(so), so >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
         text_bei(au, 12, msg('σ unten') + ' = ' + spannung_text(su), su >= 0.0 ? FARBE_ZUG : FARBE_DRUCK, 12)
     }
+    // steile Voute: an einem unbelasteten Rand ist die Hauptspannung σ/cos²α, also um tan²α größer (Handbuch 11.6)
+    let zeile_hinweis = zeile_oben                          // über „σ oben“
+    if (mit_sigma && neigung > STEILE_VOUTE) {
+        const grad = myFormat(neigung, 0, 0)
+        const prozent = myFormat(100.0 * Math.tan(neigung * Math.PI / 180.0) ** 2, 0, 0)
+        text_bei(ao, 12, msg(str`Rand ${grad}° geneigt: Hauptspannung dort ${prozent} % größer als σ`), '#c00000', 11, zeile_hinweis)
+        zeile_hinweis += zeile_oben
+    }
     if (schub_hinweis !== '') {
-        if (mit_sigma) text_bei(ao, 12, schub_hinweis, '#c00000', 11, zeile_oben)      // über „σ oben“
+        if (mit_sigma) text_bei(ao, 12, schub_hinweis, '#c00000', 11, zeile_hinweis)
         else text_bei(ao, 12, schub_hinweis, '#c00000', 11)
     }
     text_bei(au, 12, (liegend ? '' : '  ') + msg('Element') + ' ' + el_name(best) + ', x = ' + myFormat(stab[best].aL + x, 2, 2) + ' m', '#333333', 11, zeile_unten)

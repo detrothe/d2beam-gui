@@ -9411,6 +9411,10 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Versatz der Schwerachse (Stab <x id="0" equiv-text="${staebe(versatz)}"/>)</source>
   <target>Spostamento dell’asse baricentrico (asta <x id="0" equiv-text="${staebe(versatz)}"/>)</target>
 </trans-unit>
+<trans-unit id="s323776fcd58daed7">
+  <source>Rand <x id="0" equiv-text="${grad}"/>° geneigt: Hauptspannung dort <x id="1" equiv-text="${prozent}"/> % größer als σ</source>
+  <target>Bordo inclinato di <x id="0" equiv-text="${grad}"/>°: tensione principale lì <x id="1" equiv-text="${prozent}"/> % maggiore di σ</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

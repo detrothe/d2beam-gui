@@ -9412,6 +9412,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Versatz der Schwerachse (Stab <x id="0" equiv-text="${staebe(versatz)}"/>)</source>
   <target>Desplazamiento del eje baricéntrico (barra <x id="0" equiv-text="${staebe(versatz)}"/>)</target>
 </trans-unit>
+<trans-unit id="s323776fcd58daed7">
+  <source>Rand <x id="0" equiv-text="${grad}"/>° geneigt: Hauptspannung dort <x id="1" equiv-text="${prozent}"/> % größer als σ</source>
+  <target>Borde inclinado <x id="0" equiv-text="${grad}"/>°: tensión principal allí un <x id="1" equiv-text="${prozent}"/> % mayor que σ</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

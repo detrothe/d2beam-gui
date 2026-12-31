@@ -3026,7 +3026,8 @@ $$
 |:-------------------------------|-----:|-----:|-----:|-----:|
 | $\sigma_{\text{Rand}}/\sigma$ | 1,01 | 1,03 | 1,07 | 1,13 |
 
-Bis etwa 10° ist der Fehler klein, bei steileren Vouten liegt die Anzeige auf der unsicheren Seite. Dann ist auch die geradlinige Verteilung über die Höhe
+Bis etwa 10° ist der Fehler klein, bei steileren Vouten liegt die Anzeige auf der unsicheren Seite. Dann steht im Spannungsbild
+am Cursor der Hinweis „Rand 16° geneigt: Hauptspannung dort 9 % größer als σ“, auch beim Schichtenstab. Dann ist auch die geradlinige Verteilung über die Höhe
 nur noch eine Näherung. Beim I-Querschnitt nehmen die geneigten Flansche außerdem einen Teil der Querkraft auf, mit dem Abstand $h_f$ der
 Flanschmitten etwa $|M_y|/h_f\cdot|h_e - h_a|/L$. Wächst $|M_y|$ zum höheren Ende hin, wird der Steg entlastet, sonst zusätzlich belastet. Am Anfang der Voute
 knickt der Flansch ab. Die Umlenkkraft dort musst du selbst nachweisen.

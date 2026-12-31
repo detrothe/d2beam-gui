@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 31. Dezember 2026, V4.19.4 (Branch `federgelenke`; main steht auf V4.19.3). Zusammengestellt aus den Entwürfen
+Stand 31. Dezember 2026, V4.19.5 (Branch `federgelenke`; main steht auf V4.19.3). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (31.12.2026):** V4.19.4 (nur Handbuch und Tests): Versatz e_a/e_e nach Th. II. O. unabhängig nachgerechnet (Tests t122,
+- **Stand beim Sichern (31.12.2026):** V4.19.5: Spannungsbild mit Hinweis auf die größere Hauptspannung, wenn ein Rand über 10° geneigt ist
+  (Rubin-Stab mit Voute und Schichtenstab, `rand_neigung` in `voute.ts`). Rechenkern unverändert.
+- **Davor (31.12.2026):** V4.19.4 (nur Handbuch und Tests): Versatz e_a/e_e nach Th. II. O. unabhängig nachgerechnet (Tests t122,
   `nachrechnung/t122_versatz_th2.py`, auch gegen den Schichtenstab mit Offset), Handbuch 11.6 mit Hinweis zu σ bei steilen Vouten.
 - **Davor (31.12.2026):** V4.19.3: Zeigerebene als SVG statt Canvas, im Vollbild bei 4K etwa dreimal so schnell (V4.19.2 war
   am Intel-Mac nur bei halber Fenstergröße flüssig). Rechenkern unverändert.

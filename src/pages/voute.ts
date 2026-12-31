@@ -90,6 +90,18 @@ export function voute_steigung(v: TVoute): number {
 }
 
 //------------------------------------------------------------------------------------------------
+// Ab dieser Neigung eines Randes gegen die Stabachse [°] weist das Spannungsbild auf die größere Hauptspannung am Rand hin
+export const STEILE_VOUTE = 10.0;
+
+//------------------------------------------------------------------------------------------------
+// Neigung eines Randes gegen die Stabachse [°], a und e = Abstand des Randes von der Achse am Anfang und Ende, l = Länge
+export function rand_neigung(a: number, e: number, l: number): number {
+    //--------------------------------------------------------------------------------------------
+    if (l <= 0.0) return 0.0;
+    return Math.atan(Math.abs(e - a) / l) * 180.0 / Math.PI;
+}
+
+//------------------------------------------------------------------------------------------------
 // Rechnen mit Polynomen: Beiwerte der x^k
 function mal(p: number[], q: number[]): number[] {
     //--------------------------------------------------------------------------------------------
