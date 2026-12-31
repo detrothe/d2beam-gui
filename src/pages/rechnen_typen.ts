@@ -42,8 +42,10 @@ export class TNodeDisp {                                   // Knotenzwangsverfor
     dispL = [false, false, false]                   // leere Zellen enthalten keine vorverformungen
 }
 
-// Stab mit veränderlichem Rechteckquerschnitt (Voute, Rubin-Stab): Breite und Höhe an beiden Enden in m, dazwischen linear
-export interface TVoute { b_a: number; h_a: number; b_e: number; h_e: number }
+// Stab mit veränderlichem Querschnitt (Voute, Rubin-Stab): Querschnittsart und Maße an beiden Enden in m, dazwischen linear (voute.ts).
+// Maße wie TQuerschnittsform in querschnittsformen.ts, art = 1 Rechteck mit h und b
+export interface TVouteForm { art: number; h: number; b: number; tw: number; tf: number; t: number; r: number }
+export interface TVoute { a: TVouteForm; e: TVouteForm }
 
 export class TElement {
     qname: string = ''

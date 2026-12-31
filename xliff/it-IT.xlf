@@ -8467,10 +8467,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Querschnitt am Stabende</source>
   <target>Sezione alla fine dell’asta</target>
 </trans-unit>
-<trans-unit id="s8ba4948643a82356">
-  <source>Nur Rechtecke. Breite und Höhe ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
-  <target>Solo rettangoli. Larghezza e altezza variano linearmente, A ed EI ne derivano senza approssimazione. L’asse dell’asta passa per i baricentri, l’asta è rigida a taglio. Per un bordo superiore diritto usa un’asta di Bernoulli con sezione a strati variabile.</target>
-</trans-unit>
 <trans-unit id="sa6b67a9c3aa94292">
   <source>wie am Stabanfang (konstant)</source>
   <target>come all’inizio dell’asta (costante)</target>
@@ -8479,25 +8475,13 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: den Querschnitt <x id="1" equiv-text="${ende}"/> am Stabende gibt es nicht</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: la sezione <x id="1" equiv-text="${ende}"/> alla fine dell’asta non esiste</target>
 </trans-unit>
-<trans-unit id="s87545a6480230e69">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechtecken, <x id="1" equiv-text="${qs.name}"/> ist keins.</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: una sezione variabile è possibile solo con rettangoli, <x id="1" equiv-text="${qs.name}"/> non lo è.</target>
-</trans-unit>
 <trans-unit id="s19d8726d8694ec1c">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> und <x id="2" equiv-text="${q.qe.name}"/> brauchen gleiche Werte für E-Modul, Wichte, Temperaturdehnzahl und Dehnsteifigkeit.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> e <x id="2" equiv-text="${q.qe.name}"/> devono avere gli stessi valori per modulo di elasticità, peso specifico, coefficiente di dilatazione termica e rigidezza assiale.</target>
 </trans-unit>
-<trans-unit id="s1a91de72e4df940b">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Höhe und Breite dürfen sich im Stab höchstens um den Faktor <x id="1" equiv-text="${VOUTE_MAX}"/> ändern.</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: altezza e larghezza possono variare nell’asta al massimo di un fattore <x id="1" equiv-text="${VOUTE_MAX}"/>.</target>
-</trans-unit>
 <trans-unit id="scc75237ab05c8b10">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung geht nicht mit veränderlichem Querschnitt.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: la precompressione non è possibile con una sezione variabile.</target>
-</trans-unit>
-<trans-unit id="s836c57e2fd86d034">
-  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm am Anfang und <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm am Ende</source>
-  <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: sezione variabile, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm all’inizio e <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm alla fine</target>
 </trans-unit>
 <trans-unit id="sed793110372a4b22">
   <source>Hinweis: Stab <x id="0" equiv-text="${obj.elNo}"/> rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.</source>
@@ -9342,6 +9326,26 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s667a6e26088a3980">
   <source>Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.</source>
   <target>Il raggio di raccordo non va bene: non può essere negativo e deve stare accanto all'anima e tra le ali.</target>
+</trans-unit>
+<trans-unit id="s864fb5b360908adf">
+  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
+  <target>Rettangolo, profilo a I, tubo o cerchio pieno, dello stesso tipo a entrambe le estremità. Tutte le dimensioni variano linearmente, A ed EI ne derivano senza approssimazione. L’asse dell’asta passa per i baricentri, l’asta è rigida a taglio. Per un bordo superiore diritto usa un’asta di Bernoulli con sezione a strati variabile.</target>
+</trans-unit>
+<trans-unit id="s1ac48de73122f77a">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechteck, I-Querschnitt, Rohr oder Vollkreis, <x id="1" equiv-text="${qs.name}"/> gehört nicht dazu.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: una sezione variabile è possibile solo con rettangolo, profilo a I, tubo o cerchio pieno, <x id="1" equiv-text="${qs.name}"/> non è tra questi.</target>
+</trans-unit>
+<trans-unit id="sb038297aad4bcfbc">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> am Stabanfang und <x id="2" equiv-text="${q.qe.name}"/> am Stabende müssen dieselbe Querschnittsart haben.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> all’inizio dell’asta e <x id="2" equiv-text="${q.qe.name}"/> alla fine dell’asta devono avere lo stesso tipo di sezione.</target>
+</trans-unit>
+<trans-unit id="s0215df362d7a55cf">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Die Maße des Querschnitts dürfen sich im Stab höchstens um den Faktor <x id="1" equiv-text="${VOUTE_MAX}"/> ändern.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: le dimensioni della sezione possono variare nell’asta al massimo di un fattore <x id="1" equiv-text="${VOUTE_MAX}"/>.</target>
+</trans-unit>
+<trans-unit id="s4f7d86d9b37d0d65">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm am Anfang und <x id="3" equiv-text="${masse_e}"/> cm am Ende</source>
+  <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: sezione variabile, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm all’inizio e <x id="3" equiv-text="${masse_e}"/> cm alla fine</target>
 </trans-unit>
 </body>
 </file>

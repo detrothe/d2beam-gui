@@ -23,6 +23,7 @@ export class drDialogStabEigenschaften extends LitElement {
   @property({ type: Array }) qname: string[];
 
   nOptions = 0;
+  private voutenquerschnitte: { name: string, art: number }[] = [];      // Auswahl für das Stabende
   q_gewuenscht = '';     // zuletzt gewählter Querschnitt (bleibt beim Umschalten des Stabtyps erhalten)
   system = 0;
   bw_geaendert = false;  // Tabelle der Bewehrungszuordnungen geändert (bei mehreren Stäben nur dann übernehmen)
@@ -238,7 +239,7 @@ export class drDialogStabEigenschaften extends LitElement {
          <div id="id_div_qs_ende" style="display:none">
             <p>${msg('Querschnitt am Stabende')}</p>
             <p><select id="id_querschnitt_ende" @change=${this.show_div}></select></p>
-            <p class="hinweis breit">${msg('Nur Rechtecke. Breite und Höhe ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.')}</p>
+            <p class="hinweis breit">${msg('Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.')}</p>
          </div>
          <p id="id_qs_hinweis" class="hinweis breit" style="display:none"></p>
 
@@ -594,12 +595,18 @@ export class drDialogStabEigenschaften extends LitElement {
   }
 
   //---------------------------------------------------------------------------------------------------------------
-  set_querschnitt_ende(name: string, rechtecke: string[]) {
+  set_querschnitt_ende(name: string, querschnitte: { name: string, art: number }[]) {
     //-------------------------------------------------------------------------------------------------------------
     // Rubin-Stab: Querschnitt am Stabende, '' = wie am Stabanfang
     const el = this.shadowRoot?.getElementById('id_querschnitt_ende') as HTMLSelectElement | null;
     if (!el) return;
-    const namen = [...rechtecke];
+    this.voutenquerschnitte = querschnitte;
+    // nur Querschnitte derselben Art wie am Stabanfang
+    const anfang = querschnitte.find((q) => q.name === this.getSelectedOptionByName());
+    const namen: string[] = [];
+    for (const q of querschnitte) {
+      if (anfang && q.art === anfang.art) namen.push(q.name);
+    }
     if (name !== '' && !namen.includes(name)) namen.push(name);   // unpassenden Querschnitt sichtbar lassen
     el.replaceChildren(new Option(msg('wie am Stabanfang (konstant)'), ''), ...namen.map((n) => new Option(n, n)));
     el.value = name;
@@ -852,6 +859,8 @@ export class drDialogStabEigenschaften extends LitElement {
   _qs_geaendert() {
     const p = this.shadowRoot?.getElementById('id_p_umgekehrt') as HTMLElement | null;
     if (p) p.style.display = this._veraenderlich() ? 'block' : 'none';
+    const ende = this.shadowRoot?.getElementById('id_querschnitt_ende') as HTMLSelectElement | null;
+    if (ende) this.set_querschnitt_ende(ende.value, this.voutenquerschnitte);      // Auswahl passend zur Art am Stabanfang
     this.show_div();                       // Integration und Bewehrung hängen auch vom Querschnitt ab
   }
 

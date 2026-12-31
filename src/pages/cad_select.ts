@@ -37,7 +37,7 @@ import { CNodeDisp, draw_knotenverformung, showDialog_knotenverformung, write_kn
 import { add_cad_node, add_element_nodes, find_nearest_stab_node, get_cad_node_X, get_cad_node_Z } from "./cad_node"
 import { TCAD_Element, TCAD_ElLast, TCAD_Stab, TCAD_Streckenlast, TCAD_Einzellast, TCAD_Temperaturlast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Versetzung, TCAD_Knotenlast, TCAD_Knotenmasse, TCAD_Lager, TCAD_Knotenverformung } from "./CCAD_element"
 import { berechnungErforderlich, System } from "./globals"
-import { querschnittset, rechteckquerschnitte } from "./querschnitte"
+import { querschnittset, voutenquerschnitte } from "./querschnitte"
 import { federkennlinie_in_staeben_ersetzen, federkennlinien, get_federkennlinie } from "./federkennlinien"
 import { TLoads, TMass, TNode } from "./rechnen_typen"
 import { alertdialog } from "./confirm_dialog"
@@ -1177,7 +1177,7 @@ function showDialog_stab_eigenschaften_selektiert(nur_gelenke = false) {
     el.setSchubbettung(stab.get_schubbettung());
     el.setNTeil(stab.nTeil);
     el.set_stabtyp(stab.get_stabtyp());
-    el.set_querschnitt_ende(stab.name_querschnitt_ende, rechteckquerschnitte());
+    el.set_querschnitt_ende(stab.name_querschnitt_ende, voutenquerschnitte());
     el.set_integration(stab.int_art, stab.n_int);
     el.set_schicht_daten(stab.qs_umgekehrt, stab.bewehrung, true);
     el.set_lastgurt(stab.lastgurt, false);           // eigene Option im Vordialog

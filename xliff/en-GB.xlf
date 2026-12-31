@@ -8467,10 +8467,6 @@ The file is saved in the default download folder</target>
   <source>Querschnitt am Stabende</source>
   <target>Cross-section at member end</target>
 </trans-unit>
-<trans-unit id="s8ba4948643a82356">
-  <source>Nur Rechtecke. Breite und Höhe ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
-  <target>Rectangles only. Width and depth vary linearly, A and EI follow from them without approximation. The member axis runs through the centroids, the member is rigid in shear. For a straight top edge, use a Bernoulli member with a variable layered cross-section.</target>
-</trans-unit>
 <trans-unit id="sa6b67a9c3aa94292">
   <source>wie am Stabanfang (konstant)</source>
   <target>same as at member start (constant)</target>
@@ -8479,25 +8475,13 @@ The file is saved in the default download folder</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: den Querschnitt <x id="1" equiv-text="${ende}"/> am Stabende gibt es nicht</source>
   <target>Member <x id="0" equiv-text="${obj.ID}"/>: the cross-section <x id="1" equiv-text="${ende}"/> at the member end does not exist</target>
 </trans-unit>
-<trans-unit id="s87545a6480230e69">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechtecken, <x id="1" equiv-text="${qs.name}"/> ist keins.</source>
-  <target>Member <x id="0" equiv-text="${obj.ID}"/>: A variable cross-section only works with rectangles, <x id="1" equiv-text="${qs.name}"/> is not one.</target>
-</trans-unit>
 <trans-unit id="s19d8726d8694ec1c">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> und <x id="2" equiv-text="${q.qe.name}"/> brauchen gleiche Werte für E-Modul, Wichte, Temperaturdehnzahl und Dehnsteifigkeit.</source>
   <target>Member <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> and <x id="2" equiv-text="${q.qe.name}"/> need the same values for Young’s modulus, unit weight, coefficient of thermal expansion and axial stiffness factor.</target>
 </trans-unit>
-<trans-unit id="s1a91de72e4df940b">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Höhe und Breite dürfen sich im Stab höchstens um den Faktor <x id="1" equiv-text="${VOUTE_MAX}"/> ändern.</source>
-  <target>Member <x id="0" equiv-text="${obj.ID}"/>: depth and width may change within the member by a factor of at most <x id="1" equiv-text="${VOUTE_MAX}"/>.</target>
-</trans-unit>
 <trans-unit id="scc75237ab05c8b10">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung geht nicht mit veränderlichem Querschnitt.</source>
   <target>Member <x id="0" equiv-text="${obj.ID}"/>: prestressing is not possible with a variable cross-section.</target>
-</trans-unit>
-<trans-unit id="s836c57e2fd86d034">
-  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm am Anfang und <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm am Ende</source>
-  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: variable cross-section, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm at the start and <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm at the end</target>
 </trans-unit>
 <trans-unit id="sed793110372a4b22">
   <source>Hinweis: Stab <x id="0" equiv-text="${obj.elNo}"/> rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.</source>
@@ -9342,6 +9326,26 @@ The file is saved in the default download folder</target>
 <trans-unit id="s667a6e26088a3980">
   <source>Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.</source>
   <target>The fillet radius does not fit: it must not be negative and has to fit beside the web and between the flanges.</target>
+</trans-unit>
+<trans-unit id="s864fb5b360908adf">
+  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
+  <target>Rectangle, I-section, tube or solid circle, the same type at both ends. All dimensions vary linearly, A and EI follow from them without approximation. The member axis runs through the centroids, the member is rigid in shear. For a straight top edge, use a Bernoulli member with a variable layered cross-section.</target>
+</trans-unit>
+<trans-unit id="s1ac48de73122f77a">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechteck, I-Querschnitt, Rohr oder Vollkreis, <x id="1" equiv-text="${qs.name}"/> gehört nicht dazu.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: A variable cross-section only works with a rectangle, I-section, tube or solid circle, <x id="1" equiv-text="${qs.name}"/> is not one of them.</target>
+</trans-unit>
+<trans-unit id="sb038297aad4bcfbc">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> am Stabanfang und <x id="2" equiv-text="${q.qe.name}"/> am Stabende müssen dieselbe Querschnittsart haben.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> at the member start and <x id="2" equiv-text="${q.qe.name}"/> at the member end must have the same cross-section type.</target>
+</trans-unit>
+<trans-unit id="s0215df362d7a55cf">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Die Maße des Querschnitts dürfen sich im Stab höchstens um den Faktor <x id="1" equiv-text="${VOUTE_MAX}"/> ändern.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: the dimensions of the cross-section may change within the member by a factor of at most <x id="1" equiv-text="${VOUTE_MAX}"/>.</target>
+</trans-unit>
+<trans-unit id="s4f7d86d9b37d0d65">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm am Anfang und <x id="3" equiv-text="${masse_e}"/> cm am Ende</source>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: variable cross-section, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm at the start and <x id="3" equiv-text="${masse_e}"/> cm at the end</target>
 </trans-unit>
 </body>
 </file>

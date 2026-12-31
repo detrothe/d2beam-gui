@@ -1,5 +1,6 @@
 
 import { QS_I, form_aus_querschnitt, form_ok, form_zeilen, ist_querschnittsform } from './querschnittsformen';
+import { QS_RECHTECK, voute_form } from './voute';
 import { komb_titel, nbau_r } from './kombination_nl';
 import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, huelle_lager, KOMP, qs_oben_unten, spannung_qs, spannungen_el, hat_spannungen, type THuelleEl, type TStarr } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
@@ -1881,9 +1882,14 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         // Timoshenko-Stab: Umriss und τ(z) = −V S(z)/(I b(z)) aus der Geometrie (alle Arten mit Maßen), sonst Hinweis
         const geo = qs_geometrie(stab[best].qname)
         const voute = stab[best].voute
-        if (voute) {                                         // Rechteck an der Stelle x, für τ gilt −V S/(I b) dort nicht
-            const b = voute.b_a + (voute.b_e - voute.b_a) * x / element[best].sl
-            umriss.push({ z: ao, b: b }, { z: au, b: b })
+        if (voute) {                                         // Querschnitt an der Stelle x, für τ gilt −V S/(I b) dort nicht
+            const form = voute_form(voute, x / element[best].sl)
+            if (form.art === QS_RECHTECK) {
+                umriss.push({ z: ao, b: form.b }, { z: au, b: form.b })
+            } else {
+                umriss = form_zeilen(form).umriss.map((zeile) => ({ z: ao + zeile.z, b: zeile.b }))
+                schichtgrenzen = false
+            }
             if (show_schub) schub_hinweis = msg('τ-Verlauf nicht bei veränderlichem Querschnitt')
         } else if (geo) {
             const top = ao                                       // Oberkante in a-Koordinaten (Achse aus dem Element)

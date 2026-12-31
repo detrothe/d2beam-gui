@@ -1,4 +1,5 @@
 import { QS_I, QS_ROHR, form_aus_querschnitt } from './querschnittsformen';
+import { ist_voutenart } from './voute';
 import { ICON_LOESCHEN } from "./icon_loeschen";
 import { verlauf_querschnitt_umbenannt, set_querschnitt_namen_quelle } from './verlauf';
 import { msg } from '@lit/localize';
@@ -215,14 +216,14 @@ function find_querschnittSet_in_CAD_STAB(qname: string): boolean {
 
 
 //---------------------------------------------------------------------------------------------------------------
-// Namen der Querschnitte, die als Rechteck eingegeben sind (für die Voute des Rubin-Stabes)
-export function rechteckquerschnitte(): string[] {
+// Querschnitte, die sich über die Stablänge ändern dürfen (für die Voute des Rubin-Stabes), mit ihrer Querschnittsart
+export function voutenquerschnitte(): { name: string, art: number }[] {
     //-----------------------------------------------------------------------------------------------------------
-    const namen: string[] = [];
+    const liste: { name: string, art: number }[] = [];
     for (const q of querschnittset) {
-        if (q.definedQuerschnitt === 1) namen.push(q.name);
+        if (ist_voutenart(q.definedQuerschnitt)) liste.push({ name: q.name, art: q.definedQuerschnitt });
     }
-    return namen;
+    return liste;
 }
 
 

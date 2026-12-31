@@ -9,7 +9,8 @@ import { wander_knotenlasten, wander_lasten, wander_lastfaelle, wander_lauf } fr
 import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { beton_aktiv } from './kriechen_ec2';
-import { h0_aller_arten } from './querschnittsformen';
+import { form_aus_querschnitt, form_ok, h0_aller_arten, ist_querschnittsform } from './querschnittsformen';
+import { ist_voutenart, voute_form, voute_masse, voute_steigung, voute_zeichen } from './voute';
 import { bewehrung_grenzen, bezugsachse, hat_schichtquerschnitt, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
 import { spann_grenze_eingehalten, spann_grenzen_satz } from './spann_grenzen';
@@ -99,7 +100,7 @@ type TKnotenOrt = { cad: number } | { stab: TCAD_Stab, x: number }
 export let fe_knoten_ort: TKnotenOrt[] = []
 
 //------------------------------------------------------------------------------------------------
-// Voute des Rubin-Stabes: Rechteckquerschnitte am Anfang und am Ende, b und h dazwischen linear
+// Voute des Rubin-Stabes: Querschnitte derselben Art am Anfang und am Ende, alle Maße dazwischen linear
 function voute_querschnitte(obj: TCAD_Stab) {
     const ende = obj.get_querschnitt_ende()
     if (System === FACHWERK || ende === '') return null
@@ -113,9 +114,21 @@ function voute_querschnitte(obj: TCAD_Stab) {
 function voute_teil(obj: TCAD_Stab, xi1: number, xi2: number): TVoute | null {
     const q = voute_querschnitte(obj)
     if (!q) return null
-    const b = (xi: number) => (q.qa.width + (q.qe.width - q.qa.width) * xi) / 100.0       // von cm in m
-    const h = (xi: number) => (q.qa.height + (q.qe.height - q.qa.height) * xi) / 100.0
-    return { b_a: b(xi1), h_a: h(xi1), b_e: b(xi2), h_e: h(xi2) }
+    const ganz: TVoute = { a: voute_masse_in_m(q.qa), e: voute_masse_in_m(q.qe) }
+    return { a: voute_form(ganz, xi1), e: voute_form(ganz, xi2) }
+}
+
+// Maße eines Querschnitts der Liste, von cm in m
+function voute_masse_in_m(q: typeof querschnittset[number]) {
+    const f = form_aus_querschnitt(q)
+    return { art: f.art, h: f.h / 100.0, b: f.b / 100.0, tw: f.tw / 100.0, tf: f.tf / 100.0, t: f.t / 100.0, r: f.r / 100.0 }
+}
+
+// true: Der Querschnitt darf am Anfang oder Ende einer Voute stehen, und alle Maße sind da
+function voute_querschnitt_ok(q: typeof querschnittset[number]): boolean {
+    if (!ist_voutenart(q.definedQuerschnitt)) return false
+    if (ist_querschnittsform(q.definedQuerschnitt)) return form_ok(form_aus_querschnitt(q))
+    return q.width > 0.0 && q.height > 0.0
 }
 
 function voute_mit_schubfaktor(obj: TCAD_Stab): boolean {
@@ -124,7 +137,7 @@ function voute_mit_schubfaktor(obj: TCAD_Stab): boolean {
     return q.qa.schubfaktor !== 0.0 || q.qe.schubfaktor !== 0.0
 }
 
-const VOUTE_MAX = 20.0          // größtes Verhältnis der Höhen bzw. Breiten, darüber braucht die Reihenlösung sehr viele Teile
+const VOUTE_MAX = 20.0          // größtes Verhältnis der Maße am Anfang und Ende, darüber braucht die Reihenlösung sehr viele Teile
 
 // Fehlermeldungen zur Eingabe einer Voute
 function voute_pruefen(obj: TCAD_Stab): string[] {
@@ -136,18 +149,20 @@ function voute_pruefen(obj: TCAD_Stab): string[] {
         return texte
     }
     for (const qs of [q.qa, q.qe]) {
-        if (qs.definedQuerschnitt !== 1 || !(qs.width > 0.0) || !(qs.height > 0.0)) {
-            texte.push(msg(str`Stab ${obj.ID}: Ein veränderlicher Querschnitt geht nur mit Rechtecken, ${qs.name} ist keins.`))
+        if (!voute_querschnitt_ok(qs)) {
+            texte.push(msg(str`Stab ${obj.ID}: Ein veränderlicher Querschnitt geht nur mit Rechteck, I-Querschnitt, Rohr oder Vollkreis, ${qs.name} gehört nicht dazu.`))
         }
     }
     if (texte.length > 0) return texte
+    if (q.qa.definedQuerschnitt !== q.qe.definedQuerschnitt) {
+        texte.push(msg(str`Stab ${obj.ID}: ${q.qa.name} am Stabanfang und ${q.qe.name} am Stabende müssen dieselbe Querschnittsart haben.`))
+        return texte
+    }
     if (q.qa.emodul !== q.qe.emodul || q.qa.wichte !== q.qe.wichte || q.qa.alphaT !== q.qe.alphaT || q.qa.faktor_dehn !== q.qe.faktor_dehn) {
         texte.push(msg(str`Stab ${obj.ID}: ${q.qa.name} und ${q.qe.name} brauchen gleiche Werte für E-Modul, Wichte, Temperaturdehnzahl und Dehnsteifigkeit.`))
     }
-    const verhaeltnis_h = Math.max(q.qa.height / q.qe.height, q.qe.height / q.qa.height)
-    const verhaeltnis_b = Math.max(q.qa.width / q.qe.width, q.qe.width / q.qa.width)
-    if (Math.max(verhaeltnis_h, verhaeltnis_b) > VOUTE_MAX) {
-        texte.push(msg(str`Stab ${obj.ID}: Höhe und Breite dürfen sich im Stab höchstens um den Faktor ${VOUTE_MAX} ändern.`))
+    if (1.0 + voute_steigung({ a: form_aus_querschnitt(q.qa), e: form_aus_querschnitt(q.qe) }) > VOUTE_MAX * (1.0 + 1.0e-9)) {
+        texte.push(msg(str`Stab ${obj.ID}: Die Maße des Querschnitts dürfen sich im Stab höchstens um den Faktor ${VOUTE_MAX} ändern.`))
     }
     if (lasten_von(obj).some((last) => last.typ === 3)) {
         texte.push(msg(str`Stab ${obj.ID}: Vorspannung geht nicht mit veränderlichem Querschnitt.`))
@@ -991,8 +1006,10 @@ export function cad_rechnen(nur_pruefen = false) {
 
             const v = voute_teil(obj, 0.0, 1.0)
             if (v) {
-                const f = (wert: number) => myFormat(wert * 100.0, 0, 2)
-                write(msg(str`Stab ${obj.elNo}: veränderlicher Querschnitt, b/h = ${f(v.b_a)}/${f(v.h_a)} cm am Anfang und ${f(v.b_e)}/${f(v.h_e)} cm am Ende`))
+                const zeichen = voute_zeichen(v)
+                const masse_a = voute_masse(v.a).map((wert) => myFormat(wert * 100.0, 0, 2)).join('/')
+                const masse_e = voute_masse(v.e).map((wert) => myFormat(wert * 100.0, 0, 2)).join('/')
+                write(msg(str`Stab ${obj.elNo}: veränderlicher Querschnitt, ${zeichen} = ${masse_a} cm am Anfang und ${masse_e} cm am Ende`))
                 if (voute_mit_schubfaktor(obj)) write_hinweis(msg(str`Hinweis: Stab ${obj.elNo} rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.`))
             }
             if (n > 1) write(msg(str`Stab ${obj.elNo}: Elemente ${el_name(plan.elem0)} bis ${el_name(plan.elem0 + n - 1)}`))

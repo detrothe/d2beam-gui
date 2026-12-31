@@ -436,7 +436,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 
 Anmerkungen:
 
-1. nicht mit Voute; die Voute gibt es beim Rubin-Stab nur für Rechtecke
+1. nicht mit Voute; die Voute gibt es beim Rubin-Stab für Rechteck, I-Querschnitt, Rohr und Vollkreis
 2. nur Theorie I. Ordnung, ohne Bauzustände und Kriechen, lineares Material
 3. ohne Verbund nur in der Statik, nicht in der Dynamik
 4. nur über Spannglieder
@@ -2955,27 +2955,43 @@ einem ungeteilten Stab ergäbe:
 
 Der Mittelwert kann also auch auf der unsicheren Seite liegen. Beim Timoshenko-Stab hilft dagegen die Teilung.
 
-**Veränderlicher Querschnitt (Voute).** Du wählst einen Rechteckquerschnitt am Stabanfang und einen am Stabende. Breite $b$ und
-Höhe $h$ ändern sich dazwischen linear, die Querschnittswerte damit nicht:
+**Veränderlicher Querschnitt (Voute, konisches Rohr).** Du wählst einen Querschnitt am Stabanfang und einen am Stabende. Beide haben dieselbe
+Art: Rechteck, I-Querschnitt, Rohr oder Vollkreis (Abschnitt 3.3.1). Jedes Maß $m$ ändert sich dazwischen linear, also Höhe und Breite,
+Durchmesser und Wanddicke, beim I-Querschnitt auch die Dicken von Steg und Flanschen und der Radius der Ausrundungen:
 
 $$
-\begin{aligned}
-b(x) &= b_a + (b_e - b_a)\cdot\frac{x}{L} , & h(x) &= h_a + (h_e - h_a)\cdot\frac{x}{L} , \\
-EA(x) &= E\cdot b\cdot h , & EI_y(x) &= \frac{E\cdot b\cdot h^3}{12} .
-\end{aligned}
+m(x) = m_a + (m_e - m_a)\cdot\frac{x}{L} .
 $$
 
-$EI_y(x)$ ist also ein Polynom vom Grad 3, wenn sich nur $h$ ändert, und vom Grad 4, wenn sich auch $b$ ändert. Solche Polynome nimmt
-die Potenzreihe ohne Näherung auf. Mit $\gamma = \beta' + \kappa$ lautet das Elastizitätsgesetz $EI_y(x)\cdot\gamma = -M$. Der Vergleich der
-Glieder mit $x^n$ ergibt anstelle der Gleichung für $\beta_{n+1}$ von oben
+Die Fläche ist ein Produkt aus zwei Maßen, das Trägheitsmoment eines aus vier Maßen. Deshalb sind $EA(x)$ und $EI_y(x)$ immer Polynome:
+
+| Querschnitt | veränderlich | Grad von $EA$ | Grad von $EI_y$ |
+|:--------------|:-------------------------------|:---:|:---:|
+| Rechteck | nur $h$ | 1 | 3 |
+| Rechteck | $b$ und $h$ | 2 | 4 |
+| I-Querschnitt | nur $h$ (Voute am Rahmeneck) | 1 | 3 |
+| I-Querschnitt | alle Maße | 2 | 4 |
+| Rohr | nur $D$ | 1 | 3 |
+| Rohr | $D$ und $t$ | 2 | 4 |
+| Vollkreis | $D$ | 2 | 4 |
+
+Solche Polynome nimmt die Potenzreihe ohne Näherung auf. Mit $\gamma = \beta' + \kappa$ lautet das Elastizitätsgesetz
+$EI_y(x)\cdot\gamma = -M$. Der Vergleich der Glieder mit $x^n$ ergibt anstelle der Gleichung für $\beta_{n+1}$ von oben
 
 $$
 \gamma_n = -\frac{1}{EI_0}\cdot\Big(M_n + \sum_{k=1}^{4} EI_k\cdot\gamma_{n-k}\Big) , \qquad
 \beta_{n+1} = \frac{\gamma_n - \kappa_n}{n+1} .
 $$
 
-$EI_k$ sind die Beiwerte des Polynoms $EI_y(x)$. Die Krümmung aus Temperatur $\kappa = \alpha_T\cdot(T_u - T_o)/h(x)$ ist kein Polynom, wohl
-aber das Moment $EI_y\cdot\kappa$. d2beam rechnet deshalb mit $\kappa_n = 0$ und ersetzt $M$ durch $M + EI_y\cdot\kappa$. In Längsrichtung ist
+$EI_k$ sind die Beiwerte des Polynoms $EI_y(x)$. Die Krümmung aus Temperatur $\kappa = \alpha_T\cdot(T_u - T_o)/h(x)$ ist kein Polynom. Weil $h$
+linear ist, wird sie aber zu einer geometrischen Reihe:
+
+$$
+\kappa(x) = \frac{\kappa_a}{1 + s\cdot x} , \qquad s = \frac{h_e - h_a}{h_a\cdot L} , \qquad
+\kappa_n = \kappa_a\cdot(-s)^n .
+$$
+
+Damit sie schnell konvergiert, teilt d2beam den Stab dafür intern in genügend kurze Stücke. In Längsrichtung ist
 
 $$
 u(x) = u_a + \int_0^x\left(\frac{N}{EA} + \alpha_T\cdot\frac{T_o + T_u}{2}\right) d\xi , \qquad
@@ -2984,12 +3000,14 @@ $$
 
 Das solltest du dabei beachten:
 
-- Die Stabachse läuft durch die Schwerpunkte der Rechtecke, die Höhe ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade Oberkante,
+- Die Stabachse läuft durch die Schwerpunkte der Querschnitte, die Höhe ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade Oberkante,
   liegt die Schwerachse schräg. Dafür gibt es den Bernoulli-Stab mit veränderlichem Schichtenquerschnitt (Schichtenstab).
 - Der Stab ist schubstarr, der Schubfaktor der Querschnitte wirkt nicht.
-- Beide Querschnitte brauchen denselben E-Modul, dieselbe Wichte und dieselbe Temperaturdehnzahl.
-- Das Eigengewicht ist eine Trapezlast aus den Flächen an den beiden Enden. Ändern sich $b$ und $h$, verläuft die Fläche quadratisch, und die
-  Trapezlast ist um den Anteil $\gamma\cdot(b_a - b_e)\cdot(h_a - h_e)\cdot\frac{x}{L}\cdot(1 - \frac{x}{L})$ zu groß ($\gamma$ ist hier die Wichte). Mit einer
+- Beide Querschnitte brauchen dieselbe Art, denselben E-Modul, dieselbe Wichte und dieselbe Temperaturdehnzahl. Kein Maß darf sich um mehr
+  als den Faktor 20 ändern. Einen I-Querschnitt ohne Ausrundungen kannst du mit einem mit Ausrundungen verbinden, der Radius wächst dann ab null.
+- Das Eigengewicht ist eine Trapezlast aus den Flächen an den beiden Enden. Wo die Fläche quadratisch verläuft, weicht die
+  Trapezlast etwas ab. Beim Rechteck mit veränderlichem $b$ und $h$ ist sie um
+  $\gamma\cdot(b_a - b_e)\cdot(h_a - h_e)\cdot\frac{x}{L}\cdot(1 - \frac{x}{L})$ zu groß ($\gamma$ ist hier die Wichte). Mit einer
   Elementteilung verschwindet der Fehler.
 - Die Spannungen $\sigma = N/A \mp M/W$ gelten mit den Werten an der Stelle $x$. Einen Verlauf von $\tau$ zeigt d2beam nicht, denn
   $\tau = V\cdot S/(I\cdot b)$ gilt nur bei konstantem Querschnitt.
@@ -3003,10 +3021,10 @@ N_{cr} = \frac{\pi^2\cdot EI_a\cdot r^2}{L^2} = \frac{\pi^2\cdot\sqrt{EI_a\cdot 
 $$
 
 Für $b/h = 30/40$ cm am Anfang, $15/20$ cm am Ende, $E = 30000$ N/mm² und $L = 6$ m sind das 3290 kN. Ein einziger Rubin-Stab trifft diesen Wert, auch
-beim Verhältnis 1:10.
+beim Verhältnis 1:10. Die Formel gilt genauso für I-Querschnitt, Rohr und Vollkreis, wenn sich alle Maße im gleichen Verhältnis ändern.
 
-**Beispiel 5: Turm aus Rubin [32].** Kreisring, Höhe 150 m, Radius von 4 m auf 2,5 m, Normalkraft von −78,5 MN auf −20 MN. Der Kreisring wird durch
-Rechtecke ersetzt, die an den Stabenden dieselben Werte $A$ und $I_y$ haben. „Voute“ ist die Rechnung mit zwei Rubin-Stäben. Zum Vergleich stehen
+**Beispiel 5: Turm aus Rubin [32].** Kreisring, Höhe 150 m, Radius von 4 m auf 2,5 m, Normalkraft von −78,5 MN auf −20 MN. „Voute“ ist die
+Rechnung mit zwei Rubin-Stäben, der Kreisring ist darin durch Rechtecke mit denselben Werten $A$ und $I_y$ an den Stabenden ersetzt. Zum Vergleich stehen
 15 und 30 abgestufte Timoshenko-Stäbe:
 
 | Größe | Rubin | Voute | 15 Stäbe | 30 Stäbe |
@@ -3016,11 +3034,14 @@ Rechtecke ersetzt, die an den Stabenden dieselben Werte $A$ und $I_y$ haben. „
 | $M$ am Fuß [MNm] | −237,406 | −237,407 | −237,516 | −237,434 |
 | $M$ bei 100 m [MNm] | −41,304 | −41,304 | −41,334 | −41,312 |
 
+Gibst du den Kreisring selbst ein (Rohr mit $D = 2r + t$ und $t = 50$ cm), erhältst du am Kopf 899,57 mm und bei 100 m 436,32 mm. Der Unterschied von
+0,3 mm kommt aus der Temperatur: Rubin setzt $\kappa$ mit dem mittleren Durchmesser $2r$ an, d2beam mit dem äußeren Durchmesser $D$.
+
 **Grenzen.** Die exakte Lösung gilt für konstantes $GA_s$, $k_0$ und $k_1$. Weil $N$ in den Reihen steckt, ist die Knicklast
 damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Determinante. Mit der geometrischen
 Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam $\alpha_{cr}$ bei
 Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
-Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108 und t112 (Rubin-Stab).
+Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108, t112 und t119 (Rubin-Stab).
 Zur unabhängigen Kontrolle rechnet das Skript `t108_tschebyscheff.py` (Ordner `scripts/apptest/nachrechnung/`) Rubin-Stäbe mit Voute, veränderlicher
 Normalkraft und Bettung mit Tschebyscheff-Polynomen statt Potenzreihen nach: Knicklasten und Zustandslinien stimmen in allen ausgegebenen Stellen überein.
 
@@ -3596,8 +3617,8 @@ $L = 6$ m, $EI_y = 48000$ kNm², $EA = 3{,}6\cdot 10^6$ kN und $\mu = 0{,}3$ t/m
 Fett gedruckt ist die Längsschwingung $f = \frac{1}{4\cdot L}\cdot\sqrt{EA/\mu}$, ein Ende ist längs frei. Alle Werte stimmen mit den
 geschlossenen Lösungen überein. In der letzten Zeile ist $\omega^2 = (EI_y\cdot k^4 - P\cdot k^2)/\mu$ mit $k = n\cdot\pi/L$.
 
-**Veränderlicher Querschnitt (Voute).** Beim Rechteck mit linearem $b$ und $h$ (Abschnitt 11.6) sind auch die Masse und die Drehträgheit
-je Länge Polynome: $\mu(x) = \rho\cdot b\cdot h + \mu_{Last}$ hat den Grad 2, $J(x) = \rho\cdot b\cdot h^3/12$ den Grad 4. $\mu_{Last}$ ist die Masse aus
+**Veränderlicher Querschnitt (Voute, konisches Rohr).** Ändern sich die Maße linear (Abschnitt 11.6), sind auch die Masse und die Drehträgheit
+je Länge Polynome: $\mu(x) = \rho\cdot A(x) + \mu_{Last}$ hat höchstens den Grad 2, $J(x) = \rho\cdot I_y(x)$ höchstens den Grad 4. $\mu_{Last}$ ist die Masse aus
 Lasten, d2beam setzt sie je Element mit ihrem Mittelwert an. In der Potenzreihe aus Abschnitt 11.6 werden aus den Produkten mit $\mu$ und $J$ Summen,
 zum Beispiel für die Querkraft
 
@@ -3652,7 +3673,7 @@ erste Eigenform erfasst $8/\pi^2 = 81{,}06$ % der Masse.
 **Grenzen.** Zeitverlauf und Antwortspektrum brauchen eine Massenmatrix, die nicht von $\omega$ abhängt. Dafür nimmst du Timoshenko- oder
 Bernoulli-Stäbe. Mit dem Rubin-Stab kannst du vorher prüfen, wie fein du sie teilen musst. Die Matrizen $\mathbf K$ und $\mathbf M$,
 die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element und dienen nur zum Vergleich. Die App-Tests dazu
-heißen t107, mit Voute t109.
+heißen t107, mit Voute t109 und t119.
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 

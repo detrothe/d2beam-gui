@@ -4232,3 +4232,54 @@ for _n, _h0 in (("t118d_kriechen_h0_rohr", 0), ("t118d_kriechen_h0_hand", 500.0 
         q[5] = 60; q[6] = 60; q[7] = 7; q[11] = 30; q[21] = 10
         if q[19]: q[19]["h0"] = _h0
     neu = M(_n); neu.d = d; neu.save(_n + ".d2beam")
+
+# t119: Rubin-Stab mit veränderlichem I-Querschnitt, Rohr und Vollkreis (V4.17.0), alle Maße linear, ein Element je Stab
+#       a) Knicklast mit geschlossener Lösung (alle Maße im gleichen Verhältnis, I ~ z⁴), b) Kragarm nach Th. I. O. mit Einzellast, Längslast,
+#       Eigengewicht und Temperatur gegen Integrale, c) Stütze nach Th. II. O. (wie t108c2) gegen 120 abgestufte Timoshenko-Stäbe, d) Eigen-
+#       frequenzen gegen Runge-Kutta, e) Turm von Rubin (t108e, t109d) mit dem Kreisring selbst statt Ersatzrechtecken, f) Meldungen
+def qs119(name, art, masse, E=210000, wichte=78.5, alphaT=1.2e-05):
+    """masse in cm: art 6 (h, b, tw, tf, r), 7 (D, t), 8 (D,)"""
+    h = masse[0]; b, tw, tf, r, t = h, 0, 0, 0, 0
+    if art == 6: b, tw, tf, r = masse[1:]
+    if art == 7: t = masse[1]
+    return [name, "mat-1", E, 1, 1, h, b, art, wichte, 0, 0.3, 0.5 * h, alphaT, b, tf, tw, tw, h - 2 * tf, 1, None, [], t, r]
+def querschnitte119(m, liste): querschnitte108(m, liste); m.d["version"] = 21
+MASSE119 = {"i": (6, (80.0, 30.0, 1.2, 2.0, 2.7), (30.0, 20.0, 0.9, 1.4, 1.2)), "rohr": (7, (60.0, 2.0), (25.0, 1.0)), "kreis": (8, (30.0,), (12.0,))}
+def knick119(name, art, qa, qe, P):
+    m = knick108(name, (30, 40), (15, 20), (1, 1, 0), (1, 0, 0), P=P); querschnitte119(m, [qs119("A", art, qa, wichte=0.0), qs119("E", art, qe, wichte=0.0)]); return m
+knick119("t119a1", 8, (40.0,), (20.0,), 1000.0).save("t119a1_kreis_gelenkig.d2beam")
+knick119("t119a2", 7, (40.0, 2.0), (20.0, 1.0), 1000.0).save("t119a2_rohr_gelenkig.d2beam")
+knick119("t119a3", 6, (40.0, 20.0, 1.0, 2.0, 1.6), (20.0, 10.0, 0.5, 1.0, 0.8), 1000.0).save("t119a3_i_gelenkig.d2beam")
+for _art in MASSE119:
+    _nr, _qa, _qe = MASSE119[_art]
+    m = M(f"t119b_{_art}", nlf=5); querschnitte119(m, [qs119("A", _nr, _qa), qs119("E", _nr, _qe)])
+    A = m.knoten(0, 0); B = m.knoten(4, -3); st = m.stab(A, B); voute108(st, "A", "E"); m.lager(A, (1, 1, 1))
+    m.knotenlast(B, 2, 10.0, 20.0); m.streckenlast(st, 3, 1, 12.0, 4.0); temperaturlast(m, st, 4, 5.0, 25.0); temperaturlast(m, st, 5, 20.0, 20.0)
+    m.save(f"t119b_{_art}_kragarm_th1.d2beam")
+def stuetze119(name, art, stufen=0):
+    m = stuetze108(name, k1=0.0, stufen=stufen); nr, qa, qe = MASSE119[art]; n = stufen or 1
+    if stufen: querschnitte119(m, [qs119(f"q{i}", nr, [a + (e - a) * (i + 0.5) / n for a, e in zip(qa, qe)], wichte=0.0) for i in range(n)])
+    else: querschnitte119(m, [qs119("A", nr, qa, wichte=0.0), qs119("E", nr, qe, wichte=0.0)])
+    return m
+for _art in ("i", "rohr"):
+    stuetze119(f"t119c_{_art}", _art).save(f"t119c_{_art}_stuetze.d2beam"); stuetze119(f"t119c_{_art}", _art, 120).save(f"t119c_{_art}_ref_120_stufen.d2beam")
+for _art, _a, _b, _P in (("i", (1, 1, 1), None, 0.0), ("rohr", (1, 1, 0), (0, 1, 0), 1000.0), ("kreis", (1, 1, 1), (0, 1, 0), 0.0)):
+    _nr, _qa, _qe = MASSE119[_art]
+    m = stab109(f"t119d_{_art}", (30, 40), (15, 20), _a, _b, 6, P=_P, drehm="true"); querschnitte119(m, [qs119("A", _nr, _qa), qs119("E", _nr, _qe)])
+    m.save(f"t119d_{_art}_frequenzen.d2beam")
+def ringe119(m, wichte):       # Kreisring, mittlerer Radius r, Wanddicke 50 cm; im Rechenmodell E = 30000 N/mm²
+    querschnitte119(m, [qs119(n, 7, (200.0 * r + 50.0, 50.0), E=30000, wichte=wichte, alphaT=1e-05) for n, r in (("x0", 4.0), ("x100", 3.0), ("x150", 2.5))]); return m
+def turm119():
+    m = turm108(); ringe119(m, 0.0); mitte = [3.5, 2.75]                # mittlerer Radius in Stabmitte
+    for st, r in zip([e for e in m.d["elements"] if e["className"] == "TCAD_Stab"], mitte):
+        for last in st["elast"]:                                        # Krümmung in Stabmitte wie bei Rubin, dort ΔT/2r
+            if last["className"] == "TCAD_Temperaturlast": last["Tu"] = -15.0 * (2.0 * r + 0.5) / (2.0 * r)
+    return m
+turm119().save("t119e_turm_kreisring.d2beam"); ringe119(turm109(), 90.0 / math.pi).save("t119e2_turm_kreisring_dynamik.d2beam")
+def meldung119(name, qa, qe):
+    m = M(name, nlf=1); querschnitte119(m, [qs119("A", *qa), qs119("E", *qe)])
+    A = m.knoten(0, 0); B = m.knoten(6, 0); voute108(m.stab(A, B), "A", "E"); m.lager(A, (1, 1, 1)); m.knotenlast(B, 1, 0.0, 10.0); m.save(name + ".d2beam")
+meldung119("t119f1_verschiedene_arten", (7, (40.0, 1.0)), (8, (30.0,)))
+meldung119("t119f2_faktor_20", (6, (40.0, 20.0, 1.0, 2.0, 0.0)), (6, (40.0, 20.0, 1.0, 0.09, 0.0)))
+meldung119("t119f3_ausgabe_masse", (6, (80.0, 30.0, 1.2, 2.0, 2.7)), (6, (30.0, 30.0, 1.2, 2.0, 2.7)))
+

@@ -5132,12 +5132,20 @@ for _n in (1, 2, 3):
     PRUEFUNGEN.append(('t108a2_kragstuetze', f'α_cr[{_n}] aus tan s = −s', 48000.0 * (12.0 * _s108) ** 2 / 12.0 ** 4 / 100.0, 0.0051, lambda z, n=_n: alpha105(z, n)))
 
 
-def kragarm108(lf, x_ziel):
+def kragarm108(lf, x_ziel, form=None):
     """[N, M, u, w, β] lokal bei x_ziel aus zwei Integralen über N/EA und −M/EI (unabhängig vom Programm), Einheiten wie in der Ausgabe"""
     L, co, si, E = 5.0, 0.8, -0.6, 3.0e7
     b = lambda x: 0.3 - 0.1 * x / L
     h = lambda x: 0.6 - 0.35 * x / L
-    pa, pe = {1: (25.0 * 0.18, 25.0 * 0.05), 3: (12.0, 4.0)}.get(lf, (0.0, 0.0))
+    fl = lambda x: b(x) * h(x)
+    tm = lambda x: b(x) * h(x) ** 3 / 12.0
+    alpha, wichte = 1.0e-5, 25.0
+    if form:                                                        # t119: Querschnitt aus querschnitt119
+        E, alpha, wichte = 2.1e8, 1.2e-5, 78.5
+        fl = lambda x: querschnitt119(form, x / L)[0]
+        tm = lambda x: querschnitt119(form, x / L)[1]
+        h = lambda x: querschnitt119(form, x / L)[2]
+    pa, pe = {1: (wichte * fl(0.0), wichte * fl(L)), 3: (12.0, 4.0)}.get(lf, (0.0, 0.0))
     Fx, Fz = (10.0, 20.0) if lf == 2 else (0.0, 0.0)
     To, Tu = {4: (5.0, 25.0), 5: (20.0, 20.0)}.get(lf, (0.0, 0.0))
     def kraefte(x):
@@ -5149,8 +5157,8 @@ def kragarm108(lf, x_ziel):
     for i in range(n):
         x = (i + 0.5) * dx
         N, M = kraefte(x)
-        kr = -M / (E * b(x) * h(x) ** 3 / 12.0) - 1.0e-5 * (Tu - To) / h(x)
-        u += (N / (E * b(x) * h(x)) + 1.0e-5 * 0.5 * (To + Tu)) * dx
+        kr = -M / (E * tm(x)) - alpha * (Tu - To) / h(x)
+        u += (N / (E * fl(x)) + alpha * 0.5 * (To + Tu)) * dx
         w += beta * dx + 0.5 * kr * dx * dx
         beta += kr * dx
     N, M = kraefte(x_ziel)
@@ -5189,7 +5197,7 @@ for _text, _soll, _tol, _titel, _zeile, _sp in (('w am Kopf [mm]', 899.301, 0.2,
                                                ('M am Fuß [kNm]', -237406.0, 20.0, 'Stabendkräfte', '1', 3), ('M bei 100 m [kNm]', -41304.0, 8.0, 'Stabendkräfte', '2', 3)):
     PRUEFUNGEN.append(('t108e_turm_zwei_staebe', 'Rubin 1999: ' + _text, _soll, _tol, lambda z, t=_titel, k=_zeile, sp=_sp: wert(z, t, k, sp)))
 PRUEFUNGEN.append(('t108e_turm_zwei_staebe', 'Rubin 1999: Verzweigungslastfaktor', 6.5977, 0.0101, lambda z: alpha105(z, 1)))
-for _m, _t in (('t108f1_kein_rechteck', 'geht nur mit Rechtecken, E ist keins'), ('t108f2_anderer_e_modul', 'A und E brauchen gleiche Werte'),
+for _m, _t in (('t108f1_kein_rechteck', 'I-Querschnitt, Rohr oder Vollkreis, E gehört nicht dazu'), ('t108f2_anderer_e_modul', 'A und E brauchen gleiche Werte'),
                ('t108f4_fehlt', 'den Querschnitt E am Stabende gibt es nicht'),
                ('t108f5_faktor_20', 'höchstens um den Faktor 20 ändern'), ('t108f6_schubfaktor_hinweis', 'schubstarr, der Schubfaktor wirkt nicht')):
     PRUEFUNGEN.append((_m, 'Meldung „' + _t + '“', 1.0, 0.0, lambda z, t=_t: float(any(t in r for r in z))))
@@ -5674,6 +5682,82 @@ for _art, _text in (('i', 'I-Querschnitt'), ('ausrundung', 'I-Querschnitt mit Au
                            lambda z, a=_art, n=_n: _t94_abweichungen(z, f't118_{a}_{n}_werte')))
 PRUEFUNGEN.append(('t118d_kriechen_h0_rohr', 'h0 aus dem Rohr wie h0 = 166,67 mm von Hand: abweichende Werte', 0.0, 0.0,
                    lambda z: _t94_abweichungen(z, 't118d_kriechen_h0_hand')))
+
+
+# T119: Rubin-Stab mit veränderlichem I-Querschnitt, Rohr und Vollkreis (V4.17.0). Querschnittswerte hier unabhängig vom Programm:
+# I-Querschnitt aus dem äußeren Rechteck minus Kammern, Ausrundungen aus Quadrat minus Viertelkreis
+MASSE119 = {'i': ((0.80, 0.30, 0.012, 0.020, 0.027), (0.30, 0.20, 0.009, 0.014, 0.012)), 'rohr': ((0.60, 0.02), (0.25, 0.01)), 'kreis': ((0.30,), (0.12,))}
+
+
+def querschnitt119(form, xi):
+    """A [m²], I [m⁴], h [m] an der Stelle xi = 0 … 1"""
+    m = [a + (e - a) * xi for a, e in zip(*MASSE119[form])]
+    if form == 'i':
+        h, b, tw, tf, r = m
+        hi = h - 2.0 * tf
+        A_ecke = r * r - math.pi * r * r / 4.0
+        s_ecke = (r * r * r / 2.0 - math.pi * r * r / 4.0 * (r - 4.0 * r / (3.0 * math.pi))) / A_ecke    # ab Innenseite Flansch
+        # Trägheitsmoment der Ecke um die Innenseite des Flansches: Quadrat minus Viertelkreis (Mittelpunkt im Abstand r)
+        I_kreis = math.pi * r ** 4 / 16.0 - math.pi * r * r / 4.0 * (4.0 * r / (3.0 * math.pi)) ** 2 + math.pi * r * r / 4.0 * (r - 4.0 * r / (3.0 * math.pi)) ** 2
+        I_ecke = r ** 4 / 3.0 - I_kreis - A_ecke * s_ecke ** 2
+        return b * h - (b - tw) * hi + 4.0 * A_ecke, (b * h ** 3 - (b - tw) * hi ** 3) / 12.0 + 4.0 * (I_ecke + A_ecke * (hi / 2.0 - s_ecke) ** 2), h
+    D = m[0]
+    d = D - 2.0 * m[1] if form == 'rohr' else 0.0
+    return math.pi / 4.0 * (D * D - d * d), math.pi / 64.0 * (D ** 4 - d ** 4), D
+
+
+def _bleche119(h, b, tw, tf, r):
+    alt = MASSE119['i']
+    MASSE119['i'] = ((h, b, tw, tf, r), (h, b, tw, tf, r))
+    erg = querschnitt119('i', 0.0)
+    MASSE119['i'] = alt
+    return erg[1]
+
+
+for _m, _I in (('t119a1_kreis_gelenkig', math.pi / 64.0 * 0.4 ** 4), ('t119a2_rohr_gelenkig', math.pi / 64.0 * (0.4 ** 4 - 0.36 ** 4)),
+               ('t119a3_i_gelenkig', _bleche119(0.4, 0.2, 0.01, 0.02, 0.016))):
+    for _n in (1, 2, 3):
+        PRUEFUNGEN.append((_m, f'α_cr[{_n}] = n²·π²·EI_a·r²/(L²·P)', (_n * math.pi / 6.0 * 0.5) ** 2 * 2.1e8 * _I / 1000.0, 0.0051, lambda z, n=_n: alpha105(z, n)))
+for _f in ('i', 'rohr', 'kreis'):
+    for _lf in (1, 2, 3, 4, 5):
+        for _x in (2.5, 5.0):
+            _soll = kragarm108(_lf, _x, _f)
+            for _i, (_sp, _text, _tol) in enumerate(((1, 'N [kN]', 0.0051), (3, 'M [kNm]', 0.0051), (4, 'u [mm]', 0.00061), (5, 'w [mm]', 0.00061), (6, 'β [mrad]', 0.00061))):
+                PRUEFUNGEN.append((f't119b_{_f}_kragarm_th1', f'LF {_lf}, x = {_x}: {_text}', _soll[_i], _tol, lambda z, lf=_lf, x=_x, sp=_sp: stelle108(z, lf, x, sp)))
+for _f in ('i', 'rohr'):
+    _ref = f't119c_{_f}_ref_120_stufen'
+    for _x, _kn in ((1.5, '31'), (3.0, '61'), (4.5, '91')):
+        PRUEFUNGEN.append((f't119c_{_f}_stuetze', f'x = {_x}: w wie 120 abgestufte Timoshenko-Stäbe, Unterschied [mm]', 0.0, 0.011,
+                           lambda z, x=_x, k=_kn, r=_ref: stelle108c(z, x, 5) - wert(zwilling(r), 'Knotenverformungen', k, 1)))
+        PRUEFUNGEN.append((f't119c_{_f}_stuetze', f'x = {_x}: M wie 120 abgestufte Timoshenko-Stäbe, Unterschied [kNm]', 0.0, 0.03,
+                           lambda z, x=_x, k=str(int(_kn) - 1), r=_ref: stelle108c(z, x, 3) - wert(zwilling(r), 'Stabendkräfte', k, 6)))
+    for _n in (1, 2, 3): PRUEFUNGEN.append((f't119c_{_f}_stuetze', f'α_cr[{_n}] wie 120 abgestufte Stäbe', 0.0, 0.0301, lambda z, n=_n, r=_ref: gleich106(z, r, n)))
+
+
+class Schwingung119(Schwingung109):
+    def __init__(self, form, N=0.0, L=6.0, n=300):
+        self.dx = L / n; self.N = N; self.w = []
+        for i in range(2 * n + 1):
+            A, I, _ = querschnitt119(form, i / (2.0 * n))
+            self.w.append((2.1e8 * I, 7.85 * A, 7.85 * I, 2.1e8 * A))
+
+
+for _f, _N, _lager, _fmax in (('i', 0.0, ('fest', 'frei'), 900.0), ('rohr', -1000.0, ('gelenk', 'gelenk'), 900.0), ('kreis', 0.0, ('fest', 'gelenk'), 700.0)):
+    _werte = Schwingung119(_f, _N).frequenzen(_lager, _fmax)
+    for _n in range(6):
+        PRUEFUNGEN.append((f't119d_{_f}_frequenzen', f'Frequenz {_n + 1} [Hz] wie die Integration nach Runge-Kutta', _werte[_n], 0.0051, lambda z, n=_n: frequenzen(z)[n]))
+    _A = [querschnitt119(_f, xi)[0] for xi in (0.0, 0.5, 1.0)]
+    PRUEFUNGEN.append((f't119d_{_f}_frequenzen', 'Gesamtmasse aus ∫A dx [t]', 7.85 * (_A[0] + 4.0 * _A[1] + _A[2]), 0.00051, masse109))
+# Rubin setzt die Krümmung aus Temperatur mit dem Durchmesser 2r an, das Programm mit 2r + t. In Stabmitte sind beide gleich, der
+# Verlauf weicht etwas ab: ∫(κ' − κ)·(z − x) dx = 0,232 mm am Kopf und 0,256 mm bei 100 m
+for _text, _soll, _tol, _titel, _zeile, _sp in (('w am Kopf [mm]', 899.301 + 0.232, 0.05, 'Knotenverformungen', '3', 1), ('w bei 100 m [mm]', 436.039 + 0.256, 0.05, 'Knotenverformungen', '2', 1),
+                                               ('M am Fuß [kNm]', -237406.0, 20.0, 'Stabendkräfte', '1', 3), ('M bei 100 m [kNm]', -41304.0, 8.0, 'Stabendkräfte', '2', 3)):
+    PRUEFUNGEN.append(('t119e_turm_kreisring', 'Rubin 1999: ' + _text, _soll, _tol, lambda z, t=_titel, k=_zeile, sp=_sp: wert(z, t, k, sp)))
+PRUEFUNGEN.append(('t119e_turm_kreisring', 'Rubin 1999: Verzweigungslastfaktor', 6.5977, 0.0101, lambda z: alpha105(z, 1)))
+PRUEFUNGEN.append(('t119e2_turm_kreisring_dynamik', 'Rubin 1999: Periode mit Th. II. O. [s]', 4.4813, 0.006, lambda z: eigenwert_spalte(z, 1, 'Periode [s]')))
+for _m, _t in (('t119f1_verschiedene_arten', 'müssen dieselbe Querschnittsart haben'), ('t119f2_faktor_20', 'höchstens um den Faktor 20 ändern'),
+               ('t119f3_ausgabe_masse', 'h/b/tw/tf/r = 80/30/1,2/2/2,7 cm am Anfang und 30/30/1,2/2/2,7 cm am Ende')):
+    PRUEFUNGEN.append((_m, 'Meldung „' + _t + '“', 1.0, 0.0, lambda z, t=_t: float(any(t in r for r in z))))
 
 
 def main():

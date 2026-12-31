@@ -8468,10 +8468,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Querschnitt am Stabende</source>
   <target>Sección en el extremo final de la barra</target>
 </trans-unit>
-<trans-unit id="s8ba4948643a82356">
-  <source>Nur Rechtecke. Breite und Höhe ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
-  <target>Solo rectángulos. El ancho y el canto varían linealmente, A y EI resultan de ello sin aproximación. El eje de la barra pasa por los centros de gravedad, la barra es rígida a cortante. Para un borde superior recto, usa una barra de Bernoulli con sección por capas variable.</target>
-</trans-unit>
 <trans-unit id="sa6b67a9c3aa94292">
   <source>wie am Stabanfang (konstant)</source>
   <target>como en el inicio de la barra (constante)</target>
@@ -8480,25 +8476,13 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: den Querschnitt <x id="1" equiv-text="${ende}"/> am Stabende gibt es nicht</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la sección <x id="1" equiv-text="${ende}"/> en el extremo final de la barra no existe</target>
 </trans-unit>
-<trans-unit id="s87545a6480230e69">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechtecken, <x id="1" equiv-text="${qs.name}"/> ist keins.</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: una sección variable solo es posible con rectángulos, <x id="1" equiv-text="${qs.name}"/> no lo es.</target>
-</trans-unit>
 <trans-unit id="s19d8726d8694ec1c">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> und <x id="2" equiv-text="${q.qe.name}"/> brauchen gleiche Werte für E-Modul, Wichte, Temperaturdehnzahl und Dehnsteifigkeit.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> y <x id="2" equiv-text="${q.qe.name}"/> necesitan los mismos valores de módulo de elasticidad, peso específico, coeficiente de dilatación térmica y rigidez axial.</target>
 </trans-unit>
-<trans-unit id="s1a91de72e4df940b">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Höhe und Breite dürfen sich im Stab höchstens um den Faktor <x id="1" equiv-text="${VOUTE_MAX}"/> ändern.</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: el canto y el ancho pueden variar en la barra como máximo en un factor <x id="1" equiv-text="${VOUTE_MAX}"/>.</target>
-</trans-unit>
 <trans-unit id="scc75237ab05c8b10">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Vorspannung geht nicht mit veränderlichem Querschnitt.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: el pretensado no es posible con una sección variable.</target>
-</trans-unit>
-<trans-unit id="s836c57e2fd86d034">
-  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm am Anfang und <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm am Ende</source>
-  <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: sección variable, b/h = <x id="1" equiv-text="${f(v.b_a)}"/>/<x id="2" equiv-text="${f(v.h_a)}"/> cm en el inicio y <x id="3" equiv-text="${f(v.b_e)}"/>/<x id="4" equiv-text="${f(v.h_e)}"/> cm en el final</target>
 </trans-unit>
 <trans-unit id="sed793110372a4b22">
   <source>Hinweis: Stab <x id="0" equiv-text="${obj.elNo}"/> rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.</source>
@@ -9343,6 +9327,26 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s667a6e26088a3980">
   <source>Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.</source>
   <target>El radio de acuerdo no cabe: no puede ser negativo y debe caber junto al alma y entre las alas.</target>
+</trans-unit>
+<trans-unit id="s864fb5b360908adf">
+  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
+  <target>Rectángulo, perfil en I, tubo o círculo macizo, del mismo tipo en ambos extremos. Todas las dimensiones varían linealmente, A y EI resultan de ello sin aproximación. El eje de la barra pasa por los centros de gravedad, la barra es rígida a cortante. Para un borde superior recto, usa una barra de Bernoulli con sección por capas variable.</target>
+</trans-unit>
+<trans-unit id="s1ac48de73122f77a">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechteck, I-Querschnitt, Rohr oder Vollkreis, <x id="1" equiv-text="${qs.name}"/> gehört nicht dazu.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: una sección variable solo es posible con rectángulo, perfil en I, tubo o círculo macizo, <x id="1" equiv-text="${qs.name}"/> no es ninguno de ellos.</target>
+</trans-unit>
+<trans-unit id="sb038297aad4bcfbc">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> am Stabanfang und <x id="2" equiv-text="${q.qe.name}"/> am Stabende müssen dieselbe Querschnittsart haben.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: <x id="1" equiv-text="${q.qa.name}"/> en el inicio de la barra y <x id="2" equiv-text="${q.qe.name}"/> en el final de la barra deben tener el mismo tipo de sección.</target>
+</trans-unit>
+<trans-unit id="s0215df362d7a55cf">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Die Maße des Querschnitts dürfen sich im Stab höchstens um den Faktor <x id="1" equiv-text="${VOUTE_MAX}"/> ändern.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: las dimensiones de la sección pueden variar dentro de la barra como máximo en un factor de <x id="1" equiv-text="${VOUTE_MAX}"/>.</target>
+</trans-unit>
+<trans-unit id="s4f7d86d9b37d0d65">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm am Anfang und <x id="3" equiv-text="${masse_e}"/> cm am Ende</source>
+  <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: sección variable, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm en el inicio y <x id="3" equiv-text="${masse_e}"/> cm en el final</target>
 </trans-unit>
 </body>
 </file>

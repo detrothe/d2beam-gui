@@ -280,8 +280,8 @@ Annahme: Die Schwerachse ist die Bezugsachse.
 | Schritt | Inhalt | Stand |
 |---|---|---|
 | 1 | Querschnittsarten I-Querschnitt (6), Rohr (7) und Vollkreis (8) mit $A$, $I$, $z_{so}$, $\kappa_s$ und $h_0$ aus den Maßen, für alle Stabtypen mit normalem Querschnitt (Timoshenko, Bernoulli, Rubin …) | umgesetzt, V4.15.0; Ausrundungen beim I-Querschnitt (Radius $r$, wahlweise, Vorschlag des Nutzers) in V4.16.0 |
-| 2 | veränderlicher Verlauf, nur beim Rubin-Stab: beide Enden dieselbe Art, mit Eigengewicht, Temperatur, Spannungen, Eigenfrequenzen und Zeichnung | offen |
-| 3 | Vergleich mit fein abgestuften Stäben und mit Rubins Turm (Kreisring, bisher nur über Ersatzrechtecke) | offen |
+| 2 | veränderlicher Verlauf, nur beim Rubin-Stab: beide Enden dieselbe Art, mit Eigengewicht, Temperatur, Spannungen, Eigenfrequenzen und Zeichnung | umgesetzt, V4.17.0 (`voute.ts`), alle Maße dürfen sich linear ändern |
+| 3 | Vergleich mit fein abgestuften Stäben und mit Rubins Turm (Kreisring, bisher nur über Ersatzrechtecke) | umgesetzt, V4.17.0, Tests t119, Handbuch 11.6 und 13.10 |
 | 4, wählbar | Versatz der Schwerachse bei gerader Oberkante | offen, nur auf Wunsch |
 
 **Warum es exakt geht.** Die Rekursion verlangt nur, dass $EI(x)$ ein Polynom ist. Das ist bei linearen Maßen immer so:
@@ -290,11 +290,13 @@ Annahme: Die Schwerachse ist die Bezugsachse.
 - Rohr mit linearem Durchmesser: $I = \pi/64\cdot(D^4-d^4)$, bei konstanter Wanddicke Grad 3, bei linearer Wanddicke Grad 4; $A$ Grad 1 bzw. 2.
 - Vollkreis: $I$ Grad 4, $A$ Grad 2.
 
-**Grenzen und Vorschläge für Schritt 2.**
+**Umsetzung von Schritt 2 und Grenzen.**
 
-- Beim I-Querschnitt vorerst nur die Höhe veränderlich, Flansche, Steg und Radius an beiden Enden gleich.
+- Alle Maße dürfen sich linear ändern, auch Flansche, Steg und Radius. $A$ hat dann höchstens Grad 2, $I$ höchstens Grad 4. An beiden Enden steht
+  dieselbe Querschnittsart, kein Maß ändert sich um mehr als den Faktor 20.
 - Der Rubin-Stab bleibt schubstarr. Schweißnähte sind nicht enthalten.
-- Bei ungleichmäßiger Temperatur ist $M_T \sim I/h$ beim Rechteck ein Polynom, beim I-Querschnitt und beim Rohr nicht. Dort als Reihe je Teil entwickeln.
+- Temperatur: $\kappa(x) = \kappa_a/(1+s\cdot x)$ geht als geometrische Reihe ein. Das frühere Moment $EI\cdot\kappa$ (nur beim Rechteck ein Polynom) entfällt.
+- Eigengewicht weiter als Trapezlast aus den Flächen an den Enden.
 - Nur doppeltsymmetrische Querschnitte.
 - Die Schubspannung $\tau$ aus $V\cdot S/(I\cdot b)$ gilt bei Vouten nicht, wie bisher Hinweis statt Bild.
 

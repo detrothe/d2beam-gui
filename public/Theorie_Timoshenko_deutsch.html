@@ -2594,8 +2594,8 @@ Fließgelenke</td>
 </table>
 <p>Anmerkungen:</p>
 <ol type="1">
-<li>nicht mit Voute; die Voute gibt es beim Rubin-Stab nur für
-Rechtecke</li>
+<li>nicht mit Voute; die Voute gibt es beim Rubin-Stab für Rechteck,
+I-Querschnitt, Rohr und Vollkreis</li>
 <li>nur Theorie I. Ordnung, ohne Bauzustände und Kriechen, lineares
 Material</li>
 <li>ohne Verbund nur in der Statik, nicht in der Dynamik</li>
@@ -7269,24 +7269,88 @@ mit Mittelwert</th>
 </table>
 <p>Der Mittelwert kann also auch auf der unsicheren Seite liegen. Beim
 Timoshenko-Stab hilft dagegen die Teilung.</p>
-<p><strong>Veränderlicher Querschnitt (Voute).</strong> Du wählst einen
-Rechteckquerschnitt am Stabanfang und einen am Stabende. Breite
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
-und Höhe
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
-ändern sich dazwischen linear, die Querschnittswerte damit nicht:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>b</mi><mi>a</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mi>e</mi></msub><mo>−</mo><msub><mi>b</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo>,</mo></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>h</mi><mi>a</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>h</mi><mi>e</mi></msub><mo>−</mo><msub><mi>h</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>E</mi><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>E</mi><mo>⋅</mo><mi>b</mi><mo>⋅</mo><mi>h</mi><mo>,</mo></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>E</mi><mo>⋅</mo><mi>b</mi><mo>⋅</mo><msup><mi>h</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
-\begin{aligned}
-b(x) &amp;= b_a + (b_e - b_a)\cdot\frac{x}{L} , &amp; h(x) &amp;= h_a + (h_e - h_a)\cdot\frac{x}{L} , \\
-EA(x) &amp;= E\cdot b\cdot h , &amp; EI_y(x) &amp;= \frac{E\cdot b\cdot h^3}{12} .
-\end{aligned}
+<p><strong>Veränderlicher Querschnitt (Voute, konisches Rohr).</strong>
+Du wählst einen Querschnitt am Stabanfang und einen am Stabende. Beide
+haben dieselbe Art: Rechteck, I-Querschnitt, Rohr oder Vollkreis
+(Abschnitt 3.3.1). Jedes Maß
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+ändert sich dazwischen linear, also Höhe und Breite, Durchmesser und
+Wanddicke, beim I-Querschnitt auch die Dicken von Steg und Flanschen und
+der Radius der Ausrundungen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>m</mi><mi>a</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>e</mi></msub><mo>−</mo><msub><mi>m</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m(x) = m_a + (m_e - m_a)\cdot\frac{x}{L} .
 </annotation></semantics></math></p>
-<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">EI_y(x)</annotation></semantics></math>
-ist also ein Polynom vom Grad 3, wenn sich nur
+<p>Die Fläche ist ein Produkt aus zwei Maßen, das Trägheitsmoment eines
+aus vier Maßen. Deshalb sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">EA(x)</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">EI_y(x)</annotation></semantics></math>
+immer Polynome:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Querschnitt</th>
+<th style="text-align: left;">veränderlich</th>
+<th style="text-align: center;">Grad von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">EA</annotation></semantics></math></th>
+<th style="text-align: center;">Grad von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">EI_y</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Rechteck</td>
+<td style="text-align: left;">nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rechteck</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">I-Querschnitt</td>
+<td style="text-align: left;">nur
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
-ändert, und vom Grad 4, wenn sich auch
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
-ändert. Solche Polynome nimmt die Potenzreihe ohne Näherung auf. Mit
+(Voute am Rahmeneck)</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">I-Querschnitt</td>
+<td style="text-align: left;">alle Maße</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rohr</td>
+<td style="text-align: left;">nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rohr</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;">Vollkreis</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4</td>
+</tr>
+</tbody>
+</table>
+<p>Solche Polynome nimmt die Potenzreihe ohne Näherung auf. Mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mi>β</mi><mtext mathvariant="normal">'</mtext><mo>+</mo><mi>κ</mi></mrow><annotation encoding="application/x-tex">\gamma = \beta\text{&#39;} + \kappa</annotation></semantics></math>
 lautet das Elastizitätsgesetz
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>γ</mi><mo>=</mo><mi>−</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">EI_y(x)\cdot\gamma = -M</annotation></semantics></math>.
@@ -7304,35 +7368,40 @@ sind die Beiwerte des Polynoms
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">EI_y(x)</annotation></semantics></math>.
 Die Krümmung aus Temperatur
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><msub><mi>α</mi><mi>T</mi></msub><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>u</mi></msub><mo>−</mo><msub><mi>T</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\kappa = \alpha_T\cdot(T_u - T_o)/h(x)</annotation></semantics></math>
-ist kein Polynom, wohl aber das Moment
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>⋅</mo><mi>κ</mi></mrow><annotation encoding="application/x-tex">EI_y\cdot\kappa</annotation></semantics></math>.
-d2beam rechnet deshalb mit
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>n</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\kappa_n = 0</annotation></semantics></math>
-und ersetzt
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-durch
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>+</mo><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>⋅</mo><mi>κ</mi></mrow><annotation encoding="application/x-tex">M + EI_y\cdot\kappa</annotation></semantics></math>.
-In Längsrichtung ist</p>
+ist kein Polynom. Weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+linear ist, wird sie aber zu einer geometrischen Reihe:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msub><mi>κ</mi><mi>a</mi></msub><mrow><mn>1</mn><mo>+</mo><mi>s</mi><mo>⋅</mo><mi>x</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>s</mi><mo>=</mo><mfrac><mrow><msub><mi>h</mi><mi>e</mi></msub><mo>−</mo><msub><mi>h</mi><mi>a</mi></msub></mrow><mrow><msub><mi>h</mi><mi>a</mi></msub><mo>⋅</mo><mi>L</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>κ</mi><mi>n</mi></msub><mo>=</mo><msub><mi>κ</mi><mi>a</mi></msub><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>s</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\kappa(x) = \frac{\kappa_a}{1 + s\cdot x} , \qquad s = \frac{h_e - h_a}{h_a\cdot L} , \qquad
+\kappa_n = \kappa_a\cdot(-s)^n .
+</annotation></semantics></math></p>
+<p>Damit sie schnell konvergiert, teilt d2beam den Stab dafür intern in
+genügend kurze Stücke. In Längsrichtung ist</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>u</mi><mi>a</mi></msub><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn><mi>x</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>N</mi><mrow><mi>E</mi><mi>A</mi></mrow></mfrac><mo>+</mo><msub><mi>α</mi><mi>T</mi></msub><mo>⋅</mo><mfrac><mrow><msub><mi>T</mi><mi>o</mi></msub><mo>+</mo><msub><mi>T</mi><mi>u</mi></msub></mrow><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>ξ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>E</mi><mi>A</mi></mrow><mi>L</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mtext mathvariant="normal">Stab</mtext></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><msubsup><mo>∫</mo><mn>0</mn><mi>L</mi></msubsup><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mi>E</mi><mi>A</mi></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
 u(x) = u_a + \int_0^x\left(\frac{N}{EA} + \alpha_T\cdot\frac{T_o + T_u}{2}\right) d\xi , \qquad
 \left(\frac{EA}{L}\right)_{\text{Stab}} = \left[\int_0^L \frac{dx}{EA}\right]^{-1} .
 </annotation></semantics></math></p>
 <p>Das solltest du dabei beachten:</p>
 <ul>
-<li>Die Stabachse läuft durch die Schwerpunkte der Rechtecke, die Höhe
-ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade Oberkante,
-liegt die Schwerachse schräg. Dafür gibt es den Bernoulli-Stab mit
-veränderlichem Schichtenquerschnitt (Schichtenstab).</li>
+<li>Die Stabachse läuft durch die Schwerpunkte der Querschnitte, die
+Höhe ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade
+Oberkante, liegt die Schwerachse schräg. Dafür gibt es den
+Bernoulli-Stab mit veränderlichem Schichtenquerschnitt
+(Schichtenstab).</li>
 <li>Der Stab ist schubstarr, der Schubfaktor der Querschnitte wirkt
 nicht.</li>
-<li>Beide Querschnitte brauchen denselben E-Modul, dieselbe Wichte und
-dieselbe Temperaturdehnzahl.</li>
+<li>Beide Querschnitte brauchen dieselbe Art, denselben E-Modul,
+dieselbe Wichte und dieselbe Temperaturdehnzahl. Kein Maß darf sich um
+mehr als den Faktor 20 ändern. Einen I-Querschnitt ohne Ausrundungen
+kannst du mit einem mit Ausrundungen verbinden, der Radius wächst dann
+ab null.</li>
 <li>Das Eigengewicht ist eine Trapezlast aus den Flächen an den beiden
-Enden. Ändern sich
+Enden. Wo die Fläche quadratisch verläuft, weicht die Trapezlast etwas
+ab. Beim Rechteck mit veränderlichem
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 und
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
-verläuft die Fläche quadratisch, und die Trapezlast ist um den Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+ist sie um
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mi>a</mi></msub><mo>−</mo><msub><mi>b</mi><mi>e</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>h</mi><mi>a</mi></msub><mo>−</mo><msub><mi>h</mi><mi>e</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mi>x</mi><mi>L</mi></mfrac><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\gamma\cdot(b_a - b_e)\cdot(h_a - h_e)\cdot\frac{x}{L}\cdot(1 - \frac{x}{L})</annotation></semantics></math>
 zu groß
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
@@ -7374,16 +7443,17 @@ cm am Ende,
 N/mm² und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
 m sind das 3290 kN. Ein einziger Rubin-Stab trifft diesen Wert, auch
-beim Verhältnis 1:10.</p>
+beim Verhältnis 1:10. Die Formel gilt genauso für I-Querschnitt, Rohr
+und Vollkreis, wenn sich alle Maße im gleichen Verhältnis ändern.</p>
 <p><strong>Beispiel 5: Turm aus Rubin [32].</strong> Kreisring, Höhe 150
-m, Radius von 4 m auf 2,5 m, Normalkraft von −78,5 MN auf −20 MN. Der
-Kreisring wird durch Rechtecke ersetzt, die an den Stabenden dieselben
-Werte
+m, Radius von 4 m auf 2,5 m, Normalkraft von −78,5 MN auf −20 MN.
+„Voute“ ist die Rechnung mit zwei Rubin-Stäben, der Kreisring ist darin
+durch Rechtecke mit denselben Werten
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>y</mi></msub><annotation encoding="application/x-tex">I_y</annotation></semantics></math>
-haben. „Voute“ ist die Rechnung mit zwei Rubin-Stäben. Zum Vergleich
-stehen 15 und 30 abgestufte Timoshenko-Stäbe:</p>
+an den Stabenden ersetzt. Zum Vergleich stehen 15 und 30 abgestufte
+Timoshenko-Stäbe:</p>
 <table>
 <thead>
 <tr>
@@ -7429,6 +7499,17 @@ bei 100 m [MNm]</td>
 </tr>
 </tbody>
 </table>
+<p>Gibst du den Kreisring selbst ein (Rohr mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>2</mn><mi>r</mi><mo>+</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">D = 2r + t</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">t = 50</annotation></semantics></math>
+cm), erhältst du am Kopf 899,57 mm und bei 100 m 436,32 mm. Der
+Unterschied von 0,3 mm kommt aus der Temperatur: Rubin setzt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+mit dem mittleren Durchmesser
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">2r</annotation></semantics></math>
+an, d2beam mit dem äußeren Durchmesser
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>.</p>
 <p><strong>Grenzen.</strong> Die exakte Lösung gilt für konstantes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><msub><mi>A</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">GA_s</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>0</mn></msub><annotation encoding="application/x-tex">k_0</annotation></semantics></math>
@@ -7445,7 +7526,7 @@ bei Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für
 Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3).
 Nachgerechnet mit dem Skript <code>rubin_kontrolle.py</code> (Anhang A),
 die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106,
-t108 und t112 (Rubin-Stab). Zur unabhängigen Kontrolle rechnet das
+t108, t112 und t119 (Rubin-Stab). Zur unabhängigen Kontrolle rechnet das
 Skript <code>t108_tschebyscheff.py</code> (Ordner
 <code>scripts/apptest/nachrechnung/</code>) Rubin-Stäbe mit Voute,
 veränderlicher Normalkraft und Bettung mit Tschebyscheff-Polynomen statt
@@ -8676,17 +8757,13 @@ Lösungen überein. In der letzten Zeile ist
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>⋅</mo><msup><mi>k</mi><mn>4</mn></msup><mo>−</mo><mi>P</mi><mo>⋅</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">\omega^2 = (EI_y\cdot k^4 - P\cdot k^2)/\mu</annotation></semantics></math>
 mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>n</mi><mo>⋅</mo><mi>π</mi><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">k = n\cdot\pi/L</annotation></semantics></math>.</p>
-<p><strong>Veränderlicher Querschnitt (Voute).</strong> Beim Rechteck
-mit linearem
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
-und
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
-(Abschnitt 11.6) sind auch die Masse und die Drehträgheit je Länge
-Polynome:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ρ</mi><mo>⋅</mo><mi>b</mi><mo>⋅</mo><mi>h</mi><mo>+</mo><msub><mi>μ</mi><mrow><mi>L</mi><mi>a</mi><mi>s</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mu(x) = \rho\cdot b\cdot h + \mu_{Last}</annotation></semantics></math>
-hat den Grad 2,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ρ</mi><mo>⋅</mo><mi>b</mi><mo>⋅</mo><msup><mi>h</mi><mn>3</mn></msup><mi>/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">J(x) = \rho\cdot b\cdot h^3/12</annotation></semantics></math>
-den Grad 4.
+<p><strong>Veränderlicher Querschnitt (Voute, konisches Rohr).</strong>
+Ändern sich die Maße linear (Abschnitt 11.6), sind auch die Masse und
+die Drehträgheit je Länge Polynome:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ρ</mi><mo>⋅</mo><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>μ</mi><mrow><mi>L</mi><mi>a</mi><mi>s</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mu(x) = \rho\cdot A(x) + \mu_{Last}</annotation></semantics></math>
+hat höchstens den Grad 2,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>I</mi><mi>y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J(x) = \rho\cdot I_y(x)</annotation></semantics></math>
+höchstens den Grad 4.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mrow><mi>L</mi><mi>a</mi><mi>s</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mu_{Last}</annotation></semantics></math>
 ist die Masse aus Lasten, d2beam setzt sie je Element mit ihrem
 Mittelwert an. In der Potenzreihe aus Abschnitt 11.6 werden aus den
@@ -8830,7 +8907,7 @@ und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐌</mi><annotation encoding="application/x-tex">\mathbf M</annotation></semantics></math>,
 die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element
 und dienen nur zum Vergleich. Die App-Tests dazu heißen t107, mit Voute
-t109.</p>
+t109 und t119.</p>
 <h1 data-number="14" id="nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="header-section-number">14</span> Nichtlineare Berechnung: Stäbe
 nur für Zug oder nur für Druck</h1>
 <h2 data-number="14.1" id="anwendungsbereich"><span class="header-section-number">14.1</span> Anwendungsbereich</h2>
