@@ -9328,10 +9328,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.</source>
   <target>El radio de acuerdo no cabe: no puede ser negativo y debe caber junto al alma y entre las alas.</target>
 </trans-unit>
-<trans-unit id="s864fb5b360908adf">
-  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
-  <target>Rectángulo, perfil en I, tubo o círculo macizo, del mismo tipo en ambos extremos. Todas las dimensiones varían linealmente, A y EI resultan de ello sin aproximación. El eje de la barra pasa por los centros de gravedad, la barra es rígida a cortante. Para un borde superior recto, usa una barra de Bernoulli con sección por capas variable.</target>
-</trans-unit>
 <trans-unit id="s1ac48de73122f77a">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechteck, I-Querschnitt, Rohr oder Vollkreis, <x id="1" equiv-text="${qs.name}"/> gehört nicht dazu.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: una sección variable solo es posible con rectángulo, perfil en I, tubo o círculo macizo, <x id="1" equiv-text="${qs.name}"/> no es ninguno de ellos.</target>
@@ -9347,6 +9343,42 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s4f7d86d9b37d0d65">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm am Anfang und <x id="3" equiv-text="${masse_e}"/> cm am Ende</source>
   <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: sección variable, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm en el inicio y <x id="3" equiv-text="${masse_e}"/> cm en el final</target>
+</trans-unit>
+<trans-unit id="s20f26d52033e3bc1">
+  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Der Stab ist schubstarr.</source>
+  <target>Rectángulo, perfil en I, tubo o círculo macizo, el mismo tipo en ambos extremos. Todas las medidas varían linealmente, A y EI resultan de ellas sin aproximación. La barra es rígida a cortante.</target>
+</trans-unit>
+<trans-unit id="s1b4a59b833ead4c5">
+  <source>Lage der Schwerachse</source>
+  <target>Posición del eje baricéntrico</target>
+</trans-unit>
+<trans-unit id="s2fdaed119df75b9e">
+  <source>gerade durch die Knoten</source>
+  <target>recto por los nudos</target>
+</trans-unit>
+<trans-unit id="s59324ad4d6f681d6">
+  <source>Oberkante gerade</source>
+  <target>Borde superior recto</target>
+</trans-unit>
+<trans-unit id="s51029783690cb100">
+  <source>Unterkante gerade</source>
+  <target>Borde inferior recto</target>
+</trans-unit>
+<trans-unit id="sb19d790c553a746d">
+  <source>Ober- oder Unterkante gerade: Am niedrigeren Stabende geht die Schwerachse durch den Knoten, am höheren liegt sie um den halben Höhenunterschied daneben. Unten ist die Seite der gestrichelten Linie. Geht nicht mit starren Stabenden und bei Einflusslinien.</source>
+  <target>Borde superior o inferior recto: en el extremo de menor canto el eje baricéntrico pasa por el nudo, en el de mayor canto queda a su lado, a la mitad de la diferencia de cantos. Abajo es el lado de la línea discontinua. No es posible con extremos rígidos ni con líneas de influencia.</target>
+</trans-unit>
+<trans-unit id="s454ccfa1b4827a10">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Eine Voute mit gerader Ober- oder Unterkante geht nicht mit starren Stabenden.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: una cartela con borde superior o inferior recto no es posible con extremos rígidos.</target>
+</trans-unit>
+<trans-unit id="see6b865c0e39f8d3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Eine Voute mit gerader Ober- oder Unterkante geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: una cartela con borde superior o inferior recto no es posible con líneas de influencia. Usa allí el eje baricéntrico recto.</target>
+</trans-unit>
+<trans-unit id="s95d775f03ff15ed9">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Die Schwerachse liegt am höheren Stabende um <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm neben dem Knoten</source>
+  <target>Barra <x id="0" equiv-text="${obj.elNo}"/>: en el extremo de mayor canto el eje baricéntrico queda a <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm del nudo</target>
 </trans-unit>
 </body>
 </file>

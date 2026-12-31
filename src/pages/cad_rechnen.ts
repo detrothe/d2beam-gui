@@ -10,7 +10,7 @@ import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
 import { beton_aktiv } from './kriechen_ec2';
 import { form_aus_querschnitt, form_ok, h0_aller_arten, ist_querschnittsform } from './querschnittsformen';
-import { ist_voutenart, voute_form, voute_masse, voute_steigung, voute_zeichen } from './voute';
+import { VOUTE_MITTE, ist_voutenart, voute_versatz, voute_form, voute_masse, voute_steigung, voute_zeichen } from './voute';
 import { bewehrung_grenzen, bezugsachse, hat_schichtquerschnitt, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
 import { spann_grenze_eingehalten, spann_grenzen_satz } from './spann_grenzen';
@@ -80,6 +80,10 @@ interface TTeilPlan {
     elem0: number          // Index des ersten Teilelements
     co: number
     si: number
+    versatz: [number, number, number, number]   // Voute: Anfang und Ende der Schwerachse ab dem Knoten [x1, z1, x2, z2], global
+    co_ein: number         // Richtung und Länge der eingegebenen Systemlinie, ohne Versatz wie co, si und L_el
+    si_ein: number
+    dehnung: number        // L_el / elastische Länge auf der Systemlinie
 }
 
 
@@ -116,6 +120,41 @@ function voute_teil(obj: TCAD_Stab, xi1: number, xi2: number): TVoute | null {
     if (!q) return null
     const ganz: TVoute = { a: voute_masse_in_m(q.qa), e: voute_masse_in_m(q.qe) }
     return { a: voute_form(ganz, xi1), e: voute_form(ganz, xi2) }
+}
+
+// Voute mit gerader Ober- oder Unterkante: Anfang und Ende der Schwerachse ab dem Knoten [x1, z1, x2, z2] in m, global.
+// co, si = Richtung der Systemlinie
+function achsversatz(obj: TCAD_Stab, co: number, si: number): [number, number, number, number] {
+    const q = voute_querschnitte(obj)
+    const lage = obj.get_voute_lage()
+    if (!q || lage === VOUTE_MITTE) return [0.0, 0.0, 0.0, 0.0]
+    const [e_a, e_e] = voute_versatz(lage, q.qa.height / 100.0, q.qe.height / 100.0)
+    if (e_a === 0.0 && e_e === 0.0) return [0.0, 0.0, 0.0, 0.0]
+    return [-si * e_a, co * e_a, -si * e_e, co * e_e]
+}
+
+// Streckenlast der Lastart art als [Lastart, Faktor] auf den Teilelementen. Liegt der Stab auf der geneigten Schwerachse einer Voute, bleiben
+// Richtung und Resultierende wie auf der Systemlinie: dann nur die globalen Lastarten 1 (z) und 3 (x) je m Schwerachse
+function streckenlast_anteile(plan: TTeilPlan, art: number): [number, number][] {
+    if (plan.versatz.every((v) => v === 0.0)) return [[art, 1.0]]
+    let gx = 0.0
+    let gz = 0.0
+    if (art === 0) {
+        gx = -plan.si_ein
+        gz = plan.co_ein
+    } else if (art === 1) {
+        gz = 1.0
+    } else if (art === 2) {
+        gz = plan.co_ein
+    } else if (art === 3) {
+        gx = 1.0
+    } else {
+        gx = plan.si_ein
+    }
+    const anteile: [number, number][] = []
+    if (Math.abs(gz) > 1.0e-12) anteile.push([1, gz / plan.dehnung])
+    if (Math.abs(gx) > 1.0e-12) anteile.push([3, gx / plan.dehnung])
+    return anteile
 }
 
 // Maße eines Querschnitts der Liste, von cm in m
@@ -163,6 +202,14 @@ function voute_pruefen(obj: TCAD_Stab): string[] {
     }
     if (1.0 + voute_steigung({ a: form_aus_querschnitt(q.qa), e: form_aus_querschnitt(q.qe) }) > VOUTE_MAX * (1.0 + 1.0e-9)) {
         texte.push(msg(str`Stab ${obj.ID}: Die Maße des Querschnitts dürfen sich im Stab höchstens um den Faktor ${VOUTE_MAX} ändern.`))
+    }
+    if (obj.get_voute_lage() !== VOUTE_MITTE) {
+        if (obj.aL > 0.0 || obj.aR > 0.0) {
+            texte.push(msg(str`Stab ${obj.ID}: Eine Voute mit gerader Ober- oder Unterkante geht nicht mit starren Stabenden.`))
+        }
+        if (einflusslinien) {
+            texte.push(msg(str`Stab ${obj.ID}: Eine Voute mit gerader Ober- oder Unterkante geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.`))
+        }
     }
     if (lasten_von(obj).some((last) => last.typ === 3)) {
         texte.push(msg(str`Stab ${obj.ID}: Vorspannung geht nicht mit veränderlichem Querschnitt.`))
@@ -566,9 +613,22 @@ export function cad_rechnen(nur_pruefen = false) {
             const dx = node[nodB].x - node[nodA].x
             const dz = node[nodB].z - node[nodA].z
             const L = Math.sqrt(dx * dx + dz * dz)
-            const co = L > 1e-12 ? dx / L : 1.0
-            const si = L > 1e-12 ? dz / L : 0.0
-            const L_el = L - obj.aL - obj.aR
+            const co_ein = L > 1e-12 ? dx / L : 1.0
+            const si_ein = L > 1e-12 ? dz / L : 0.0
+            // Voute mit gerader Ober- oder Unterkante: der Stab liegt auf seiner geneigten Schwerachse
+            const versatz = achsversatz(obj, co_ein, si_ein)
+            let co = co_ein
+            let si = si_ein
+            let L_achse = L
+            if (versatz.some((v) => v !== 0.0)) {
+                const dx_achse = dx + versatz[2] - versatz[0]
+                const dz_achse = dz + versatz[3] - versatz[1]
+                L_achse = Math.sqrt(dx_achse * dx_achse + dz_achse * dz_achse)
+                co = dx_achse / L_achse
+                si = dz_achse / L_achse
+            }
+            const dehnung = L > 1e-12 ? L_achse / L : 1.0          // Stellen x der Eingabe gelten auf der Systemlinie
+            const L_el = L_achse - obj.aL - obj.aR
             const bernoulli = ist_bernoullistab(obj.get_stabtyp())
             const teilbar = System !== FACHWERK && ist_biegestab(obj.get_stabtyp()) && L_el > 1e-9
             const tol = Math.min(0.01 * L_el, 1e-3 * D)
@@ -604,11 +664,11 @@ export function cad_rechnen(nur_pruefen = false) {
             if (teilbar) {
                 const p_einzel: number[] = [], p_strecke: number[] = []
                 for (const last of lasten_von(obj)) {
-                    if (last.typ === 1) p_einzel.push((last as TCAD_Einzellast).xe)
-                    else if (last.typ === 6) p_einzel.push((last as TCAD_Versetzung).xv)
+                    if (last.typ === 1) p_einzel.push((last as TCAD_Einzellast).xe * dehnung)
+                    else if (last.typ === 6) p_einzel.push((last as TCAD_Versetzung).xv * dehnung)
                     else if (last.typ === 0) {
-                        p_strecke.push((last as TCAD_Streckenlast).xa)
-                        if ((last as TCAD_Streckenlast).xb >= 0.0) p_strecke.push((last as TCAD_Streckenlast).xb)
+                        p_strecke.push((last as TCAD_Streckenlast).xa * dehnung)
+                        if ((last as TCAD_Streckenlast).xb >= 0.0) p_strecke.push((last as TCAD_Streckenlast).xb * dehnung)
                     }
                 }
                 if (bernoulli || ist_ideell_bewehrbar(obj.get_stabtyp())) p_strecke.push(...bewehrung_grenzen(obj.bewehrung ?? [], L_el))   // konstante Bewehrung je Teilelement
@@ -622,8 +682,8 @@ export function cad_rechnen(nur_pruefen = false) {
             for (let k = 1; k < teilung.xs.length - 1; k++) {
                 const s = obj.aL + teilung.xs[k]
                 node.push(new TNode())
-                node[nnodes].x = node[nodA].x + co * s
-                node[nnodes].z = node[nodA].z + si * s
+                node[nnodes].x = node[nodA].x + versatz[0] + co * s
+                node[nnodes].z = node[nodA].z + versatz[1] + si * s
                 node[nnodes].is_used = true
                 nod.push(nnodes)
                 fe_knoten_ort.push({ stab: obj, x: teilung.xs[k] })
@@ -631,7 +691,7 @@ export function cad_rechnen(nur_pruefen = false) {
             }
             nod.push(nodB)
 
-            const plan: TTeilPlan = { obj, nod, xs: teilung.xs, feste: teilung.feste, L_el, tol, teilbar, elem0: ielem, co, si }
+            const plan: TTeilPlan = { obj, nod, xs: teilung.xs, feste: teilung.feste, L_el, tol, teilbar, elem0: ielem, co, si, versatz, co_ein, si_ein, dehnung }
             plaene.push(plan)
             const n = teilung.xs.length - 1
             ielem += n
@@ -649,16 +709,17 @@ export function cad_rechnen(nur_pruefen = false) {
                     fatal_error = true; anzahl_fehler_cad++;
                     continue
                 }
-                if (el_last.xe < -eps || el_last.xe > L_el + eps) {
+                const x_last = el_last.xe * dehnung
+                if (x_last < -eps || x_last > L_el + eps) {
                     if (einflusslinien) write_fehler(msg(str`Einflusslinie ${einfluss_liste[el_last.lastfall - 1].name}: Die Stelle x liegt nicht im elastischen Stabteil (0 bis ${myFormat(L_el, 1, 3)} m)`))
                     else write_fehler(msg(str`Stab ${obj.elNo}: Angriffspunkt der Einzellast x=${el_last.xe} liegt nicht im elastischen Stabteil (0 bis ${myFormat(L_el, 1, 3)} m)`))
                     fatal_error = true; anzahl_fehler_cad++;
                     continue
                 }
-                const [Pxg, Pzg] = el_last.get_global(co, si)
+                const [Pxg, Pzg] = el_last.get_global(co_ein, si_ein)
                 const M = el_last.M
                 const lf = el_last.lastfall
-                const x = fange_punkt(Math.min(Math.max(el_last.xe, 0.0), L_el), teilung.feste, tol)
+                const x = fange_punkt(Math.min(Math.max(x_last, 0.0), L_el), teilung.feste, tol)
 
                 if (x <= eps || x >= L_el - eps) {
                     const links = x <= eps
@@ -676,7 +737,8 @@ export function cad_rechnen(nur_pruefen = false) {
                         } else {
                             const kl = new TLoads()
                             kl.node = links ? nodA : nodB; kl.lf = lf
-                            kl.Px = kl.Px_org = N * co; kl.Pz = kl.Pz_org = N * si; kl.p[2] = 0.0
+                            kl.Px = kl.Px_org = N * co; kl.Pz = kl.Pz_org = N * si
+                            kl.p[2] = links ? kl.Px * versatz[1] - kl.Pz * versatz[0] : kl.Px * versatz[3] - kl.Pz * versatz[2]
                             knotenlasten_einzellast.push(kl)
                         }
                     }
@@ -906,6 +968,18 @@ export function cad_rechnen(nur_pruefen = false) {
                 element[ielem].x2 = node[nod2].x;
                 element[ielem].z1 = node[nod1].z;
                 element[ielem].z2 = node[nod2].z;
+                if (erstes) {                               // Voute: Schwerachse neben dem Knoten
+                    element[ielem].achsversatz[0] = plan.versatz[0]
+                    element[ielem].achsversatz[1] = plan.versatz[1]
+                    element[ielem].x1 += plan.versatz[0]
+                    element[ielem].z1 += plan.versatz[1]
+                }
+                if (letztes) {
+                    element[ielem].achsversatz[2] = plan.versatz[2]
+                    element[ielem].achsversatz[3] = plan.versatz[3]
+                    element[ielem].x2 += plan.versatz[2]
+                    element[ielem].z2 += plan.versatz[3]
+                }
 
                 const dx = element[ielem].x2 - element[ielem].x1;
                 const dz = element[ielem].z2 - element[ielem].z1;
@@ -1010,6 +1084,10 @@ export function cad_rechnen(nur_pruefen = false) {
                 const masse_a = voute_masse(v.a).map((wert) => myFormat(wert * 100.0, 0, 2)).join('/')
                 const masse_e = voute_masse(v.e).map((wert) => myFormat(wert * 100.0, 0, 2)).join('/')
                 write(msg(str`Stab ${obj.elNo}: veränderlicher Querschnitt, ${zeichen} = ${masse_a} cm am Anfang und ${masse_e} cm am Ende`))
+                if (plan.versatz.some((wert) => wert !== 0.0)) {
+                    const e = Math.max(Math.hypot(plan.versatz[0], plan.versatz[1]), Math.hypot(plan.versatz[2], plan.versatz[3]))
+                    write(msg(str`Stab ${obj.elNo}: Die Schwerachse liegt am höheren Stabende um ${myFormat(e * 100.0, 0, 2)} cm neben dem Knoten`))
+                }
                 if (voute_mit_schubfaktor(obj)) write_hinweis(msg(str`Hinweis: Stab ${obj.elNo} rechnet mit veränderlichem Querschnitt schubstarr, der Schubfaktor wirkt nicht.`))
             }
             if (n > 1) write(msg(str`Stab ${obj.elNo}: Elemente ${el_name(plan.elem0)} bis ${el_name(plan.elem0 + n - 1)}`))
@@ -1138,8 +1216,8 @@ export function cad_rechnen(nur_pruefen = false) {
 
                 if (typ === 0) {                                     // Streckenlast, auch Teilstreckenlast
                     const sl = lasten[j] as TCAD_Streckenlast
-                    const xa = sl.xa
-                    const xb = sl.xb < 0.0 ? plan.L_el : sl.xb
+                    const xa = sl.xa * plan.dehnung
+                    const xb = sl.xb < 0.0 ? plan.L_el : sl.xb * plan.dehnung
                     const teil = xa > eps || xb < plan.L_el - eps
                     if (xa < -eps || xb > plan.L_el + eps || xb <= xa) {
                         write_fehler(msg(str`Stab ${obj.elNo}: Streckenlast von xa=${xa} bis xe=${sl.xb} liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
@@ -1164,14 +1242,16 @@ export function cad_rechnen(nur_pruefen = false) {
                     for (let k = 0; k < n; k++) {
                         const s0 = plan.xs[k], s1 = plan.xs[k + 1]
                         if (s0 < xa2 - eps || s1 > xb2 + eps) continue
-                        const ie = eload.length
-                        eload.push(new TElLoads())
-                        eload[ie].element = plan.elem0 + k
-                        eload[ie].lf = lf
-                        eload[ie].art = sl.art
-                        eload[ie].pL = p(s0)
-                        eload[ie].pR = p(s1)
-                        z_strecke.push([plan.elem0 + k + 1, lf, sl.art, eload[ie].pL, eload[ie].pR])
+                        for (const [art, faktor] of streckenlast_anteile(plan, sl.art)) {
+                            const ie = eload.length
+                            eload.push(new TElLoads())
+                            eload[ie].element = plan.elem0 + k
+                            eload[ie].lf = lf
+                            eload[ie].art = art
+                            eload[ie].pL = faktor * p(s0)
+                            eload[ie].pR = faktor * p(s1)
+                            z_strecke.push([plan.elem0 + k + 1, lf, art, eload[ie].pL, eload[ie].pR])
+                        }
                     }
                 }
                 else if (typ === 2) {                                // Temperatur: alle Teilelemente
@@ -1250,13 +1330,14 @@ export function cad_rechnen(nur_pruefen = false) {
                         last.art = 10
                         last.delta_s = -v.du / 1000.0  // von mm in m
                     } else {
-                        if (!(v.xv >= -eps && v.xv <= plan.L_el + eps)) {
+                        const xv = v.xv * plan.dehnung
+                        if (!(xv >= -eps && xv <= plan.L_el + eps)) {
                             if (einflusslinien) write_fehler(msg(str`Einflusslinie ${einfluss_liste[lf - 1].name}: Die Stelle x liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
                             else write_fehler(msg(str`Stab ${obj.elNo}: Stelle der Unstetigkeit x=${v.xv} liegt nicht im elastischen Stabteil (0 bis ${myFormat(plan.L_el, 1, 3)} m)`))
                             fatal_error = true; anzahl_fehler_cad++;
                             continue
                         }
-                        const x = fange_punkt(Math.min(Math.max(v.xv, 0.0), plan.L_el), plan.feste, plan.tol)
+                        const x = fange_punkt(Math.min(Math.max(xv, 0.0), plan.L_el), plan.feste, plan.tol)
                         const sprung = [v.du / 1000.0, v.dw / 1000.0, v.dphi / 1000.0]   // von mm in m, mrad in rad
                         last.art = 11
                         last.dispL0.fill(0.0)

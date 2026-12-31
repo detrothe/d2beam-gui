@@ -8,6 +8,24 @@ import { type TVoute } from './rechnen_typen';
 
 export const QS_RECHTECK = 1;
 
+// Lage der Schwerachse bei einer Voute (TCAD_Stab.voute_lage): gerade durch die Knoten, Ober- oder Unterkante gerade.
+// Unten ist die Seite der gestrichelten Faser
+export const VOUTE_MITTE = 0;
+export const VOUTE_OBEN_GERADE = 1;
+export const VOUTE_UNTEN_GERADE = 2;
+
+//------------------------------------------------------------------------------------------------
+// Versatz der Schwerachse am Anfang und Ende des Stabes quer zur Systemlinie, positiv zur Unterseite. Am niedrigeren Ende geht sie durch
+// den Knoten, dort schließt ein Stab mit konstantem Querschnitt ohne Versatz an
+export function voute_versatz(lage: number, h_a: number, h_e: number): [number, number] {
+    //--------------------------------------------------------------------------------------------
+    if (lage !== VOUTE_OBEN_GERADE && lage !== VOUTE_UNTEN_GERADE) return [0.0, 0.0];
+    const h_min = Math.min(h_a, h_e);
+    let richtung = 1.0;
+    if (lage === VOUTE_UNTEN_GERADE) richtung = -1.0;
+    return [richtung * (h_a - h_min) / 2.0, richtung * (h_e - h_min) / 2.0];
+}
+
 //------------------------------------------------------------------------------------------------
 // Querschnittsarten, die sich über die Stablänge ändern dürfen
 export function ist_voutenart(art: number): boolean {

@@ -9327,10 +9327,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.</source>
   <target>Il raggio di raccordo non va bene: non può essere negativo e deve stare accanto all'anima e tra le ali.</target>
 </trans-unit>
-<trans-unit id="s864fb5b360908adf">
-  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
-  <target>Rettangolo, profilo a I, tubo o cerchio pieno, dello stesso tipo a entrambe le estremità. Tutte le dimensioni variano linearmente, A ed EI ne derivano senza approssimazione. L’asse dell’asta passa per i baricentri, l’asta è rigida a taglio. Per un bordo superiore diritto usa un’asta di Bernoulli con sezione a strati variabile.</target>
-</trans-unit>
 <trans-unit id="s1ac48de73122f77a">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechteck, I-Querschnitt, Rohr oder Vollkreis, <x id="1" equiv-text="${qs.name}"/> gehört nicht dazu.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: una sezione variabile è possibile solo con rettangolo, profilo a I, tubo o cerchio pieno, <x id="1" equiv-text="${qs.name}"/> non è tra questi.</target>
@@ -9346,6 +9342,42 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s4f7d86d9b37d0d65">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm am Anfang und <x id="3" equiv-text="${masse_e}"/> cm am Ende</source>
   <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: sezione variabile, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm all’inizio e <x id="3" equiv-text="${masse_e}"/> cm alla fine</target>
+</trans-unit>
+<trans-unit id="s20f26d52033e3bc1">
+  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Der Stab ist schubstarr.</source>
+  <target>Rettangolo, profilo a I, tubo o cerchio pieno, lo stesso tipo a entrambe le estremità. Tutte le dimensioni variano linearmente, A ed EI ne risultano senza approssimazione. L’asta è rigida a taglio.</target>
+</trans-unit>
+<trans-unit id="s1b4a59b833ead4c5">
+  <source>Lage der Schwerachse</source>
+  <target>Posizione dell’asse baricentrico</target>
+</trans-unit>
+<trans-unit id="s2fdaed119df75b9e">
+  <source>gerade durch die Knoten</source>
+  <target>rettilineo per i nodi</target>
+</trans-unit>
+<trans-unit id="s59324ad4d6f681d6">
+  <source>Oberkante gerade</source>
+  <target>Bordo superiore rettilineo</target>
+</trans-unit>
+<trans-unit id="s51029783690cb100">
+  <source>Unterkante gerade</source>
+  <target>Bordo inferiore rettilineo</target>
+</trans-unit>
+<trans-unit id="sb19d790c553a746d">
+  <source>Ober- oder Unterkante gerade: Am niedrigeren Stabende geht die Schwerachse durch den Knoten, am höheren liegt sie um den halben Höhenunterschied daneben. Unten ist die Seite der gestrichelten Linie. Geht nicht mit starren Stabenden und bei Einflusslinien.</source>
+  <target>Bordo superiore o inferiore rettilineo: all’estremità meno alta l’asse baricentrico passa per il nodo, a quella più alta si trova accanto, a metà della differenza di altezza. Il basso è il lato della linea tratteggiata. Non è possibile con estremità rigide né per le linee d’influenza.</target>
+</trans-unit>
+<trans-unit id="s454ccfa1b4827a10">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Eine Voute mit gerader Ober- oder Unterkante geht nicht mit starren Stabenden.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: una rastremazione con bordo superiore o inferiore rettilineo non è possibile con estremità rigide.</target>
+</trans-unit>
+<trans-unit id="see6b865c0e39f8d3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Eine Voute mit gerader Ober- oder Unterkante geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: una rastremazione con bordo superiore o inferiore rettilineo non è possibile per le linee d’influenza. Usa lì l’asse baricentrico rettilineo.</target>
+</trans-unit>
+<trans-unit id="s95d775f03ff15ed9">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Die Schwerachse liegt am höheren Stabende um <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm neben dem Knoten</source>
+  <target>Asta <x id="0" equiv-text="${obj.elNo}"/>: all’estremità più alta l’asse baricentrico si trova a <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm dal nodo</target>
 </trans-unit>
 </body>
 </file>

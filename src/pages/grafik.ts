@@ -3712,31 +3712,32 @@ export function drawsystem(svg_id = 'artboard') {
                 element[ielem].get_elementSchnittgroesse_u_w_phi(uL, wL, phiL, lf_index + loop, show_gesamtverformung);
                 bau_verformung_abziehen(ielem, lf_index, bau_a, uL, wL, phiL, show_gesamtverformung)
 
-                if (element[ielem].aL > 0.0) {
+                const arm_a = starrer_arm(ielem, 0), arm_e = starrer_arm(ielem, 1)
+                if (arm_a[0] !== 0.0 || arm_a[1] !== 0.0) {
                     let uS = Array(2), wS = Array(2), phiS = Array(2)
                     element[ielem].get_elementSchnittgroesse_u_w_starr(uS, wS, phiS, lf_index + loop, show_gesamtverformung);
                     bau_starr_abziehen(ielem, lf_index, bau_a, uS, wS, phiS, show_gesamtverformung)
                     starres_ende_global(element[ielem].nod1, 0, uS, wS)
 
-                    let xx1 = stab[ielem].x1 + uS[0] * scalefactor
-                    let zz1 = stab[ielem].z1 + wS[0] * scalefactor
-                    xx2 = stab[ielem].x1 + aL * co + (uS[0] + aL * phiS[0] * si) * scalefactor   // uG
-                    zz2 = stab[ielem].z1 + aL * si + (wS[0] - aL * phiS[0] * co) * scalefactor    // wG
+                    let xx1 = xs1 - arm_a[0] + uS[0] * scalefactor
+                    let zz1 = zs1 - arm_a[1] + wS[0] * scalefactor
+                    xx2 = xs1 + (uS[0] + phiS[0] * arm_a[1]) * scalefactor   // uG
+                    zz2 = zs1 + (wS[0] - phiS[0] * arm_a[0]) * scalefactor    // wG
                     let line1 = two.makeLine(tr.xPix(xx1), tr.zPix(zz1), tr.xPix(xx2), tr.zPix(zz2));
                     line1.linewidth = 7;
                     figur_starr?.push([ielem + 1, 1, xx1, zz1, xx2, zz2])
                 }
 
-                if (element[ielem].aR > 0.0) {
+                if (arm_e[0] !== 0.0 || arm_e[1] !== 0.0) {
                     let uS = Array(2), wS = Array(2), phiS = Array(2)
                     element[ielem].get_elementSchnittgroesse_u_w_starr(uS, wS, phiS, lf_index + loop, show_gesamtverformung);
                     bau_starr_abziehen(ielem, lf_index, bau_a, uS, wS, phiS, show_gesamtverformung)
                     starres_ende_global(element[ielem].nod2, 1, uS, wS)
-                    let xx1 = stab[ielem].x2 + uS[1] * scalefactor
-                    let zz1 = stab[ielem].z2 + wS[1] * scalefactor
+                    let xx1 = xs2 - arm_e[0] + uS[1] * scalefactor
+                    let zz1 = zs2 - arm_e[1] + wS[1] * scalefactor
 
-                    xx2 = xs2 + (uS[1] - aR * phiS[1] * si) * scalefactor
-                    zz2 = zs2 + (wS[1] + aR * phiS[1] * co) * scalefactor
+                    xx2 = xs2 + (uS[1] + phiS[1] * arm_e[1]) * scalefactor
+                    zz2 = zs2 + (wS[1] - phiS[1] * arm_e[0]) * scalefactor
                     let line1 = two.makeLine(tr.xPix(xx1), tr.zPix(zz1), tr.xPix(xx2), tr.zPix(zz2));
                     line1.linewidth = 7;
                     figur_starr?.push([ielem + 1, 2, xx1, zz1, xx2, zz2])
@@ -4754,6 +4755,12 @@ export function drawsystem(svg_id = 'artboard') {
                     else if (show_verformungen || show_eigenformen || show_dyn_eigenformen || show_schiefstellung || show_stabvorverformung) line.linewidth = 2 / devicePixelRatio;
                     else line.linewidth = 5 / devicePixelRatio;
                     if (zv_versatz) line.stroke = '#b0b0b0'     // unverschobene Lage blass
+                    const dicke = line.linewidth
+                    for (const arm of achsarme(ielem)) {        // Voute mit gerader Ober- oder Unterkante
+                        const arm_linie = two.makeLine(tr.xPix(arm[0]), tr.zPix(arm[1]), tr.xPix(arm[2]), tr.zPix(arm[3]))
+                        arm_linie.linewidth = dicke
+                        arm_linie.stroke = line.stroke
+                    }
 
                     // gestrichelte Faser
 
@@ -5650,6 +5657,28 @@ function zv_knotenverschiebung(ik: number, i: number): number[] {
 }
 
 //--------------------------------------------------------------------------------------------------------
+function achsarme(ielem: number): number[][] {
+    //----------------------------------------------------------------------------------------------------
+    // Voute mit gerader Ober- oder Unterkante: Linien [x, z, x, z] vom Knoten zur Schwerachse
+    const v = stab[ielem].achsversatz
+    const arme: number[][] = []
+    if (!v) return arme
+    if (v[0] !== 0.0 || v[1] !== 0.0) arme.push([stab[ielem].x1 - v[0], stab[ielem].z1 - v[1], stab[ielem].x1, stab[ielem].z1])
+    if (v[2] !== 0.0 || v[3] !== 0.0) arme.push([stab[ielem].x2 - v[2], stab[ielem].z2 - v[3], stab[ielem].x2, stab[ielem].z2])
+    return arme
+}
+
+//--------------------------------------------------------------------------------------------------------
+function starrer_arm(ielem: number, ende: number): [number, number] {
+    //----------------------------------------------------------------------------------------------------
+    // Vom Knoten zum elastischen Stabanfang (ende 0) bzw. Stabende (1), global: starres Ende und Versatz der Schwerachse (Voute)
+    const co = stab[ielem].cosinus, si = stab[ielem].sinus
+    const versatz = (element[ielem] as any).achsversatz ?? [0.0, 0.0, 0.0, 0.0]
+    if (ende === 0) return [versatz[0] + stab[ielem].aL * co, versatz[1] + stab[ielem].aL * si]
+    return [versatz[2] - stab[ielem].aR * co, versatz[3] - stab[ielem].aR * si]
+}
+
+//--------------------------------------------------------------------------------------------------------
 function starre_enden_punkte(ielem: number, verschiebung: (ik: number) => number[], sf: number): number[][] {
     //----------------------------------------------------------------------------------------------------
     // Starre Stabenden in einer Verformungsfigur: gerade Linie vom verschobenen Knoten, um die überhöhte Knotendrehung
@@ -5658,26 +5687,17 @@ function starre_enden_punkte(ielem: number, verschiebung: (ik: number) => number
     // X, Z Knoten, X, Z elastischer Teil (verformt)]
     const enden: number[][] = []
     if (System !== 0 || !biegestab(stab[ielem].elTyp)) return enden
-    const co = stab[ielem].cosinus, si = stab[ielem].sinus
     for (let ende = 0; ende < 2; ende++) {
-        let a: number, ik: number, xk: number, zk: number      // a: Länge in Stabrichtung, am Stabende negativ
-        if (ende === 0) {
-            a = stab[ielem].aL
-            ik = element[ielem].nod1
-            xk = stab[ielem].x1
-            zk = stab[ielem].z1
-        } else {
-            a = -stab[ielem].aR
-            ik = element[ielem].nod2
-            xk = stab[ielem].x2
-            zk = stab[ielem].z2
-        }
-        if (a === 0.0) continue
+        const [ax, az] = starrer_arm(ielem, ende)
+        if (ax === 0.0 && az === 0.0) continue
+        let ik = element[ielem].nod1
+        if (ende === 1) ik = element[ielem].nod2
+        const xk = node[ik].x, zk = node[ik].z
         const [ur, wr, phi] = verschiebung(ik)
         const u = node[ik].co * ur + node[ik].si * wr          // global
         const w = -node[ik].si * ur + node[ik].co * wr
-        const x0 = xk + a * co, z0 = zk + a * si
-        enden.push([ende + 1, xk, zk, x0, z0, xk + u * sf, zk + w * sf, x0 + (u + a * phi * si) * sf, z0 + (w - a * phi * co) * sf])
+        const x0 = xk + ax, z0 = zk + az
+        enden.push([ende + 1, xk, zk, x0, z0, xk + u * sf, zk + w * sf, x0 + (u + phi * az) * sf, z0 + (w - phi * ax) * sf])
     }
     return enden
 }

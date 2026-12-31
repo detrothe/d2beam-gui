@@ -185,7 +185,7 @@ export class drDialogStabEigenschaften extends LitElement {
             dialog[open] { box-sizing: border-box; }
             .bw_rollen { overflow-x: auto; }
             #id_querschnitt,
-            #id_querschnitt_ende { max-width: 100%; }
+            #id_querschnitt_ende, #id_voute_lage { max-width: 100%; }
             .boden td.r { white-space: normal; }
             .boden select { width: 8.5rem; }
             #stab_table,
@@ -239,7 +239,16 @@ export class drDialogStabEigenschaften extends LitElement {
          <div id="id_div_qs_ende" style="display:none">
             <p>${msg('Querschnitt am Stabende')}</p>
             <p><select id="id_querschnitt_ende" @change=${this.show_div}></select></p>
-            <p class="hinweis breit">${msg('Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.')}</p>
+            <p class="hinweis breit">${msg('Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Der Stab ist schubstarr.')}</p>
+            <div id="id_div_voute_lage" style="display:none">
+               <p>${msg('Lage der Schwerachse')}</p>
+               <p><select id="id_voute_lage">
+                  <option value="0">${msg('gerade durch die Knoten')}</option>
+                  <option value="1">${msg('Oberkante gerade')}</option>
+                  <option value="2">${msg('Unterkante gerade')}</option>
+               </select></p>
+               <p class="hinweis breit">${msg('Ober- oder Unterkante gerade: Am niedrigeren Stabende geht die Schwerachse durch den Knoten, am höheren liegt sie um den halben Höhenunterschied daneben. Unten ist die Seite der gestrichelten Linie. Geht nicht mit starren Stabenden und bei Einflusslinien.')}</p>
+            </div>
          </div>
          <p id="id_qs_hinweis" class="hinweis breit" style="display:none"></p>
 
@@ -621,6 +630,23 @@ export class drDialogStabEigenschaften extends LitElement {
   }
 
   //---------------------------------------------------------------------------------------------------------------
+  // Voute: Lage der Schwerachse, siehe voute.ts
+  set_voute_lage(lage: number) {
+    //-------------------------------------------------------------------------------------------------------------
+    const el = this.shadowRoot?.getElementById('id_voute_lage') as HTMLSelectElement | null;
+    if (el) el.value = String(lage);
+    this.show_div();
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
+  get_voute_lage(): number {
+    //-------------------------------------------------------------------------------------------------------------
+    if (!this._mit_voute()) return 0;
+    const el = this.shadowRoot?.getElementById('id_voute_lage') as HTMLSelectElement | null;
+    return Number(el?.value ?? 0);
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
   getGelenke() {
     //-------------------------------------------------------------------------------------------------------------
 
@@ -762,6 +788,8 @@ export class drDialogStabEigenschaften extends LitElement {
     const el_ende = shadow?.getElementById('id_div_qs_ende') as HTMLElement | null;
     const voute_zeigen = baustein_sichtbar('voute') || this.get_querschnitt_ende() !== '';
     if (el_ende) el_ende.style.display = this.system === 0 && ist_rubinstab(typ) && voute_zeigen ? 'block' : 'none';
+    const el_lage = shadow?.getElementById('id_div_voute_lage') as HTMLElement | null;
+    if (el_lage) el_lage.style.display = this._mit_voute() ? 'block' : 'none';
     // Rubin-Stab mit Voute und Bernoulli-Stab mit normalem Querschnitt: vorhandene Bewehrung entfällt (bei mehreren Stäben vielleicht an einem anderen)
     const bw_da = this.bw_vorhanden || (this.mehrere && bewehrungssaetze.length > 0);
     const el_entfaellt = shadow?.getElementById('id_bw_entfaellt') as HTMLElement | null;

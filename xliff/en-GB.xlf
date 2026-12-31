@@ -9327,10 +9327,6 @@ The file is saved in the default download folder</target>
   <source>Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.</source>
   <target>The fillet radius does not fit: it must not be negative and has to fit beside the web and between the flanges.</target>
 </trans-unit>
-<trans-unit id="s864fb5b360908adf">
-  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
-  <target>Rectangle, I-section, tube or solid circle, the same type at both ends. All dimensions vary linearly, A and EI follow from them without approximation. The member axis runs through the centroids, the member is rigid in shear. For a straight top edge, use a Bernoulli member with a variable layered cross-section.</target>
-</trans-unit>
 <trans-unit id="s1ac48de73122f77a">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechteck, I-Querschnitt, Rohr oder Vollkreis, <x id="1" equiv-text="${qs.name}"/> gehört nicht dazu.</source>
   <target>Member <x id="0" equiv-text="${obj.ID}"/>: A variable cross-section only works with a rectangle, I-section, tube or solid circle, <x id="1" equiv-text="${qs.name}"/> is not one of them.</target>
@@ -9346,6 +9342,42 @@ The file is saved in the default download folder</target>
 <trans-unit id="s4f7d86d9b37d0d65">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm am Anfang und <x id="3" equiv-text="${masse_e}"/> cm am Ende</source>
   <target>Member <x id="0" equiv-text="${obj.elNo}"/>: variable cross-section, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm at the start and <x id="3" equiv-text="${masse_e}"/> cm at the end</target>
+</trans-unit>
+<trans-unit id="s20f26d52033e3bc1">
+  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Der Stab ist schubstarr.</source>
+  <target>Rectangle, I-section, tube or solid circle, the same type at both ends. All dimensions vary linearly, A and EI follow from them without approximation. The member is rigid in shear.</target>
+</trans-unit>
+<trans-unit id="s1b4a59b833ead4c5">
+  <source>Lage der Schwerachse</source>
+  <target>Position of the centroidal axis</target>
+</trans-unit>
+<trans-unit id="s2fdaed119df75b9e">
+  <source>gerade durch die Knoten</source>
+  <target>straight through the nodes</target>
+</trans-unit>
+<trans-unit id="s59324ad4d6f681d6">
+  <source>Oberkante gerade</source>
+  <target>Top edge straight</target>
+</trans-unit>
+<trans-unit id="s51029783690cb100">
+  <source>Unterkante gerade</source>
+  <target>Bottom edge straight</target>
+</trans-unit>
+<trans-unit id="sb19d790c553a746d">
+  <source>Ober- oder Unterkante gerade: Am niedrigeren Stabende geht die Schwerachse durch den Knoten, am höheren liegt sie um den halben Höhenunterschied daneben. Unten ist die Seite der gestrichelten Linie. Geht nicht mit starren Stabenden und bei Einflusslinien.</source>
+  <target>Top or bottom edge straight: At the shallower member end the centroidal axis passes through the node, at the deeper end it lies half the difference in depth beside it. The bottom is the side of the dashed line. Not possible with rigid member ends or for influence lines.</target>
+</trans-unit>
+<trans-unit id="s454ccfa1b4827a10">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Eine Voute mit gerader Ober- oder Unterkante geht nicht mit starren Stabenden.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: A haunch with a straight top or bottom edge is not possible with rigid member ends.</target>
+</trans-unit>
+<trans-unit id="see6b865c0e39f8d3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Eine Voute mit gerader Ober- oder Unterkante geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.</source>
+  <target>Member <x id="0" equiv-text="${obj.ID}"/>: A haunch with a straight top or bottom edge is not possible for influence lines. Use the straight centroidal axis there.</target>
+</trans-unit>
+<trans-unit id="s95d775f03ff15ed9">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Die Schwerachse liegt am höheren Stabende um <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm neben dem Knoten</source>
+  <target>Member <x id="0" equiv-text="${obj.elNo}"/>: At the deeper member end the centroidal axis lies <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm beside the node</target>
 </trans-unit>
 </body>
 </file>

@@ -54,6 +54,7 @@ export class TElement {
     elTyp: number = 0           // Stabtyp (stabtypen.ts): 0 Biegestab, 1–3 Fachwerkstab, 4–7 Schichtenstab, 8 Rubin-Stab
     schicht: TSchichtElement | null = null   // Schichtenstab: Querschnitt und Bewehrung des Teilelements (cad_rechnen)
     voute: TVoute | null = null              // Rubin-Stab mit Voute: Querschnitt an den Enden des Teilelements (cad_rechnen)
+    achsversatz = [0.0, 0.0, 0.0, 0.0]       // Rubin-Stab mit Voute: Anfang und Ende der Schwerachse ab dem Knoten [x1, z1, x2, z2] in m, global
     ideell: TIdeellElement | null = null     // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
     nknoten: number = 2
     EModul: number = 0.0

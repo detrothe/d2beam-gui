@@ -258,6 +258,7 @@ export function copy_selected(dx0: number, dz0: number) {
                         stab_obj.alpha = (obj as TCAD_Stab).alpha;
                         stab_obj.stabTyp = (obj as TCAD_Stab).stabTyp;
                         stab_obj.name_querschnitt_ende = (obj as TCAD_Stab).name_querschnitt_ende;
+                        stab_obj.voute_lage = (obj as TCAD_Stab).voute_lage;
                         stab_obj.int_art = (obj as TCAD_Stab).int_art;
                         stab_obj.n_int = (obj as TCAD_Stab).n_int;
                         stab_obj.set_schicht_daten((obj as TCAD_Stab).qs_umgekehrt, (obj as TCAD_Stab).bewehrung);
@@ -1178,6 +1179,7 @@ function showDialog_stab_eigenschaften_selektiert(nur_gelenke = false) {
     el.setNTeil(stab.nTeil);
     el.set_stabtyp(stab.get_stabtyp());
     el.set_querschnitt_ende(stab.name_querschnitt_ende, voutenquerschnitte());
+    el.set_voute_lage(stab.voute_lage);
     el.set_integration(stab.int_art, stab.n_int);
     el.set_schicht_daten(stab.qs_umgekehrt, stab.bewehrung, true);
     el.set_lastgurt(stab.lastgurt, false);           // eigene Option im Vordialog
@@ -1206,6 +1208,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
         const nTeil = el.getNTeil();
         const stab_typ = el.get_stabtyp();
         const querschnitt_ende = el.get_querschnitt_ende();
+        const voute_lage = el.get_voute_lage();
         const int = el.get_integration();
         const schicht = el.get_schicht_daten();
 
@@ -1225,6 +1228,7 @@ function dialog_stab_eigenschaften_closed(this: HTMLDialogElement) {
             stab.nTeil = nTeil;
             stab.set_name_querschnitt(name_querschnitt);
             stab.set_querschnitt_ende(querschnitt_ende);
+            stab.voute_lage = voute_lage;
             stab.set_starrA(starr_a);
             stab.set_starrE(starr_e);
             stab.set_stabtyp(stab_typ);

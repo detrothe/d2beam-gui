@@ -1,3 +1,4 @@
+import { VOUTE_MITTE, voute_versatz } from './voute';
 import Two from 'two.js'
 import { ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar } from './stabtypen';
 import { polygon_bei, satz_seite, schichtquerschnitte, zuordnung_bereich } from './schichtquerschnitt';
@@ -124,6 +125,8 @@ export function drawStab(obj: TCAD_Stab, tr: CTrans, select = false) {
 
     if (show_bewehrung && (ist_bernoullistab(obj.stabTyp) || ist_ideell_bewehrbar(obj.stabTyp)) && obj.bewehrung?.length) group.add(draw_bewehrung(obj, tr, x1, z1, sinus, cosinus, dsl));
 
+
+    if (obj.get_voute_lage() !== VOUTE_MITTE) group.add(draw_schwerachse(obj, tr));
 
     // mit Stab-ID wie im Tab Ergebnisse: ID im Kreis auf der Stabmitte, Querschnittsname daneben
     const versatz = show_stab_id ? 17 : 1
@@ -809,6 +812,37 @@ export function draw_knotenlast(tr: CTrans, obj: TCAD_Knotenlast, index1: number
 
 
 //--------------------------------------------------------------------------------------------------------
+function draw_schwerachse(obj: TCAD_Stab, tr: CTrans) {
+    //----------------------------------------------------------------------------------------------------
+    // Voute mit gerader Ober- oder Unterkante: geneigte Schwerachse (strichpunktiert) und Hebelarm am höheren Stabende
+    const group = new Two.Group();
+    const h_a = (querschnittset.find((q) => q.name === obj.name_querschnitt)?.height ?? 0) / 100;       // von cm in m
+    const h_e = (querschnittset.find((q) => q.name === obj.get_querschnitt_ende())?.height ?? 0) / 100;
+    const versatz = voute_versatz(obj.get_voute_lage(), h_a, h_e);
+    const L = stab_laenge(obj);
+    if (!(h_a > 0) || !(h_e > 0) || !(L > 0)) return group;
+
+    const [xa, za] = stab_punkt(obj, tr, 0.0, versatz[0]);
+    const [xe, ze] = stab_punkt(obj, tr, L, versatz[1]);
+    const achse = new Two.Line(xa, za, xe, ze);
+    achse.linewidth = 2 / devicePixelRatio;
+    achse.stroke = '#0060c0';
+    achse.dashes = [12, 4, 2, 4];
+    group.add(achse);
+
+    for (let ende = 0; ende < 2; ende++) {
+        if (versatz[ende] === 0.0) continue;
+        const [xk, zk] = stab_punkt(obj, tr, ende * L, 0.0);
+        const [xs, zs] = stab_punkt(obj, tr, ende * L, versatz[ende]);
+        const arm = new Two.Line(xk, zk, xs, zs);
+        arm.linewidth = 5 / devicePixelRatio;
+        arm.stroke = '#0060c0';
+        group.add(arm);
+    }
+    return group;
+}
+
+//--------------------------------------------------------------------------------------------------------
 function draw_stab_starre_Enden(obj: TCAD_Stab, tr: CTrans) {
     //----------------------------------------------------------------------------------------------------
 
@@ -1402,14 +1436,16 @@ function stab_hoehen(st: TCAD_Stab): THoehen | null {
     const h = (ql?.height ?? 0) / 100;                       // Höhe und zso in cm
     if (!(h > 0)) return null;
     const ende = st.get_querschnitt_ende();
-    if (ende !== '') {                                       // Voute: symmetrisch zur Stabachse, Höhe linear
+    if (ende !== '') {                                       // Voute: symmetrisch zur Schwerachse, Höhe linear
         const h_e = (querschnittset.find((q) => q.name === ende)?.height ?? 0) / 100;
         const L = stab_laenge(st) - st.aL - st.aR;
         if (h_e > 0 && L > 0) {
+            const [e_a, e_e] = voute_versatz(st.get_voute_lage(), h, h_e);
             return (x: number) => {
                 const xi = Math.min(1, Math.max(0, x / L));
                 const hx = h + (h_e - h) * xi;
-                return [hx / 2, hx / 2];
+                const e = e_a + (e_e - e_a) * xi;
+                return [hx / 2 - e, hx / 2 + e];
             };
         }
     }

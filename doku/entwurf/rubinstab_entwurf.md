@@ -282,7 +282,7 @@ Annahme: Die Schwerachse ist die Bezugsachse.
 | 1 | Querschnittsarten I-Querschnitt (6), Rohr (7) und Vollkreis (8) mit $A$, $I$, $z_{so}$, $\kappa_s$ und $h_0$ aus den Maßen, für alle Stabtypen mit normalem Querschnitt (Timoshenko, Bernoulli, Rubin …) | umgesetzt, V4.15.0; Ausrundungen beim I-Querschnitt (Radius $r$, wahlweise, Vorschlag des Nutzers) in V4.16.0 |
 | 2 | veränderlicher Verlauf, nur beim Rubin-Stab: beide Enden dieselbe Art, mit Eigengewicht, Temperatur, Spannungen, Eigenfrequenzen und Zeichnung | umgesetzt, V4.17.0 (`voute.ts`), alle Maße dürfen sich linear ändern |
 | 3 | Vergleich mit fein abgestuften Stäben und mit Rubins Turm (Kreisring, bisher nur über Ersatzrechtecke) | umgesetzt, V4.17.0, Tests t119, Handbuch 11.6 und 13.10 |
-| 4, wählbar | Versatz der Schwerachse bei gerader Oberkante | offen, nur auf Wunsch |
+| 4 | Versatz der Schwerachse bei gerader Ober- oder Unterkante | umgesetzt, V4.18.0 (auf Wunsch des Nutzers), Tests t120, Handbuch 11.6 |
 
 **Warum es exakt geht.** Die Rekursion verlangt nur, dass $EI(x)$ ein Polynom ist. Das ist bei linearen Maßen immer so:
 
@@ -304,6 +304,14 @@ Annahme: Die Schwerachse ist die Bezugsachse.
 Querschnitt eine Gerade, um $h/2$ unter der Oberkante. Der Stab ist dann ein leicht geneigter Rubin-Stab, der an den Enden über starre Hebelarme quer zur Achse an
 die Knoten anschließt. Der Unterschied der Hebelarme ist $e = (h_e - h_a)/2$. Das bleibt exakt, die Normalkraft bekommt den richtigen Hebelarm zum Knoten.
 Aufwand vor allem bei Lasten (Länge und Richtung), Ausgabe und Zeichnung.
+
+**Umsetzung von Schritt 4 (V4.18.0).** Feld `voute_lage` am Stab (0 Schwerachse gerade, 1 Oberkante, 2 Unterkante gerade), Dateiversion 22.
+
+- Bezug: Am niedrigeren Ende geht die Schwerachse durch den Knoten, am höheren liegt sie um $|h_e-h_a|/2$ daneben (`voute_versatz()` in `voute.ts`).
+- `cad_rechnen.ts` legt Zwischenknoten auf die Schwerachse, rechnet Stellen $x$ um und macht aus Streckenlasten globale Lasten mit gleicher Resultierender.
+- `achsversatz` am Element geht in die Transformation ein, `starr_moment()` in `rubinstab.ts` ergänzt nach Th. II. O. das Moment $T\cdot e\cdot\varphi$, auch bei
+  Knicklast und $K - K_G$.
+- Abgewiesen mit starren Stabenden und bei Einflusslinien. Timoshenko- und Bernoulli-Stab haben keine Voute (dafür gibt es den Schichtenstab).
 
 # Stufe 3c: Eigenfrequenzen (umgesetzt, V3.27.0)
 

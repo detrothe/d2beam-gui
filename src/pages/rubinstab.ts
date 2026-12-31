@@ -72,6 +72,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     readonly innere_fg = 2                     // Knickfigur: w und φ je Zwischenpunkt
     dyn_basis: number[][] = []                 // Schwingung: Federgelenke und starre Enden, hängen nicht von ω ab
     eigenformen: TRubinEigenform[] = []        // Schwingung, je Eigenwert ab 0
+    T_ende = [0.0, 0.0]                        // Querkraft an den Stabenden (senkrecht zur unverformten Achse), wie normalkraft aus dem letzten Schritt
     voute: TVoute | null = null                // veränderlicher Querschnitt, Maße an den Enden des elastischen Teils in m
     private EI_x: number[] = []                // Voute: Beiwerte der x^k von EI(x) und A(x)
     private A_x: number[] = []
@@ -183,6 +184,19 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         }
     }
 
+    // Voute mit gerader Ober- oder Unterkante: der Arm vom Knoten zur Schwerachse steht quer zum Stab. Dreht er sich, zählt neben N auch die
+    // Querkraft am Stabende (Handbuch 11.6)
+    protected starr_moment(ende: number): number {
+        const N = this.normalkraft_ende(ende)
+        const ex = this.achsversatz[2 * ende]
+        const ez = this.achsversatz[2 * ende + 1]
+        const laengs = this.cosinus * ex + this.sinus * ez
+        const quer = -this.sinus * ex + this.cosinus * ez
+        const versatz = N * laengs + this.T_ende[ende] * quer
+        if (ende === 0) return N * this.aL + versatz
+        return N * this.aR - versatz
+    }
+
     protected normalkraft_ende(ende: number): number {
         if (!this.dN) return this.normalkraft
         if (ende === 0) return this.normalkraft + this.dN[0]
@@ -191,6 +205,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
 
     reset_element(): void {
         super.reset_element()
+        this.T_ende = [0.0, 0.0]
         this.w0 = [0.0, 0.0, 0.0, 0.0]
         this.dN = null
         this.dN_K = null
@@ -364,8 +379,13 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         }
         const erg = super.berechneInterneKraefte(ielem, iLastf, iter, u, nur_steifigkeit)
         if (!nur_steifigkeit) {                                 // wie normalkraft: gilt für den nächsten Schritt
-            if (THIIO_flag === 1) this.dN = this.verlauf_N(kombiTabelle[iLastf - 1])
-            else this.dN = null
+            this.T_ende = [0.0, 0.0]
+            if (THIIO_flag === 1) {
+                this.dN = this.verlauf_N(kombiTabelle[iLastf - 1])
+                this.T_ende = [this.FL[1], this.FL[4]]
+            } else {
+                this.dN = null
+            }
         }
         return erg
     }
@@ -682,10 +702,13 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
         const dN = this.dN
         this.dN = this.mal_verlauf(f)
         this.normalkraft = f * N
+        const T_ende = this.T_ende
+        this.T_ende = [f * T_ende[0], f * T_ende[1]]
         this.ohne_biegung = teile > 1
         this.berechneElementsteifigkeitsmatrix(1)
         this.ohne_biegung = false
         this.normalkraft = N
+        this.T_ende = T_ende
         this.dN = dN
 
         const n = this.neqeG + 2 * (teile - 1)
@@ -784,8 +807,9 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
     hat_masse(): boolean { return this.mue + this.mue_last > 0.0 }
 
     // Normalkraft für K − K_G setzen: N = Mittelwert (Zug positiv), faktoren = Lastfaktoren des Zustands, null = Th. I. O.
-    dyn_vorbereiten(N: number, faktoren: number[] | null) {
+    dyn_vorbereiten(N: number, faktoren: number[] | null, T_ende: number[]) {
         this.normalkraft = N
+        this.T_ende = T_ende
         this.dN = null
         if (faktoren) this.dN = this.verlauf_N(faktoren)
 

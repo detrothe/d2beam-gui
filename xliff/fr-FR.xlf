@@ -9327,10 +9327,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Der Radius der Ausrundung passt nicht: Er darf nicht negativ sein und muss neben den Steg und zwischen die Flansche passen.</source>
   <target>Le rayon du congé ne convient pas : il ne doit pas être négatif et doit tenir à côté de l’âme et entre les semelles.</target>
 </trans-unit>
-<trans-unit id="s864fb5b360908adf">
-  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Die Stabachse läuft durch die Schwerpunkte, der Stab ist schubstarr. Für eine gerade Oberkante nimm einen Bernoulli-Stab mit veränderlichem Schichtenquerschnitt.</source>
-  <target>Rectangle, profil en I, tube ou cercle plein, du même type aux deux extrémités. Toutes les dimensions varient linéairement, A et EI en résultent sans approximation. L’axe de la barre passe par les centres de gravité, la barre est indéformable au cisaillement. Pour un bord supérieur droit, prends une barre de Bernoulli avec une section en couches variable.</target>
-</trans-unit>
 <trans-unit id="s1ac48de73122f77a">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Ein veränderlicher Querschnitt geht nur mit Rechteck, I-Querschnitt, Rohr oder Vollkreis, <x id="1" equiv-text="${qs.name}"/> gehört nicht dazu.</source>
   <target>Barre <x id="0" equiv-text="${obj.ID}"/> : une section variable n’est possible qu’avec un rectangle, un profil en I, un tube ou un cercle plein, <x id="1" equiv-text="${qs.name}"/> n’en fait pas partie.</target>
@@ -9346,6 +9342,42 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s4f7d86d9b37d0d65">
   <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: veränderlicher Querschnitt, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm am Anfang und <x id="3" equiv-text="${masse_e}"/> cm am Ende</source>
   <target>Barre <x id="0" equiv-text="${obj.elNo}"/> : section variable, <x id="1" equiv-text="${zeichen}"/> = <x id="2" equiv-text="${masse_a}"/> cm à l’origine et <x id="3" equiv-text="${masse_e}"/> cm à l’extrémité</target>
+</trans-unit>
+<trans-unit id="s20f26d52033e3bc1">
+  <source>Rechteck, I-Querschnitt, Rohr oder Vollkreis, an beiden Enden dieselbe Art. Alle Maße ändern sich linear, A und EI folgen daraus ohne Näherung. Der Stab ist schubstarr.</source>
+  <target>Rectangle, profil en I, tube ou cercle plein, le même type aux deux extrémités. Toutes les dimensions varient linéairement, A et EI en résultent sans approximation. La barre est indéformable au cisaillement.</target>
+</trans-unit>
+<trans-unit id="s1b4a59b833ead4c5">
+  <source>Lage der Schwerachse</source>
+  <target>Position de l’axe neutre</target>
+</trans-unit>
+<trans-unit id="s2fdaed119df75b9e">
+  <source>gerade durch die Knoten</source>
+  <target>droit, par les nœuds</target>
+</trans-unit>
+<trans-unit id="s59324ad4d6f681d6">
+  <source>Oberkante gerade</source>
+  <target>Bord supérieur droit</target>
+</trans-unit>
+<trans-unit id="s51029783690cb100">
+  <source>Unterkante gerade</source>
+  <target>Bord inférieur droit</target>
+</trans-unit>
+<trans-unit id="sb19d790c553a746d">
+  <source>Ober- oder Unterkante gerade: Am niedrigeren Stabende geht die Schwerachse durch den Knoten, am höheren liegt sie um den halben Höhenunterschied daneben. Unten ist die Seite der gestrichelten Linie. Geht nicht mit starren Stabenden und bei Einflusslinien.</source>
+  <target>Bord supérieur ou inférieur droit : à l’extrémité la moins haute, l’axe neutre passe par le nœud, à la plus haute il se trouve à côté, à la moitié de la différence de hauteur. Le bas est le côté de la ligne tiretée. Impossible avec des extrémités rigides et pour les lignes d’influence.</target>
+</trans-unit>
+<trans-unit id="s454ccfa1b4827a10">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Eine Voute mit gerader Ober- oder Unterkante geht nicht mit starren Stabenden.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : un gousset à bord supérieur ou inférieur droit est impossible avec des extrémités rigides.</target>
+</trans-unit>
+<trans-unit id="see6b865c0e39f8d3">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Eine Voute mit gerader Ober- oder Unterkante geht nicht bei Einflusslinien. Nimm dort die gerade Schwerachse.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : un gousset à bord supérieur ou inférieur droit est impossible pour les lignes d’influence. Utilise dans ce cas l’axe neutre droit.</target>
+</trans-unit>
+<trans-unit id="s95d775f03ff15ed9">
+  <source>Stab <x id="0" equiv-text="${obj.elNo}"/>: Die Schwerachse liegt am höheren Stabende um <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm neben dem Knoten</source>
+  <target>Barre <x id="0" equiv-text="${obj.elNo}"/> : à l’extrémité la plus haute, l’axe neutre se trouve à <x id="1" equiv-text="${myFormat(e * 100.0, 0, 2)}"/> cm du nœud</target>
 </trans-unit>
 </body>
 </file>

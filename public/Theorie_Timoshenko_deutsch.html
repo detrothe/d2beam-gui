@@ -7383,11 +7383,10 @@ u(x) = u_a + \int_0^x\left(\frac{N}{EA} + \alpha_T\cdot\frac{T_o + T_u}{2}\right
 </annotation></semantics></math></p>
 <p>Das solltest du dabei beachten:</p>
 <ul>
-<li>Die Stabachse läuft durch die Schwerpunkte der Querschnitte, die
-Höhe ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade
-Oberkante, liegt die Schwerachse schräg. Dafür gibt es den
-Bernoulli-Stab mit veränderlichem Schichtenquerschnitt
-(Schichtenstab).</li>
+<li>Voreingestellt läuft die Schwerachse gerade durch die beiden Knoten,
+die Höhe ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade
+Ober- oder Unterkante, liegt die Schwerachse schräg. Das stellst du mit
+„Lage der Schwerachse“ ein, siehe unten.</li>
 <li>Der Stab ist schubstarr, der Schubfaktor der Querschnitte wirkt
 nicht.</li>
 <li>Beide Querschnitte brauchen dieselbe Art, denselben E-Modul,
@@ -7419,6 +7418,57 @@ gilt nur bei konstantem Querschnitt.</li>
 <li>Vorspannung gibt es mit einer Voute nicht. Eigenfrequenzen und
 Eigenformen sind auch mit Voute exakt (Abschnitt 13.10).</li>
 </ul>
+<p><strong>Gerade Ober- oder Unterkante.</strong> Bei einer Rahmenecke
+läuft die Oberkante des Riegels meist gerade durch, die Voute wächst
+nach unten. Die Schwerachse ist dann ebenfalls eine Gerade, aber
+geneigt. Unten ist die Seite der gestrichelten Linie. d2beam rechnet
+so:</p>
+<ul>
+<li>Am niedrigeren Stabende geht die Schwerachse durch den Knoten. So
+schließt der anschließende Stab mit konstanter Höhe ohne Versatz an. Am
+höheren Stabende liegt sie quer zur Systemlinie um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>h</mi><mi>e</mi></msub><mo>−</mo><msub><mi>h</mi><mi>a</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">e = |h_e - h_a|/2</annotation></semantics></math>
+neben dem Knoten: bei gerader Oberkante auf der Seite der gestrichelten
+Linie, bei gerader Unterkante gegenüber. Ein starrer Hebelarm der Länge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+verbindet dort den Knoten mit der Schwerachse.</li>
+<li>Der Rubin-Stab liegt auf der geneigten Schwerachse und bleibt exakt.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>z</mi></msub><annotation encoding="application/x-tex">V_z</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>y</mi></msub><annotation encoding="application/x-tex">M_y</annotation></semantics></math>
+beziehen sich auf diese Achse. Zwischen dem Knoten und dem Stabende
+springt das Moment um die Kraft in Richtung der Systemlinie mal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>:
+Aus 100 kN und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">e = 15</annotation></semantics></math>
+cm werden 15 kNm.</li>
+<li>Nach Theorie II. Ordnung dreht sich der Hebelarm mit dem Knoten. Das
+Stabende verschiebt sich dadurch um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>⋅</mo><mi>φ</mi></mrow><annotation encoding="application/x-tex">e\cdot\varphi</annotation></semantics></math>
+in Längsrichtung, und die Stabendkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+senkrecht zur Stabachse bekommt einen Hebelarm zum Knoten. Am Knoten
+entsteht zusätzlich das Moment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>⋅</mo><mi>e</mi><mo>⋅</mo><mi>φ</mi></mrow><annotation encoding="application/x-tex">T\cdot e\cdot\varphi</annotation></semantics></math>.
+Es zählt auch bei der Knicklast und bei Eigenfrequenzen mit Normalkraft
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><msub><mi>K</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">K - K_G</annotation></semantics></math>).</li>
+<li>Stellen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+und Lasten gibst du weiter auf der Systemlinie ein. Eine Streckenlast
+behält Richtung und Resultierende. Weil die Schwerachse etwas länger
+ist, steht im Tab Ergebnisse ein etwas kleinerer Wert je Meter, zum
+Beispiel 29,92 statt 30 kN/m. Einzellasten im Stab greifen an der
+Schwerachse an, Knotenlasten am Knoten.</li>
+<li>Das geht nicht zusammen mit starren Stabenden und nicht bei
+Einflusslinien.</li>
+</ul>
+<p>Im Tab System siehst du die geneigte Schwerachse als blaue
+strichpunktierte Linie. Geprüft ist das mit den App-Tests t120 gegen
+Modelle, in denen kurze, sehr steife Stäbe die Hebelarme ersetzen, und
+mit dem Arbeitssatz. Für Stahlbeton mit Rissen nimmst du weiter den
+Bernoulli-Stab mit veränderlichem Schichtenquerschnitt
+(Schichtenstab).</p>
 <p><strong>Beispiel 4: Knicklast eines gelenkigen Stabes mit
 Voute.</strong> Ändern sich
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
@@ -7526,8 +7576,8 @@ bei Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für
 Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3).
 Nachgerechnet mit dem Skript <code>rubin_kontrolle.py</code> (Anhang A),
 die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106,
-t108, t112 und t119 (Rubin-Stab). Zur unabhängigen Kontrolle rechnet das
-Skript <code>t108_tschebyscheff.py</code> (Ordner
+t108, t112, t119 und t120 (Rubin-Stab). Zur unabhängigen Kontrolle
+rechnet das Skript <code>t108_tschebyscheff.py</code> (Ordner
 <code>scripts/apptest/nachrechnung/</code>) Rubin-Stäbe mit Voute,
 veränderlicher Normalkraft und Bettung mit Tschebyscheff-Polynomen statt
 Potenzreihen nach: Knicklasten und Zustandslinien stimmen in allen
@@ -8907,7 +8957,7 @@ und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐌</mi><annotation encoding="application/x-tex">\mathbf M</annotation></semantics></math>,
 die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element
 und dienen nur zum Vergleich. Die App-Tests dazu heißen t107, mit Voute
-t109 und t119.</p>
+t109, t119 und t120.</p>
 <h1 data-number="14" id="nichtlineare-berechnung-stäbe-nur-für-zug-oder-nur-für-druck"><span class="header-section-number">14</span> Nichtlineare Berechnung: Stäbe
 nur für Zug oder nur für Druck</h1>
 <h2 data-number="14.1" id="anwendungsbereich"><span class="header-section-number">14.1</span> Anwendungsbereich</h2>

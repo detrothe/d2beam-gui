@@ -95,6 +95,7 @@ export class TCAD_Stab extends TCAD_Element {
     index2 = -1;
     name_querschnitt = ''
     name_querschnitt_ende = ''           // Rubin-Stab mit Voute: Rechteckquerschnitt am Stabende, '' = konstant (ab Dateiversion 16)
+    voute_lage = 0                       // Voute: 0 Schwerachse gerade, 1 Oberkante gerade, 2 Unterkante gerade (ab Dateiversion 22, voute.ts)
     nGelenke = 0
     gelenk = [0, 0, 0, 0, 0, 0]
     feder: (string | null)[] = [null, null, null, null, null, null]   // Name der Federkennlinie je Gelenk (nur mit gelenk[i] = 1)
@@ -137,6 +138,13 @@ export class TCAD_Stab extends TCAD_Element {
     //―――――――――――――――――――――――――――――――――――――――――――――
     set_querschnitt_ende(name: string) {
         this.name_querschnitt_ende = name
+    }
+
+    //―――――――――――――――――――――――――――――――――――――――――――――
+    // Lage der Schwerachse, nur mit einem anderen Querschnitt am Stabende wirksam
+    get_voute_lage(): number {
+        if (this.get_querschnitt_ende() === '') return 0
+        return this.voute_lage
     }
 
     //―――――――――――――――――――――――――――――――――――――――――――――

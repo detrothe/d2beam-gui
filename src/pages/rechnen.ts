@@ -1995,7 +1995,7 @@ async function calculate() {
                 write(dyn_N_text())
             }
             const mass_matrix = Array.from(Array(neq), () => new Array(neq).fill(0.0));
-            dyn_eigenwert(stiff, mass_matrix, N_el);
+            dyn_eigenwert(stiff, mass_matrix, N_el, statik_N);
             const Mphi = dyn_modal_rechnen(mass_matrix);
             if (zeitverlauf_rechnen() && statik_ok) {
                 const ohne_eigenformen = zeitintegration && zeitverlauf.daempfung === 'rayleigh'
@@ -2259,7 +2259,7 @@ function rubin_dyn_produkt(phi_m: number[], phi_n: number[], m: number, n: numbe
  * @param mass_matrix
  */
 //---------------------------------------------------------------------------------------------------------------
-function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[] | null = null) {
+function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[] | null = null, statik_N: TZVStatik | null = null) {
     //---------------------------------------------------------------------------------------------------------------
     // N_el: Normalkraft je Stab (nur Druck) für K − K_G, sonst K nach Th. I. O.; K bleibt in stiff für den Zeitverlauf
     // (P-Δ mit der Normalkraft des Ausgangszustands)
@@ -2290,8 +2290,10 @@ function dyn_eigenwert(stiff: number[][], mass_matrix: number[][], N_el: number[
         if (el[ielem].isActive) {
             const e = el[ielem]
             if (e instanceof CRubinStab) {
-                if (N_el) e.dyn_vorbereiten(N_el[ielem], dyn_lastfaktoren())
-                else e.dyn_vorbereiten(0.0, null)
+                let T_ende = [0.0, 0.0]
+                if (statik_N && statik_N.stab[ielem]) T_ende = [statik_N.stab[ielem][1], statik_N.stab[ielem][4]]
+                if (N_el) e.dyn_vorbereiten(N_el[ielem], dyn_lastfaktoren(), T_ende)
+                else e.dyn_vorbereiten(0.0, null, [0.0, 0.0])
             }
             if (N_el && ielem < nelem_Balken) {
                 el[ielem].normalkraft = N_el[ielem]
@@ -2771,20 +2773,21 @@ function kinematik_figur(form: number[]): TKinFigur {
             ende = 3
             gelenk = [...element[ielem].gelenk]
         }
-        const xa = x1 + aL * co, za = z1 + aL * si
-        const xe = x2 - aR * co, ze = z2 - aR * si
+        const versatz = element[ielem].achsversatz           // Voute mit gerader Ober- oder Unterkante
+        const xa = x1 + versatz[0] + aL * co, za = z1 + versatz[1] + aL * si
+        const xe = x2 + versatz[2] - aR * co, ze = z2 + versatz[3] - aR * si
         const ua = co * d[0] - si * d[1], wa = si * d[0] + co * d[1]
         const ue = co * d[ende] - si * d[ende + 1], we = si * d[ende] + co * d[ende + 1]
         staebe.push({ x1: xa, z1: za, x2: xe, z2: ze, dx1: ua, dz1: wa, dx2: ue, dz2: we, art: 'stab', gelenk: gelenk })
 
         // starre Stabenden: vom Knoten bis zum Gelenk, drehen sich mit dem Knoten
-        if (aL > 0.0) {
+        if (xa !== x1 || za !== z1) {
             const phi = kinematik_knoten(form, n1)[2]
-            staebe.push({ x1: x1, z1: z1, x2: xa, z2: za, dx1: u1, dz1: w1, dx2: u1 + aL * phi * si, dz2: w1 - aL * phi * co, art: 'starr', gelenk: [0, 0, 0, 0, 0, 0] })
+            staebe.push({ x1: x1, z1: z1, x2: xa, z2: za, dx1: u1, dz1: w1, dx2: u1 + phi * (za - z1), dz2: w1 - phi * (xa - x1), art: 'starr', gelenk: [0, 0, 0, 0, 0, 0] })
         }
-        if (aR > 0.0) {
+        if (xe !== x2 || ze !== z2) {
             const phi = kinematik_knoten(form, n2)[2]
-            staebe.push({ x1: xe, z1: ze, x2: x2, z2: z2, dx1: u2 - aR * phi * si, dz1: w2 + aR * phi * co, dx2: u2, dz2: w2, art: 'starr', gelenk: [0, 0, 0, 0, 0, 0] })
+            staebe.push({ x1: xe, z1: ze, x2: x2, z2: z2, dx1: u2 + phi * (ze - z2), dz1: w2 - phi * (xe - x2), dx2: u2, dz2: w2, art: 'starr', gelenk: [0, 0, 0, 0, 0, 0] })
         }
     }
 

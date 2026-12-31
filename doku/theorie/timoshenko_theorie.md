@@ -3000,8 +3000,8 @@ $$
 
 Das solltest du dabei beachten:
 
-- Die Stabachse läuft durch die Schwerpunkte der Querschnitte, die Höhe ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade Oberkante,
-  liegt die Schwerachse schräg. Dafür gibt es den Bernoulli-Stab mit veränderlichem Schichtenquerschnitt (Schichtenstab).
+- Voreingestellt läuft die Schwerachse gerade durch die beiden Knoten, die Höhe ändert sich symmetrisch zu ihr. Hat das Bauteil eine gerade Ober-
+  oder Unterkante, liegt die Schwerachse schräg. Das stellst du mit „Lage der Schwerachse“ ein, siehe unten.
 - Der Stab ist schubstarr, der Schubfaktor der Querschnitte wirkt nicht.
 - Beide Querschnitte brauchen dieselbe Art, denselben E-Modul, dieselbe Wichte und dieselbe Temperaturdehnzahl. Kein Maß darf sich um mehr
   als den Faktor 20 ändern. Einen I-Querschnitt ohne Ausrundungen kannst du mit einem mit Ausrundungen verbinden, der Radius wächst dann ab null.
@@ -3012,6 +3012,26 @@ Das solltest du dabei beachten:
 - Die Spannungen $\sigma = N/A \mp M/W$ gelten mit den Werten an der Stelle $x$. Einen Verlauf von $\tau$ zeigt d2beam nicht, denn
   $\tau = V\cdot S/(I\cdot b)$ gilt nur bei konstantem Querschnitt.
 - Vorspannung gibt es mit einer Voute nicht. Eigenfrequenzen und Eigenformen sind auch mit Voute exakt (Abschnitt 13.10).
+
+**Gerade Ober- oder Unterkante.** Bei einer Rahmenecke läuft die Oberkante des Riegels meist gerade durch, die Voute wächst nach unten. Die
+Schwerachse ist dann ebenfalls eine Gerade, aber geneigt. Unten ist die Seite der gestrichelten Linie. d2beam rechnet so:
+
+- Am niedrigeren Stabende geht die Schwerachse durch den Knoten. So schließt der anschließende Stab mit konstanter Höhe ohne Versatz an.
+  Am höheren Stabende liegt sie quer zur Systemlinie um $e = |h_e - h_a|/2$ neben dem Knoten: bei gerader Oberkante auf der Seite der gestrichelten Linie, bei gerader Unterkante gegenüber. Ein starrer Hebelarm der
+  Länge $e$ verbindet dort den Knoten mit der Schwerachse.
+- Der Rubin-Stab liegt auf der geneigten Schwerachse und bleibt exakt. $N$, $V_z$ und $M_y$ beziehen sich auf diese Achse. Zwischen dem Knoten und
+  dem Stabende springt das Moment um die Kraft in Richtung der Systemlinie mal $e$: Aus 100 kN und $e = 15$ cm werden 15 kNm.
+- Nach Theorie II. Ordnung dreht sich der Hebelarm mit dem Knoten. Das Stabende verschiebt sich dadurch um $e\cdot\varphi$ in Längsrichtung, und die
+  Stabendkraft $T$ senkrecht zur Stabachse bekommt einen Hebelarm zum Knoten. Am Knoten entsteht zusätzlich das Moment
+  $T\cdot e\cdot\varphi$. Es zählt auch bei der Knicklast und bei Eigenfrequenzen mit Normalkraft ($K - K_G$).
+- Stellen $x$ und Lasten gibst du weiter auf der Systemlinie ein. Eine Streckenlast behält Richtung und Resultierende. Weil die Schwerachse etwas länger
+  ist, steht im Tab Ergebnisse ein etwas kleinerer Wert je Meter, zum Beispiel 29,92 statt 30 kN/m. Einzellasten im Stab greifen an der Schwerachse an,
+  Knotenlasten am Knoten.
+- Das geht nicht zusammen mit starren Stabenden und nicht bei Einflusslinien.
+
+Im Tab System siehst du die geneigte Schwerachse als blaue strichpunktierte Linie. Geprüft ist das mit den App-Tests t120 gegen Modelle, in denen kurze,
+sehr steife Stäbe die Hebelarme ersetzen, und mit dem Arbeitssatz. Für Stahlbeton mit Rissen nimmst du weiter den Bernoulli-Stab mit veränderlichem
+Schichtenquerschnitt (Schichtenstab).
 
 **Beispiel 4: Knicklast eines gelenkigen Stabes mit Voute.** Ändern sich $b$ und $h$ im gleichen Verhältnis $r = h_e/h_a$, dann ist
 $EI_y \sim z^4$ mit dem Abstand $z$ von der gedachten Spitze, und es gibt eine geschlossene Lösung:
@@ -3041,7 +3061,7 @@ Gibst du den Kreisring selbst ein (Rohr mit $D = 2r + t$ und $t = 50$ cm), erhä
 damit kein gewöhnliches Eigenwertproblem mehr, sondern die Nullstelle einer Determinante. Mit der geometrischen
 Steifigkeitsmatrix bleibt sie ein lineares Eigenwertproblem (Kapitel 12), darum rechnet d2beam $\alpha_{cr}$ bei
 Timoshenko- und Bernoulli-Stäben mit dieser Näherung. Für Rubin-Stäbe gibt es ein eigenes Verfahren (Abschnitt 12.3). Nachgerechnet mit dem
-Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108, t112 und t119 (Rubin-Stab).
+Skript `rubin_kontrolle.py` (Anhang A), die App selbst prüfen die App-Tests t102 (Timoshenko-Stab), t104, t106, t108, t112, t119 und t120 (Rubin-Stab).
 Zur unabhängigen Kontrolle rechnet das Skript `t108_tschebyscheff.py` (Ordner `scripts/apptest/nachrechnung/`) Rubin-Stäbe mit Voute, veränderlicher
 Normalkraft und Bettung mit Tschebyscheff-Polynomen statt Potenzreihen nach: Knicklasten und Zustandslinien stimmen in allen ausgegebenen Stellen überein.
 
@@ -3673,7 +3693,7 @@ erste Eigenform erfasst $8/\pi^2 = 81{,}06$ % der Masse.
 **Grenzen.** Zeitverlauf und Antwortspektrum brauchen eine Massenmatrix, die nicht von $\omega$ abhängt. Dafür nimmst du Timoshenko- oder
 Bernoulli-Stäbe. Mit dem Rubin-Stab kannst du vorher prüfen, wie fein du sie teilen musst. Die Matrizen $\mathbf K$ und $\mathbf M$,
 die d2beam im Tab Pro anzeigt, gelten für die Näherung mit einem Element und dienen nur zum Vergleich. Die App-Tests dazu
-heißen t107, mit Voute t109 und t119.
+heißen t107, mit Voute t109, t119 und t120.
 
 # Nichtlineare Berechnung: Stäbe nur für Zug oder nur für Druck
 

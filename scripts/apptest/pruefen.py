@@ -5760,6 +5760,74 @@ for _m, _t in (('t119f1_verschiedene_arten', 'müssen dieselbe Querschnittsart h
     PRUEFUNGEN.append((_m, 'Meldung „' + _t + '“', 1.0, 0.0, lambda z, t=_t: float(any(t in r for r in z))))
 
 
+# T120: Voute mit gerader Ober- oder Unterkante (V4.18.0). Unabhängig vom Programm: Kragarm nach Th. I. O. mit Einzellasten am Kopf, Schnittgrößen
+# aus dem Gleichgewicht an der geneigten Schwerachse, Verschiebungen mit dem Arbeitssatz. Sonst gegen „_ref" (starre kurze Stäbe, siehe modelle.py)
+def kragarm120(lage, umgekehrt):
+    """Kragarm von (0, 0) nach (4, −3), am Kopf Px = 100, Pz = 20 kN, My = 5 kNm: (N, V, M am Anfang der Schwerachse), (u, w, φ am Kopf in mm, mrad)"""
+    hoehe = [0.80, 0.30]
+    if umgekehrt:
+        hoehe.reverse()
+    seite = 0.5 if lage == 'oben' else -0.5
+    punkte = []
+    for h, (x, z) in zip(hoehe, ((0.0, 0.0), (4.0, -3.0))):
+        e = seite * (h - 0.30)
+        punkte.append((x + 0.6 * e, z + 0.8 * e))                  # quer zur Systemlinie: (−sin, cos) mit sin = −0,6
+    (xa, za), (xe, ze) = punkte
+    L = math.hypot(xe - xa, ze - za)
+    c, s = (xe - xa) / L, (ze - za) / L
+
+    def schnitt(xi, Px, Pz, My):
+        x, z = xa + (xe - xa) * xi, za + (ze - za) * xi
+        return Px * c + Pz * s, -Px * s + Pz * c, My + (-3.0 - z) * Px - (4.0 - x) * Pz
+
+    n = 2000
+    weg = []
+    for eins in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)):
+        summe = 0.0
+        for i in range(n + 1):
+            xi = i / n
+            A, I, _ = querschnitt119('i', 1.0 - xi if umgekehrt else xi)
+            N, _, M = schnitt(xi, 100.0, 20.0, 5.0)
+            Nq, _, Mq = schnitt(xi, *eins)
+            g = 1.0 if i in (0, n) else (4.0 if i % 2 else 2.0)
+            summe += g * (N * Nq / (2.1e8 * A) + M * Mq / (2.1e8 * I))
+        weg.append(summe * L / n / 3.0 * 1000.0)
+    return schnitt(0.0, 100.0, 20.0, 5.0), weg
+
+
+def groesste_abweichung120(z, ref, titel, faelle, zeilen, spalten=(1, 2, 3)):
+    zw = zwilling(ref)
+    groesste = 0.0
+    for ue in faelle:
+        for zeile in zeilen:
+            for sp in spalten:
+                groesste = max(groesste, abs(wert(z, titel, zeile, sp, ue) - wert(zw, titel, zeile, sp, ue)))
+    return groesste
+
+
+_LF120 = [f'## Lastfall {_n}' for _n in range(1, 11)]
+for _m, _lage, _um, _el in (('t120a1_kragarm_oben_gerade', 'oben', False, '1.1'), ('t120a2_kragarm_unten_gerade', 'unten', True, '1.1'), ('t120a3_kragarm_drei_elemente', 'oben', True, '1.1')):
+    _schnitt, _weg = kragarm120(_lage, _um)
+    for _i, _text in enumerate(('N [kN]', 'V [kN]', 'M [kNm]')):
+        PRUEFUNGEN.append((_m, 'LF 2: Gleichgewicht an der geneigten Schwerachse, Stabanfang ' + _text, _schnitt[_i], 0.0051, lambda z, i=_i, e=_el: wert(z, 'Stabendkräfte', e, i + 1, '## Lastfall 2')))
+    for _i, _text in enumerate(('u [mm]', 'w [mm]', 'φ [mrad]')):
+        PRUEFUNGEN.append((_m, 'LF 2: Arbeitssatz, Kopf ' + _text, _weg[_i], 0.0051, lambda z, i=_i: wert(z, 'Knotenverformungen', '2', i + 1, '## Lastfall 2')))
+    PRUEFUNGEN.append((_m, 'LF 1 bis 10: Kopfverformungen wie mit starren Stäben, größter Unterschied', 0.0, 0.0101, lambda z, r=_m + '_ref': groesste_abweichung120(z, r, 'Knotenverformungen', _LF120, ('2',))))
+    PRUEFUNGEN.append((_m, 'LF 1 bis 10: Lagerkräfte wie mit starren Stäben, größter Unterschied', 0.0, 0.0101, lambda z, r=_m + '_ref': groesste_abweichung120(z, r, 'Lagerreaktionen', _LF120, ('1',))))
+for _m in ('t120b1_rahmen_th2', 't120b2_rahmen_th2_gelenk'):
+    # Verschiebungen über 1 m bzw. Rundung in den Vergleichsstäben (starr ist dort nur sehr steif)
+    PRUEFUNGEN.append((_m, 'Th. II. O.: Knotenverformungen wie mit starren Stäben, größter Unterschied', 0.0, 0.0301, lambda z, r=_m + '_ref': groesste_abweichung120(z, r, 'Knotenverformungen', ['## Kombination 1'], ('1', '2', '3', '4', '5', '6'))))
+    PRUEFUNGEN.append((_m, 'Th. II. O.: Lagerkräfte wie mit starren Stäben, größter Unterschied', 0.0, 0.0101, lambda z, r=_m + '_ref': groesste_abweichung120(z, r, 'Lagerreaktionen', ['## Kombination 1'], ('1', '6'))))
+    for _n in (0, 1, 2):
+        PRUEFUNGEN.append((_m, f'α_cr[{_n + 1}] wie mit starren Stäben, Unterschied', 0.0, 0.0101, lambda z, n=_n, r=_m + '_ref': alpha_cr(z)[n] - alpha_cr(zwilling(r))[n]))
+for _m in ('t120c1_rahmen_frequenzen', 't120c2_rahmen_frequenzen_druck'):
+    for _n in range(5):
+        PRUEFUNGEN.append((_m, f'Frequenz {_n + 1} [Hz] wie mit starren Stäben, Unterschied', 0.0, 0.0101, lambda z, n=_n, r=_m + '_ref': frequenzen(z)[n] - frequenzen(zwilling(r))[n]))
+for _m, _t in (('t120d1_mit_starrem_ende', 'geht nicht mit starren Stabenden'), ('t120d2_mit_einflusslinie', 'geht nicht bei Einflusslinien'),
+               ('t120a1_kragarm_oben_gerade', 'Die Schwerachse liegt am höheren Stabende um 25 cm neben dem Knoten')):
+    PRUEFUNGEN.append((_m, 'Meldung „' + _t + '“', 1.0, 0.0, lambda z, t=_t: float(any(t in r for r in z))))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

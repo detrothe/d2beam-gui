@@ -4283,3 +4283,75 @@ meldung119("t119f1_verschiedene_arten", (7, (40.0, 1.0)), (8, (30.0,)))
 meldung119("t119f2_faktor_20", (6, (40.0, 20.0, 1.0, 2.0, 0.0)), (6, (40.0, 20.0, 1.0, 0.09, 0.0)))
 meldung119("t119f3_ausgabe_masse", (6, (80.0, 30.0, 1.2, 2.0, 2.7)), (6, (30.0, 30.0, 1.2, 2.0, 2.7)))
 
+# ----------------------------------------------------------------------------------------------------------------------
+# t120: Voute mit gerader Ober- oder Unterkante (V4.18.0): Schwerachse am höheren Stabende um (h_e − h_a)/2 neben dem Knoten. Zu jedem Modell
+#   ein Vergleichsmodell („_ref"): Voute mit gerader Schwerachse zwischen zusätzlichen Knoten, starre kurze Stäbe zu den Systemknoten,
+#   Lasten von Hand umgerechnet
+LAGE120 = {"mitte": 0, "oben": 1, "unten": 2}
+STARR120 = qs108("starr", 100, 100, E=2.1e7, alphaT=1.2e-05)
+def versatz120(lage, ha, he, si, co):
+    """Ende der Schwerachse ab dem Knoten: ((x, z) am Anfang, (x, z) am Ende), Höhen in cm"""
+    f = {"oben": 0.5, "unten": -0.5}[lage] / 100.0; hm = min(ha, he)
+    return tuple((-si * f * (h - hm), co * f * (h - hm)) for h in (ha, he))
+def voute120(m, i, k, qa, qe, lage, ref, **kw):
+    """qa, qe = (Name, Höhe in cm). Gibt (Stab, Länge der Schwerachse / Länge der Systemlinie, co, si) zurück"""
+    n = m.d["cadNodes"]; dx, dz = n[k]["x"] - n[i]["x"], n[k]["z"] - n[i]["z"]; L = math.hypot(dx, dz); co, si = dx / L, dz / L
+    if not ref:
+        st = m.stab(i, k, **kw); voute108(st, qa[0], qe[0]); st["voute_lage"] = LAGE120[lage]; return st, 1.0, co, si
+    va, ve = versatz120(lage, qa[1], qe[1], si, co); enden = []
+    for kn, v in ((i, va), (k, ve)):
+        if v == (0.0, 0.0) or math.hypot(*v) < 1e-12: enden.append(kn); continue
+        neu = m.knoten(n[kn]["x"] + v[0], n[kn]["z"] + v[1]); s = m.stab(kn, neu, qs="starr"); s["stabTyp"] = 8; enden.append(neu)
+    st = m.stab(enden[0], enden[1], **kw); voute108(st, qa[0], qe[0]); return st, math.hypot(dx + ve[0] - va[0], dz + ve[1] - va[1]) / L, co, si
+def strecke120(m, st, lf, art, pa, pe, f, co, si, ref, xa=0.0, xb=-1.0):
+    if not ref: m.streckenlast(st, lf, art, pa, pe); st["elast"][-1].update({"xa": xa, "xb": xb}); return
+    gx, gz = {0: (-si, co), 1: (0, 1), 2: (0, co), 3: (1, 0), 4: (si, 0)}[art]
+    for a, g in ((3, gx), (1, gz)):
+        if g: m.streckenlast(st, lf, a, pa * g / f, pe * g / f); st["elast"][-1].update({"xa": xa * f, "xb": xb if xb < 0 else xb * f})
+def einzel120(m, st, lf, xe, Px, Pz, My, f, co, si, ref):
+    """Px längs, Pz quer zur Systemlinie; im Vergleichsmodell von Hand auf die Richtungen der Schwerachse gedreht"""
+    if ref:
+        n = m.d["cadNodes"]; a, e = n[st["index1"]], n[st["index2"]]; l = math.hypot(e["x"] - a["x"], e["z"] - a["z"]); c, s = (e["x"] - a["x"]) / l, (e["z"] - a["z"]) / l
+        gx, gz = Px * co - Pz * si, Px * si + Pz * co; Px, Pz, xe = gx * c + gz * s, -gx * s + gz * c, xe * f
+    m.einzellast(st, lf, xe, Pz, Px, My)
+def kragarm120(name, lage, umgekehrt, ref, **kw):
+    """schräger Kragarm (4 | −3) m, eingespannt am Anfang, I-Querschnitt 80 → 30 cm bzw. umgekehrt"""
+    m = M(name, nlf=10); _, gross, klein = MASSE119["i"]
+    querschnitte119(m, [qs119("G", 6, gross), qs119("K", 6, klein), STARR120]); m.d["version"] = 22
+    A = m.knoten(0, 0); B = m.knoten(4, -3); m.lager(A, (1, 1, 1)); paar = [("G", 80.0), ("K", 30.0)]
+    if umgekehrt: paar.reverse()
+    st, f, co, si = voute120(m, A, B, *paar, lage, ref, **kw); m.knotenlast(B, 2, 100.0, 20.0, 5.0)
+    for lf, art in ((3, 0), (4, 1), (5, 2), (6, 3), (7, 4)): strecke120(m, st, lf, art, 12.0, 4.0, f, co, si, ref)
+    einzel120(m, st, 8, 2.0, 50.0, 30.0, 7.0, f, co, si, ref); einzel120(m, st, 8, 5.0, -40.0, 15.0, 0.0, f, co, si, ref); einzel120(m, st, 8, 0.0, 60.0, 15.0, 3.0, f, co, si, ref)
+    temperaturlast(m, st, 9, 5.0, 25.0); strecke120(m, st, 10, 0, 10.0, 20.0, f, co, si, ref, 1.0, 3.0); return m
+for _ref in (False, True):
+    _z = "_ref" if _ref else ""
+    kragarm120("t120a1", "oben", False, _ref).save(f"t120a1_kragarm_oben_gerade{_z}.d2beam")
+    kragarm120("t120a2", "unten", True, _ref).save(f"t120a2_kragarm_unten_gerade{_z}.d2beam")
+    kragarm120("t120a3", "oben", True, _ref, nTeil=3).save(f"t120a3_kragarm_drei_elemente{_z}.d2beam")
+def rahmen120(m, ref, lasten=True, gelenk=False, wichte=0.0, F=20.0):
+    """Zweigelenkrahmen 12 × 5 m, Riegel mit Vouten 60 → 30 cm auf 2 m, Oberkante gerade"""
+    querschnitte119(m, [qs119("V", 6, (60.0, 20.0, 1.0, 1.5, 1.5), wichte=wichte), qs119("R", 6, (30.0, 20.0, 1.0, 1.5, 1.5), wichte=wichte), qs119("S", 6, (30.0, 30.0, 1.1, 1.9, 2.7), wichte=wichte), STARR120])
+    m.d["version"] = 22; k = [m.knoten(*p) for p in ((0, 0), (0, -5), (2, -5), (10, -5), (12, -5), (12, 0))]
+    m.lager(k[0], (1, 1, 0)); m.lager(k[5], (1, 1, 0))
+    staebe = [m.stab(k[0], k[1], qs="S")]; st1, f, co, si = voute120(m, k[1], k[2], ("V", 60.0), ("R", 30.0), "oben", ref, gelenk=(0, 0, 1 if gelenk else 0, 0, 0, 0)); staebe.append(m.stab(k[2], k[3], qs="R"))
+    st2, f, co, si = voute120(m, k[3], k[4], ("R", 30.0), ("V", 60.0), "oben", ref); staebe.append(m.stab(k[4], k[5], qs="S"))
+    for s in staebe: s["stabTyp"] = 8
+    if lasten:
+        for s in (st1, st2): strecke120(m, s, 1, 1, 30.0, 30.0, f, co, si, ref)
+        m.streckenlast(staebe[1], 1, 1, 30.0, 30.0)
+        for i in (1, 4): m.knotenlast(k[i], 1, 0.0, 400.0)
+        m.knotenlast(k[1], 1, F, 0.0)
+    return m
+for _ref in (False, True):
+    _z = "_ref" if _ref else ""
+    for _nr, _gel in ((1, False), (2, True)):
+        m = M(f"t120b{_nr}", th2=True, nlf=1, kombis=[["K1", "1"]]); m.d["n_iter"] = 50; m.d["neigv"] = 3; m.d["epsForce_tol"] = "1e-9"; m.d["maxU_schief"] = "20" if _nr == 1 else "0"
+        rahmen120(m, _ref, gelenk=_gel); m.save(f"t120b{_nr}_rahmen_th2{'_gelenk' if _gel else ''}{_z}.d2beam")
+    m = dyn109(M("t120c1", nlf=1), 5, drehm="true"); rahmen120(m, _ref, lasten=False, wichte=78.5); m.d["apptest"] = {"eigenform_grafik": [1, 2]}; m.save(f"t120c1_rahmen_frequenzen{_z}.d2beam")
+    m = dyn109(M("t120c2", nlf=1), 5); rahmen120(m, _ref, wichte=78.5, F=250.0); m.d["dyn_N_art"] = "lastfall"; m.d["dyn_N_nr"] = 1; m.save(f"t120c2_rahmen_frequenzen_druck{_z}.d2beam")
+m = kragarm120("t120d1", "oben", False, False, aL=0.2); m.save("t120d1_mit_starrem_ende.d2beam")
+_t120d = traeger115("t120d2", (0, 6), (), [(0, "M", 3.0)])
+_m = M("t120d2"); _m.d = _t120d; querschnitte119(_m, [qs119("A", 6, MASSE119["i"][1]), qs119("E", 6, MASSE119["i"][2])])
+_st = [e for e in _t120d["elements"] if e["className"] == "TCAD_Stab"][0]; voute108(_st, "A", "E"); _st["voute_lage"] = 1
+lasten115(_t120d, "t120d2_mit_einflusslinie", "10", "100", "", version=22, nelteilungen=10)

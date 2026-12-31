@@ -66,6 +66,7 @@ export class CTimoshenko_beam extends CElement {
     sl0 = 0.0   // Stablänge gesamt mit starren Enden
     aL = 0.0   // starres Ende Links
     aR = 0.0   // starres Ende rechts
+    achsversatz = [0.0, 0.0, 0.0, 0.0]   // Voute mit gerader Ober- oder Unterkante: Stabachse ab dem Knoten [x1, z1, x2, z2], global
     dx = 0.0
     dz = 0.0
     normalkraft = 0.0
@@ -310,10 +311,11 @@ export class CTimoshenko_beam extends CElement {
         this.nod[0] = this.nod1
         this.nod[1] = this.nod2
 
-        this.x1 = x1 = node[this.nod1].x;
-        this.x2 = x2 = node[this.nod2].x;
-        this.z1 = z1 = node[this.nod1].z;
-        this.z2 = z2 = node[this.nod2].z;
+        this.achsversatz = element[ielem].achsversatz.slice()
+        this.x1 = x1 = node[this.nod1].x + this.achsversatz[0];
+        this.x2 = x2 = node[this.nod2].x + this.achsversatz[2];
+        this.z1 = z1 = node[this.nod1].z + this.achsversatz[1];
+        this.z2 = z2 = node[this.nod2].z + this.achsversatz[3];
 
         this.aL = element[ielem].aL
         this.aR = element[ielem].aR
@@ -559,8 +561,8 @@ export class CTimoshenko_beam extends CElement {
         for (const zeile of this.TfG2L) zeile.fill(0.0)
 
         const c = this.cosinus, s = this.sinus
-        const e1x = this.bau_versatz[0] + this.aL * c, e1z = this.bau_versatz[1] + this.aL * s
-        const e2x = this.bau_versatz[2] - this.aR * c, e2z = this.bau_versatz[3] - this.aR * s
+        const e1x = this.bau_versatz[0] + this.achsversatz[0] + this.aL * c, e1z = this.bau_versatz[1] + this.achsversatz[1] + this.aL * s
+        const e2x = this.bau_versatz[2] + this.achsversatz[2] - this.aR * c, e2z = this.bau_versatz[3] + this.achsversatz[3] - this.aR * s
         const a1 = c * e1z - s * e1x, b1 = -s * e1z - c * e1x
         const a2 = c * e2z - s * e2x, b2 = -s * e2z - c * e2x
 
@@ -1216,11 +1218,23 @@ export class CTimoshenko_beam extends CElement {
         this.k_starr[0] = 0.0
         this.k_starr[1] = 0.0
         if (th2) {
-            this.k_starr[0] = this.normalkraft_ende(0) * this.aL
-            this.k_starr[1] = this.normalkraft_ende(1) * this.aR
+            this.k_starr[0] = this.starr_moment(0)
+            this.k_starr[1] = this.starr_moment(1)
         }
         this.estiffG[2][2] += this.k_starr[0]
         this.estiffG[5][5] += this.k_starr[1]
+    }
+
+    // Moment am Knoten je Drehung φ des starren Endes, N·a
+    protected starr_moment(ende: number): number {
+        if (ende === 0) return this.normalkraft_ende(0) * this.aL
+        return this.normalkraft_ende(1) * this.aR
+    }
+
+    // starrer Arm am Stabanfang (0) bzw. Stabende (1): starres Ende oder Versatz der Schwerachse
+    hat_starren_arm(ende: number): boolean {
+        if (ende === 0) return this.aL > 0.0 || this.achsversatz[0] !== 0.0 || this.achsversatz[1] !== 0.0
+        return this.aR > 0.0 || this.achsversatz[2] !== 0.0 || this.achsversatz[3] !== 0.0
     }
 
     // dasselbe für K_σ (Knickeigenwerte)
@@ -1254,7 +1268,7 @@ export class CTimoshenko_beam extends CElement {
         this.phi0_starr[1] = v.phi[1]
         if (this.lm[2] >= 0) this.phi0_starr[0] += u0[this.lm[2]]
         if (this.lm[5] >= 0) this.phi0_starr[1] += u0[this.lm[5]]
-        return [this.normalkraft_ende(0) * this.aL * this.phi0_starr[0], this.normalkraft_ende(1) * this.aR * this.phi0_starr[1]]
+        return [this.starr_moment(0) * this.phi0_starr[0], this.starr_moment(1) * this.phi0_starr[1]]
     }
 
     // Moment N·a·φ in den Knotenkräften F: gehört nicht zum Moment am elastischen Stabende
@@ -2531,12 +2545,12 @@ export class CTimoshenko_beam extends CElement {
 
         if (THIIO_flag === 0 && matprop_flag === 0) {
 
-            if (this.aL > 0.0) {
+            if (this.hat_starren_arm(0)) {
                 this.u_starr[iLastf][0] = this.u[0]
                 this.w_starr[iLastf][0] = this.u[1]
                 this.phi_starr[iLastf][0] = this.u[2]
             }
-            if (this.aR > 0.0) {
+            if (this.hat_starren_arm(1)) {
                 this.u_starr[iLastf][1] = this.u[3]
                 this.w_starr[iLastf][1] = this.u[4]
                 this.phi_starr[iLastf][1] = this.u[5]
@@ -2544,7 +2558,7 @@ export class CTimoshenko_beam extends CElement {
             for (let ieload = 0; ieload < neloads; ieload++) {
                 if ((eload[ieload].element === ielem) && (eload[ieload].lf - 1 === iLastf) && eload[ieload].art === 8) {
                     const iEnde = (eload[ieload].node0 === this.nod1) ? 0 : 1
-                    if ((iEnde === 0 && this.aL > 0.0) || (iEnde === 1 && this.aR > 0.0)) {
+                    if (this.hat_starren_arm(iEnde)) {
                         this.u_starr[iLastf][iEnde] += eload[ieload].dispx0
                         this.w_starr[iLastf][iEnde] += eload[ieload].dispz0
                         this.phi_starr[iLastf][iEnde] += eload[ieload].phi0
@@ -2554,12 +2568,12 @@ export class CTimoshenko_beam extends CElement {
 
         } else {
 
-            if (this.aL > 0.0) {
+            if (this.hat_starren_arm(0)) {
                 this.u_komb_starr[iLastf][0] = this.uG_komb_starr[iLastf][0] = this.u[0]
                 this.w_komb_starr[iLastf][0] = this.wG_komb_starr[iLastf][0] = this.u[1]
                 this.phi_komb_starr[iLastf][0] = this.phiG_komb_starr[iLastf][0] = this.u[2]
             }
-            if (this.aR > 0.0) {
+            if (this.hat_starren_arm(1)) {
                 this.u_komb_starr[iLastf][1] = this.uG_komb_starr[iLastf][1] = this.u[3]
                 this.w_komb_starr[iLastf][1] = this.wG_komb_starr[iLastf][1] = this.u[4]
                 this.phi_komb_starr[iLastf][1] = this.phiG_komb_starr[iLastf][1] = this.u[5]
@@ -2570,7 +2584,7 @@ export class CTimoshenko_beam extends CElement {
                     const fact = kombiTabelle[iLastf][index]
                     if (fact === 0.0) continue
                     const iEnde = (eload[ieload].node0 === this.nod1) ? 0 : 1
-                    if ((iEnde === 0 && this.aL > 0.0) || (iEnde === 1 && this.aR > 0.0)) {
+                    if (this.hat_starren_arm(iEnde)) {
                         const ux0 = eload[ieload].dispx0 * fact, wz0 = eload[ieload].dispz0 * fact
                         const p0 = eload[ieload].phi0 * fact
                         this.u_komb_starr[iLastf][iEnde] += ux0
@@ -2589,9 +2603,8 @@ export class CTimoshenko_beam extends CElement {
     // Gesamtverformung der starren Enden: Schiefstellung und Stabvorverformung dazu (Richtungen des Knotens)
     private starre_enden_gesamtverformung(iLastf: number) {
         const v = this.stabvorverformung_starr(iLastf)
-        const laenge = [this.aL, this.aR]
         for (let ende = 0; ende < 2; ende++) {
-            if (!(laenge[ende] > 0.0)) continue
+            if (!this.hat_starren_arm(ende)) continue
             const schief = [0.0, 0.0, 0.0]
             for (let j = 0; j < 3; j++) {
                 const ieq = this.lm[3 * ende + j]
