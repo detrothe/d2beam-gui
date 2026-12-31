@@ -165,7 +165,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
   bestimmt d2beam h0 = 2A/u seit V3.21.0 auch aus TQ und Polygon (t31d2, d3, i); bei Querschnittswerten ohne Breite kommt eine Meldung.
 - **Vorschläge für den nächsten Schritt:**
   - **Funktionsumfang (Einsteigermodus):** Entwurf `einsteigermodus_entwurf.md`, Stufe 1 in V4.10.0, Stufe 2 (Dialoge) in V4.12.0, Stufe 3 (Lagerbilder, Link `?umfang=A`) in V4.13.0,
-    Stufe 4 (Tutorial „Erste Schritte“) in V4.13.1. Offen: mit Studierenden erproben.
+    Stufe 4 (Tutorial „Erste Schritte“) in V4.13.1. Offen: mit Studierenden erproben,
+    Ablauf und Beobachtungsbogen zum Drucken in `doku/erprobung_erste_schritte/`.
     Das Tutorial ist seit V4.14.0 im Willkommensdialog verlinkt.
   0. **Einflusslinien (V4.6.0 ff.):** Entwurf `einflusslinien_entwurf.md` vom 29.12.2026, Entscheidungen des Nutzers
      stehen am Ende. Teile A (Unstetigkeit), B (Berechnungsart), C (Auswertung) und von Teil D (Lehre) die Schritte 1 (Verformungen, V4.8.0), 2 (wandernde Last, V4.9.0) und 3 (Tutorial, V4.9.2) sind fertig. Offen, auf Auftrag:

@@ -1,0 +1,15 @@
+\usepackage{tabularx,array,amssymb,tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.5mm}
+\pagestyle{plain}
+\newcommand{\linie}[1]{\underline{\hspace{#1}}}
+\newcommand{\kasten}{$\square$}
+\newcommand{\hoch}{\rule[-2.2mm]{0pt}{7mm}}
+% n leere Schreiblinien
+\newcounter{schreibzeile}
+\newcommand{\schreiblinien}[1]{\setcounter{schreibzeile}{0}\loop\ifnum\value{schreibzeile}<#1\par\vspace{7mm}\hrule\stepcounter{schreibzeile}\repeat\par\vspace{2mm}}
+% Tabelle des Beobachtungsbogens: Schritt mit Leitfragen, A/H/N, Minuten, Beobachtung
+\newenvironment{bogen}{\par\footnotesize\begin{tabular}{|p{6.4cm}|c|p{0.9cm}|p{7.45cm}|}\hline
+\textbf{Schritt und Leitfragen} & \textbf{A H N} & \textbf{min} & \textbf{Was tut und sagt die Person?} \\\hline}{\end{tabular}\par\normalsize}
+\newcommand{\zeile}[2]{\begin{minipage}[t][17mm][t]{6.4cm}\raggedright\rule{0pt}{3.5mm}\textbf{#1}\\#2\end{minipage} & \rule{0pt}{3.5mm}A\;\;H\;\;N & & \\\hline}
