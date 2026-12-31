@@ -6472,8 +6472,8 @@ $$
 
 **Mittelwert, nicht Median.** Das GFZ gibt für jede Periode drei Werte an: Mittelwert, Median und 84-%-Fraktile. Sie stammen aus
 dem logischen Baum der Gefährdungsberechnung, also aus vielen Rechnungen mit verschiedenen Annahmen. Nach dem normativen Anhang NA.I
-ist $S_{aP,R}$ der **Mittelwert** der Ergebnisse, gemittelt über die Spektralwerte bei $T = 0{,}1$ s, $0{,}15$ s und $0{,}2$ s. Die
-Fraktilwerte (16 %, 50 % = Median, 84 %) stehen nur im informativen Anhang NA.J. Für Darmstadt (8,65° O, 49,87° N) ist
+(S. 56) ist $S_{aP,R}$ der **Mittelwert** der Ergebnisse, gemittelt über die Spektralwerte bei $T = 0{,}1$ s, $0{,}15$ s und $0{,}2$ s. Die
+Fraktilwerte (16 %, 50 % = Median, 84 %) stehen nur im informativen Anhang NA.J (S. 57). Für Darmstadt (8,65° O, 49,87° N) ist
 
 $$
 S_{aP,R} = \frac{0{,}9924 + 0{,}9616 + 0{,}7749}{3} = 0{,}9096\ \text{m/s}^2 ;
@@ -6481,7 +6481,11 @@ $$
 
 genau diesen Wert schreibt das GFZ über das Diagramm. Er gilt nur für diese Stelle, nicht für die ganze Stadt. Aus dem Median ergäben sich $0{,}780$ m/s², 14 % zu wenig und auf der
 unsicheren Seite, aus der 84-%-Fraktile $1{,}343$ m/s². Die Wiederkehrperiode bleibt für alle Bedeutungskategorien 475 Jahre
-(NDP zu 2.1(1)P); die Bedeutung des Bauwerks erfasst $\gamma_I$.
+(NDP zu 2.1(1)P, S. 11); die Bedeutung des Bauwerks erfasst $\gamma_I$.
+
+**Raster.** Der NA gibt $S_{aP,R}$ digital in einem Raster von 0,1° geographischer Länge und Breite an, in Deutschland sind das etwa
+7 km mal 11 km. Zwischen den Rasterpunkten darf linear interpoliert werden (S. 13 und 56). Der Standortwert ändert sich deshalb von Ort zu
+Ort nur allmählich. Sprünge auf kurzer Strecke, etwa an einer Verwerfung, kommen vom Untergrund, also von $S$ und $T_C$.
 
 Für das Spektrum gilt:
 
