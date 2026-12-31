@@ -272,6 +272,37 @@ Querverformung nur bei konstantem Querschnitt.
 
 Dateiversion 16. Geprüft an Rubins Turm (Kreisring, daher über Ersatzrechtecke: 899,31 statt 899,30 mm mit zwei Stäben) und gegen 120 abgestufte Stäbe.
 
+# Stufe 3d: Vouten mit I-Querschnitt, konischem Rohr und Vollkreis
+
+Anlass (Nutzer, 31.12.2026): Rahmenecken mit Voute, bei der die Steghöhe linear zunimmt, und konische Rohre. Der Vollkreis kam auf seinen Wunsch dazu.
+Annahme: Die Schwerachse ist die Bezugsachse.
+
+| Schritt | Inhalt | Stand |
+|---|---|---|
+| 1 | Querschnittsarten I-Querschnitt (6), Rohr (7) und Vollkreis (8) mit $A$, $I$, $z_{so}$, $\kappa_s$ und $h_0$ aus den Maßen, für alle Stabtypen mit normalem Querschnitt (Timoshenko, Bernoulli, Rubin …) | umgesetzt, V4.15.0 |
+| 2 | veränderlicher Verlauf, nur beim Rubin-Stab: beide Enden dieselbe Art, mit Eigengewicht, Temperatur, Spannungen, Eigenfrequenzen und Zeichnung | offen |
+| 3 | Vergleich mit fein abgestuften Stäben und mit Rubins Turm (Kreisring, bisher nur über Ersatzrechtecke) | offen |
+| 4, wählbar | Versatz der Schwerachse bei gerader Oberkante | offen, nur auf Wunsch |
+
+**Warum es exakt geht.** Die Rekursion verlangt nur, dass $EI(x)$ ein Polynom ist. Das ist bei linearen Maßen immer so:
+
+- I-Querschnitt mit linearer Höhe, Flansche und Steg gleich dick: $I = [b\cdot h^3 - (b-t_w)\cdot(h-2t_f)^3]/12$, Grad 3; $A$ linear.
+- Rohr mit linearem Durchmesser: $I = \pi/64\cdot(D^4-d^4)$, bei konstanter Wanddicke Grad 3, bei linearer Wanddicke Grad 4; $A$ Grad 1 bzw. 2.
+- Vollkreis: $I$ Grad 4, $A$ Grad 2.
+
+**Grenzen und Vorschläge für Schritt 2.**
+
+- Beim I-Querschnitt vorerst nur die Höhe veränderlich, Flansche und Steg an beiden Enden gleich.
+- Der Rubin-Stab bleibt schubstarr. Ausrundungen und Schweißnähte sind nicht enthalten.
+- Bei ungleichmäßiger Temperatur ist $M_T \sim I/h$ beim Rechteck ein Polynom, beim I-Querschnitt und beim Rohr nicht. Dort als Reihe je Teil entwickeln.
+- Nur doppeltsymmetrische Querschnitte.
+- Die Schubspannung $\tau$ aus $V\cdot S/(I\cdot b)$ gilt bei Vouten nicht, wie bisher Hinweis statt Bild.
+
+**Schritt 4: Versatz der Schwerachse.** Verläuft die Oberkante gerade und nimmt die Höhe nach unten linear zu, ist die Schwerachse beim doppeltsymmetrischen
+Querschnitt eine Gerade, um $h/2$ unter der Oberkante. Der Stab ist dann ein leicht geneigter Rubin-Stab, der an den Enden über starre Hebelarme quer zur Achse an
+die Knoten anschließt. Der Unterschied der Hebelarme ist $e = (h_e - h_a)/2$. Das bleibt exakt, die Normalkraft bekommt den richtigen Hebelarm zum Knoten.
+Aufwand vor allem bei Lasten (Länge und Richtung), Ausgabe und Zeichnung.
+
 # Stufe 3c: Eigenfrequenzen (umgesetzt, V3.27.0)
 
 Alle Vorschläge unten sind vom Nutzer bestätigt. Umsetzung: `dyn_…`-Methoden in `rubinstab.ts`, `rubin_dyn_eigenformen` in

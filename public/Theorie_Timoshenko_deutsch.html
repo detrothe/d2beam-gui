@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 30.12.2026</p>
+<p class="date">Stand 31.12.2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -2960,6 +2960,67 @@ bestätigst. Sonst bleibt der eingetragene Schubfaktor stehen,
 voreingestellt ist
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>,
 also schubstarr.</p>
+<p><strong>I-Querschnitt, Rohr und Vollkreis.</strong> Bei diesen
+Querschnittsarten gibst du die Maße ein, d2beam rechnet daraus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>y</mi></msub><annotation encoding="application/x-tex">I_y</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math>.
+Der I-Querschnitt besteht aus drei Blechen, ohne Ausrundungen und ohne
+Schweißnähte. Sein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\kappa_s</annotation></semantics></math>
+folgt aus der Formel von oben. Für
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">h = 40</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">b = 18</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>w</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>86</mn></mrow><annotation encoding="application/x-tex">t_w = 0{,}86</annotation></semantics></math>
+cm und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>f</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>35</mn></mrow><annotation encoding="application/x-tex">t_f = 1{,}35</annotation></semantics></math>
+cm (die Bleche eines IPE 400) ergibt sich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>80</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">A = 80{,}7</annotation></semantics></math>
+cm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>21876</mn></mrow><annotation encoding="application/x-tex">I_y = 21876</annotation></semantics></math>
+cm⁴ und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>s</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>419</mn></mrow><annotation encoding="application/x-tex">\kappa_s = 0{,}419</annotation></semantics></math>.
+Das gewalzte Profil hat wegen der Ausrundungen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>y</mi></msub><mo>=</mo><mn>23130</mn></mrow><annotation encoding="application/x-tex">I_y = 23130</annotation></semantics></math>
+cm⁴, also gut 5 % mehr.</p>
+<p>Beim Rohr und beim Vollkreis verläuft die Schubspannung am Rand
+parallel zum Rand, die Annahme „gleichmäßig über die Breite“ passt dort
+schlecht. d2beam nimmt deshalb die Formel von Cowper [29], in der auch
+die Querdehnzahl
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+steht. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>d</mi><mi>/</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">m = d/D</annotation></semantics></math>
+(Durchmesser innen durch außen) lautet sie</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><mn>6</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>m</mi><mn>2</mn></msup><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mn>7</mn><mo>+</mo><mn>6</mn><mo>⋅</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>m</mi><mn>2</mn></msup><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>20</mn><mo>+</mo><mn>12</mn><mo>⋅</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msup><mi>m</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\kappa_s = \frac{6\cdot(1+\nu)\cdot(1+m^2)^2}{(7+6\cdot\nu)\cdot(1+m^2)^2 + (20+12\cdot\nu)\cdot m^2} .
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th>Querschnitt</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nu = 0</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\nu = 0{,}3</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vollkreis
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m = 0</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>857</mn></mrow><annotation encoding="application/x-tex">0{,}857</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>886</mn></mrow><annotation encoding="application/x-tex">0{,}886</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>sehr dünnes Rohr
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>→</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m \to 1</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">0{,}500</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>531</mn></mrow><annotation encoding="application/x-tex">0{,}531</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>Beim dünnen Rohr wirkt also ungefähr die halbe Fläche.</p>
 <p><strong>Warum es eine Näherung ist.</strong></p>
 <ul>
 <li>In breiten Platten und Flanschen ist

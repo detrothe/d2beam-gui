@@ -83,7 +83,7 @@ export function h0_zeilen(zeilen: { b: number; z: number }[]): number {
 //------------------------------------------------------------------------------------------------
 export interface TH0Querschnitt {
     //--------------------------------------------------------------------------------------------
-    definedQuerschnitt: number;         // 1 Rechteck, 2 Querschnittswerte, 3 Profil, 4 TQ, 5 Polygon
+    definedQuerschnitt: number;         // 1 Rechteck, 2 Querschnittswerte, 3 Profil, 4 TQ, 5 Polygon; 6 bis 8 siehe querschnittsformen.ts
     width: number; height: number;      // alle Maße in cm
     flanschbreite: number; flanschhoehe: number; stegbreite_oben: number; stegbreite_unten: number; steghoehe: number;
     polygon: { b: number; z: number }[];

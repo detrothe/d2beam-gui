@@ -8055,10 +8055,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Bernoulli 4 (w Grad 6)</source>
   <target>Bernoulli 4 (w grado 6)</target>
 </trans-unit>
-<trans-unit id="s28202906ba4f2d20">
-  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ und Polygon: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
-  <target>Con il mouse: andamento della tensione tangenziale τ sull’altezza della sezione nella posizione del cursore (verde, scala propria). Rettangolo, sezione a T e poligono: τ = V S/(I b); asta a strati: τ b = −dF/dx dall’equilibrio di un concio d’asta, costante nella zona fessurata.</target>
-</trans-unit>
 <trans-unit id="sc5f115894c4c0311">
   <source>Zeilen übernehmen aus:</source>
   <target>Riprendi le righe da:</target>
@@ -8095,10 +8091,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben. Du brauchst sie für gerissenen Beton, nichtlineares Material und Vouten.</source>
   <target>Le sezioni a strati funzionano solo con aste di Bernoulli. Ti servono per calcestruzzo fessurato, materiale non lineare e travi a sezione variabile.</target>
 </trans-unit>
-<trans-unit id="sfeb94e1428c7d994">
-  <source>τ-Verlauf nur für Rechteck, TQ, Polygon und Schichtenstab</source>
-  <target>Andamento di τ solo per rettangolo, sezione a T, poligono e asta a strati</target>
-</trans-unit>
 <trans-unit id="sac960da0d71e37a2">
   <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Timoshenko-Stab zentrisch)</source>
   <target>Con un cavo nell’asta, σ_v è la tensione σ_p0 nel cavo (senza cavo, centrata per le aste di Timoshenko)</target>
@@ -8134,10 +8126,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s33b01b503bee05ee">
   <source>aus A und Umfang</source>
   <target>da A e perimetro</target>
-</trans-unit>
-<trans-unit id="sef878de52bfcadc4">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: d2beam berechnet 2A/u beim Rechteck, TQ und Polygon selbst, der ganze äußere Umfang trocknet dabei aus. Bei Querschnittswerten, beim Hohlkasten und wenn ein Teil der Oberfläche nicht austrocknet, gib h0 selbst ein. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</source>
-  <target>Agisce solo nelle combinazioni con una durata (dialogo delle combinazioni non lineari). Il modulo elastico sopra vale come E_cm; il coefficiente di viscosità secondo EC 2 si riferisce a 1,05 E_cm e viene quindi diviso per 1,05. h0 = 0: per il rettangolo, la sezione a T e il poligono d2beam calcola 2A/u da solo e suppone che si asciughi tutto il perimetro esterno. Con i valori della sezione, nelle sezioni a cassone e se una parte della superficie non si asciuga, inserisci tu h0. L'età del calcestruzzo al montaggio vale per le aste presenti fin dall'inizio all'inizio della catena, altrimenti dalla loro fase costruttiva. Crea sezioni separate per prefabbricati e getto in opera. E(t): il modulo elastico sopra vale a 28 giorni, il calcestruzzo più giovane si deforma di più sotto nuovi carichi (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</target>
 </trans-unit>
 <trans-unit id="s8c7d5ca2436c6342">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt <x id="1" equiv-text="${ql_name.name}"/> lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.</source>
@@ -9286,6 +9274,62 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sb9de95127ca5e3a6">
   <source>Einen Einfeldträger Schritt für Schritt eingeben, rechnen und mit der Handrechnung vergleichen. Öffnet sich in einem neuen Browser-Tab.</source>
   <target>Inserisci passo dopo passo una trave appoggiata, calcolala e confrontala con il calcolo a mano. In tedesco. Si apre in una nuova scheda del browser.</target>
+</trans-unit>
+<trans-unit id="sca8df62bef601840">
+  <source>Rohr</source>
+  <target>Tubo</target>
+</trans-unit>
+<trans-unit id="se722fca650ff8f2e">
+  <source>Vollkreis</source>
+  <target>Cerchio pieno</target>
+</trans-unit>
+<trans-unit id="s0682b3b418e4bcd2">
+  <source>Stegdicke</source>
+  <target>Spessore dell'anima</target>
+</trans-unit>
+<trans-unit id="s1c59826497001012">
+  <source>Flanschdicke</source>
+  <target>Spessore dell'ala</target>
+</trans-unit>
+<trans-unit id="s81b3db201661e3e1">
+  <source>Wanddicke</source>
+  <target>Spessore della parete</target>
+</trans-unit>
+<trans-unit id="sa830d687c4d44b9f">
+  <source>aus den Maßen:</source>
+  <target>dalle misure:</target>
+</trans-unit>
+<trans-unit id="s85526dc3d3385f02">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: d2beam berechnet 2A/u beim Rechteck, TQ, Polygon, I-Querschnitt, Rohr und Vollkreis selbst, der ganze äußere Umfang trocknet dabei aus. Bei Querschnittswerten, beim Hohlkasten und wenn ein Teil der Oberfläche nicht austrocknet, gib h0 selbst ein. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</source>
+  <target>Agisce solo nelle combinazioni con una durata (dialogo delle combinazioni non lineari). Il modulo elastico sopra vale come E_cm; il coefficiente di viscosità secondo EC 2 si riferisce a 1,05 E_cm e viene quindi diviso per 1,05. h0 = 0: per il rettangolo, la sezione a T, il poligono, la sezione a I, il tubo e il cerchio pieno d2beam calcola 2A/u da solo e suppone che si asciughi tutto il perimetro esterno. Con i valori della sezione, nelle sezioni a cassone e se una parte della superficie non si asciuga, inserisci tu h0. L'età del calcestruzzo al montaggio vale per le aste presenti fin dall'inizio all'inizio della catena, altrimenti dalla loro fase costruttiva. Crea sezioni separate per prefabbricati e getto in opera. E(t): il modulo elastico sopra vale a 28 giorni, il calcestruzzo più giovane si deforma di più sotto nuovi carichi (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</target>
+</trans-unit>
+<trans-unit id="s306ca7b4005481f8">
+  <source>Gib einen Durchmesser größer 0 ein.</source>
+  <target>Inserisci un diametro maggiore di 0.</target>
+</trans-unit>
+<trans-unit id="see7f485d19b2349f">
+  <source>Gib alle Maße des I-Querschnitts mit Werten größer 0 ein. Der Steg darf nicht dicker sein als der Flansch breit, und beide Flansche zusammen müssen dünner sein als der Querschnitt hoch.</source>
+  <target>Inserisci tutte le misure della sezione a I con valori maggiori di 0. L'anima non può essere più spessa della larghezza dell'ala, e le due ali insieme devono essere più sottili dell'altezza della sezione.</target>
+</trans-unit>
+<trans-unit id="s2a069c49ff5edbe2">
+  <source>Gib Außendurchmesser und Wanddicke mit Werten größer 0 ein. Die Wanddicke muss kleiner sein als der halbe Durchmesser.</source>
+  <target>Inserisci il diametro esterno e lo spessore della parete con valori maggiori di 0. Lo spessore deve essere minore della metà del diametro.</target>
+</trans-unit>
+<trans-unit id="s87aac1cec9d8b87b">
+  <source>τ-Verlauf nicht bei Querschnittswerten und Profilen</source>
+  <target>Nessun andamento di τ per valori della sezione e profili</target>
+</trans-unit>
+<trans-unit id="sf3f6bbbf0217b16e">
+  <source>Durchmesser außen:</source>
+  <target>Diametro esterno:</target>
+</trans-unit>
+<trans-unit id="s542868ba76eb1866">
+  <source>Durchmesser:</source>
+  <target>Diametro:</target>
+</trans-unit>
+<trans-unit id="sad6ff568331a569a">
+  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ, Polygon, I-Querschnitt, Rohr und Vollkreis: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
+  <target>Con il mouse: andamento della tensione tangenziale τ sull’altezza della sezione nella posizione del cursore (verde, scala propria). Rettangolo, sezione a T, poligono, profilo a I, tubo e cerchio pieno: τ = V S/(I b); asta a strati: τ b = −dF/dx dall’equilibrio di un concio d’asta, costante nella zona fessurata.</target>
 </trans-unit>
 </body>
 </file>

@@ -4192,3 +4192,35 @@ m = M("t117g"); _k = [m.knoten(x, 0) for x in (0, 4, 10, 13)]; _s = [m.stab(_k[1
 m.lager(_k[0], (1, 1, 1)); m.lager(_k[2], (1, 1, 0)); m.lager(_k[3], (0, 1, 0)); _lg = [e for e in m.d["elements"] if e["className"] == "TCAD_Lager"]
 einfluss114("t117g", m, [(_s[0], g, x) for g in "NVM" for x in (0.0, 1.5, 4.0)] + [(_s[1], "V", 0.0), (_s[1], "M", 3.0), (_s[1], "u", 3.0), (_s[2], "V", 3.0), (_s[2], "phi", 3.0), (_lg[0], 0), (_lg[0], 1), (_lg[0], 2), (_lg[1], 1)], [(_s[0], 2.0, "v")], 1, 4, nelteilungen=12, version=20)
 wander117("t117g_el", "t117g_n_gelenk"); os.remove("t117g_el.d2beam"); os.remove("t117g_last.d2beam")
+# t118: Querschnittsarten I-Querschnitt (6), Rohr (7) und Vollkreis (8) (V4.15.0): Rahmen aus t94, Zwillinge mit gleichen Querschnittswerten (Art 2).
+#       In der Datei stehen bei den neuen Arten absichtlich falsche Werte für A und I (1), d2beam muss sie aus den Maßen rechnen
+#       d) Rohr aus Beton mit Kriechen (Modell t31d): h0 = 2A/u aus dem äußeren Umfang gegen Eingabe von Hand
+def qs118(art, werte):
+    kappa = 0.4
+    if art == "i":
+        h, b, tw, tf, t = 60.0, 30.0, 1.2, 2.5, 0
+        A = 2 * b * tf + tw * (h - 2 * tf); I = tw * (h - 2 * tf) ** 3 / 12 + 2 * (b * tf ** 3 / 12 + b * tf * ((h - tf) / 2) ** 2)
+        defq, teile = 6, [b, tf, tw, tw, h - 2 * tf]
+    elif art == "rohr":
+        h, b, t = 60.0, 60.0, 2.0; d = h - 2 * t
+        A = math.pi * (h + d) / 2 * t; I = A * (h ** 2 + d ** 2) / 16
+        defq, teile = 7, [0, 0, 0, 0, 0]
+    else:
+        h, b, t = 60.0, 60.0, 0; A = math.pi * 30.0 ** 2; I = A * 30.0 ** 2 / 4
+        defq, teile = 8, [0, 0, 0, 0, 0]
+    if werte: return ["t", "mat-1", 33000, I, A, h, 0, 2, 25, kappa, 0.2, h / 2, 1e-05, 0, 0, 0, 0, 0, 1]
+    return ["t", "mat-1", 33000, 1, 1, h, b, defq, 25, kappa, 0.2, h / 2, 1e-05] + teile + [1, None, [], t]
+
+for _art in ("i", "rohr", "kreis"):
+    for _n, _typ in (("timoshenko", 0), ("bernoulli", 5), ("rubin", 8)):
+        for _q in ("masse", "werte"):
+            m = rahmen94(f"t118_{_art}", typ94(_typ)); m.d["qswerte"] = [qs118(_art, _q == "werte")]; m.d["version"] = 21
+            m.save(f"t118_{_art}_{_n}_{_q}.d2beam")
+# d) h0 von Hand: 2A/u = 2 · π · 50 · 10 / (π · 60) cm = 166,67 mm beim Rohr 60 × 10
+for _n, _h0 in (("t118d_kriechen_h0_rohr", 0), ("t118d_kriechen_h0_hand", 500.0 / 3.0)):
+    d = json.load(open("t31d_kriechen_zweifeldtraeger_systemwechsel.d2beam")); d["version"] = 21
+    for q in d["qswerte"]:
+        while len(q) < 22: q.append({18: 1, 19: None, 20: []}.get(len(q), 0))
+        q[5] = 60; q[6] = 60; q[7] = 7; q[11] = 30; q[21] = 10
+        if q[19]: q[19]["h0"] = _h0
+    neu = M(_n); neu.d = d; neu.save(_n + ".d2beam")

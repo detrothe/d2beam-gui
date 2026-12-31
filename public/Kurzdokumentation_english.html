@@ -305,6 +305,14 @@
 				At the push of a button, d2beam takes the <b>shear coefficient</b> from the polygon: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, which gives 5/6 for a rectangle. Without the button the current value remains, the default is 0 (rigid in shear). The shear stress τ = V S/(I b), also in the graphics, is the mean value over the width b. In wide flanges or at inclined edges the real distribution differs from it.
 			</p>
 
+			<h3 id="querschnittsformen">I-section, tube and solid circle</h3>
+			<p>
+				For <b>I-section</b>, <b>tube</b> and <b>solid circle</b> you only enter the dimensions in cm. d2beam calculates A, I<sub>y</sub>, z<sub>so</sub> and the shear coefficient from them. The I-section consists of three plates and is doubly symmetric. Fillets and welds are not included: with the plate dimensions of an IPE 400, I<sub>y</sub> is about 5 % smaller than for the rolled profile, so use the type “Profile” for that. All three types work with every member type that has a normal cross-section.
+			</p>
+			<p>
+				You take over the <b>shear coefficient</b> with the button next to “from dimensions”; after that it follows new dimensions. Without the button it remains 0 (rigid in shear). For the tube and the solid circle it comes from Cowper’s formula with Poisson’s ratio ν, for the I-section as for the polygon. If you choose I-section or tube for a new cross-section while E = 30000 MN/m² is still set, d2beam fills in the values of steel.
+			</p>
+
 			<h2 id="schichtenstab">
 		<a href="#">Layered beam: reinforcement and cracked concrete</a>
 	</h2>

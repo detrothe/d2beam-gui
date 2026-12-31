@@ -8,7 +8,8 @@ import { einfluss_lasten_lesen } from './einfluss_lasten';
 import { wander_knotenlasten, wander_lasten, wander_lastfaelle, wander_lauf } from './wanderlast';
 import { el_name, set_elementnamen } from './elementnamen';
 import { STABTYP_BIEGESTAB, ist_bernoullistab, ist_biegestab, ist_ideell_bewehrbar, ist_rubinstab, min_int_moeglich, N_INT_MAX, schicht_grad } from './stabtypen';
-import { beton_aktiv, h0_querschnitt } from './kriechen_ec2';
+import { beton_aktiv } from './kriechen_ec2';
+import { h0_aller_arten } from './querschnittsformen';
 import { bewehrung_grenzen, bezugsachse, hat_schichtquerschnitt, lagen_im_bereich, schichtquerschnitt_von } from './schicht_rechnen';
 import { bewehrungssaetze, schicht_pruefen, zuordnung_pruefen } from './schichtquerschnitt';
 import { spann_grenze_eingehalten, spann_grenzen_satz } from './spann_grenzen';
@@ -325,7 +326,7 @@ export function cad_rechnen(nur_pruefen = false) {
             // Kriechen und Schwinden (auch Fachwerkstäbe): ohne wirksame Dicke wären Kriechzahl und Schwindmaß unbrauchbar
             if (!ist_schicht && !ist_bernoulli && !ist_rubin && ql_name && hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name.beton)) {
                 const h0_eingabe = ql_name.beton!.h0
-                if (!(h0_eingabe > 0) && !(h0_querschnitt(ql_name) > 0)) {
+                if (!(h0_eingabe > 0) && !(h0_aller_arten(ql_name) > 0)) {
                     fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt ${ql_name.name} lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.`))
                 }
             }

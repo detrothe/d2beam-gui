@@ -5667,6 +5667,15 @@ for _p in sorted(glob.glob(os.path.join(HIER, 'modelle', 't117*.d2beam'))):
     PRUEFUNGEN.append((_m, 'neue Rechnung schließt den Kasten', 1.0, 0.0, lambda z: float('##WANDER Kasten offen: true, nach neuer Rechnung: false' in z)))
 
 
+# t118: I-Querschnitt, Rohr und Vollkreis aus den Maßen wie die Eingabe der Querschnittswerte (V4.15.0)
+for _art, _text in (('i', 'I-Querschnitt'), ('rohr', 'Rohr'), ('kreis', 'Vollkreis')):
+    for _n in ('timoshenko', 'bernoulli', 'rubin'):
+        PRUEFUNGEN.append((f't118_{_art}_{_n}_masse', f'{_text} wie Querschnittswerte, {_n}: abweichende Werte', 0.0, 0.0,
+                           lambda z, a=_art, n=_n: _t94_abweichungen(z, f't118_{a}_{n}_werte')))
+PRUEFUNGEN.append(('t118d_kriechen_h0_rohr', 'h0 aus dem Rohr wie h0 = 166,67 mm von Hand: abweichende Werte', 0.0, 0.0,
+                   lambda z: _t94_abweichungen(z, 't118d_kriechen_h0_hand')))
+
+
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'
     ORDNER[0] = ordner

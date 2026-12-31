@@ -25,6 +25,7 @@ export interface TQuerschnittGrafik {
    zs: number;
    masse: TMass[];
    linien?: [number, number, number][];   // Schichtgrenzen [y1, y2, z], dünn (Schichtenquerschnitt)
+   loch?: { y: number[], z: number[] };   // Hohlraum (Rohr)
    achse?: number;                        // Bezugsachse z, rot (Schichtenquerschnitt)
 }
 
@@ -89,6 +90,15 @@ export function draw_querschnitt(container: HTMLElement, q: TQuerschnittGrafik):
    poly.linewidth = 1.5;
    poly.join = 'miter';
    two.add(poly);
+
+   if (q.loch) {
+      const loch_z = q.loch.z;
+      const innen = new Two.Path(q.loch.y.map((y, i) => new Two.Anchor(px(y), pz(loch_z[i]))), true, false);
+      innen.fill = '#ffffff';
+      innen.stroke = FARBE_UMRISS;
+      innen.linewidth = 1.5;
+      two.add(innen);
+   }
 
    // --- Schichtgrenzen
    for (const [y1, y2, z] of q.linien ?? []) {
@@ -308,6 +318,52 @@ export function grafik_rechteck(b: number, h: number): TQuerschnittGrafik {
       { richtung: 'v', p1: [-b / 2, 0], p2: [-b / 2, h / 2], bezug: -b / 2, abstand_px: -22, hilfslinien: [true, false] },
    ];
    return { y, z, ys: 0, zs: h / 2, masse };
+}
+
+//------------------------------------------------------------------------------------------------
+/** Bemaßung für den I-Querschnitt aus Blechen */
+export function grafik_I(h: number, b: number, tw: number, tf: number): TQuerschnittGrafik {
+   //---------------------------------------------------------------------------------------------
+
+   const u = h - tf;
+   const y = [-b / 2, b / 2, b / 2, tw / 2, tw / 2, b / 2, b / 2, -b / 2, -b / 2, -tw / 2, -tw / 2, -b / 2];
+   const z = [0, 0, tf, tf, u, u, h, h, u, u, tf, tf];
+   const masse: TMass[] = [
+      { richtung: 'h', p1: [-b / 2, h], p2: [b / 2, h], bezug: h, abstand_px: 18 },
+      // Stegdicke in der unteren Hälfte, der Schwerpunkt steht in der Mitte
+      { richtung: 'h', p1: [-tw / 2, 0.75 * h], p2: [tw / 2, 0.75 * h], bezug: 0.75 * h, abstand_px: 0, hilfslinien: [false, false], text_neben: true },
+      { richtung: 'v', p1: [b / 2, 0], p2: [b / 2, tf], bezug: b / 2, abstand_px: 18 },
+      { richtung: 'v', p1: [b / 2, 0], p2: [b / 2, h], bezug: b / 2, abstand_px: 50 },
+      { richtung: 'v', p1: [-b / 2, 0], p2: [-b / 2, h / 2], bezug: -b / 2, abstand_px: -22, hilfslinien: [true, false] },
+   ];
+   return { y, z, ys: 0, zs: h / 2, masse };
+}
+
+//------------------------------------------------------------------------------------------------
+/** Bemaßung für Rohr und Vollkreis (t = 0) */
+export function grafik_kreis(D: number, t: number): TQuerschnittGrafik {
+   //---------------------------------------------------------------------------------------------
+
+   const n = 72;
+   const kreis = (radius: number) => {
+      const y: number[] = [];
+      const z: number[] = [];
+      for (let i = 0; i < n; i++) {
+         y.push(radius * Math.sin(2 * Math.PI * i / n));
+         z.push(D / 2 - radius * Math.cos(2 * Math.PI * i / n));
+      }
+      return { y, z };
+   };
+   const masse: TMass[] = [
+      { richtung: 'v', p1: [0, 0], p2: [0, D], bezug: D / 2, abstand_px: 50 },
+      { richtung: 'v', p1: [0, 0], p2: [-D / 2, D / 2], bezug: -D / 2, abstand_px: -22, hilfslinien: [true, false] },
+   ];
+   const g: TQuerschnittGrafik = { ...kreis(D / 2), ys: 0, zs: D / 2, masse };
+   if (t > 0) {
+      g.loch = kreis(D / 2 - t);
+      masse.push({ richtung: 'v', p1: [0, 0], p2: [0, t], bezug: D / 2, abstand_px: 18 });
+   }
+   return g;
 }
 
 //------------------------------------------------------------------------------------------------

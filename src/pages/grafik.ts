@@ -1,4 +1,5 @@
 
+import { QS_I, form_aus_querschnitt, form_ok, form_zeilen, ist_querschnittsform } from './querschnittsformen';
 import { komb_titel, nbau_r } from './kombination_nl';
 import { umhuellende_lesen, huelle_indizes, huelle_lfs, huelle_element, huelle_kurz, huelle_lager, KOMP, qs_oben_unten, spannung_qs, spannungen_el, hat_spannungen, type THuelleEl, type TStarr } from './umhuellende';
 import { sg_zeilen, type TZeile } from "./extremwerte";
@@ -1452,11 +1453,13 @@ function spannungs_zeilen(ielem: number, lf: number, bau_a: number, th2: boolean
 // Geometrie eines Querschnitts für τ(z) beim Timoshenko-Stab: Lagen von oben (z0..z1 [m], Breite b0..b1 [m] linear),
 // Schwerpunkt zs [m von oben] und I [m⁴] aus der Geometrie (damit ∫τ b dz = V genau); null ohne Geometrie
 // (Querschnittswerte, Profil)
-type TQsGeometrie = { lagen: { z0: number, z1: number, b0: number, b1: number }[], zs: number, I: number }
+// umriss: äußere Form, wenn sie nicht aus den Lagen folgt (Rohr, Vollkreis)
+type TQsGeometrie = { lagen: { z0: number, z1: number, b0: number, b1: number }[], zs: number, I: number, umriss?: { z: number, b: number }[] }
 function qs_geometrie(qname: string): TQsGeometrie | null {
     const q = querschnittset.find((qs) => qs.name === qname)
     if (!q || q.className !== 'QuerschnittRechteck') return null
     let lagen: TQsGeometrie['lagen']
+    let umriss: TQsGeometrie['umriss']
     if (q.definedQuerschnitt === 1 && q.height > 0 && q.width > 0) {
         lagen = [{ z0: 0, z1: q.height / 100, b0: q.width / 100, b1: q.width / 100 }]
     } else if (q.definedQuerschnitt === 4 && q.flanschbreite > 0 && q.flanschhoehe > 0 && q.steghoehe > 0) {
@@ -1470,6 +1473,16 @@ function qs_geometrie(qname: string): TQsGeometrie | null {
             if (unten.z > oben.z) lagen.push({ z0: oben.z / 100, z1: unten.z / 100, b0: oben.b / 100, b1: unten.b / 100 })
         }
         if (lagen.length === 0) return null
+    } else if (ist_querschnittsform(q.definedQuerschnitt)) {
+        const form = form_aus_querschnitt(q)
+        if (!form_ok(form)) return null
+        const zeilen = form_zeilen(form)
+        lagen = []
+        for (let i = 1; i < zeilen.material.length; i++) {
+            const oben = zeilen.material[i - 1], unten = zeilen.material[i]
+            if (unten.z > oben.z) lagen.push({ z0: oben.z / 100, z1: unten.z / 100, b0: oben.b / 100, b1: unten.b / 100 })
+        }
+        if (form.art !== QS_I) umriss = zeilen.umriss.map((zeile) => ({ z: zeile.z / 100, b: zeile.b / 100 }))
     } else return null
     // Schwerpunkt und I je Lage (Trapez) numerisch, 200 Streifen je Lage
     let A = 0, Sz = 0, Jz = 0
@@ -1481,16 +1494,16 @@ function qs_geometrie(qname: string): TQsGeometrie | null {
         }
     }
     const zs = Sz / A
-    return { lagen, zs, I: Jz - A * zs * zs }
+    return { lagen, zs, I: Jz - A * zs * zs, umriss }
 }
 
 // τ(z) [N/mm²] = −V S(z) / (I b(z)) mit S(z) = ∫ oben bis z von b (t − zs) dt (V in kN); z [m von oben], zbar [cm];
-// 60 Teile je Lage, Lagengrenzen doppelt (Sprung der Breite)
+// 60 Teile je Lage (bei vielen Lagen weniger), Lagengrenzen doppelt (Sprung der Breite)
 function schub_timoshenko(g: TQsGeometrie, V: number): { z: number, zbar: number, tau: number }[] {
     const erg: { z: number, zbar: number, tau: number }[] = []
     let S = 0
     for (const l of g.lagen) {
-        const n = 60, dz = (l.z1 - l.z0) / n
+        const n = Math.max(4, Math.min(60, Math.round(300 / g.lagen.length))), dz = (l.z1 - l.z0) / n
         const b_bei = (z: number) => l.b0 + (l.b1 - l.b0) * (z - l.z0) / (l.z1 - l.z0)
         const punkt = (z: number) => { const b = b_bei(z); erg.push({ z, zbar: z * 100, tau: b > 0 ? -V * S / (g.I * b) / 1000 : 0 }) }
         punkt(l.z0)
@@ -1838,6 +1851,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     let ao: number, au: number
     let stahl: { z: number, s: number, As: number, fliesst?: boolean, riss?: boolean, w?: number }[] = []
     let umriss: { z: number, b: number }[] = []
+    let schichtgrenzen = true                               // Rohr und Vollkreis: keine waagerechten Linien im Umriss
     let verlauf: { z: number, s: number }[] = []
     let zustand: TSchichtSpannungen['zustand'] = undefined
     let schub: { z: number, zbar: number, tau: number }[] = []
@@ -1864,7 +1878,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         const qs = spannung_qs(best, x)
         if (!qs) { two.update(); return }
         ao = -qs.zo; au = qs.zu
-        // Timoshenko-Stab: Umriss und τ(z) = −V S(z)/(I b(z)) aus der Geometrie (Rechteck, TQ), sonst Hinweis
+        // Timoshenko-Stab: Umriss und τ(z) = −V S(z)/(I b(z)) aus der Geometrie (alle Arten mit Maßen), sonst Hinweis
         const geo = qs_geometrie(stab[best].qname)
         const voute = stab[best].voute
         if (voute) {                                         // Rechteck an der Stelle x, für τ gilt −V S/(I b) dort nicht
@@ -1873,7 +1887,12 @@ function draw_spannungsschnitt(x0: number, z0: number) {
             if (show_schub) schub_hinweis = msg('τ-Verlauf nicht bei veränderlichem Querschnitt')
         } else if (geo) {
             const top = ao                                       // Oberkante in a-Koordinaten (Achse aus dem Element)
-            for (const l of geo.lagen) umriss.push({ z: top + l.z0, b: l.b0 }, { z: top + l.z1, b: l.b1 })
+            if (geo.umriss) {
+                umriss = geo.umriss.map((zeile) => ({ z: top + zeile.z, b: zeile.b }))
+                schichtgrenzen = false
+            } else {
+                for (const l of geo.lagen) umriss.push({ z: top + l.z0, b: l.b0 }, { z: top + l.z1, b: l.b1 })
+            }
             if (show_schub) {
                 const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
                 if (zl.length > 1) {
@@ -1881,7 +1900,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
                     schub = schub_timoshenko(geo, V).map((p) => ({ ...p, z: top + p.z }))
                 }
             }
-        } else if (show_schub) schub_hinweis = msg('τ-Verlauf nur für Rechteck, TQ, Polygon und Schichtenstab')
+        } else if (show_schub) schub_hinweis = msg('τ-Verlauf nicht bei Querschnittswerten und Profilen')
     }
 
     const mit_sigma = show_spannungen && spannung_sf > 0.0
@@ -1906,7 +1925,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         const qs_pfad = new Two.Path(rand.map(([a, b]) => new Two.Anchor(a, b)), true)
         qs_pfad.fill = 'rgba(160,160,160,0.25)'; qs_pfad.stroke = '#808080'; qs_pfad.linewidth = 1 / dpr
         group.add(qs_pfad)
-        for (let k = 1; k + 1 < umriss.length; k++) {
+        for (let k = 1; schichtgrenzen && k + 1 < umriss.length; k++) {
             const [x1, z1] = Q(umriss[k].z, -umriss[k].b / 2), [x2, z2] = Q(umriss[k].z, umriss[k].b / 2)
             const l = new Two.Line(x1, z1, x2, z2)
             l.stroke = '#b0b0b0'; l.linewidth = 0.75 / dpr

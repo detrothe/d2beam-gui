@@ -1,3 +1,4 @@
+import { form_aus_querschnitt, form_werte, h0_aller_arten } from './querschnittsformen'
 import { lastmassen_berechnen, lastmasse_knoten } from './lastmassen';
 import { antwortspektrum, antwortspektrum_anzeige_aktualisieren } from './antwortspektrum';
 import { beben_passt_zum_antwortspektrum } from './beben_spektrum';
@@ -250,7 +251,7 @@ import {
 } from "./spann_ohne_verbund"
 import { spannglied_laenge, spannglied_lage, spannglied_ohne_verbund, spannglieder } from "./spannglied"
 import { set_wahre_tangente } from "./schicht_rechnen"
-import { beton_aktiv, h0_querschnitt } from "./kriechen_ec2"
+import { beton_aktiv } from "./kriechen_ec2"
 import { CTruss } from "./truss"
 import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
@@ -1323,6 +1324,12 @@ async function calculate() {
                 } else {
                     Iy = querschnittset[index].Iy / 100000000.0
                     area = querschnittset[index].area / 10000.0
+                    // I-Querschnitt, Rohr, Vollkreis: aus den Maßen statt der gerundeten Werte des Dialogs
+                    const form = form_werte(form_aus_querschnitt(querschnittset[index]))
+                    if (form !== null) {
+                        Iy = form.I / 100000000.0
+                        area = form.A / 10000.0
+                    }
                     b = Math.sqrt(area * area * area / Iy / 12.0)      // in m
                     console.log("BREITE=", b, Iy)
                 }
@@ -1371,7 +1378,7 @@ async function calculate() {
                 // Kriechen und Schwinden (Stufe 6b); h0 = 0: 2 A / u aus dem Querschnitt
                 const b = querschnittset[index].beton!
                 el[ielem].kr_beton = b
-                el[ielem].kr_h0 = b.h0 > 0.0 ? b.h0 : h0_querschnitt(querschnittset[index])
+                el[ielem].kr_h0 = b.h0 > 0.0 ? b.h0 : h0_aller_arten(querschnittset[index])
             }
             el[ielem].initialisiereElementdaten(ielem)
         }

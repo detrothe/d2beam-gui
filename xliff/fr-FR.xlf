@@ -8055,10 +8055,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Bernoulli 4 (w Grad 6)</source>
   <target>Bernoulli 4 (w degré 6)</target>
 </trans-unit>
-<trans-unit id="s28202906ba4f2d20">
-  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ und Polygon: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
-  <target>Avec la souris : répartition de la contrainte de cisaillement τ sur la hauteur de la section à la position du curseur (vert, échelle propre). Rectangle, section en T et polygone : τ = V S/(I b) ; barre multicouche : τ b = −dF/dx par l’équilibre d’un tronçon de barre, constante dans la zone fissurée.</target>
-</trans-unit>
 <trans-unit id="sc5f115894c4c0311">
   <source>Zeilen übernehmen aus:</source>
   <target>Reprendre les lignes de :</target>
@@ -8095,10 +8091,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Schichtenquerschnitte funktionieren nur mit Bernoulli-Stäben. Du brauchst sie für gerissenen Beton, nichtlineares Material und Vouten.</source>
   <target>Les sections multicouches ne fonctionnent qu’avec les barres de Bernoulli. Tu en as besoin pour le béton fissuré, les matériaux non linéaires et les goussets.</target>
 </trans-unit>
-<trans-unit id="sfeb94e1428c7d994">
-  <source>τ-Verlauf nur für Rechteck, TQ, Polygon und Schichtenstab</source>
-  <target>Répartition de τ uniquement pour rectangle, section en T, polygone et barre multicouche</target>
-</trans-unit>
 <trans-unit id="sac960da0d71e37a2">
   <source>Mit Spannglied im Stab ist σ_v die Spannung σ_p0 im Spannglied (ohne Spannglied beim Timoshenko-Stab zentrisch)</source>
   <target>Avec un câble dans la barre, σ_v est la contrainte σ_p0 dans le câble (sans câble, centrée pour les barres de Timoshenko)</target>
@@ -8134,10 +8126,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s33b01b503bee05ee">
   <source>aus A und Umfang</source>
   <target>à partir de A et du périmètre</target>
-</trans-unit>
-<trans-unit id="sef878de52bfcadc4">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: d2beam berechnet 2A/u beim Rechteck, TQ und Polygon selbst, der ganze äußere Umfang trocknet dabei aus. Bei Querschnittswerten, beim Hohlkasten und wenn ein Teil der Oberfläche nicht austrocknet, gib h0 selbst ein. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</source>
-  <target>N'agit que dans les combinaisons avec une durée (dialogue des combinaisons non linéaires). Le module d'élasticité ci-dessus est pris comme E_cm ; le coefficient de fluage selon l'EC 2 se rapporte à 1,05 E_cm et est donc divisé par 1,05. h0 = 0 : pour le rectangle, la section en T et le polygone, d2beam calcule lui-même 2A/u en supposant que tout le périmètre extérieur sèche. Pour les valeurs de section, les sections en caisson et si une partie de la surface ne sèche pas, saisis h0 toi-même. L'âge du béton à la mise en place s'applique aux barres présentes dès le départ au début de la chaîne, sinon à partir de leur phase de construction. Crée des sections séparées pour les éléments préfabriqués et le béton coulé en place. E(t) : le module d'élasticité ci-dessus s'applique à 28 jours, un béton plus jeune se déforme davantage sous de nouvelles charges (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</target>
 </trans-unit>
 <trans-unit id="s8c7d5ca2436c6342">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden brauchen die wirksame Dicke h0. Beim Querschnitt <x id="1" equiv-text="${ql_name.name}"/> lässt sie sich nicht berechnen, gib sie im Querschnittsdialog ein.</source>
@@ -9286,6 +9274,62 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sb9de95127ca5e3a6">
   <source>Einen Einfeldträger Schritt für Schritt eingeben, rechnen und mit der Handrechnung vergleichen. Öffnet sich in einem neuen Browser-Tab.</source>
   <target>Saisis pas à pas une poutre sur deux appuis, calcule-la et compare avec le calcul à la main. En allemand. S’ouvre dans un nouvel onglet du navigateur.</target>
+</trans-unit>
+<trans-unit id="sca8df62bef601840">
+  <source>Rohr</source>
+  <target>Tube</target>
+</trans-unit>
+<trans-unit id="se722fca650ff8f2e">
+  <source>Vollkreis</source>
+  <target>Cercle plein</target>
+</trans-unit>
+<trans-unit id="s0682b3b418e4bcd2">
+  <source>Stegdicke</source>
+  <target>Épaisseur de l’âme</target>
+</trans-unit>
+<trans-unit id="s1c59826497001012">
+  <source>Flanschdicke</source>
+  <target>Épaisseur de la semelle</target>
+</trans-unit>
+<trans-unit id="s81b3db201661e3e1">
+  <source>Wanddicke</source>
+  <target>Épaisseur de paroi</target>
+</trans-unit>
+<trans-unit id="sa830d687c4d44b9f">
+  <source>aus den Maßen:</source>
+  <target>d’après les cotes :</target>
+</trans-unit>
+<trans-unit id="s85526dc3d3385f02">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: d2beam berechnet 2A/u beim Rechteck, TQ, Polygon, I-Querschnitt, Rohr und Vollkreis selbst, der ganze äußere Umfang trocknet dabei aus. Bei Querschnittswerten, beim Hohlkasten und wenn ein Teil der Oberfläche nicht austrocknet, gib h0 selbst ein. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</source>
+  <target>N'agit que dans les combinaisons avec une durée (dialogue des combinaisons non linéaires). Le module d'élasticité ci-dessus est pris comme E_cm ; le coefficient de fluage selon l'EC 2 se rapporte à 1,05 E_cm et est donc divisé par 1,05. h0 = 0 : pour le rectangle, la section en T, le polygone, la section en I, le tube et le cercle plein, d2beam calcule lui-même 2A/u en supposant que tout le périmètre extérieur sèche. Pour les valeurs de section, les sections en caisson et si une partie de la surface ne sèche pas, saisis h0 toi-même. L'âge du béton à la mise en place s'applique aux barres présentes dès le départ au début de la chaîne, sinon à partir de leur phase de construction. Crée des sections séparées pour les éléments préfabriqués et le béton coulé en place. E(t) : le module d'élasticité ci-dessus s'applique à 28 jours, un béton plus jeune se déforme davantage sous de nouvelles charges (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).</target>
+</trans-unit>
+<trans-unit id="s306ca7b4005481f8">
+  <source>Gib einen Durchmesser größer 0 ein.</source>
+  <target>Saisis un diamètre supérieur à 0.</target>
+</trans-unit>
+<trans-unit id="see7f485d19b2349f">
+  <source>Gib alle Maße des I-Querschnitts mit Werten größer 0 ein. Der Steg darf nicht dicker sein als der Flansch breit, und beide Flansche zusammen müssen dünner sein als der Querschnitt hoch.</source>
+  <target>Saisis toutes les cotes de la section en I avec des valeurs supérieures à 0. L’âme ne doit pas être plus épaisse que la largeur de la semelle, et les deux semelles ensemble doivent être plus minces que la hauteur de la section.</target>
+</trans-unit>
+<trans-unit id="s2a069c49ff5edbe2">
+  <source>Gib Außendurchmesser und Wanddicke mit Werten größer 0 ein. Die Wanddicke muss kleiner sein als der halbe Durchmesser.</source>
+  <target>Saisis le diamètre extérieur et l’épaisseur de paroi avec des valeurs supérieures à 0. L’épaisseur de paroi doit être inférieure à la moitié du diamètre.</target>
+</trans-unit>
+<trans-unit id="s87aac1cec9d8b87b">
+  <source>τ-Verlauf nicht bei Querschnittswerten und Profilen</source>
+  <target>Pas de répartition de τ pour les valeurs de section et les profilés</target>
+</trans-unit>
+<trans-unit id="sf3f6bbbf0217b16e">
+  <source>Durchmesser außen:</source>
+  <target>Diamètre extérieur :</target>
+</trans-unit>
+<trans-unit id="s542868ba76eb1866">
+  <source>Durchmesser:</source>
+  <target>Diamètre :</target>
+</trans-unit>
+<trans-unit id="sad6ff568331a569a">
+  <source>Mit der Maus: Verlauf der Schubspannung τ über die Querschnittshöhe an der Stelle des Cursors (grün, eigener Maßstab). Rechteck, TQ, Polygon, I-Querschnitt, Rohr und Vollkreis: τ = V S/(I b); Schichtenstab: τ b = −dF/dx aus dem Gleichgewicht am Stabstück, im gerissenen Bereich konstant.</source>
+  <target>Avec la souris : répartition de la contrainte de cisaillement τ sur la hauteur de la section à la position du curseur (vert, échelle propre). Rectangle, section en T, polygone, profil en I, tube et cercle plein : τ = V S/(I b) ; barre multicouche : τ b = −dF/dx par l’équilibre d’un tronçon de barre, constante dans la zone fissurée.</target>
 </trans-unit>
 </body>
 </file>

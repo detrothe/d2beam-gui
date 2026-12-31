@@ -301,6 +301,14 @@
 				Avec un bouton, d2beam reprend le <b>coefficient de cisaillement</b> du polygone : 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, ce qui donne 5/6 pour un rectangle. Sans ce bouton, la valeur actuelle reste, la valeur par défaut est 0 (rigide au cisaillement). La contrainte de cisaillement τ = V S/(I b), aussi dans le graphique, est la valeur moyenne sur la largeur b. Dans les semelles larges ou aux bords inclinés, la répartition réelle s’en écarte.
 			</p>
 
+			<h3 id="querschnittsformen">Profil en I, tube et cercle plein</h3>
+			<p>
+				Pour <b>profil en I</b>, <b>tube</b> et <b>cercle plein</b>, tu saisis seulement les cotes en cm. d2beam en calcule A, I<sub>y</sub>, z<sub>so</sub> et le coefficient de cisaillement. Le profil en I se compose de trois tôles et est doublement symétrique. Les congés et les soudures ne sont pas pris en compte : avec les cotes des tôles d’un IPE 400, I<sub>y</sub> est environ 5 % plus petit que pour le profilé laminé, prends pour celui-ci le type « Profilé ». Les trois types fonctionnent avec tous les types de barres à section normale.
+			</p>
+			<p>
+				Tu reprends le <b>coefficient de cisaillement</b> avec le bouton à côté de « d’après les cotes » ; il suit ensuite les nouvelles cotes. Sans ce bouton, il reste à 0 (rigide au cisaillement). Pour le tube et le cercle plein, il vient de la formule de Cowper avec le coefficient de Poisson ν, pour le profil en I comme pour le polygone. Si tu choisis profil en I ou tube pour une nouvelle section alors que E = 30000 MN/m² est encore indiqué, d2beam met les valeurs de l’acier.
+			</p>
+
 			<h2 id="schichtenstab">
 				<a href="#">Barre multicouche : armatures et béton fissuré</a>
 			</h2>

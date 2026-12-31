@@ -306,6 +306,14 @@
 				Con un botón, d2beam toma el <b>coeficiente de forma</b> del polígono: 1/κ<sub>s</sub> = A/I² · ∫ S²/b dz, que en el rectángulo da 5/6. Sin el botón se mantiene el valor actual, por defecto es 0 (rígida a cortante). La tensión tangencial τ = V S/(I b), también en el gráfico, es el valor medio en el ancho b. En alas anchas o en bordes inclinados la distribución real se desvía de ella.
 			</p>
 
+			<h3 id="querschnittsformen">Perfil en I, tubo y círculo macizo</h3>
+			<p>
+				Para <b>perfil en I</b>, <b>tubo</b> y <b>círculo macizo</b> solo introduces las medidas en cm. d2beam calcula a partir de ellas A, I<sub>y</sub>, z<sub>so</sub> y el coeficiente de forma. El perfil en I se compone de tres chapas y es doblemente simétrico. No incluye radios de acuerdo ni soldaduras: con las medidas de las chapas de un IPE 400, I<sub>y</sub> es alrededor de un 5 % menor que en el perfil laminado; para este, usa el tipo «Perfil». Los tres tipos funcionan con todos los tipos de barra que tienen una sección normal.
+			</p>
+			<p>
+				Tomas el <b>coeficiente de forma</b> con el botón junto a «de las medidas»; después se adapta a las nuevas medidas. Sin el botón se queda en 0 (rígida a cortante). En el tubo y el círculo macizo procede de la fórmula de Cowper con el coeficiente de Poisson ν, en el perfil en I como en el polígono. Si en una sección nueva eliges perfil en I o tubo y todavía figura E = 30000 MN/m², d2beam pone los valores del acero.
+			</p>
+
 			<h2 id="schichtenstab">
 		<a href="#">Barra por capas: armadura y hormigón fisurado</a>
 	</h2>

@@ -382,9 +382,23 @@
 				der Mittelwert über die Breite b. In breiten Flanschen oder an schrägen Rändern weicht der wirkliche Verlauf davon ab.
 			</p>
 			<p>
-				Beim <b>Kriechen und Schwinden</b> bestimmt d2beam die wirksame Dicke h<sub>0</sub> = 2A/u beim Rechteck, TQ und Polygon
-				selbst, wenn du für h<sub>0</sub> null eingibst. Dabei trocknet der ganze äußere Umfang aus. Bei Querschnittswerten, beim
+				Beim <b>Kriechen und Schwinden</b> bestimmt d2beam die wirksame Dicke h<sub>0</sub> = 2A/u beim Rechteck, TQ, Polygon,
+				I-Querschnitt, Rohr und Vollkreis selbst, wenn du für h<sub>0</sub> null eingibst. Dabei trocknet der ganze äußere Umfang aus. Bei Querschnittswerten, beim
 				Hohlkasten und wenn ein Teil der Oberfläche nicht austrocknet, gibst du h<sub>0</sub> selbst ein.
+			</p>
+
+			<h3 id="querschnittsformen">I-Querschnitt, Rohr und Vollkreis</h3>
+			<p>
+				Bei <b>I-Querschnitt</b>, <b>Rohr</b> und <b>Vollkreis</b> gibst du nur die Maße in cm ein. d2beam berechnet daraus A, I<sub>y</sub>,
+				z<sub>so</sub> und den Schubfaktor. Der I-Querschnitt besteht aus drei Blechen und ist doppeltsymmetrisch. Ausrundungen und Schweißnähte
+				sind nicht enthalten: Bei den Blechmaßen eines IPE 400 ist I<sub>y</sub> gut 5 % kleiner als beim gewalzten Profil, nimm dafür die Art „Profil“.
+				Alle drei Arten funktionieren mit allen Stabtypen, die einen normalen Querschnitt haben.
+			</p>
+			<p>
+				Den <b>Schubfaktor</b> übernimmst du mit dem Knopf neben „aus den Maßen“, danach rechnet er bei neuen Maßen mit. Ohne den Knopf
+				bleibt er 0 (schubstarr). Beim Rohr und Vollkreis kommt er aus der Formel von Cowper mit der Querdehnzahl ν, beim
+				I-Querschnitt wie beim Polygon. Wählst du bei einem neuen Querschnitt I-Querschnitt oder Rohr und steht noch E = 30000 MN/m² da, setzt d2beam
+				die Werte von Stahl ein.
 			</p>
 
 			<h2 id="schichtenstab">

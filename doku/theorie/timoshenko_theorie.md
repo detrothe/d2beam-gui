@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 30.12.2026"
+date: "Stand 31.12.2026"
 lang: de
 ---
 
@@ -657,6 +657,27 @@ Fast der ganze Beitrag kommt aus dem Steg. Die Schubfläche ist deshalb ungefäh
 Polygonzeilen teilt es die Höhe in 200 Streifen, addiert $S(z)$ von oben nach unten auf und bildet das Integral mit den
 Werten in Streifenmitte. Bewehrung geht nicht ein. Der Wert gilt erst, wenn du ihn im Dialog mit **übernehmen** und
 **ok** bestätigst. Sonst bleibt der eingetragene Schubfaktor stehen, voreingestellt ist $0$, also schubstarr.
+
+**I-Querschnitt, Rohr und Vollkreis.** Bei diesen Querschnittsarten gibst du die Maße ein, d2beam rechnet daraus $A$,
+$I_y$ und $\kappa_s$. Der I-Querschnitt besteht aus drei Blechen, ohne Ausrundungen und ohne Schweißnähte. Sein
+$\kappa_s$ folgt aus der Formel von oben. Für $h = 40$ cm, $b = 18$ cm, $t_w = 0{,}86$ cm und $t_f = 1{,}35$ cm (die Bleche
+eines IPE 400) ergibt sich $A = 80{,}7$ cm², $I_y = 21876$ cm⁴ und $\kappa_s = 0{,}419$. Das gewalzte Profil hat wegen der
+Ausrundungen $I_y = 23130$ cm⁴, also gut 5 % mehr.
+
+Beim Rohr und beim Vollkreis verläuft die Schubspannung am Rand parallel zum Rand, die Annahme „gleichmäßig über die Breite“
+passt dort schlecht. d2beam nimmt deshalb die Formel von Cowper [29], in der auch die Querdehnzahl $\nu$ steht. Mit
+$m = d/D$ (Durchmesser innen durch außen) lautet sie
+
+$$
+\kappa_s = \frac{6\cdot(1+\nu)\cdot(1+m^2)^2}{(7+6\cdot\nu)\cdot(1+m^2)^2 + (20+12\cdot\nu)\cdot m^2} .
+$$
+
+| Querschnitt | $\nu = 0$ | $\nu = 0{,}3$ |
+|---|---|---|
+| Vollkreis ($m = 0$) | $0{,}857$ | $0{,}886$ |
+| sehr dünnes Rohr ($m \to 1$) | $0{,}500$ | $0{,}531$ |
+
+Beim dünnen Rohr wirkt also ungefähr die halbe Fläche.
 
 **Warum es eine Näherung ist.**
 

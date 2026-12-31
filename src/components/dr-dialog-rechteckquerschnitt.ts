@@ -13,12 +13,15 @@ import { check_if_name_exists } from '../pages/querschnitte';
 import { myFormat, myFormat_en } from '../pages/utility';
 import { alertdialog, AlertDialog } from '../pages/confirm_dialog';
 import { CQuer_polygon } from '../pages/quer1';
-import { TBeton, Zementklasse, festigkeitsklassen, h0_querschnitt } from '../pages/kriechen_ec2';
+import { TBeton, Zementklasse, festigkeitsklassen } from '../pages/kriechen_ec2';
+import {
+   QS_I, QS_KREIS, QS_ROHR, type TQuerschnittsform, form_ok, form_schubfaktor, form_werte, h0_aller_arten, ist_querschnittsform
+} from '../pages/querschnittsformen';
 import { bau_modus } from '../pages/kombination_nl';
 import { TPolygonZeile, brutto_werte } from '../pages/schichtquerschnitt';
 import './dr-dialog-polygon';
 import type { drDialogPolygon } from './dr-dialog-polygon';
-import { draw_querschnitt, export_svg, grafik_rechteck, grafik_TQ } from '../pages/querschnitt_grafik';
+import { draw_querschnitt, export_svg, grafik_I, grafik_kreis, grafik_rechteck, grafik_TQ } from '../pages/querschnitt_grafik';
 import { schmal_css } from '../styles/dialog-css';
 
 // Profilename, E-Modul, A, Iy, Iz, Wichte, h, b, kappa_Vz, kappa_Vy
@@ -197,6 +200,9 @@ export class drRechteckQuerSchnitt extends LitElement {
    private _initialName = '';
    private new_cross_section = true;
 
+   @state() private art = 1;                     // gewählte Querschnittsart, für die sichtbaren Zeilen
+   @state() private form_kappa = 0.0;            // Schubfaktor aus den Maßen (I-Querschnitt, Rohr, Vollkreis), 0 = Maße fehlen
+   private form_kappa_gilt = false;              // Schubfaktor übernommen: bei neuen Maßen mitrechnen
    @state() private grafik_rechteck_an = false;
    @state() private grafik_TQ_an = false;
    @state() private grafik_rechteck_ok = false;   // Grafik konnte gezeichnet werden (für Export)
@@ -451,21 +457,27 @@ export class drRechteckQuerSchnitt extends LitElement {
       (el<HTMLDetailsElement>('id_kr_details')).hidden = bau_modus !== 2;   // nur bei Bauzuständen mit Kriechen und Schwinden (Tab Haupt)
       this._h0_anzeigen(Number(el<HTMLInputElement>('id_defquerschnitt').value));
    }
-   // wirksame Dicke, mit der d2beam bei h0 = 0 rechnet, neben das Eingabefeld schreiben; art = Querschnittsart 1 bis 5
+   // wirksame Dicke, mit der d2beam bei h0 = 0 rechnet, neben das Eingabefeld schreiben; art = Querschnittsart 1 bis 8
    private _h0_anzeigen(art: number) {
       const r = this.shadowRoot;
       const anzeige = r?.getElementById('id_kr_h0_auto');
       if (!r || !anzeige) return;
       const zahl = (id: string) => Number((r.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.').trim());
-      const h0 = h0_querschnitt({
+      let stegbreite_oben = zahl('id_TQ_stegbreite_oben');
+      let flanschhoehe = zahl('id_TQ_flanschhoehe');
+      if (art === QS_I) {
+         stegbreite_oben = zahl('id_form_tw');
+         flanschhoehe = zahl('id_form_tf');
+      }
+      const h0 = h0_aller_arten({
          definedQuerschnitt: art, width: zahl('width'), height: zahl('height'),
-         flanschbreite: zahl('id_TQ_flanschbreite'), flanschhoehe: zahl('id_TQ_flanschhoehe'),
-         stegbreite_oben: zahl('id_TQ_stegbreite_oben'), stegbreite_unten: zahl('id_TQ_stegbreite_unten'),
-         steghoehe: zahl('id_TQ_steghoehe'), polygon: this.polygon
+         flanschbreite: zahl('id_TQ_flanschbreite'), flanschhoehe,
+         stegbreite_oben, stegbreite_unten: zahl('id_TQ_stegbreite_unten'),
+         steghoehe: zahl('id_TQ_steghoehe'), polygon: this.polygon, wanddicke: zahl('id_form_t')
       });
       if (!(h0 > 0)) {
          anzeige.textContent = '(' + msg('bitte eingeben') + ')';
-      } else if (art === 4 || art === 5) {
+      } else if (art >= 4) {
          anzeige.textContent = '(' + msg('aus A und Umfang') + ': ' + h0.toFixed(1) + ' mm)';
       } else {
          anzeige.textContent = '(' + msg('aus b, h') + ': ' + h0.toFixed(1) + ' mm)';
@@ -542,20 +554,39 @@ export class drRechteckQuerSchnitt extends LitElement {
                            <sl-radio-button value="3" id="id_profile" @click="${this._profil}">${msg('Profil')}</sl-radio-button>
                            <sl-radio-button value="4" id="id_TQ" @click="${this._TQ}">${msg('TQ')}</sl-radio-button>
                            <sl-radio-button value="5" id="id_polygon" @click="${this._polygon}">${msg('Polygon')}</sl-radio-button>
+                           <sl-radio-button value="6" id="id_form_i" @click="${this._form_i}">${msg('I-Querschnitt')}</sl-radio-button>
+                           <sl-radio-button value="7" id="id_form_rohr" @click="${this._form_rohr}">${msg('Rohr')}</sl-radio-button>
+                           <sl-radio-button value="8" id="id_form_kreis" @click="${this._form_kreis}">${msg('Vollkreis')}</sl-radio-button>
                         </sl-radio-group>
                      </td>
                   </tr>
 
                   <tr>
                      <td title="die Querschnittshöhe ist für die Grafik immer einzugeben">
-                        ${msg('Querschnittshöhe:')}
+                        ${this._text_hoehe()}
                      </td>
                      <td><input id="height" type="number" step="any" value="40" @change="${this._recalc_Rechteck}" @input="${this._redraw_rechteck}" /></td>
                      <td>&nbsp;[cm]</td>
                   </tr>
-                  <tr>
-                     <td><span id="id_row_width">${msg('Querschnittbreite:')}</span></td>
+                  <tr style="display: ${this.art === QS_ROHR || this.art === QS_KREIS ? 'none' : ''}">
+                     <td><span id="id_row_width">${this.art === QS_I ? msg('Flanschbreite') + ':' : msg('Querschnittbreite:')}</span></td>
                      <td><input id="width" type="number" step="any" value="30" @change="${this._recalc_Rechteck}" @input="${this._redraw_rechteck}" /></td>
+                     <td>&nbsp;[cm]</td>
+                  </tr>
+
+                  <tr style="display: ${this.art === QS_I ? '' : 'none'}">
+                     <td>${msg('Stegdicke')}:</td>
+                     <td><input id="id_form_tw" type="number" step="any" value="" @input="${this._form_rechnen}" /></td>
+                     <td>&nbsp;[cm]</td>
+                  </tr>
+                  <tr style="display: ${this.art === QS_I ? '' : 'none'}">
+                     <td>${msg('Flanschdicke')}:</td>
+                     <td><input id="id_form_tf" type="number" step="any" value="" @input="${this._form_rechnen}" /></td>
+                     <td>&nbsp;[cm]</td>
+                  </tr>
+                  <tr style="display: ${this.art === QS_ROHR ? '' : 'none'}">
+                     <td>${msg('Wanddicke')}:</td>
+                     <td><input id="id_form_t" type="number" step="any" value="" @input="${this._form_rechnen}" /></td>
                      <td>&nbsp;[cm]</td>
                   </tr>
 
@@ -608,7 +639,7 @@ export class drRechteckQuerSchnitt extends LitElement {
                   <tr>
                      <td>${msg('Schubfaktor:')}</td>
                      <td>
-                        <input id="schubfaktor" type="number" step="any" value="0.0" />
+                        <input id="schubfaktor" type="number" step="any" value="0.0" @input="${this._schubfaktor_von_hand}" />
                      </td>
                      <td>
                         &nbsp;[-]
@@ -617,10 +648,16 @@ export class drRechteckQuerSchnitt extends LitElement {
                         <button class="btn_small" @click="${this.info_schubfaktor}">i</button>
                      </td>
                   </tr>
+                  <tr id="id_zeile_form_kappa" style="display: ${ist_querschnittsform(this.art) ? '' : 'none'}">
+                     <td>${msg('aus den Maßen:')} ${this.form_kappa > 0 ? myFormat(this.form_kappa, 1, 4) : '–'}</td>
+                     <td colspan="2">
+                        <sl-button id="id_form_kappa_uebernehmen" ?disabled=${!(this.form_kappa > 0)} @click="${this._form_kappa_uebernehmen}">${msg('übernehmen')}</sl-button>
+                     </td>
+                  </tr>
                   <tr>
                      <td>${msg('Querdehnzahl:')}</td>
                      <td>
-                        <input id="querdehnzahl" type="number" step="any" value="0.3" />
+                        <input id="querdehnzahl" type="number" step="any" value="0.3" @input="${this._form_rechnen}" />
                      </td>
                      <td>&nbsp;[-]</td>
                   </tr>
@@ -683,7 +720,7 @@ export class drRechteckQuerSchnitt extends LitElement {
                   </tr>
                </table>
                <p style="font-size: 0.8rem; max-width: 36rem;">
-                  ${msg('Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: d2beam berechnet 2A/u beim Rechteck, TQ und Polygon selbst, der ganze äußere Umfang trocknet dabei aus. Bei Querschnittswerten, beim Hohlkasten und wenn ein Teil der Oberfläche nicht austrocknet, gib h0 selbst ein. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).')}
+                  ${msg('Wirkt nur bei Kombinationen mit einer Dauer (Dialog der nichtlinearen Kombinationen). Der E-Modul oben gilt als E_cm; die Kriechzahl nach EC 2 bezieht sich auf 1,05 E_cm und wird deshalb durch 1,05 geteilt. h0 = 0: d2beam berechnet 2A/u beim Rechteck, TQ, Polygon, I-Querschnitt, Rohr und Vollkreis selbst, der ganze äußere Umfang trocknet dabei aus. Bei Querschnittswerten, beim Hohlkasten und wenn ein Teil der Oberfläche nicht austrocknet, gib h0 selbst ein. Das Betonalter beim Einbau gilt für Stäbe, die von Anfang an da sind, zu Beginn der Kette, sonst ab ihrer Bauphase. Für Fertigteile und Ortbeton getrennte Querschnitte anlegen. E(t): der E-Modul oben gilt mit 28 Tagen, jüngerer Beton verformt sich unter neuen Lasten stärker (E_cm(t) = (f_cm(t)/f_cm)^0,3 E_cm).')}
                </p>
             </details>
 
@@ -808,6 +845,17 @@ export class drRechteckQuerSchnitt extends LitElement {
             if (Iy < 1) (shadow?.getElementById('traeg_y') as HTMLInputElement).value = String(Iy);
             else (shadow?.getElementById('traeg_y') as HTMLInputElement).value = myFormat_en(Iy, 1, 2);
             (shadow?.getElementById('zso') as HTMLInputElement).value = myFormat_en(h / 2, 1, 2);
+         }
+
+         if (ist_querschnittsform(defined_querschnitt)) {
+            this._form_rechnen();
+            if (!form_ok(this._form_masse(defined_querschnitt))) {
+               let text = msg('Gib einen Durchmesser größer 0 ein.');
+               if (defined_querschnitt === QS_I) text = msg('Gib alle Maße des I-Querschnitts mit Werten größer 0 ein. Der Steg darf nicht dicker sein als der Flansch breit, und beide Flansche zusammen müssen dünner sein als der Querschnitt hoch.');
+               if (defined_querschnitt === QS_ROHR) text = msg('Gib Außendurchmesser und Wanddicke mit Werten größer 0 ein. Die Wanddicke muss kleiner sein als der halbe Durchmesser.');
+               alertdialog('ok', text);
+               return;
+            }
          }
 
          if (defined_querschnitt === 5 && this.polygon.length < 2) {
@@ -1038,6 +1086,11 @@ export class drRechteckQuerSchnitt extends LitElement {
       const container = shadow?.getElementById('id_rechteck_grafik') as HTMLDivElement | null;
       if (!shadow || !container) return;
 
+      if (ist_querschnittsform(this.art)) {
+         this._redraw_form(container);
+         return;
+      }
+
       const wert = (id: string) => {
          const str = (shadow.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.').trim();
          return str === '' ? NaN : Number(str);
@@ -1083,6 +1136,7 @@ export class drRechteckQuerSchnitt extends LitElement {
 
             this._update_EA_EI();
          }
+         if (ist_querschnittsform(defined_querschnitt)) this._form_rechnen();
       }
    }
 
@@ -1133,6 +1187,8 @@ export class drRechteckQuerSchnitt extends LitElement {
       if (!root) return;
       const inp = (id: string) => root.getElementById(id) as HTMLInputElement;
 
+      this.art = mode;
+      const form = ist_querschnittsform(mode);
       let rechteck: boolean;
 
       if (mode === 1) {
@@ -1141,18 +1197,19 @@ export class drRechteckQuerSchnitt extends LitElement {
          rechteck = false;
       }
 
-      inp('width').disabled = !rechteck;
-      (root.getElementById('id_row_width') as HTMLSpanElement).style.visibility = rechteck ? 'visible' : 'hidden';
+      inp('width').disabled = !rechteck && mode !== QS_I;
+      (root.getElementById('id_row_width') as HTMLSpanElement).style.visibility = rechteck || mode === QS_I ? 'visible' : 'hidden';
 
       // Polygon: alle Werte kommen aus den Zeilen
       const polygon = mode === 5;
       inp('height').disabled = polygon;
-      inp('traeg_y').disabled = rechteck || polygon;
-      inp('area').disabled = rechteck || polygon;
-      inp('zso').disabled = rechteck || polygon;
+      inp('traeg_y').disabled = rechteck || polygon || form;
+      inp('area').disabled = rechteck || polygon || form;
+      inp('zso').disabled = rechteck || polygon || form;
 
-      // Grafik im Hauptdialog nur für Rechteck
-      (root.getElementById('id_rechteck_grafik_bereich') as HTMLDivElement).hidden = !rechteck;
+      // Grafik im Hauptdialog für Rechteck, I-Querschnitt, Rohr und Vollkreis, die anderen haben eigene Dialoge
+      (root.getElementById('id_rechteck_grafik_bereich') as HTMLDivElement).hidden = !rechteck && !form;
+      if (form) this._form_rechnen();
       if (rechteck) this._redraw_rechteck();
       this._h0_anzeigen(mode);
    }
@@ -1163,19 +1220,141 @@ export class drRechteckQuerSchnitt extends LitElement {
       this._applyMode(Number(group?.value ?? 1));
    }
 
-   _rechteck() { this._applyMode(1); }
-   _werte() { this._applyMode(2); }
+   _rechteck() {
+      this.form_kappa_vergessen();
+      this._applyMode(1);
+   }
+
+   _werte() {
+      this.form_kappa_vergessen();
+      this._applyMode(2);
+   }
 
    _profil() {
+      this.form_kappa_vergessen();
       this._applyMode(3);
       (this.shadowRoot?.getElementById('dialog_profil') as HTMLDialogElement).showModal();
    }
 
    _TQ() {
+      this.form_kappa_vergessen();
       this._applyMode(4);
       (this.shadowRoot?.getElementById('dialog_TQ') as HTMLDialogElement).showModal();
       this._redraw_TQ();
    }
+
+   //----------------------------------------------------------------------------------------------
+   //                       I-Querschnitt, Rohr, Vollkreis
+   //----------------------------------------------------------------------------------------------
+   /** Maße aus den Feldern des Dialogs in cm, leere Felder zählen als 0 */
+   private _form_masse(art: number): TQuerschnittsform {
+      const shadow = this.shadowRoot!;
+      const zahl = (id: string) => Number((shadow.getElementById(id) as HTMLInputElement).value.replace(/,/g, '.').trim());
+      return { art, h: zahl('height'), b: zahl('width'), tw: zahl('id_form_tw'), tf: zahl('id_form_tf'), t: zahl('id_form_t') };
+   }
+
+   /** Beschriftung des ersten Maßes */
+   private _text_hoehe(): string {
+      if (this.art === QS_ROHR) return msg('Durchmesser außen:');
+      if (this.art === QS_KREIS) return msg('Durchmesser:');
+      return msg('Querschnittshöhe:');
+   }
+
+   /** ein aus den Maßen übernommener Schubfaktor passt nicht zu einer anderen Querschnittsart: zurück auf 0 (schubstarr) */
+   form_kappa_vergessen() {
+      if (!this.form_kappa_gilt) return;
+      this.form_kappa_gilt = false;
+      (this.shadowRoot!.getElementById('schubfaktor') as HTMLInputElement).value = '0.0';
+   }
+
+   /** Maße eines vorhandenen Querschnitts in die Felder schreiben, vor init_name_changed aufrufen */
+   set_form(form: TQuerschnittsform, schubfaktor: number) {
+      const shadow = this.shadowRoot!;
+      const setzen = (id: string, wert: number) => {
+         let text = '';
+         if (wert > 0) text = String(wert);
+         (shadow.getElementById(id) as HTMLInputElement).value = text;
+      };
+      const ist_i = form.art === QS_I;
+      setzen('id_form_tw', ist_i ? form.tw : 0);
+      setzen('id_form_tf', ist_i ? form.tf : 0);
+      setzen('id_form_t', form.t);
+      // ein früher übernommener Schubfaktor rechnet bei neuen Maßen weiter mit
+      const nue = Number((shadow.getElementById('querdehnzahl') as HTMLInputElement).value.replace(/,/g, '.').trim());
+      const kappa = form_schubfaktor(form, nue);
+      this.form_kappa_gilt = kappa > 0 && Math.abs(kappa - schubfaktor) < 1.0e-4;
+   }
+
+   /** Querschnittswerte aus den Maßen, nach jeder Eingabe */
+   _form_rechnen() {
+      const shadow = this.shadowRoot;
+      if (!shadow || !ist_querschnittsform(this.art)) return;
+      const feld = (id: string) => shadow.getElementById(id) as HTMLInputElement;
+      const form = this._form_masse(this.art);
+      const werte = form_werte(form);
+      if (this.art !== QS_I) feld('width').value = feld('height').value;
+      if (werte === null) {
+         this.form_kappa = 0.0;
+         feld('area').value = '';
+         feld('traeg_y').value = '';
+         feld('zso').value = '';
+      } else {
+         this.form_kappa = form_schubfaktor(form, Number(feld('querdehnzahl').value.replace(/,/g, '.').trim()));
+         feld('area').value = myFormat_en(werte.A, 1, 4);
+         if (werte.I < 1) feld('traeg_y').value = String(werte.I);
+         else feld('traeg_y').value = myFormat_en(werte.I, 1, 2);
+         feld('zso').value = myFormat_en(werte.zs, 1, 3);
+         if (this.form_kappa_gilt) feld('schubfaktor').value = this.form_kappa.toFixed(4);
+      }
+      this._update_EA_EI();
+      this._redraw_rechteck();
+   }
+
+   _schubfaktor_von_hand() { this.form_kappa_gilt = false; }
+
+   _form_kappa_uebernehmen() {
+      this.form_kappa_gilt = true;
+      this._form_rechnen();
+   }
+
+   private _redraw_form(container: HTMLDivElement) {
+      const form = this._form_masse(this.art);
+      const werte = form_werte(form);
+      if (werte === null) {
+         this.grafik_rechteck_ok = false;
+         this._grafik_hinweis(container, msg('Die Grafik wird angezeigt, sobald alle Maße mit Werten größer 0 eingegeben sind.'));
+         return;
+      }
+      if (form.art === QS_I) draw_querschnitt(container, grafik_I(form.h, form.b, form.tw, form.tf));
+      else if (form.art === QS_ROHR) draw_querschnitt(container, grafik_kreis(form.h, form.t));
+      else draw_querschnitt(container, grafik_kreis(form.h, 0));
+      this._grafik_werte(container, werte.A, werte.I, werte.zs);
+      this.grafik_rechteck_ok = true;
+   }
+
+   /** neuer Querschnitt mit den Startwerten für Beton: I-Querschnitt und Rohr sind meist aus Stahl, Werte wie bei den Profilen */
+   private _stahl_vorbelegen() {
+      const shadow = this.shadowRoot;
+      if (!shadow || !this.new_cross_section) return;
+      const feld = (id: string) => shadow.getElementById(id) as HTMLInputElement;
+      if (Number(feld('emodul').value.replace(/,/g, '.').trim()) !== 30000) return;
+      feld('emodul').value = '210000';
+      feld('wichte').value = '78.5';
+      feld('querdehnzahl').value = '0.3';
+      feld('alpha_t').value = '1.2e-5';
+   }
+
+   _form_i() {
+      this._stahl_vorbelegen();
+      this._applyMode(QS_I);
+   }
+
+   _form_rohr() {
+      this._stahl_vorbelegen();
+      this._applyMode(QS_ROHR);
+   }
+
+   _form_kreis() { this._applyMode(QS_KREIS); }
 
    //----------------------------------------------------------------------------------------------
    //                       Polygon
@@ -1191,6 +1370,7 @@ export class drRechteckQuerSchnitt extends LitElement {
    async _polygon() {
       const shadow = this.shadowRoot;
       if (!shadow) return;
+      this.form_kappa_vergessen();
       this._applyMode(5);
       const feld = (id: string) => shadow.getElementById(id) as HTMLInputElement;
       const zahl = (id: string) => Number(feld(id).value.replace(/,/g, '.').trim());
