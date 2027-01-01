@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.20.0 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.20.1 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,8 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Nächster Schritt (Vorschlag, noch nicht beauftragt):** kleiner Punkt: breite Tabellen im Theorie-Handbuch (HTML) am Smartphone einzeln rollbar machen, die Seite ist bei 390 px 785 px breit.
-- **Stand beim Sichern (1.1.2027):** V4.20.0: Antwortspektrum mit freiem Spektrum **„Vier Äste, eigene Werte“** (`spektren/vier_aeste.ts`, nur
+- **Stand beim Sichern (1.1.2027):** V4.20.1 (nur Doku): Theorie-Handbuch (HTML): breite Tabellen rollen am Smartphone einzeln
+  (`tabelle.lua`, `.tabelle` in `theorie.css`), sechs lange Formeln im Text umbrechbar. Rechenkern unverändert.
+- **Davor (1.1.2027):** V4.20.0: Antwortspektrum mit freiem Spektrum **„Vier Äste, eigene Werte“** (`spektren/vier_aeste.ts`, nur
   waagerecht, Tests t54a und t123a, Handbuch 21.3, alle Sprachen), siehe Abschnitt 3a. Rechenkern unverändert, nur die Modelle
   t54–t57, t93, t94, t96, t97, t123 gerechnet; die volle Regression hat jetzt 4934 Zeilen und 960 Dateien (ausgezählt).
 - **Davor (31.12.2026):** V4.19.12 (nur Doku): Handbuch 21.3 mit Seitenzahlen aus dem NA:2023-11 und dem 0,1°-Raster.

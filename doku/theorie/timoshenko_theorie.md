@@ -4108,7 +4108,7 @@ $$
 -M_{pl} + \frac{q\cdot L^2}{8} = M_{pl} \quad\Rightarrow\quad \lambda_u = 16 .
 $$
 
-Die Durchbiegung in Feldmitte ist bis $\lambda = 12$ gleich $q\cdot L^4/(384\cdot EI_y) = \lambda\cdot M_{pl}\cdot L^2/(384\cdot EI_y)$, also
+Die Durchbiegung in Feldmitte ist bis $\lambda = 12$ gleich $q\cdot L^4/(384\cdot EI_y)$ $= \lambda\cdot M_{pl}\cdot L^2/(384\cdot EI_y)$, also
 $M_{pl}\cdot L^2/(32\cdot EI_y)$ beim ersten Fließen. Im zweiten Abschnitt kommt $5\cdot\Delta q\cdot L^4/(384\cdot EI_y)$ hinzu; bei
 $\lambda_u$ ist $w = M_{pl}\cdot L^2/(12\cdot EI_y)$. Danach bleibt $\lambda$ konstant, das System ist eine kinematische Kette.
 
@@ -4820,7 +4820,7 @@ gerechnet in einem Schritt. Das Protokoll vermerkt das.
 der Kombination kann deshalb ein Faktor auf alle Lasten des Bauablaufs angegeben werden. Der Bauablauf wird dann
 einmal mit diesem Faktor gerechnet und gesichert, alle Kombinationen mit demselben Faktor setzen dort fort.
 Beispiel (App-Test t30h, Zweifeldträger wie oben, Nutzlast $5$ kN/m am fertigen Träger):
-$M_B = 1{,}35 \cdot (-45) + 1{,}5 \cdot (-22{,}5) = -94{,}5$ kNm. Das gilt streng nur, solange alles linear ist; mit
+$M_B = 1{,}35 \cdot (-45) + 1{,}5 \cdot (-22{,}5)$ $= -94{,}5$ kNm. Das gilt streng nur, solange alles linear ist; mit
 Kriechen oder Fließen läuft der vergrößerte Bauablauf tatsächlich mit den vergrößerten Lasten durch.
 
 Haben die Lastfälle eine Kategorie (Lastfalltabelle, Abschnitt 19.5), kann im selben Dialog ein zweiter Faktor für
@@ -4870,7 +4870,7 @@ Temperatur (EC 2, B.10) ist nicht berücksichtigt.
 **Wirksame Dicke.** $A_c$ ist die Fläche des Betonquerschnitts, $u$ der Teil des Umfangs, an dem der Beton austrocknet. Mit
 der Eingabe $h_0 = 0$ bestimmt d2beam $h_0$ beim Rechteck, beim TQ und beim Polygon selbst und setzt dabei den ganzen äußeren
 Umfang an. Beispiel Plattenbalken, Platte $230/20$ cm, Steg $30/40$ cm: $A_c = 5800$ cm²,
-$u = 230 + 30 + 2\cdot 20 + (230 - 30) + 2\cdot 40 = 580$ cm, also $h_0 = 2\cdot 5800/580 = 20$ cm $= 200$ mm. Gib $h_0$ selbst
+$u = 230 + 30 + 2\cdot 20 + (230 - 30) + 2\cdot 40$ $= 580$ cm, also $h_0 = 2\cdot 5800/580 = 20$ cm $= 200$ mm. Gib $h_0$ selbst
 ein, wenn ein Teil der Oberfläche nicht austrocknet (z. B. unter einer Abdichtung), beim Hohlkasten, dessen Innenflächen im
 Polygon nicht vollständig vorkommen, und bei Querschnitten, die du nur über ihre Querschnittswerte eingibst.
 
@@ -5149,7 +5149,7 @@ Kombinationen:
 
 Mit der Umhüllenden „1-8“ zeigt d2beam je Stelle den größten und kleinsten Wert und die maßgebende Kombination:
 größtes Feldmoment $83{,}7$ kNm aus K3 (Nutzlast nur in Feld 1), Stützmoment
-$M_B = -(1{,}35 \cdot 9{,}5 + 1{,}5 \cdot 10) \cdot 6^2/8 = -125{,}2$ kNm aus K7,
+$M_B = -(1{,}35 \cdot 9{,}5 + 1{,}5 \cdot 10) \cdot 6^2/8$ $= -125{,}2$ kNm aus K7,
 $A_{\max} = 68{,}2$ kN aus K3 und $A_{\min} = 1{,}0 \cdot 21{,}375 - 1{,}5 \cdot 3{,}75 = 15{,}75$ kN aus K6.
 Hätte das zweite Feld nur $\gamma_Q \psi_0 = 1{,}05$ bekommen, läge das Stützmoment bei $-115{,}1$ kNm, also auf der
 unsicheren Seite.
@@ -5972,8 +5972,8 @@ Spannstahlgesetz).
 **Beispiel.** Das gerade Spannglied aus dem Beispiel oben ($A_p = 10$ cm², $\sigma_{p0} = 1000$ N/mm², Einfeldträger
 $L = 10$ m, Timoshenko-Stab), jetzt mit der Übertragungslänge $l_{pt} = 2$ m an beiden Enden: bei $s = 1$ m ist
 $a = 0{,}5$, also $\sigma_{p0}\cdot a = 500$ N/mm². Statisch bestimmt ist $N = M = 0$, damit
-$\sigma_c(e_p) = -0{,}5\cdot(1/0{,}1900 + 0{,}1932^2/0{,}005891)$ MN/m² $= -5{,}80$ N/mm² und
-$\Delta\sigma_p = n_p\cdot\sigma_c = 5{,}909\cdot(-5{,}80) = -34{,}27$ N/mm²: $\sigma_p = 465{,}73$ N/mm²,
+$\sigma_c(e_p)$ $= -0{,}5\cdot(1/0{,}1900 + 0{,}1932^2/0{,}005891)$ MN/m² $= -5{,}80$ N/mm² und
+$\Delta\sigma_p = n_p\cdot\sigma_c$ $= 5{,}909\cdot(-5{,}80) = -34{,}27$ N/mm²: $\sigma_p = 465{,}73$ N/mm²,
 $P = 465{,}7$ kN. Ab $s = 2$ m ist $\sigma_p = 931{,}47$ N/mm², $P = 931{,}5$ kN (Test t60e, auch im PDF).
 
 **Grafik.** Im Tab Ergebnisse zeigt das Bedienfeld die Zeile „Spannglieder σ_p“, sobald ein Stab ein Spannglied hat.

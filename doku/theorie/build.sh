@@ -22,7 +22,7 @@ done
 GEMEINSAM=(--lua-filter strich.lua --number-sections --toc --toc-depth=2 -M toc-title="Inhalt")
 
 # HTML (SVG-Bilder)
-"$PANDOC" "$QUELLE" -s --mathml --embed-resources --css theorie.css "${GEMEINSAM[@]}" \
+"$PANDOC" "$QUELLE" -s --mathml --embed-resources --css theorie.css "${GEMEINSAM[@]}" --lua-filter tabelle.lua \
   -H html_kopf.html -B html_anfang.html \
   --default-image-extension=svg -o "../../public/$NAME.html"
 # Ableitungsstrich (strich.lua): texmath macht aus \text{'} ein typographisches ’, zurück zum geraden '
