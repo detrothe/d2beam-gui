@@ -6532,8 +6532,9 @@ ein Nationaler Anhang kann andere Werte festlegen. Dann passt die Kategorie, die
 (Abschnitt „Verschiebungen und Stockwerksverschiebung“), vielleicht nicht mehr; gib $\nu$ in diesem Fall selbst ein.
 
 Für **Österreich** (ÖNORM B 1998-1:2017) nimmst du diesen Eintrag mit Typ 1, ein anderer Typ ist dort nicht zulässig. $a_{gR}$ steht im
-Ortsverzeichnis der Norm. $\gamma_I$ kann dort für die Kategorien III und IV auch von der Erdbebenzone abhängen und von den Werten
-der EN abweichen; sieh dafür, für $\beta$ und für $\nu$ in der Norm nach.
+Ortsverzeichnis der Norm. $\gamma_I$ (0,8 / 1,0 / 1,2 / 1,4) und $\beta = 0{,}2$ sind nach ziegel.at (Mauerwerk, Bemessung, Einwirkungen)
+dieselben wie in der EN. Ältere Unterlagen zur Ausgabe 2006 geben $\gamma_I$ für die Kategorien III und IV noch nach der Erdbebenzone
+gestaffelt an.
 
 **Vier Äste, eigene Werte.** Steht die Norm deines Landes nicht in der Liste, gibst du $a_g$, $S$, $T_B$, $T_C$, $T_D$,
 $\beta_0$, $q$ und $\beta$ selbst ein. Die Form ist die der EN 1998-1 mit $a_0 = 2/3$ und der Untergrenze $\beta\cdot a_g$;
