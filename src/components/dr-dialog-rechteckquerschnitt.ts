@@ -453,6 +453,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       el<HTMLInputElement>('id_kr_ts').value = String(w.ts);
       el<HTMLInputElement>('id_kr_vor').checked = w.schwinden_vor_einbau;
       el<HTMLInputElement>('id_kr_et').checked = w.e_t;
+      el<HTMLInputElement>('id_kr_nl').checked = w.nichtlinear;
       (el<HTMLDetailsElement>('id_kr_details')).open = !!b && (b.kriechen || b.schwinden);
       (el<HTMLDetailsElement>('id_kr_details')).hidden = bau_modus !== 2;   // nur bei Bauzuständen mit Kriechen und Schwinden (Tab Haupt)
       this._h0_anzeigen(Number(el<HTMLInputElement>('id_defquerschnitt').value));
@@ -499,6 +500,7 @@ export class drRechteckQuerSchnitt extends LitElement {
       b.ts = Math.max(0, zahl('id_kr_ts', 3));
       b.schwinden_vor_einbau = el<HTMLInputElement>('id_kr_vor').checked;
       b.e_t = el<HTMLInputElement>('id_kr_et').checked;
+      b.nichtlinear = el<HTMLInputElement>('id_kr_nl').checked;
       return b;
    }
 
@@ -722,6 +724,9 @@ export class drRechteckQuerSchnitt extends LitElement {
                   </tr>
                   <tr>
                      <td colspan="2"><sl-checkbox id="id_kr_et">${msg('E-Modul abhängig vom Betonalter E(t) (EC 2, 3.1.2)')}</sl-checkbox></td>
+                  </tr>
+                  <tr>
+                     <td colspan="2"><sl-checkbox id="id_kr_nl">${msg('Nichtlinear kriechen, wenn σ_c > 0,45 f_ck(t₀) (EC 2, Gl. (3.7))')}</sl-checkbox></td>
                   </tr>
                </table>
                <p style="font-size: 0.8rem; max-width: 36rem;">

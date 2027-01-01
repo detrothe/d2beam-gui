@@ -11370,9 +11370,10 @@ jedes Mal, wenn nach dem Aufbringen der Lasten Zeit vergeht, die größte
 Randspannung des Betons mit dieser Grenze. Ist sie überschritten, steht
 nach der Ausgabe der Kombination ein Hinweis im Protokoll, mit dem
 ungünstigsten Stab und der Zahl der betroffenen Stäbe. Gerechnet wird
-trotzdem linear. Bei Querschnitten mit Bewehrung oder Spannglied zählt
-die Spannung im Beton des ideellen Querschnitts. Die Festigkeit kommt
-aus EC 2, 3.1.2 (5):
+trotzdem linear, außer du wählst das nichtlineare Kriechen (nächster
+Absatz). Bei Querschnitten mit Bewehrung oder Spannglied zählt die
+Spannung im Beton des ideellen Querschnitts. Die Festigkeit kommt aus EC
+2, 3.1.2 (5):
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>β</mi><mrow><mi>c</mi><mi>c</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo>+</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>8</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">N/mm</mtext><mn>2</mn></msup><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">für </mtext><mspace width="0.333em"></mspace></mrow><mi>t</mi><mo>&lt;</mo><mn>28</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> Tage</mtext></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mspace width="1.0em"></mspace><mtext mathvariant="normal">ab 28 Tagen.</mtext></mrow><annotation encoding="application/x-tex">
 f_{ck}(t) = \beta_{cc}(t)\,(f_{ck} + 8) - 8 \ \text{N/mm}^2 \quad \text{für } t &lt; 28 \text{ Tage}, \qquad f_{ck}(t) = f_{ck} \quad \text{ab 28 Tagen.}
 </annotation></semantics></math> Unter drei Tagen verlangt die Norm
@@ -11395,6 +11396,83 @@ kN/m sind es
 N/mm², hier nicht. Die Spannung gilt für die Lasten der gerechneten
 Kombination. Die Norm meint beim Kriechen die quasi-ständigen Lasten,
 lass also nur diese über längere Zeit wirken.</p>
+<p><strong>Nichtlineares Kriechen</strong> (Schalter „Nichtlinear
+kriechen“ am Querschnitt, EC 2, 3.1.4 (4), Gl. (3.7)). Über der Grenze
+wird die Kriechzahl mit einem Faktor vergrößert:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>φ</mi><mrow><mi>n</mi><mi>l</mi></mrow></msub><mo>=</mo><mi>g</mi><mo>⋅</mo><mi>φ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>g</mi><mo>=</mo><msup><mi>e</mi><mrow><mspace width="0.167em"></mspace><mn>1</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mi>σ</mi></msub><mo>−</mo><mn>0</mn><mo>,</mo><mn>45</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">für </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>k</mi><mi>σ</mi></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><mn>45</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>k</mi><mi>σ</mi></msub><mo>=</mo><mfrac><msub><mi>σ</mi><mi>c</mi></msub><mrow><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\varphi_{nl} = g\cdot\varphi, \qquad g = e^{\,1{,}5\,(k_\sigma - 0{,}45)} \quad \text{für } k_\sigma &gt; 0{,}45, \qquad
+k_\sigma = \frac{\sigma_c}{f_{ck}(t_0)} .
+</annotation></semantics></math></p>
+<p>Die Norm beschreibt nur eine Spannung, die ab
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub><annotation encoding="application/x-tex">t_0</annotation></semantics></math>
+konstant bleibt. Für den allgemeinen Fall trifft d2beam vier
+Annahmen:</p>
+<ul>
+<li><strong>Mehrere Lasten und Umlagerung:</strong> Jeder
+Spannungszuwachs zählt mit der Festigkeit in dem Alter, in dem er
+entsteht,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>σ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>c</mi><mo>,</mo><mi>i</mi></mrow></msub><mi>/</mi><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k_\sigma(t) = \sum_i \Delta\sigma_{c,i}/f_{ck}(\tau_i)</annotation></semantics></math>.
+Mit dem Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+am Anfang des Zeitschritts kriechen in diesem Schritt alle Zuwächse.
+Lässt die Spannung nach, wird auch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+kleiner.</li>
+<li><strong>Ein Faktor je Querschnitt:</strong> Maßgebend ist die
+Druckspannung am stärker gedrückten Rand. Der Faktor gilt dann für den
+ganzen Querschnitt, also für Dehnung, Krümmung und Gleitung. Bei Biegung
+überschätzt das die Verformung etwas, denn zur Nulllinie hin ist die
+Spannung kleiner. Dafür kannst du es von Hand nachrechnen.</li>
+<li><strong>Entlang des Stabes</strong> wird
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+an den Stellen Anfang, Mitte und Ende jedes Teilelements bestimmt. Teile
+biegebeanspruchte Stäbe deshalb in mindestens zehn Teilelemente. Beim
+Zweifeldträger unten sind es besser 20.</li>
+<li><strong>Höchstens</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>σ</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k_\sigma = 1</annotation></semantics></math>,
+also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>≤</mo><mn>2</mn><mo>,</mo><mn>28</mn></mrow><annotation encoding="application/x-tex">g \le 2{,}28</annotation></semantics></math>.
+Darüber ist die Druckspannung größer als die Festigkeit. Dann steht im
+Protokoll, dass das Ergebnis nicht brauchbar ist.</li>
+</ul>
+<p>Den größten Faktor einer Kombination nennt das Protokoll. Unter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>45</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">0{,}45\,f_{ck}(t_0)</annotation></semantics></math>
+ändert der Schalter nichts.</p>
+<p><em>Beispiel Druckstab.</em> 30/60 cm, C30/37,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>33</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 33\,000</annotation></semantics></math>
+MN/m²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m, belastet nach 10 Tagen mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>−</mi><mn>2700</mn></mrow><annotation encoding="application/x-tex">N = -2700</annotation></semantics></math>
+kN:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>c</mi></msub><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\sigma_c = 15</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>σ</mi></msub><mo>=</mo><mn>15</mn><mi>/</mi><mn>24</mn><mo>,</mo><mn>1</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>622</mn></mrow><annotation encoding="application/x-tex">k_\sigma = 15/24{,}1 = 0{,}622</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><msup><mi>e</mi><mrow><mn>1</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>172</mn></mrow></msup><mo>=</mo><mn>1</mn><mo>,</mo><mn>294</mn></mrow><annotation encoding="application/x-tex">g = e^{1{,}5\cdot 0{,}172} = 1{,}294</annotation></semantics></math>.
+Nach 50 Jahren verkürzt sich der Stab um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">20{,}5</annotation></semantics></math>
+mm statt um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">16{,}9</annotation></semantics></math>
+mm mit linearem Kriechen (Test t126c).</p>
+<p><em>Beispiel Biegung.</em> Der Einfeldträger von oben mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">q = 20</annotation></semantics></math>
+kN/m hat in der Mitte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>208</mn></mrow><annotation encoding="application/x-tex">g = 1{,}208</annotation></semantics></math>
+und dort nach 50 Jahren
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>59</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w = 59{,}1</annotation></semantics></math>
+mm statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>54</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">54{,}3</annotation></semantics></math>
+mm (Test t126a).</p>
+<p><em>Beispiel Zweifeldträger.</em> Bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">2\times 10</annotation></semantics></math>
+m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">q = 20</annotation></semantics></math>
+kN/m ändert lineares Kriechen das Stützmoment nicht, es bleibt bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>250</mn></mrow><annotation encoding="application/x-tex">-250</annotation></semantics></math>
+kNm. Nichtlinear kriecht der Beton über der Stütze stärker als im Feld,
+und das Stützmoment geht auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>247</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">-247{,}5</annotation></semantics></math>
+kNm zurück (Test t126i).</p>
 <p><strong>Schwinden vor dem Einbau.</strong> Bei Fertigteilen ist ein
 Teil des Schwindens schon vor dem Einbau abgelaufen. Mit dem Schalter
 „Schwinden vor dem Einbau“ wird das bis dahin aufgelaufene Schwindmaß im

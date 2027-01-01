@@ -1,6 +1,6 @@
 import { msg } from '@lit/localize';
 import { CElement, massen_konzentriert, traegheit_abweichung, type TNormalkraftKopplung } from "./element"
-import { e_faktor, kriechspannung_pruefen, kriechzahl, schwindmass, type TKriechspannung } from "./kriechen_ec2"
+import { e_faktor, faktor_nichtlinear, fck_bezug, kriechspannung_pruefen, kriechzahl, schwindmass, type TKriechspannung } from "./kriechen_ec2"
 
 import {
     lagerkraft,
@@ -341,6 +341,10 @@ export class CTruss extends CElement {
     kr_et = 0.0
     kr_hist: { tau: number, dN: number, last: boolean }[] = []
     kr_ueber: TKriechspannung | null = null      // Betondruckspannung über 0,45 f_ck(t0) bei Belastungsbeginn
+    kr_ks = 0.0                                  // nichtlineares Kriechen: k_σ = Σ Δσ_c / f_ck(τ), Druck positiv
+    kr_g = 1.0                                   // Faktor φ_nl / φ (linear: 1)
+    kr_g_max = 1.0                               // größter Faktor, mit dem gerechnet wurde, und größtes k_σ dazu (Hinweis)
+    kr_ks_max = 0.0
     kr_phih = 0.0
     kr_tau_mitte = 0.0
     kr_N = 0.0
@@ -360,6 +364,7 @@ export class CTruss extends CElement {
         this.kr_eps = 0.0; this.kr_sek = 0.0; this.kr_et = 0.0; this.kr_N = 0.0; this.kr_Nn = 0.0
         this.kr_hist = []
         this.kr_ueber = null
+        this.kr_ks = 0.0; this.kr_g = 1.0; this.kr_g_max = 1.0; this.kr_ks_max = 0.0
         this.kr_phih = 0.0
         this.kr_schwind_vor = !!this.kr_beton?.schwinden_vor_einbau
     }
@@ -378,7 +383,14 @@ export class CTruss extends CElement {
         const dN = N - this.kr_sek
         this.kr_sek = N
         this.kr_et = 0.0
-        if (this.kr_beton!.kriechen && dN !== 0.0) this.kr_hist.push({ tau: this.kr_alter(T), dN, last: true })
+        if (this.kr_beton!.kriechen && dN !== 0.0) this.kr_geschichte(this.kr_alter(T), dN, true)
+    }
+    // Zuwachs dN im Alter tau in die Spannungsgeschichte, nichtlineares Kriechen wie im Biegestab
+    private kr_geschichte(tau: number, dN: number, last: boolean) {
+        this.kr_hist.push({ tau, dN, last })
+        if (!this.kr_beton!.nichtlinear) return
+        this.kr_ks -= dN / this.area / 1000.0 / fck_bezug(tau, this.kr_beton!)
+        this.kr_g = faktor_nichtlinear(this.kr_ks)
     }
     kr_druckspannung_pruefen(T: number) {
         if (!this.kr_aktiv() || !this.kr_beton!.kriechen) return
@@ -392,7 +404,7 @@ export class CTruss extends CElement {
         if (!b.kriechen) return 0.0
         let d = 0.0
         for (const h of this.kr_hist) if (h.last) d = Math.max(d, kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0))
-        return d / 1.05
+        return d / 1.05 * this.kr_g
     }
     // Kriechen bis t = ∞: was ab T noch aussteht – größter Zuwachs der Kriechzahl der Spannungen aus Lasten und
     // Systemänderungen bis t = ∞ bzw. relativer Rest des Schwindmaßes
@@ -401,6 +413,7 @@ export class CTruss extends CElement {
         const b = this.kr_beton!, a = this.kr_alter(T)
         let d = 0.0
         if (b.kriechen) for (const h of this.kr_hist) if (h.last) d = Math.max(d, (kriechzahl(Infinity, h.tau, b, this.kr_h0) - kriechzahl(a, h.tau, b, this.kr_h0)) / 1.05)
+        d *= this.kr_g
         if (b.schwinden) {
             const e = schwindmass(Infinity, b, this.kr_h0)
             if (e !== 0.0) d = Math.max(d, Math.abs((e - schwindmass(a, b, this.kr_h0)) / e))
@@ -413,10 +426,12 @@ export class CTruss extends CElement {
         this.kr_phih = 0.0
         if (b.kriechen) {
             for (const h of this.kr_hist) {
-                this.kr_eps += (kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0)) / 1.05 * h.dN / this.kr_EA()
+                this.kr_eps += (kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0)) / 1.05 * this.kr_g * h.dN / this.kr_EA()
             }
             this.kr_tau_mitte = Math.sqrt(a0 * a1)
-            this.kr_phih = kriechzahl(a1, this.kr_tau_mitte, b, this.kr_h0) / 1.05
+            this.kr_phih = kriechzahl(a1, this.kr_tau_mitte, b, this.kr_h0) / 1.05 * this.kr_g
+            this.kr_g_max = Math.max(this.kr_g_max, this.kr_g)
+            this.kr_ks_max = Math.max(this.kr_ks_max, this.kr_ks)
         }
         if (b.e_t) this.kr_phih += 1.0 / e_faktor(Math.sqrt(a0 * a1), b) - 1.0
         if (b.schwinden) {
@@ -429,7 +444,7 @@ export class CTruss extends CElement {
         if (!this.kr_aktiv() || this.kr_phih === 0.0) return
         const dN = this.kr_N - this.kr_Nn
         this.kr_eps += this.kr_phih * dN / this.kr_EA()
-        if (this.kr_beton!.kriechen) this.kr_hist.push({ tau: this.kr_tau_mitte, dN, last: false })
+        if (this.kr_beton!.kriechen) this.kr_geschichte(this.kr_tau_mitte, dN, false)
         this.kr_sek += dN
         this.kr_phih = 0.0
     }

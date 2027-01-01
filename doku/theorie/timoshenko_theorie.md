@@ -4920,7 +4920,7 @@ wähle dort für $E(t)$ die Klasse R, beachte aber, dass sie auch Kriechzahl und
 Betondruckspannung bei Belastungsbeginn höchstens $0{,}45\,f_{ck}(t_0)$ beträgt. Darüber kriecht der Beton stärker. d2beam vergleicht
 deshalb jedes Mal, wenn nach dem Aufbringen der Lasten Zeit vergeht, die größte Randspannung des Betons mit dieser Grenze. Ist sie
 überschritten, steht nach der Ausgabe der Kombination ein Hinweis im Protokoll, mit dem ungünstigsten Stab und der Zahl der betroffenen
-Stäbe. Gerechnet wird trotzdem linear. Bei Querschnitten mit Bewehrung oder Spannglied zählt die Spannung im Beton des ideellen
+Stäbe. Gerechnet wird trotzdem linear, außer du wählst das nichtlineare Kriechen (nächster Absatz). Bei Querschnitten mit Bewehrung oder Spannglied zählt die Spannung im Beton des ideellen
 Querschnitts. Die Festigkeit kommt aus EC 2, 3.1.2 (5):
 $$
 f_{ck}(t) = \beta_{cc}(t)\,(f_{ck} + 8) - 8 \ \text{N/mm}^2 \quad \text{für } t < 28 \text{ Tage}, \qquad f_{ck}(t) = f_{ck} \quad \text{ab 28 Tagen.}
@@ -4929,6 +4929,39 @@ Unter drei Tagen verlangt die Norm Versuche, d2beam nimmt auch dort diese Formel
 $\beta_{cc} = 0{,}845$, $f_{ck}(10) = 24{,}1$ N/mm², Grenze $10{,}85$ N/mm². Ein Einfeldträger 30/60 cm mit $L = 10$ m und $q = 20$ kN/m hat
 $\sigma_c = 13{,}89$ N/mm², hier erscheint der Hinweis. Bei $q = 15$ kN/m sind es $10{,}42$ N/mm², hier nicht. Die Spannung gilt für die
 Lasten der gerechneten Kombination. Die Norm meint beim Kriechen die quasi-ständigen Lasten, lass also nur diese über längere Zeit wirken.
+
+**Nichtlineares Kriechen** (Schalter „Nichtlinear kriechen“ am Querschnitt, EC 2, 3.1.4 (4), Gl. (3.7)). Über der Grenze wird die Kriechzahl
+mit einem Faktor vergrößert:
+
+$$
+\varphi_{nl} = g\cdot\varphi, \qquad g = e^{\,1{,}5\,(k_\sigma - 0{,}45)} \quad \text{für } k_\sigma > 0{,}45, \qquad
+k_\sigma = \frac{\sigma_c}{f_{ck}(t_0)} .
+$$
+
+Die Norm beschreibt nur eine Spannung, die ab $t_0$ konstant bleibt. Für den allgemeinen Fall trifft d2beam vier Annahmen:
+
+- **Mehrere Lasten und Umlagerung:** Jeder Spannungszuwachs zählt mit der Festigkeit in dem Alter, in dem er entsteht,
+  $k_\sigma(t) = \sum_i \Delta\sigma_{c,i}/f_{ck}(\tau_i)$. Mit dem Faktor $g$ am Anfang des Zeitschritts kriechen in diesem Schritt alle Zuwächse.
+  Lässt die Spannung nach, wird auch $g$ kleiner.
+- **Ein Faktor je Querschnitt:** Maßgebend ist die Druckspannung am stärker gedrückten Rand. Der Faktor gilt dann für den ganzen Querschnitt, also
+  für Dehnung, Krümmung und Gleitung. Bei Biegung überschätzt das die Verformung etwas, denn zur Nulllinie hin ist die Spannung kleiner. Dafür kannst du
+  es von Hand nachrechnen.
+- **Entlang des Stabes** wird $g$ an den Stellen Anfang, Mitte und Ende jedes Teilelements bestimmt. Teile biegebeanspruchte Stäbe deshalb
+  in mindestens zehn Teilelemente. Beim Zweifeldträger unten sind es besser 20.
+- **Höchstens** $k_\sigma = 1$, also $g \le 2{,}28$. Darüber ist die Druckspannung größer als die Festigkeit. Dann steht im Protokoll, dass das
+  Ergebnis nicht brauchbar ist.
+
+Den größten Faktor einer Kombination nennt das Protokoll. Unter $0{,}45\,f_{ck}(t_0)$ ändert der Schalter nichts.
+
+*Beispiel Druckstab.* 30/60 cm, C30/37, $E = 33\,000$ MN/m², $L = 10$ m, belastet nach 10 Tagen mit $N = -2700$ kN: $\sigma_c = 15$ N/mm²,
+$k_\sigma = 15/24{,}1 = 0{,}622$, $g = e^{1{,}5\cdot 0{,}172} = 1{,}294$. Nach 50 Jahren verkürzt sich der Stab um $20{,}5$ mm statt um $16{,}9$ mm mit
+linearem Kriechen (Test t126c).
+
+*Beispiel Biegung.* Der Einfeldträger von oben mit $q = 20$ kN/m hat in der Mitte $g = 1{,}208$ und dort nach 50 Jahren $w = 59{,}1$ mm statt
+$54{,}3$ mm (Test t126a).
+
+*Beispiel Zweifeldträger.* Bei $2\times 10$ m und $q = 20$ kN/m ändert lineares Kriechen das Stützmoment nicht, es bleibt bei $-250$ kNm.
+Nichtlinear kriecht der Beton über der Stütze stärker als im Feld, und das Stützmoment geht auf $-247{,}5$ kNm zurück (Test t126i).
 
 **Schwinden vor dem Einbau.** Bei Fertigteilen ist ein Teil des Schwindens schon vor dem Einbau abgelaufen. Mit
 dem Schalter „Schwinden vor dem Einbau“ wird das bis dahin aufgelaufene Schwindmaß im ersten Zeitschritt mit

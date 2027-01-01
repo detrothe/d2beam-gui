@@ -21,6 +21,7 @@ export class TBeton {
     ts = 3.0;                      // Betonalter am Ende der Nachbehandlung (Beginn des Trocknungsschwindens)
     schwinden_vor_einbau = false;  // Schwinden, das vor dem Einbau aufgetreten ist, beim Einbau ansetzen
     e_t = false;                   // E-Modul abhängig vom Betonalter (EC 2, 3.1.2 und (3.5))
+    nichtlinear = false;           // nichtlineares Kriechen über 0,45 f_ck(t0), EC 2, 3.1.4 (4), Gl. (3.7)
 }
 
 export const festigkeitsklassen: [string, number][] = [
@@ -45,6 +46,7 @@ export function beton_aus_datei(d: any): TBeton | null {
     b.schwinden = b.schwinden === true;
     b.schwinden_vor_einbau = b.schwinden_vor_einbau === true;
     b.e_t = b.e_t === true;
+    b.nichtlinear = b.nichtlinear === true;
     if (b.zement !== 'S' && b.zement !== 'R') b.zement = 'N';
     for (const k of ['fck', 'RH', 'h0', 'alter_einbau', 'ts'] as const) {
         const v = Number(b[k]);
@@ -180,6 +182,23 @@ export function fck_alter(t: number, b: TBeton): number {
 //------------------------------------------------------------------------------------------------
 // Grenze des linearen Kriechens nach 3.1.4 (4): Betondruckspannung im Alter t0 höchstens 0,45 f_ck(t0)
 const K_SIGMA_LINEAR = 0.45;
+
+// Spannungs-Festigkeitsverhältnis k_σ höchstens 1: darüber wäre die Druckfestigkeit überschritten
+export const K_SIGMA_MAX = 1.0;
+
+//------------------------------------------------------------------------------------------------
+// φ_nl / φ nach Gl. (3.7) für das Spannungs-Festigkeitsverhältnis k_σ = σ_c / f_ck(t0)
+export function faktor_nichtlinear(k_sigma: number): number {
+    if (k_sigma <= K_SIGMA_LINEAR) return 1.0;
+    return Math.exp(1.5 * (Math.min(k_sigma, K_SIGMA_MAX) - K_SIGMA_LINEAR));
+}
+
+//------------------------------------------------------------------------------------------------
+// Festigkeit [N/mm²], auf die ein Spannungszuwachs im Alter tau bezogen wird; mindestens 1 N/mm², denn bei sehr jungem Beton
+// ergibt 3.1.2 (5) null
+export function fck_bezug(tau: number, b: TBeton): number {
+    return Math.max(1.0, fck_alter(tau, b));
+}
 
 export interface TKriechspannung {
     sigma: number;                  // größte Betondruckspannung [N/mm²], positiv

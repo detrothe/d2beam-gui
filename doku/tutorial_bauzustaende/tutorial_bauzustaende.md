@@ -688,7 +688,8 @@ Momente in kNm (beim Riegel das größte Feldmoment):
 
 > **Hinweis im Protokoll:** Ab B4 meldet d2beam, dass die Betondruckspannung bei Belastungsbeginn größer ist als
 > 0,45 f~ck~(t~0~). Das ist die Grenze für lineares Kriechen in EN 1992-1-1, 3.1.4 (4). Im EG-Stiel sind es im Alter von
-> 21 Tagen 14,0 N/mm² bei einer Grenze von 12,85 N/mm². Der Beton kriecht dann etwas stärker, als d2beam rechnet.
+> 21 Tagen 14,0 N/mm² bei einer Grenze von 12,85 N/mm². Der Beton kriecht dann etwas stärker, als d2beam rechnet. Mit dem Häkchen
+> **Nichtlinear kriechen** im Querschnitt kannst du das berücksichtigen (EC 2, Gl. (3.7)).
 
 ## Was du daraus lernst
 

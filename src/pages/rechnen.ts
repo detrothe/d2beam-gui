@@ -251,7 +251,7 @@ import {
 } from "./spann_ohne_verbund"
 import { spannglied_laenge, spannglied_lage, spannglied_ohne_verbund, spannglieder } from "./spannglied"
 import { set_wahre_tangente } from "./schicht_rechnen"
-import { beton_aktiv, TBeton } from "./kriechen_ec2"
+import { beton_aktiv, K_SIGMA_MAX, TBeton } from "./kriechen_ec2"
 import { CTruss } from "./truss"
 import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
@@ -5795,22 +5795,36 @@ function rubin_meldungen() {
 function kriechspannung_hinweis() {
     //-----------------------------------------------------------------------------------------------------------
     // Kriechen: Betondruckspannung zu Beginn eines Zeitabschnitts der Kette über 0,45 f_ck(t0), EN 1992-1-1, 3.1.4 (4).
-    // Eine Zeile je Kombination mit dem ungünstigsten Stab
-    const staebe = new Set<number>()
-    let ie_max = -1
-    for (const ie of kr_el) {
-        if (!el[ie].isActive || !el[ie].kr_ueber) continue
-        staebe.add(el_gruppe(ie))
-        if (ie_max < 0) ie_max = ie
-        else if (el[ie].kr_ueber.sigma * el[ie_max].kr_ueber.grenze > el[ie_max].kr_ueber.sigma * el[ie].kr_ueber.grenze) ie_max = ie
+    // Je Kombination der ungünstigste Stab, getrennt für lineares und nichtlineares Kriechen
+    for (const nichtlinear of [false, true]) {
+        const staebe = new Set<number>()
+        let ie_max = -1, faktor = 1.0, k_sigma = 0.0
+        for (const ie of kr_el) {
+            if (!el[ie].isActive || el[ie].kr_beton.nichtlinear !== nichtlinear) continue
+            faktor = Math.max(faktor, el[ie].kr_g_max)
+            k_sigma = Math.max(k_sigma, el[ie].kr_ks_max)
+            if (!el[ie].kr_ueber) continue
+            staebe.add(el_gruppe(ie))
+            if (ie_max < 0) ie_max = ie
+            else if (el[ie].kr_ueber.sigma * el[ie_max].kr_ueber.grenze > el[ie_max].kr_ueber.sigma * el[ie].kr_ueber.grenze) ie_max = ie
+        }
+        if (ie_max >= 0) {
+            const u = el[ie_max].kr_ueber
+            const sigma = myFormat(u.sigma, 2, 2)
+            const grenze = myFormat(u.grenze, 2, 2)
+            const alter = myFormat(u.alter, 0, 1)
+            if (nichtlinear) {
+                write_hinweis(msg(str`Hinweis: Stab ${el_name(ie_max)}: Die Betondruckspannung ist im Alter von ${alter} Tagen mit ${sigma} N/mm² größer als 0,45 f_ck(t₀) = ${grenze} N/mm². Das Kriechen ist nichtlinear gerechnet (EN 1992-1-1, Gl. (3.7)).`))
+            } else {
+                write_hinweis(msg(str`Hinweis: Stab ${el_name(ie_max)}: Die Betondruckspannung ist im Alter von ${alter} Tagen mit ${sigma} N/mm² größer als 0,45 f_ck(t₀) = ${grenze} N/mm² (EN 1992-1-1, 3.1.4 (4)). Der Beton kriecht dann stärker als gerechnet, d2beam rechnet das Kriechen linear.`))
+            }
+            if (staebe.size > 1) write_hinweis(msg(str`Die Grenze 0,45 f_ck(t₀) ist in ${staebe.size} Stäben überschritten, genannt ist der ungünstigste.`))
+        }
+        if (nichtlinear && faktor > 1.0) write(msg(str`Nichtlineares Kriechen: größter Faktor φ_nl/φ = ${myFormat(faktor, 3, 3)}`))
+        if (nichtlinear && k_sigma > K_SIGMA_MAX) {
+            write_hinweis(msg('Hinweis: Die Betondruckspannung ist größer als f_ck(t₀). Der Faktor φ_nl/φ ist auf den Wert für σ_c = f_ck(t₀) begrenzt, das Ergebnis ist nicht brauchbar.'))
+        }
     }
-    if (ie_max < 0) return
-    const u = el[ie_max].kr_ueber
-    const sigma = myFormat(u.sigma, 2, 2)
-    const grenze = myFormat(u.grenze, 2, 2)
-    const alter = myFormat(u.alter, 0, 1)
-    write_hinweis(msg(str`Hinweis: Stab ${el_name(ie_max)}: Die Betondruckspannung ist im Alter von ${alter} Tagen mit ${sigma} N/mm² größer als 0,45 f_ck(t₀) = ${grenze} N/mm² (EN 1992-1-1, 3.1.4 (4)). Der Beton kriecht dann stärker als gerechnet, d2beam rechnet das Kriechen linear.`))
-    if (staebe.size > 1) write_hinweis(msg(str`Die Grenze 0,45 f_ck(t₀) ist in ${staebe.size} Stäben überschritten, genannt ist der ungünstigste.`))
 }
 
 //---------------------------------------------------------------------------------------------------------------

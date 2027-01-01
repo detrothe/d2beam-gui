@@ -8,6 +8,7 @@ Die Sollwerte sind Handrechnungen bzw. exakte Lösungen der Differentialgleichun
 """
 import glob
 import json
+import copy
 import math
 import os
 import re
@@ -6170,6 +6171,126 @@ _pr124('t125g_temperatur_zso_null', 'Rechteck mit z_so = 0 in der Datei: u aus T
        lambda z: abs(wert(z, 'Knotenverformungen', '2', 1, '## Lastfall 1')))
 _pr124('t125e_sigma_c_fachwerk', 'Hinweis σ_c > 0,45 f_ck(t0): zwei Stäbe, ungünstigster Stab 1', 1.0, 0,
        lambda z: float(_hinweise125(z)[0][0] == '1' and any(r.startswith('Die Grenze 0,45 f_ck(t₀) ist in 2 Stäben') for r in z)))
+
+# t126: nichtlineares Kriechen, EN 1992-1-1, Gl. (3.7): unabhängige Rechnung je Querschnitt in Zuwächsen, Faktor aus dem Mittel
+# von Schrittanfang und -ende (die App nimmt den Anfang), k_σ = Σ Δσ_c / f_ck(τ), höchstens 1
+def _fck126(t):
+    return 30.0 if t >= 28 else 38 * math.exp(0.25 * (1 - math.sqrt(28 / t))) - 8
+def _faktor126(k):
+    return math.exp(1.5 * (min(k, 1.0) - 0.45)) if k > 0.45 else 1.0
+class _Schnitt126(_Schnitt124):
+    def beginn(self, N, M):
+        super().beginn(N, M)
+        self.f, self.ks = (0.0, 0.0), self._ks((0.0, 0.0), self.el, 10.0)
+    def _ks(self, alt, de, t):
+        return tuple(a - 33000 * (de[0] + z * de[1]) / _fck126(t) for a, z in zip(alt, (-0.3, 0.3)))
+    def last(self, N, M):
+        x = self.loese(N, M, *self.f, 0.0)
+        x = (x[0] - self.f[0], x[1] - self.f[1])
+        d = (x[0] - self.el[0], x[1] - self.el[1])
+        self.hist.append((self.t, self.t, *d)); self.ks = self._ks(self.ks, d, self.t); self.el = x
+    def schritt(self, t, N, M, merken=False):
+        d0 = d1 = 0.0
+        for ta, tb, h0, h1 in self.hist:
+            p = (_phi124(t, ta) + _phi124(t, tb) - _phi124(self.t, ta) - _phi124(self.t, tb)) / 2
+            d0 += p * h0; d1 += p * h1
+        phih, g0, x = _phi124(t, self.t) / 2, _faktor126(max(self.ks)), self.el
+        g = g0
+        for _ in range(15):
+            f = (self.f[0] + g * (d0 + phih * (x[0] - self.el[0])), self.f[1] + g * (d1 + phih * (x[1] - self.el[1])))
+            e, k = self.loese(N, M, *f, 0.0)
+            x = (e - f[0], k - f[1])
+            dx = (x[0] - self.el[0], x[1] - self.el[1])
+            ks = self._ks(self.ks, dx, math.sqrt(t * self.t))
+            g = (g0 + _faktor126(max(ks))) / 2
+        if merken:
+            self.hist.append((self.t, t, *dx))
+            self.f, self.ks, self.el, self.t, self.eps, self.kap = f, ks, x, t, e, k
+        return k
+def _schnitt126(N, M, lasten=(), t_ende=18250.0, n=100, **kw):
+    """lasten: (Alter, N, M) weitere Laststufen; t_ende ab der letzten Last"""
+    s = _Schnitt126(**dict(dict(schwinden=False), **kw))
+    s.beginn(N, M)
+    t0 = 10.0
+    for stufe in list(lasten) + [None]:
+        dauer = (stufe[0] - t0) if stufe else t_ende
+        for i in range(n + 1):
+            s.schritt(t0 + 10 ** (-3 + (math.log10(dauer) + 3) * i / n), N, M, True)
+        if stufe:
+            t0, N, M = stufe
+            s.last(N, M)
+    return s
+def _relax126(N, l_ende=18250.0, n=150):
+    """N(t) bei festgehaltener Dehnung, bezogen auf die Dehnung nach der Belastung"""
+    s = _Schnitt126(schwinden=False)
+    s.beginn(N, 0.0)
+    ziel = s.eps
+    for i in range(n + 1):
+        t = 10 + 10 ** (-3 + (math.log10(l_ende) + 3) * i / n)
+        N0, N1 = N, N * 0.99
+        for _ in range(8):
+            s.schritt(t, N0, 0.0); e0 = _eps126(s, t, N0)
+            e1 = _eps126(s, t, N1)
+            if abs(e1 - e0) < 1e-16: break
+            N0, N1 = N1, N1 - (e1 - ziel) * (N1 - N0) / (e1 - e0)
+        N = N1
+        s.schritt(t, N, 0.0, True)
+    return N
+def _eps126(s, t, N):
+    k = copy.copy(s); k.hist = list(s.hist); k.schritt(t, N, 0.0, True)
+    return k.eps
+def _zweifeld126(q=20.0, m=40, n=25):
+    """Stützmoment 2 × 10 m unter q: ∫ x κ dx = 0 (Simpson mit m Abschnitten)"""
+    xs = [10 * i / m for i in range(m + 1)]
+    gew = [(1 if i in (0, m) else 4 if i % 2 else 2) * 10 / m / 3 for i in range(m + 1)]
+    S = [_Schnitt126(schwinden=False) for _ in xs]
+    mom = lambda x, X: q * x * (10 - x) / 2 + X * x / 10
+    X = -q * 100 / 8
+    for s, x in zip(S, xs): s.beginn(0.0, mom(x, X))
+    for i in range(n + 1):
+        t = 10 + 10 ** (-3 + (math.log10(18250) + 3) * i / n)
+        f = lambda Y: sum(w * x * s.schritt(t, 0.0, mom(x, Y)) for w, x, s in zip(gew, xs, S))
+        X0, X1 = X, X + 1.0
+        for _ in range(3):
+            f0, f1 = f(X0), f(X1)
+            if abs(f1 - f0) < 1e-16 or abs(f1) < 1e-13: break
+            X0, X1 = X1, X1 - f1 * (X1 - X0) / (f1 - f0)
+        X = X1
+        for s, x in zip(S, xs): s.schritt(t, 0.0, mom(x, X), True)
+    return X
+def _faktor_text126(z):
+    return [zahl(r.split('=')[1]) for r in z if r.startswith('Nichtlineares Kriechen: größter Faktor')]
+# a) statisch bestimmt: w = ∫ (1 + φ g(x)) κ_el M̄ dx, M̄ = x/2 bis zur Mitte
+_ph126, _EI126 = _phi124(18260.0, 10.0), 33000e3 * 0.0054
+def _w126(q, n=2000):
+    s = 0.0
+    for i in range(n):
+        x = (i + 0.5) * 5 / n
+        M = q * x * (10 - x) / 2
+        s += M / _EI126 * (1 + _ph126 * _faktor126(M / _W125 / _fck126(10))) * x / 2 * 5 / n
+    return 2 * s * 1000
+_pr124('t126a_nl_kriechen_biegung', 'nichtlineares Kriechen: w(L/2) [mm]', _w126(20.0), 0.03, lambda z: wert(z, 'Knotenverformungen', '7', 2, _K124))
+_pr124('t126a_nl_kriechen_biegung', 'nichtlineares Kriechen: größter Faktor φ_nl/φ nach Gl. (3.7)', math.exp(1.5 * (250 / _W125 / _fck126(10) - 0.45)), 0.0006, lambda z: _faktor_text126(z)[0])
+_pr124('t126b_nl_kriechen_unter_grenze', 'k_σ < 0,45: w(L/2) wie linear [mm]', 5 * 15 * 1e4 / 384 / _EI126 * (1 + _ph126) * 1000, 0.011, lambda z: wert(z, 'Knotenverformungen', '3', 2, _K124))
+_pr124('t126b_nl_kriechen_unter_grenze', 'k_σ < 0,45: kein Hinweis', 0, 0, lambda z: float(len(_hinweise125(z)) + len(_faktor_text126(z))))
+_g126 = math.exp(1.5 * (15 / _fck126(10) - 0.45))
+for _m, _kn126 in (('t126c_nl_kriechen_druck', '2'), ('t126e_nl_kriechen_fachwerk', '3')):
+    _pr124(_m, 'Druck: u(L) = N L/EA (1 + φ_nl) [mm]', -2700 * 10 / (33000e3 * 0.18) * (1 + _ph126 * _g126) * 1000, 0.006, lambda z, k=_kn126: wert(z, 'Knotenverformungen', k, 1, _K124))
+    _pr124(_m, 'Druck: Faktor φ_nl/φ', _g126, 0.0006, lambda z: _faktor_text126(z)[0])
+# d) von Hand: ε = ε1 [φ(28, 10) g1 + (φ(T, 10) − φ(28, 10)) g2] + ε2 φ(T, 28) g2
+_k126 = [2000 / 180 / _fck126(10), 2000 / 180 / _fck126(10) + 1000 / 180 / 30]
+_e126 = [2000 / (33000e3 * 0.18), 1000 / (33000e3 * 0.18)]
+_T126 = 28.0 + 18250
+_u126 = sum(_e126) + _e126[0] * (_phi124(28.0, 10.0) * _faktor126(_k126[0]) + (_phi124(_T126, 10.0) - _phi124(28.0, 10.0)) * _faktor126(_k126[1])) + _e126[1] * _phi124(_T126, 28.0) * _faktor126(_k126[1])
+_pr124('t126d_nl_kriechen_zwei_lasten', 'zwei Lasten: u(L) [mm]', -_u126 * 1e4, 0.006, lambda z: wert(z, 'Knotenverformungen', '2', 1, '## Kombination 2'))
+_s126 = _schnitt126(-4000.0, 0.0, stahl=[(2e-3, 0.05), (2e-3, 0.55)])
+_pr124('t126f_nl_kriechen_betonstahl', 'Betonstahl: σ_s nach dem Kriechen [N/mm²]', 200000 * _s126.eps, 0.3, lambda z: zahl(tabelle(ab_ueberschrift(z, _K124), 'Element 1  (ideelle')[1][2]))
+_pr124('t126f_nl_kriechen_betonstahl', 'Betonstahl: σ_c nach dem Kriechen [N/mm²]', 33000 * _s126.el[0], 0.02, lambda z: zahl(tabelle(ab_ueberschrift(z, _K124), 'Element 1  (ideelle')[0][2]))
+_pr124('t126g_nl_kriechen_relaxation', 'Relaxation: N am Ende [kN]', _relax126(-3000.0), 3.0, lambda z: wert(z, 'Stabendkräfte', '1', 1, '## Kombination 2'))
+_pr124('t126h_nl_kriechen_ueber_fck', 'σ_c > f_ck(t0): Faktor begrenzt auf exp(1,5 · 0,55)', math.exp(0.825), 0.0006, lambda z: _faktor_text126(z)[0])
+_pr124('t126h_nl_kriechen_ueber_fck', 'σ_c > f_ck(t0): Hinweis', 1, 0, lambda z: float(sum(r.startswith('Hinweis: Die Betondruckspannung ist größer als f_ck(t₀)') for r in z)))
+_X126 = _zweifeld126()
+_pr124('t126i_nl_kriechen_zweifeld', 'Zweifeldträger: Stützmoment nach nichtlinearem Kriechen [kNm] (linear −250)', _X126, 0.3, lambda z: zahl([r for r in tabelle(ab_ueberschrift(z, _K124), 'Stabendkräfte') if r[0] == '1.20'][0][6]))
 
 
 def main():

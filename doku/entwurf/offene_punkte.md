@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.23.0 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.24.0 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (1.1.2027):** V4.23.0: Hinweis im Protokoll, wenn die Betondruckspannung bei Belastungsbeginn über
+- **Stand beim Sichern (1.1.2027):** V4.24.0: nichtlineares Kriechen nach EN 1992-1-1, Gl. (3.7) auf Wunsch (Häkchen am Querschnitt, Dateiversion 26),
+  Tests t126a–i, Handbuch Kap. 18. Volle Regression: 5039 Zeilen und 993 Dateien.
+- **Davor (1.1.2027):** V4.23.0: Hinweis im Protokoll, wenn die Betondruckspannung bei Belastungsbeginn über
   0,45 f_ck(t_0) liegt (`kr_druckspannung_pruefen`, `kriechspannung_hinweis`), Tests t125a–g. Beim Rechteck
   rechnet d2beam jetzt immer mit z_so = h/2: Der mit „Neues System“ angelegte Querschnitt hatte z_so = 0, ungleichmäßige Temperatur dehnte die
   Stabachse dann um α_T·T_o statt um α_T·(T_o + T_u)/2. Volle Regression: 5024 Zeilen und 984 Dateien.
@@ -333,7 +335,8 @@ Entwurf: `schichtenstab_entwurf.md`.
   nicht mehr (Test t65i).
   **Offen bei der Vorspannung:** P2 nachträglicher Verbund (Reibung, Keilschlupf; zurückgestellt), P4 zeitabhängige
   Verluste beim Schichtenstab, Bauphasen mit Spannglied. Beim Timoshenko-Stab seit V4.22.0 fertig (auch Th. II. O.).
-- Kriechen über 0,45 f_ck(t_0): seit V4.23.0 Hinweis im Protokoll (t125a–g). Nicht gerechnet wird die nichtlineare Kriechzahl, Gl. (3.7).
+- Kriechen über 0,45 f_ck(t_0): Hinweis seit V4.23.0, auf Wunsch nichtlinear nach Gl. (3.7) seit V4.24.0 (`TBeton.nichtlinear`, Timoshenko- und
+  Fachwerkstab). Ein Faktor je Querschnitt aus der Randspannung; nicht gerechnet wird die Verteilung über die Höhe.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.

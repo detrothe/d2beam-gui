@@ -9779,6 +9779,22 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Die Grenze 0,45 f_ck(t₀) ist in <x id="0" equiv-text="${staebe.size}"/> Stäben überschritten, genannt ist der ungünstigste.</source>
   <target>Il limite 0,45 f_ck(t₀) è superato in <x id="0" equiv-text="${staebe.size}"/> aste; è indicata la più sfavorevole.</target>
 </trans-unit>
+<trans-unit id="s4a43ec4d4c7012be">
+  <source>Nichtlinear kriechen, wenn σ_c &gt; 0,45 f_ck(t₀) (EC 2, Gl. (3.7))</source>
+  <target>Viscosità non lineare se σ_c &gt; 0,45 f_ck(t₀) (EC 2, eq. (3.7))</target>
+</trans-unit>
+<trans-unit id="s7696316c35452a52">
+  <source>Hinweis: Stab <x id="0" equiv-text="${el_name(ie_max)}"/>: Die Betondruckspannung ist im Alter von <x id="1" equiv-text="${alter}"/> Tagen mit <x id="2" equiv-text="${sigma}"/> N/mm² größer als 0,45 f_ck(t₀) = <x id="3" equiv-text="${grenze}"/> N/mm². Das Kriechen ist nichtlinear gerechnet (EN 1992-1-1, Gl. (3.7)).</source>
+  <target>Nota: Asta <x id="0" equiv-text="${el_name(ie_max)}"/>: all’età di <x id="1" equiv-text="${alter}"/> giorni la tensione di compressione del calcestruzzo di <x id="2" equiv-text="${sigma}"/> N/mm² supera 0,45 f_ck(t₀) = <x id="3" equiv-text="${grenze}"/> N/mm². La viscosità è calcolata in modo non lineare (EN 1992-1-1, eq. (3.7)).</target>
+</trans-unit>
+<trans-unit id="s7e8827b0a3033906">
+  <source>Nichtlineares Kriechen: größter Faktor φ_nl/φ = <x id="0" equiv-text="${myFormat(faktor, 3, 3)}"/></source>
+  <target>Viscosità non lineare: fattore massimo φ_nl/φ = <x id="0" equiv-text="${myFormat(faktor, 3, 3)}"/></target>
+</trans-unit>
+<trans-unit id="sae56a01a2f30789b">
+  <source>Hinweis: Die Betondruckspannung ist größer als f_ck(t₀). Der Faktor φ_nl/φ ist auf den Wert für σ_c = f_ck(t₀) begrenzt, das Ergebnis ist nicht brauchbar.</source>
+  <target>Nota: La tensione di compressione del calcestruzzo supera f_ck(t₀). Il fattore φ_nl/φ è limitato al valore per σ_c = f_ck(t₀); il risultato non è utilizzabile.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

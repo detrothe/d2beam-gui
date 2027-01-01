@@ -4576,3 +4576,49 @@ m.d["combination"] = [["Phase 1", "0", "1"], ["Phase 2", "0", "0"]]; m.d["ncombi
 _k1 = knl(); _k1.update({"dauer": 18250, "dphi": 0.02})
 m.d["kombination_nl"] = [bau(_k1), bau(knl(ausgang=1))]
 m.save("t125f_sigma_c_bauphasen.d2beam")
+
+# t126: nichtlineares Kriechen nach EN 1992-1-1, Gl. (3.7), Dateiversion 26. Querschnitt, Alter und Grenze wie t125, unabhängige
+#   Rechnung in pruefen.py
+#   a) q = 20 kN/m, zehn Teilelemente; b) q = 15 kN/m: unter der Grenze, wie linear; c) Druck F = 2700 kN (k_σ = 0,622)
+#   d) Kette: F = 2000 kN im Alter 10 Tage, dazu 1000 kN im Alter 28 Tage; e) wie c als Fachwerkstäbe
+#   f) Betonstahl oben und unten, F = 4000 kN; g) Relaxation: P = 3000 kN, danach Kopf festgehalten und entlastet
+#   h) F = 5000 kN: σ_c > f_ck(t0), Faktor begrenzt; i) zwei Felder 2 × 10 m, q = 20 kN/m: Umlagerung von der Stütze ins Feld
+_B126 = dict(beton(fck=30), nichtlinear=True)
+def zeit126(name, aendern=None, **kw):
+    m = zeit124(name, _Z30, _B126, **dict(dict(stahl=False, spann=False, nTeil=1, q=0.0), **kw))
+    m.d["version"] = 26
+    if aendern: aendern(m)
+    m.save(name + ".d2beam")
+    return m
+zeit126("t126a_nl_kriechen_biegung", q=20.0, nTeil=10)
+zeit126("t126b_nl_kriechen_unter_grenze", q=15.0, nTeil=2)
+zeit126("t126c_nl_kriechen_druck", F=2700.0)
+def _kette126(m):
+    m.d["combination"] = [["K1", "0", "2"], ["K2", "0", "1"]]; m.d["ncombinations"] = 2
+    k1, k2 = knl(), knl(ausgang=1)
+    k1.update({"dauer": 18, "dphi": 0.02}); k2.update({"dauer": 18250, "dphi": 0.02})
+    m.d["kombination_nl"] = [k1, k2]
+zeit126("t126d_nl_kriechen_zwei_lasten", _kette126, F=1000.0)
+m = M("t126e", nlf=1, kombis=[["K1", "1"]]); m.d["version"] = 26
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c30", 33000, 30, 60, _B126)
+kn = [m.knoten(5.0 * i, 0) for i in range(3)]
+for i in range(2):
+    st = m.stab(kn[i], kn[i + 1]); st["stabTyp"] = 1; st["name_querschnitt"] = "c30"
+m.lager(kn[0], (1, 1, 1)); m.lager(kn[1], (0, 1, 1)); m.lager(kn[2], (0, 1, 1))
+m.knotenlast(kn[2], 1, -2700.0, 0.0)
+_k1 = knl(); _k1.update({"dauer": 18250, "dphi": 0.02}); m.d["kombination_nl"] = [_k1]
+m.save("t126e_nl_kriechen_fachwerk.d2beam")
+zeit126("t126f_nl_kriechen_betonstahl", stahl="symmetrisch", F=4000.0)
+m = M("t126g", nlf=2, kombis=[["Last", "1", ""], ["Relaxation", "", "1"]]); m.d["version"] = 26
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c30", 33000, 30, 60, _B126)
+A = m.knoten(0, 0); B = m.knoten(0, -3)
+m.stab(A, B)["name_querschnitt"] = "c30"; m.lager(A, (1, 1, 1)); m.lager(B, (0, 1, 0))
+m.knotenlast(B, 1, 0.0, 3000.0); m.knotenlast(B, 2, 0.0, -3000.0)
+k2 = bau(knl(ausgang=1), lager_ein="2"); k2.update({"dauer": 18250, "dphi": 0.02})
+m.d["kombination_nl"] = [bau(knl()), k2]
+m.save("t126g_nl_kriechen_relaxation.d2beam")
+zeit126("t126h_nl_kriechen_ueber_fck", F=5000.0)
+def _toleranz126(m): m.d["epsForce_tol"] = "1e-8"            # wie voreingestellt, 1e-12 geht bei so vielen Elementen in der Rundung unter
+zeit126("t126i_nl_kriechen_zweifeld", _toleranz126, q=20.0, staebe=2, nTeil=20)

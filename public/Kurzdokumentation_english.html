@@ -574,7 +574,7 @@
 		With “Consider construction stages” in the Main tab, the block <b>Construction sequence</b> appears in the Combinations tab. Construction stages B1, B2, … are calculated one after the other, each continuing from the previous one. For each stage you enter the load factors of the newly added load cases and the change of the system (install or remove members, supports, hinges), and optionally a duration for creep and shrinkage according to EC 2 (concrete parameters in the cross-section dialog). Combinations can start from the end of a construction stage. Detailed instructions with four examples are given in the <a href="Tutorial_Bauzustaende_deutsch.html" target="_blank">tutorial on construction stages</a> (in German, also as <a href="Tutorial_Bauzustaende_deutsch.pdf" target="_blank">PDF</a>).
 	</p>
 	<p>
-		If the concrete compressive stress at loading exceeds 0.45 f<sub>ck</sub>(t<sub>0</sub>), a note appears in the log (EN 1992-1-1, 3.1.4 (4)): the concrete then creeps more than d2beam calculates with linear creep.
+		If the concrete compressive stress at loading exceeds 0.45 f<sub>ck</sub>(t<sub>0</sub>), a note appears in the log (EN 1992-1-1, 3.1.4 (4)): the concrete then creeps more than d2beam calculates with linear creep. With the checkbox “Nonlinear creep” in the cross-section dialog, d2beam uses the larger creep coefficient according to Eq. (3.7).
 	</p>
 	<p>
 		In the Results tab, “Increment of the construction stage” shows only the contribution of one stage instead of the total state.

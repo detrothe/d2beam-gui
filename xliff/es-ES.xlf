@@ -9780,6 +9780,22 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Die Grenze 0,45 f_ck(t₀) ist in <x id="0" equiv-text="${staebe.size}"/> Stäben überschritten, genannt ist der ungünstigste.</source>
   <target>El límite 0,45 f_ck(t₀) se supera en <x id="0" equiv-text="${staebe.size}"/> barras; se indica la más desfavorable.</target>
 </trans-unit>
+<trans-unit id="s4a43ec4d4c7012be">
+  <source>Nichtlinear kriechen, wenn σ_c &gt; 0,45 f_ck(t₀) (EC 2, Gl. (3.7))</source>
+  <target>Fluencia no lineal si σ_c &gt; 0,45 f_ck(t₀) (EC 2, ec. (3.7))</target>
+</trans-unit>
+<trans-unit id="s7696316c35452a52">
+  <source>Hinweis: Stab <x id="0" equiv-text="${el_name(ie_max)}"/>: Die Betondruckspannung ist im Alter von <x id="1" equiv-text="${alter}"/> Tagen mit <x id="2" equiv-text="${sigma}"/> N/mm² größer als 0,45 f_ck(t₀) = <x id="3" equiv-text="${grenze}"/> N/mm². Das Kriechen ist nichtlinear gerechnet (EN 1992-1-1, Gl. (3.7)).</source>
+  <target>Nota: Barra <x id="0" equiv-text="${el_name(ie_max)}"/>: a la edad de <x id="1" equiv-text="${alter}"/> días, la tensión de compresión del hormigón de <x id="2" equiv-text="${sigma}"/> N/mm² supera 0,45 f_ck(t₀) = <x id="3" equiv-text="${grenze}"/> N/mm². La fluencia se ha calculado de forma no lineal (EN 1992-1-1, ec. (3.7)).</target>
+</trans-unit>
+<trans-unit id="s7e8827b0a3033906">
+  <source>Nichtlineares Kriechen: größter Faktor φ_nl/φ = <x id="0" equiv-text="${myFormat(faktor, 3, 3)}"/></source>
+  <target>Fluencia no lineal: mayor factor φ_nl/φ = <x id="0" equiv-text="${myFormat(faktor, 3, 3)}"/></target>
+</trans-unit>
+<trans-unit id="sae56a01a2f30789b">
+  <source>Hinweis: Die Betondruckspannung ist größer als f_ck(t₀). Der Faktor φ_nl/φ ist auf den Wert für σ_c = f_ck(t₀) begrenzt, das Ergebnis ist nicht brauchbar.</source>
+  <target>Nota: La tensión de compresión del hormigón supera f_ck(t₀). El factor φ_nl/φ está limitado al valor para σ_c = f_ck(t₀); el resultado no es utilizable.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
