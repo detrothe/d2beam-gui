@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.24.0 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.24.1 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (1.1.2027):** V4.24.0: nichtlineares Kriechen nach EN 1992-1-1, Gl. (3.7) auf Wunsch (Häkchen am Querschnitt, Dateiversion 26),
+- **Stand beim Sichern (1.1.2027):** V4.24.1: Lager-Dialog mit viertem Bild „vertikal verschieblich“, Bilder flacher und zwei je Zeile,
+  „verschiebliches Lager“ heißt jetzt „horizontal verschieblich“. Nur Oberfläche, headless geprüft (Stabwerk und Fachwerk, 1280 und 390 px).
+- **Davor (1.1.2027):** V4.24.0: nichtlineares Kriechen nach EN 1992-1-1, Gl. (3.7) auf Wunsch (Häkchen am Querschnitt, Dateiversion 26),
   Tests t126a–i, Handbuch Kap. 18. Volle Regression: 5039 Zeilen und 993 Dateien.
 - **Davor (1.1.2027):** V4.23.0: Hinweis im Protokoll, wenn die Betondruckspannung bei Belastungsbeginn über
   0,45 f_ck(t_0) liegt (`kr_druckspannung_pruefen`, `kriechspannung_hinweis`), Tests t125a–g. Beim Rechteck

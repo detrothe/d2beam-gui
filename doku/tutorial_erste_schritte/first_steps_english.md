@@ -83,7 +83,7 @@ d2beam takes the grid point with the blue square, and the member is exactly 6 m 
 The checkboxes below the pictures show what the support restrains: for the pinned support these are the displacements in $x$ and $z$. The
 rotation $\varphi$ remains free.
 
-Do the same again for the right support, this time with the picture **Roller support** and a click on the right end. It only restrains
+Do the same again for the right support, this time with the picture **Roller, moves horizontally** and a click on the right end. It only restrains
 $z$. The gap between the triangle and the line shows that it can move sideways.
 
 ## Step 4: Apply the load
@@ -207,7 +207,7 @@ This beam is available as a file, too: [simply_supported_beam_point_load.d2beam]
 Remove the point load with **Undo** and make a mistake on purpose:
 
 1. Press **Select** and click the **triangle** of the left support.
-2. Tap **Roller support** in the dialog and press **ok**, then **esc**.
+2. Tap **Roller, moves horizontally** in the dialog and press **ok**, then **esc**.
 3. Press **Calculate**.
 
 ![d2beam shows how the beam can move.](bilder/app_en/kinematisch.png){width=100%}

@@ -83,7 +83,7 @@ Rasterpunkt mit dem blauen Quadrat, und der Stab wird genau 6 m lang.
 Die Häkchen unter den Bildern zeigen, was das Lager festhält: Beim Festlager sind es die Verschiebungen in $x$ und $z$, die Verdrehung
 $\varphi$ bleibt frei.
 
-Für das rechte Lager machst du dasselbe noch einmal, diesmal mit dem Bild **verschiebliches Lager** und einem Klick auf das rechte Ende.
+Für das rechte Lager machst du dasselbe noch einmal, diesmal mit dem Bild **horizontal verschieblich** und einem Klick auf das rechte Ende.
 Es hält nur in $z$. Die Lücke zwischen Dreieck und Strich zeigt, dass es sich seitlich bewegen kann.
 
 ## Schritt 4: Die Last aufbringen
@@ -206,7 +206,7 @@ Auch dieser Träger liegt als Datei bereit: [einfeldtraeger_einzellast.d2beam](b
 Nimm die Einzellast mit **Rückgängig** wieder weg und mach absichtlich einen Fehler:
 
 1. Drück **Auswählen** und klick auf das **Dreieck** des linken Lagers.
-2. Tipp im Dialog auf **verschiebliches Lager** und drück **ok**, danach **esc**.
+2. Tipp im Dialog auf **horizontal verschieblich** und drück **ok**, danach **esc**.
 3. Drück **Rechnen**.
 
 ![d2beam zeigt, wie sich der Träger bewegen kann.](bilder/app/kinematisch.png){width=100%}

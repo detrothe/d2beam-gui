@@ -9220,10 +9220,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Festlager</source>
   <target>Apoyo fijo</target>
 </trans-unit>
-<trans-unit id="sff2e659f98369137">
-  <source>verschiebliches Lager</source>
-  <target>Apoyo móvil</target>
-</trans-unit>
 <trans-unit id="sd07438325a390335">
   <source>Einspannung</source>
   <target>Empotramiento</target>
@@ -9795,6 +9791,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sae56a01a2f30789b">
   <source>Hinweis: Die Betondruckspannung ist größer als f_ck(t₀). Der Faktor φ_nl/φ ist auf den Wert für σ_c = f_ck(t₀) begrenzt, das Ergebnis ist nicht brauchbar.</source>
   <target>Nota: La tensión de compresión del hormigón supera f_ck(t₀). El factor φ_nl/φ está limitado al valor para σ_c = f_ck(t₀); el resultado no es utilizable.</target>
+</trans-unit>
+<trans-unit id="sb56e71350b89bd16">
+  <source>horizontal verschieblich</source>
+  <target>Apoyo móvil horizontal</target>
+</trans-unit>
+<trans-unit id="s15cd451e14b2c9d8">
+  <source>vertikal verschieblich</source>
+  <target>Apoyo móvil vertical</target>
 </trans-unit>
 </body>
 </file>

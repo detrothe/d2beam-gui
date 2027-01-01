@@ -9219,10 +9219,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Festlager</source>
   <target>Cerniera</target>
 </trans-unit>
-<trans-unit id="sff2e659f98369137">
-  <source>verschiebliches Lager</source>
-  <target>Carrello</target>
-</trans-unit>
 <trans-unit id="sd07438325a390335">
   <source>Einspannung</source>
   <target>Incastro</target>
@@ -9794,6 +9790,14 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sae56a01a2f30789b">
   <source>Hinweis: Die Betondruckspannung ist größer als f_ck(t₀). Der Faktor φ_nl/φ ist auf den Wert für σ_c = f_ck(t₀) begrenzt, das Ergebnis ist nicht brauchbar.</source>
   <target>Nota: La tensione di compressione del calcestruzzo supera f_ck(t₀). Il fattore φ_nl/φ è limitato al valore per σ_c = f_ck(t₀); il risultato non è utilizzabile.</target>
+</trans-unit>
+<trans-unit id="sb56e71350b89bd16">
+  <source>horizontal verschieblich</source>
+  <target>Carrello orizzontale</target>
+</trans-unit>
+<trans-unit id="s15cd451e14b2c9d8">
+  <source>vertikal verschieblich</source>
+  <target>Carrello verticale</target>
 </trans-unit>
 </body>
 </file>

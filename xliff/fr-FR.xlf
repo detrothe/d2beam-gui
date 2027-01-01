@@ -9219,10 +9219,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Festlager</source>
   <target>Appui fixe</target>
 </trans-unit>
-<trans-unit id="sff2e659f98369137">
-  <source>verschiebliches Lager</source>
-  <target>Appui mobile</target>
-</trans-unit>
 <trans-unit id="sd07438325a390335">
   <source>Einspannung</source>
   <target>Encastrement</target>
@@ -9794,6 +9790,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sae56a01a2f30789b">
   <source>Hinweis: Die Betondruckspannung ist größer als f_ck(t₀). Der Faktor φ_nl/φ ist auf den Wert für σ_c = f_ck(t₀) begrenzt, das Ergebnis ist nicht brauchbar.</source>
   <target>Remarque : La contrainte de compression du béton dépasse f_ck(t₀). Le facteur φ_nl/φ est limité à la valeur pour σ_c = f_ck(t₀) ; le résultat n’est pas utilisable.</target>
+</trans-unit>
+<trans-unit id="sb56e71350b89bd16">
+  <source>horizontal verschieblich</source>
+  <target>Appui mobile horizontal</target>
+</trans-unit>
+<trans-unit id="s15cd451e14b2c9d8">
+  <source>vertikal verschieblich</source>
+  <target>Appui mobile vertical</target>
 </trans-unit>
 </body>
 </file>

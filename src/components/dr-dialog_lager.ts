@@ -15,7 +15,12 @@ const STAB = svg`<line x1="0" y1="0" x2="30" y2="0" stroke-width="4" />`;
 const LAGERBILDER: TLagerbild[] = [
   { id: 'fest', starr: [1, 1, 0], bild: svg`${STAB}${DREIECK}<line x1="-18" y1="20" x2="18" y2="20" />` },
   { id: 'verschieblich', starr: [0, 1, 0], bild: svg`${STAB}${DREIECK}<line x1="-18" y1="25" x2="18" y2="25" />` },
-  { id: 'eingespannt', starr: [1, 1, 1], bild: svg`${STAB}<rect x="-10" y="-10" width="20" height="20" />` },
+  // Lagersymbol rechts vom Knoten, darum kommt der Stab hier von links
+  {
+    id: 'vertikal', starr: [1, 0, 0],
+    bild: svg`<g transform="translate(0 6)"><line x1="0" y1="0" x2="-21" y2="0" stroke-width="4" /><path d="M0 0 L20 -12 L20 12 Z" /><line x1="25" y1="-18" x2="25" y2="18" /></g>`
+  },
+  { id: 'eingespannt', starr: [1, 1, 1], bild: svg`<g transform="translate(0 7)">${STAB}<rect x="-10" y="-10" width="20" height="20" /></g>` },
 ];
 
 @localized()
@@ -67,24 +72,26 @@ export class drDialogLager extends LitElement {
         background-color: darkorange;
       }
 
+      /* zwei Knöpfe je Zeile, Bild links und Text rechts */
       .lagerbilder {
-        display: flex;
-        gap: 0.5rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem;
         margin: 0.5rem 5px;
       }
 
       .lagerbilder button {
-        flex: 1 1 0;
         min-width: 0;
         display: flex;
-        flex-direction: column;
         align-items: center;
-        gap: 0.3rem;
-        padding: 0.4rem 0.2rem;
+        gap: 0.4rem;
+        padding: 0.2rem 0.3rem;
         border: 2px solid rgb(128 128 128 / 0.5);
         background: transparent;
         color: black;
         cursor: pointer;
+        text-align: left;
+        line-height: 1.2;
         overflow-wrap: anywhere;
       }
 
@@ -94,8 +101,9 @@ export class drDialogLager extends LitElement {
       }
 
       .lagerbilder svg {
-        width: 4rem;
-        height: 3.2rem;
+        flex: none;
+        width: 3.2rem;
+        height: 2.5rem;
         stroke: currentColor;
         stroke-width: 2;
         fill: #dddddd;
@@ -186,8 +194,9 @@ export class drDialogLager extends LitElement {
           margin: 0.5rem 0;
         }
 
-        .lagerbilder button {
-          padding: 0.4rem 0;
+        .lagerbilder svg {
+          width: 2.6rem;
+          height: 2.05rem;
         }
 
         #lager_table input {
@@ -220,7 +229,8 @@ export class drDialogLager extends LitElement {
 
   private _lagerbild_text(id: string): string {
     if (id === 'fest') return msg('Festlager');
-    if (id === 'verschieblich') return msg('verschiebliches Lager');
+    if (id === 'verschieblich') return msg('horizontal verschieblich');
+    if (id === 'vertikal') return msg('vertikal verschieblich');
     return msg('Einspannung');
   }
 
