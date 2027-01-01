@@ -6527,7 +6527,9 @@ weichen Tabellennummern und Formelzeichen zum Teil ab.
 
 **EN 1998-1 (empfohlene Werte)** [19]. Spektrum Typ 1 oder 2, Baugrundklasse A bis E nach Tabelle 3.2 bzw. 3.3,
 $a_{gR}$ als Zahl, $a_0 = 2/3$ und Untergrenze $\beta\cdot a_g$. Für Länder, deren Nationaler Anhang die empfohlenen
-Werte übernimmt.
+Werte übernimmt. Auch $\gamma_I$ gibst du als Zahl ein: Die EN empfiehlt 0,8 / 1,0 / 1,2 / 1,4 für die Bedeutungskategorien I bis IV,
+ein Nationaler Anhang kann andere Werte festlegen. Dann passt die Kategorie, die d2beam für $\nu$ aus $\gamma_I$ ableitet
+(Abschnitt „Verschiebungen und Stockwerksverschiebung“), vielleicht nicht mehr; gib $\nu$ in diesem Fall selbst ein.
 
 **Vier Äste, eigene Werte.** Steht die Norm deines Landes nicht in der Liste, gibst du $a_g$, $S$, $T_B$, $T_C$, $T_D$,
 $\beta_0$, $q$ und $\beta$ selbst ein. Die Form ist die der EN 1998-1 mit $a_0 = 2/3$ und der Untergrenze $\beta\cdot a_g$;

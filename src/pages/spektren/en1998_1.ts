@@ -38,9 +38,8 @@ export const en1998_1: TSpektrum = {
         },
         { id: 'agR', text: () => msg('Referenz-Bodenbeschleunigung a_gR'), art: 'zahl', einheit: 'm/s²', vorgabe: '1.0' },
         {
-            id: 'gamma_I', text: () => msg('Bedeutungsbeiwert γ_I'), art: 'auswahl', vorgabe: '1.0',
-            auswahl: [['0.8', 'I'], ['1.0', 'II'], ['1.2', 'III'], ['1.4', 'IV']].map(([w, k]) =>
-                ({ wert: w, text: () => w.replace('.', ',') + ' (' + msg('Klasse') + ' ' + k + ')' })),
+            id: 'gamma_I', text: () => msg('Bedeutungsbeiwert γ_I'), art: 'zahl', vorgabe: '1.0',
+            hilfe: () => msg('EN 1998-1 empfiehlt 0,8 / 1,0 / 1,2 / 1,4 für die Bedeutungskategorien I / II / III / IV. Der Nationale Anhang deines Landes kann andere Werte festlegen.'),
         },
         { id: 'q', text: () => msg('Verhaltensbeiwert q'), art: 'zahl', vorgabe: '1.5' },
         { id: 'beta', text: () => msg('Untergrenze β'), art: 'zahl', vorgabe: '0.2' },
@@ -66,6 +65,7 @@ export const en1998_1: TSpektrum = {
     pruefen(p: TWerte): string[] {
         const f: string[] = [];
         if (!(zahl_aus(p.agR) >= 0)) f.push(msg('a_gR muss eine Zahl ≥ 0 sein.'));
+        if (!(zahl_aus(p.gamma_I) > 0)) f.push(msg('Der Bedeutungsbeiwert γ_I muss größer als null sein.'));
         if (!(zahl_aus(p.q) > 0)) f.push(msg('Der Verhaltensbeiwert q muss größer als null sein.'));
         if (!(zahl_aus(p.beta) >= 0)) f.push(msg('β muss eine Zahl ≥ 0 sein.'));
         return f;

@@ -5588,10 +5588,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Referenz-Bodenbeschleunigung a_gR</source>
   <target>Accélération de référence du sol a_gR</target>
 </trans-unit>
-<trans-unit id="s3c5c9ffc57ad3926">
-  <source>Klasse</source>
-  <target>Classe</target>
-</trans-unit>
 <trans-unit id="s26b367252b7169b0">
   <source>Untergrenze β</source>
   <target>Borne inférieure β</target>
@@ -9506,6 +9502,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="saf608ba84784de29">
   <source>Die Form des Spektrums ist die von EN 1998-1, 3.2.2.5, der erste Ast beginnt bei 2/3 · a_g · S. Auch das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
   <target>La forme du spectre est celle de l’EN 1998-1, 3.2.2.5 ; la première branche commence à 2/3 · a_g · S. La méthode des forces latérales avec sa limite pour T_1, le coefficient θ et le déplacement entre étages suivent aussi l’EN 1998-1. Vérifie toi-même si ta norme s’en écarte. Il n’y a pas de spectre vertical ici.</target>
+</trans-unit>
+<trans-unit id="s9d7d77e47e0a9c4f">
+  <source>EN 1998-1 empfiehlt 0,8 / 1,0 / 1,2 / 1,4 für die Bedeutungskategorien I / II / III / IV. Der Nationale Anhang deines Landes kann andere Werte festlegen.</source>
+  <target>L’EN 1998-1 recommande 0,8 / 1,0 / 1,2 / 1,4 pour les catégories d’importance I / II / III / IV. L’Annexe nationale de ton pays peut fixer d’autres valeurs.</target>
+</trans-unit>
+<trans-unit id="s7182abe3dc6d5a94">
+  <source>Der Bedeutungsbeiwert γ_I muss größer als null sein.</source>
+  <target>Le coefficient d’importance γ_I doit être supérieur à zéro.</target>
 </trans-unit>
 </body>
 </file>

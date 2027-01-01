@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.20.2 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.20.3 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (1.1.2027):** V4.20.2 (nur Doku): Tutorials mit demselben Filter `tabelle.lua`, zwei lange Formeln im Tutorial
+- **Stand beim Sichern (1.1.2027):** V4.20.3: γ_I bei „EN 1998-1 (empfohlene Werte)“ als Zahlenfeld (vorher Auswahl 0,8 bis 1,4), Anlass
+  Österreich mit γ_I = 1,1, siehe Abschnitt 3a. Die volle Regression hat jetzt 4935 Zeilen (ausgezählt).
+- **Davor (1.1.2027):** V4.20.2 (nur Doku): Tutorials mit demselben Filter `tabelle.lua`, zwei lange Formeln im Tutorial
   Vorspannung umbrechbar. Rechenkern unverändert.
 - **Davor (1.1.2027):** V4.20.1 (nur Doku): Theorie-Handbuch (HTML): breite Tabellen rollen am Smartphone einzeln
   (`tabelle.lua`, `.tabelle` in `theorie.css`), sechs lange Formeln im Text umbrechbar. Rechenkern unverändert.
@@ -471,7 +473,13 @@ deutschlandlastig und fragte nach Österreich und der Schweiz. Statt weiterer L�
 q, β und änderbarem Faktor β₀ (2,5; Italien gibt ihn meines Wissens je Ort als F₀ an).
 - Schweiz, SIA 261:2020 (aus Sekundärquellen, Normtext lag nicht vor): a_gd 0,6/0,8/1,0/1,3/1,6 m/s² (Z1a, Z1b, Z2, Z3a, Z3b), γ_f 1,0/1,2/1,5,
   S = 1,00/1,20/1,45/1,70/1,70 (A bis E), 1. Ast mit 0,67, Untergrenze 0,1·γ_f·a_gd, vertikal Faktor 0,7 (ESTI-Richtlinie 248, InfoGraph).
-- Österreich, ÖNORM B 1998-1:2017: Spektrum Typ 1 der EN, a_gR je Ort bis 1,34 m/s²; β und γ_I nicht gefunden. Geht wohl schon mit „EN 1998-1“.
+- Österreich, ÖNORM B 1998-1:2017: geht mit „EN 1998-1 (empfohlene Werte)“, Typ 1, a_gR je Ort bis 1,34 m/s². Stand 1.1.2027, vom Nutzer
+  über Google und ChatGPT gefunden, **am Normtext nicht geprüft**, darum kein Hinweis in App und Handbuch:
+  - S, T_B, T_C, T_D für A bis E und die vertikalen Perioden (0,05 / 0,15 / 1,0 s) wie in der EN, mit `en1998_1.ts` verglichen; β = 0,2.
+  - γ_I hängt auch von der Zonengruppe ab (nach einer TU-Wien-Arbeit, hier nicht eingesehen): Kat. I 0,8, Kat. II 1,0 in allen Gruppen;
+    Kat. III 1,0 / 1,0 / 1,1 / 1,4 / 1,4 und Kat. IV 1,0 / 1,0 / 1,2 / 1,4 / 1,4 in den Gruppen 0 / 1 / 2 / 3 / 4.
+  - d2beam leitet ν aus γ_I ab; bei Kat. III in Gruppe 0 bis 2 und Kat. IV in Gruppe 0 und 1 nimmt es 0,5 statt 0,4, dort ν selbst eingeben.
+  - Offen: a_vg/a_g (d2beam: 0,90 bei Typ 1) und ν in Österreich.
 - Ersatzkraftverfahren (λ, Grenze T_1), θ und Stockwerksverschiebung bleiben nach EN 1998-1, für die Schweiz ungeprüft: Hinweis im Dialog.
 - Frei verfügbar: Italien NTC 2018, Frankreich Erlass 22.10.2010, Spanien NCSE-02.
 

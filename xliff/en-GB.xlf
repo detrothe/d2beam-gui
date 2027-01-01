@@ -5588,10 +5588,6 @@ The file is saved in the default download folder</target>
   <source>Referenz-Bodenbeschleunigung a_gR</source>
   <target>Reference peak ground acceleration a_gR</target>
 </trans-unit>
-<trans-unit id="s3c5c9ffc57ad3926">
-  <source>Klasse</source>
-  <target>Class</target>
-</trans-unit>
 <trans-unit id="s26b367252b7169b0">
   <source>Untergrenze β</source>
   <target>Lower bound factor β</target>
@@ -9506,6 +9502,14 @@ The file is saved in the default download folder</target>
 <trans-unit id="saf608ba84784de29">
   <source>Die Form des Spektrums ist die von EN 1998-1, 3.2.2.5, der erste Ast beginnt bei 2/3 · a_g · S. Auch das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
   <target>The shape of the spectrum is that of EN 1998-1, 3.2.2.5; the first branch starts at 2/3 · a_g · S. The lateral force method with its limit for T_1, the coefficient θ and the interstorey drift also follow EN 1998-1. Check for yourself whether your code differs. There is no vertical spectrum here.</target>
+</trans-unit>
+<trans-unit id="s9d7d77e47e0a9c4f">
+  <source>EN 1998-1 empfiehlt 0,8 / 1,0 / 1,2 / 1,4 für die Bedeutungskategorien I / II / III / IV. Der Nationale Anhang deines Landes kann andere Werte festlegen.</source>
+  <target>EN 1998-1 recommends 0.8 / 1.0 / 1.2 / 1.4 for importance classes I / II / III / IV. The National Annex of your country may specify other values.</target>
+</trans-unit>
+<trans-unit id="s7182abe3dc6d5a94">
+  <source>Der Bedeutungsbeiwert γ_I muss größer als null sein.</source>
+  <target>The importance factor γ_I must be greater than zero.</target>
 </trans-unit>
 </body>
 </file>

@@ -5589,10 +5589,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Referenz-Bodenbeschleunigung a_gR</source>
   <target>Aceleración de referencia del terreno a_gR</target>
 </trans-unit>
-<trans-unit id="s3c5c9ffc57ad3926">
-  <source>Klasse</source>
-  <target>Clase</target>
-</trans-unit>
 <trans-unit id="s26b367252b7169b0">
   <source>Untergrenze β</source>
   <target>Límite inferior β</target>
@@ -9507,6 +9503,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="saf608ba84784de29">
   <source>Die Form des Spektrums ist die von EN 1998-1, 3.2.2.5, der erste Ast beginnt bei 2/3 · a_g · S. Auch das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
   <target>La forma del espectro es la de EN 1998-1, 3.2.2.5; la primera rama empieza en 2/3 · a_g · S. También el método de fuerzas laterales con su límite para T_1, el coeficiente θ y el desplazamiento relativo entre plantas siguen la EN 1998-1. Comprueba por tu cuenta si tu norma difiere. Aquí no hay espectro vertical.</target>
+</trans-unit>
+<trans-unit id="s9d7d77e47e0a9c4f">
+  <source>EN 1998-1 empfiehlt 0,8 / 1,0 / 1,2 / 1,4 für die Bedeutungskategorien I / II / III / IV. Der Nationale Anhang deines Landes kann andere Werte festlegen.</source>
+  <target>La EN 1998-1 recomienda 0,8 / 1,0 / 1,2 / 1,4 para las clases de importancia I / II / III / IV. El Anexo Nacional de tu país puede fijar otros valores.</target>
+</trans-unit>
+<trans-unit id="s7182abe3dc6d5a94">
+  <source>Der Bedeutungsbeiwert γ_I muss größer als null sein.</source>
+  <target>El coeficiente de importancia γ_I debe ser mayor que cero.</target>
 </trans-unit>
 </body>
 </file>
