@@ -6531,6 +6531,10 @@ Werte übernimmt. Auch $\gamma_I$ gibst du als Zahl ein: Die EN empfiehlt 0,8 / 
 ein Nationaler Anhang kann andere Werte festlegen. Dann passt die Kategorie, die d2beam für $\nu$ aus $\gamma_I$ ableitet
 (Abschnitt „Verschiebungen und Stockwerksverschiebung“), vielleicht nicht mehr; gib $\nu$ in diesem Fall selbst ein.
 
+Für **Österreich** (ÖNORM B 1998-1:2017) nimmst du diesen Eintrag mit Typ 1, ein anderer Typ ist dort nicht zulässig. $a_{gR}$ steht im
+Ortsverzeichnis der Norm. $\gamma_I$ kann dort für die Kategorien III und IV auch von der Erdbebenzone abhängen und von den Werten
+der EN abweichen; sieh dafür, für $\beta$ und für $\nu$ in der Norm nach.
+
 **Vier Äste, eigene Werte.** Steht die Norm deines Landes nicht in der Liste, gibst du $a_g$, $S$, $T_B$, $T_C$, $T_D$,
 $\beta_0$, $q$ und $\beta$ selbst ein. Die Form ist die der EN 1998-1 mit $a_0 = 2/3$ und der Untergrenze $\beta\cdot a_g$;
 in den Gleichungen steht $\beta_0$ anstelle von 2,5. $a_g$ ist der Bemessungswert, der Bedeutungsbeiwert $\gamma_I$ ist
