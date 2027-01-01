@@ -340,7 +340,9 @@ Entwurf: `schichtenstab_entwurf.md`.
 - Kriechen über 0,45 f_ck(t_0): Hinweis seit V4.23.0, auf Wunsch nichtlinear nach Gl. (3.7) seit V4.24.0 (`TBeton.nichtlinear`, Timoshenko- und
   Fachwerkstab). Ein Faktor je Querschnitt aus der Randspannung; nicht gerechnet wird die Verteilung über die Höhe.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
-- Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
+- Bauphasen, Kriechen und Schwinden beim Schichtenstab: nicht aus Fortran übernehmen. **Entwurf vom 1.1.2027:**
+  `schicht_kriechen_entwurf.md` (Stufen K0–K5, acht Fragen an den Nutzer, noch nicht beantwortet), Probe
+  `nachrechnung/schicht_kriechen_probe.py`.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
 - Verbund/Schlupf V2 (Schlupf am Stabende als Federgelenk).
 - Verankerung als Spannungsgrenze σs ≤ 4·f_bd·a/Ø, mit Schalter „verankert (Haken)“.

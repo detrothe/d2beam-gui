@@ -1,0 +1,216 @@
+---
+title: "Entwurf: Kriechen, Schwinden und Bauphasen beim Schichtenstab"
+subtitle: "Stand 1. Januar 2027 – Vorschlag, noch nichts umgesetzt"
+lang: de
+---
+
+# Ziel
+
+Der Schichtenstab soll können, was Timoshenko- und Fachwerkstab schon können: Bauphasen, Kriechen, Schwinden und Relaxation. Dazu kommt,
+was nur er kann: Der Querschnitt reißt, und das Kriechen verteilt sich über die Höhe um.
+
+Gesetzt ist nach deinen früheren Entscheidungen: Aus Fortran (Modelle 7 bis 9, `eps0`) wird nichts übernommen, und der nachträgliche
+Verbund mit Reibung (P2) bleibt zurückgestellt.
+
+**Deine Entscheidungen stehen in Abschnitt „Fragen an dich“, jede mit Empfehlung.** Du kannst sie mit „alle wie empfohlen“ beantworten.
+
+# Ausgangslage
+
+| | Timoshenko-Stab | Schichtenstab |
+|---|---|---|
+| Bauphasen | ja | abgewiesen (`cad_rechnen.ts`) |
+| Kriechen und Schwinden | ja, je Querschnitt | abgewiesen |
+| Kriechen über 0,45 $f_{ck}(t_0)$ | ja, ein Faktor je Querschnitt | – |
+| Relaxation des Spannstahls | ja, im Verbund | – |
+| Riss, Zugversteifung, Druckversagen | nein | ja |
+
+Was schon da ist und bleibt:
+
+- **Kriechzahl, Schwindmaß, $E(t)$, Gl. (3.7)** in `kriechen_ec2.ts` und die Relaxation in `spannstahl_relaxation.ts`.
+- **Ablauf in `rechnen.ts`:** Bauablauf, Zeitschritte mit Grenze $\Delta\varphi$, bis $t = \infty$, Zeit in der Schritttabelle. Er ruft je Element
+  `kr_anfang`, `kr_merken`, `kr_schritt`, `kr_bestaetigen` usw. auf. Der Schichtenstab bekommt eigene Fassungen dieser Methoden.
+- **Spannungsloser Einbau** in die verformte Lage (`einbauen`, `u_akt`).
+
+# Probe am Querschnitt
+
+Mit einem eigenen kleinen Programm (`scripts/apptest/nachrechnung/schicht_kriechen_probe.py`, unabhängig von d2beam) habe ich das
+vorgeschlagene Verfahren an einem Querschnitt ausprobiert: Rechteck 30/50 cm, C30/37, 4 Ø 20 unten ($d$ = 45 cm), $N = 0$, $M$ konstant,
+$t_0$ = 28 Tage, $RH$ = 50 %, ohne Zugversteifung. $\varphi(\infty, t_0)/1{,}05 = 2{,}28$, Schwinden ab 28 Tagen $-0{,}354$ ‰.
+
+| | $\kappa$ sofort [‰/m] | $\kappa$ bei $t = \infty$ | EN 1992-1-1, 7.4.3, Zustand II |
+|---|---|---|---|
+| $M$ = 100 kNm, nur Kriechen | 3,02 | 4,24 | 4,21 |
+| $M$ = 100 kNm, mit Schwinden | 3,02 | 5,15 | 5,14 |
+| $M$ = 30 kNm, nur Kriechen | 0,27 | 0,76 | 1,26 (bleibt hier ungerissen) |
+| $M$ = 30 kNm, mit Schwinden | 0,27 | 2,12 | 2,19 |
+
+Daraus folgt:
+
+1. **Gerissen trifft das Verfahren die Handrechnung** nach 7.4.3 auf 1 %. Die Krümmung wächst nur auf das 1,4-Fache und nicht auf das
+   3,3-Fache wie im ungerissenen Querschnitt ohne Stahl: Die Druckzone wird größer, der Stahl kriecht nicht.
+2. **Schwinden kann den Querschnitt erst reißen lassen.** Bei $M$ = 30 kNm ist er mit 28 Tagen ungerissen und reißt im Alter zwischen 440 und 570
+   Tagen. Die Krümmung ist am Ende achtmal so groß wie am Anfang. Das kann der Timoshenko-Stab nicht zeigen, und es ist ein gutes Beispiel für
+   die Lehre.
+3. **Der Stahl ist beim Erstriss gedrückt** (Stahldehnung $-0{,}09$ ‰), weil der Beton beim Schwinden an ihm zieht. Das heutige Zuggurtmodell
+   gilt nur für Stahldehnungen über null und würde hier aussetzen. Es muss angepasst werden, siehe unten.
+
+# Mechanik
+
+## Dehnung einer Faser
+
+Die Querschnitte bleiben eben, die Gesamtdehnung ist weiter $\varepsilon = \varepsilon_0 + z\,\kappa$. Der Beton zerlegt sie in
+
+$$
+\varepsilon = \varepsilon_\sigma(\sigma) + \varepsilon_{cc} + \varepsilon_{cs} + \alpha_T\,T ,
+\qquad
+\varepsilon_{cc}(t) = \sum_i \frac{\Delta\sigma_i}{1{,}05\,E_{cm}}\,g_i\,\varphi(t,\tau_i) .
+$$
+
+$\varepsilon_\sigma(\sigma)$ ist die heutige Kennlinie (linear oder EN 1992-1-1, 3.1.5 mit Riss), $g$ der Faktor $\varphi_{nl}/\varphi$ nach
+Gl. (3.7) oder 1. Der Stahl bekommt die Gesamtdehnung ohne $\varepsilon_{cc}$ und $\varepsilon_{cs}$. Die Umlagerung vom Beton auf den Stahl
+ergibt sich dadurch von selbst.
+
+- **Riss:** Er entsteht, wenn $\varepsilon_\sigma$ die Rissdehnung überschreitet, auch mitten in einem Zeitschritt. Danach ist $\sigma = 0$, das bisherige
+  Kriechen dieser Faser bleibt stehen. Der Riss schließt sich, wenn $\varepsilon_\sigma$ wieder negativ wird.
+- **Druckversagen:** $\varepsilon_{cu1}$ gilt für $\varepsilon_\sigma$, nicht für die Gesamtdehnung.
+- **Zug:** Ungerissener Beton kriecht auf Zug mit derselben Kriechzahl wie auf Druck.
+
+## Der laufende Zeitschritt
+
+Wie beim Timoshenko-Stab kriecht der Zuwachs im Schritt ab der Schrittmitte mit $\varphi_h$. Mit $c = g\,\varphi_h$ und der Spannung $\sigma_n$ am
+Schrittanfang gilt je Faser
+
+$$
+\varepsilon^* = \varepsilon - \varepsilon_{cc,n} - \varepsilon_{cs} - \alpha_T T + \frac{c\,\sigma_n}{E_{cm}}
+= \varepsilon_\sigma(\sigma) + \frac{c\,\sigma}{E_{cm}} ,
+\qquad
+\frac{1}{E_t^*} = \frac{1}{E_t} + \frac{c}{E_{cm}} .
+$$
+
+Das ist eine gestreckte Kennlinie mit bekannter Tangente. Der Newton in `nonlinear()` arbeitet damit wie bisher, eine äußere
+Wiederholung wie bei `kr_ideell_korrektur` entfällt. Linear ist es der effektive Modul $E/(1+c)$. $E(t)$ steckt man auf dieselbe Weise hinein.
+
+Findet sich auf dem abfallenden Druckast keine Spannung zu $\varepsilon^*$, versagt die Faser unter Dauerlast.
+
+## Werte über die Höhe
+
+Gespeichert wird je Integrationspunkt an festen Höhen: oben, Mitte und unten jeder Teilschicht (`dz_max`), das sind die heutigen Simpson-Punkte.
+Dazwischen verläuft $\varepsilon_{cc}$ linear. Die Teilung an Risskante und Nulllinie bleibt, sie wird nur je Teilschicht bestimmt, weil
+$\varepsilon_\sigma$ nicht mehr über die ganze Höhe eine Gerade ist.
+
+Die volle Spannungsgeschichte ist bezahlbar. Geschätzt: 100 Elemente mit 5 Integrationspunkten, 21 Höhen und 60 Zeitschritten sind 630 000 Werte,
+rund 5 MB. Kelvin-Ketten sind dafür nicht nötig.
+
+## Zugversteifung mit Schwinden
+
+Im Zuggurtmodell ist die Verbundspannung starr-plastisch. Die Stahlspannung im Riss bleibt deshalb
+$\sigma_{sr} = E_s\,\varepsilon_{sm} + \Delta\sigma_{ts}$, unabhängig vom Schwinden. Zwei Dinge ändern sich:
+
+- **Bedingung:** Maßgebend ist nicht $\varepsilon_{sm} > 0$, sondern ob sich der Stahl gegen den freien Beton verlängert,
+  $\varepsilon_{sm} - \varepsilon_{cc} - \varepsilon_{cs} > 0$ (Befund 3 der Probe).
+- **Rissbreite:** $w = s_r\,(\varepsilon_{sm} - \varepsilon_{cm} - \varepsilon_{cs})$. Schwinden ist negativ und vergrößert die Rissbreite.
+
+## Kriechknicken
+
+Nach Th. II. O. (Art B) wächst die Ausmitte einer gedrückten Stütze mit der Zeit, bis es kein Gleichgewicht mehr gibt. Konvergiert ein Zeitschritt
+nicht, wird er halbiert. Geht es auch mit dem kleinsten Schritt nicht weiter, nennt die Meldung das Betonalter, bis zu dem die Stütze hält. Heute
+bricht die Rechnung beim ersten nicht konvergierten Zeitschritt ab.
+
+# Was im Programm zu ändern ist
+
+Beim Lesen des Codes sind vier Stellen aufgefallen, die vor allem anderen dran sind:
+
+1. **Das Rissgedächtnis wird nicht mitgesichert.** `material_nichtlinear` hält den bestätigten Stand in lokalen Variablen. `zustand_kopie` kopiert
+   aber nur Felder von Objekten. Ausprobiert mit einem nachgebauten Objekt: Die Sicherung übernimmt spätere Änderungen. Kombinationen,
+   die am Ende einer Bauphase weiterrechnen, bekämen die Risse anderer Kombinationen. Das Gedächtnis muss deshalb in ein eigenes Zustandsobjekt am Element.
+2. **Linear bleibt nicht linear.** Bauphasen schalten intern „Materialeigenschaften nichtlinear“ ein (`bauphasen_erzwungen`). Der Schichtenstab
+   würde dann reißen, obwohl linear gewählt ist. Er muss beides unterscheiden.
+3. **Risszone als Liste.** Heute reicht ein Riss immer von einem Rand nach innen, weil die Dehnung linear verläuft. Mit Kriechen gilt das nicht
+   mehr sicher.
+4. **Ausbau mit Rissen.** Der Einbau ist allgemein gelöst. Beim Ausbau, etwa einer Stütze unter einem gerissenen Balken, ist zu prüfen, ob die
+   frei werdende Kraft in Stufen aufgebracht werden muss. Beim Reißen hängt das Ergebnis vom Weg ab.
+
+# Stufen
+
+Jede Stufe ist für sich brauchbar und wird einzeln getestet, dokumentiert und gepusht.
+
+| Stufe | Inhalt | Das kannst du danach |
+|---|---|---|
+| **K0** | Umbau: Gedächtnis ins Zustandsobjekt, feste Höhen, Risszone als Liste | nichts Neues, alle Ergebnisse unverändert |
+| **K1** | Bauphasen ohne Zeit, linear und gerissen, Th. I. und II. O. | Hilfsstütze ausbauen, Balken reißt dabei |
+| **K2** | Kriechen und Schwinden mit linearem Material | Umlagerung auf den Stahl, Vergleich mit dem Timoshenko-Stab |
+| **K3** | Kriechen und Schwinden mit Rissen, Gl. (3.7) je Faser, Zuggurt mit Schwinden, Kriechknicken | Langzeitdurchbiegung im Zustand II, Riss durch Schwinden, schlanke Stütze |
+| **K4** | Spannglied im Verbund mit Relaxation, Spannglied mit Bauphasen, danach ohne Verbund | Spannkraftverluste am gerissenen Querschnitt |
+| **K5** | Querschnittsergänzung: Ortbeton auf Fertigteil mit eigenem Alter | Umlagerung zwischen altem und jungem Beton |
+
+K3 ist der Kern, K0 bis K2 bereiten ihn vor. K5 nur, wenn du es willst (Frage 7).
+
+**Ausgabe ab K2:** Im Spannungsschnitt $\sigma$ wie heute, dazu die Anteile $\varepsilon_\sigma$, $\varepsilon_{cc}$, $\varepsilon_{cs}$ über die Höhe.
+Ereignisse wie „Riss“ stehen mit ihrem Betonalter in der Schritttabelle. Die Kriechwerte am Querschnitt brauchen eine neue Dateiversion (27).
+
+# Tests
+
+| Stufe | Vergleich |
+|---|---|
+| K0 | volle Regression, alle Ergebnisse des Schichtenstabs unverändert |
+| K1 | Bauphasen des Timoshenko-Stabs (t30) mit schubstarrem Stab; gerissen: eine Phase = direkte Rechnung; zwei Kombinationen ab derselben Bauphase in vertauschter Reihenfolge |
+| K2 | Timoshenko-Stab mit Betonstahl (t124) mit schubstarrem Stab; Volterra-Lösung für die festgehaltene Stütze (t31) |
+| K3 | Probe oben, EN 1992-1-1, 7.4.3; Nichtlinearität ohne Kriechen = heutige Ergebnisse; halbe Schrittweite und halbe Schichtdicke; Stütze nach Th. II. O. gegen eigene Nachrechnung |
+| K4 | Timoshenko-Stab mit Spannglied (t124), solange nichts reißt; Gl. (5.46) |
+| K5 | Zwei Betone mit verschiedenem Alter, Nachrechnung in Python |
+
+# Fragen an dich
+
+**1. Kriechen je Faser oder je Querschnitt?**
+
+- a) **Je Faser (Empfehlung).** Die Umlagerung in der Druckzone und neue Risse kommen von selbst heraus. Aufwand vor allem in K0.
+- b) Je Querschnitt mit ebener Kriechdehnung wie beim Timoshenko-Stab. Einfacher, passt aber nicht mehr, sobald der Querschnitt reißt.
+
+**2. Wie kommen die Kennlinie nach 3.1.5 und das Kriechen zusammen?**
+
+- a) **Kurzzeit-Kennlinie plus Kriechen aus der Spannungsgeschichte (Empfehlung).** Geht mit Bauphasen und wechselnden Lasten.
+- b) Kennlinie mit $(1 + \varphi_{ef})$ strecken, EN 1992-1-1, 5.8.6 (4). Ohne Zeitschritte, kennt aber keine Lastgeschichte. Die Norm lässt das zu,
+  wenn genauere Modelle fehlen. Ich würde es nur als Vergleichswert in den Tests nutzen.
+
+**3. Kriechen über 0,45 $f_{ck}(t_0)$:** Soll Gl. (3.7) je Faser mit deren eigener Spannung gelten, mit demselben Häkchen wie beim Rechteck?
+
+- a) **Ja, je Faser (Empfehlung).** Der Randbeton entzieht sich dann der Last. Die Ergebnisse weichen damit etwas von V4.24.0 ab, wo der stärker
+  gedrückte Rand den Faktor für den ganzen Querschnitt gibt.
+- b) Ein Faktor je Querschnitt, damit Timoshenko- und Schichtenstab dasselbe liefern.
+
+**4. Zugversteifung unter Dauerlast:** Der deutsche NA setzt zu 7.3.4 (2) wegen des Verbundkriechens in der Regel $k_t$ = 0,4 statt 0,6. Unser
+Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt also schon darunter.
+
+- a) **Nichts zusätzlich abmindern (Empfehlung),** im Handbuch erklären. $\lambda$ bleibt am Querschnitt einstellbar.
+- b) Verbundspannung mit der Zeit abmindern.
+
+**5. Junger Beton:** Sollen auch $f_{ctm}(t)$ und $f_{cm}(t)$ vom Alter abhängen? Das ist für frühe Risse aus Zwang wichtig.
+
+- a) **Ja, zusammen mit dem Häkchen für $E(t)$ (Empfehlung),** das dann „E-Modul und Festigkeit vom Alter abhängig“ heißt. Kein weiteres
+  Häkchen. Beim Timoshenko-Stab ändert sich nichts.
+- b) Nein, immer die Werte mit 28 Tagen.
+
+**6. Wo werden die Kriechwerte eingegeben?**
+
+- a) **Am Schichtenquerschnitt (Empfehlung),** mit derselben aufklappbaren Gruppe wie beim Rechteck. $f_{ck}$ kommt aus der Betonklasse und wird nicht
+  ein zweites Mal eingegeben, nur bei „eigene Werte“ und „frei“ gibt es ein Feld.
+- b) Je Stab, zum Beispiel für verschiedene Betonalter bei gleichem Querschnitt. Das Alter beim Einbau ließe sich auch bei a) über die Bauphase oder
+  einen zweiten Querschnitt abbilden.
+
+**7. Querschnittsergänzung (K5), Ortbeton auf Fertigteil?**
+
+- a) **In K0 nur die Datenstruktur so anlegen, dass jede Höhe ein eigenes Betonalter haben kann, und nach K4 entscheiden (Empfehlung).**
+- b) Fest einplanen.
+- c) Weglassen. Dann wird K0 etwas einfacher.
+
+**8. Bernoulli-Stäbe mit normalem Querschnitt** sind bei Bauphasen heute ebenfalls abgewiesen. Gleich in K1 mitnehmen?
+
+- a) **Ja, nur die Bauphasen (Empfehlung).** Der Schichtenstab baut auf derselben Klasse auf. Kriechen bleibt dort dem Timoshenko-Stab vorbehalten.
+- b) Nein.
+
+# Was nicht dazugehört
+
+- Nachträglicher Verbund mit Reibung und Keilschlupf (P2), auch nicht „Verbund ab Bauphase …“.
+- Gedächtnis für Druckversagen und fließenden Stahl. Entlastet der Stahl nach dem Fließen in einer Bauphase, ist das Ergebnis falsch. Dafür kommt
+  in K1 ein Hinweis ins Protokoll.
+- Schubverformung, Temperatureinfluss auf das Kriechen, Dynamik mit Kriechen.
