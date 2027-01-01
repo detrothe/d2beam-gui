@@ -5104,10 +5104,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>ohne Betonklasse keine Risse</source>
   <target>senza classe di calcestruzzo nessuna fessura</target>
 </trans-unit>
-<trans-unit id="s55518ed44309ce67">
-  <source>Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
-  <target>Asta a strati: le fasi costruttive e la viscosità arriveranno in una fase di ampliamento successiva</target>
-</trans-unit>
 <trans-unit id="sdf6c2577dc59c7eb">
   <source>Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt</source>
   <target>Nota: le aste a strati con materiale non lineare vengono calcolate con almeno 50 iterazioni per passo</target>
@@ -8015,10 +8011,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: viscosità e ritiro non sono possibili con l’asta di Bernoulli. Usa l’asta di Timoshenko.</target>
 </trans-unit>
-<trans-unit id="s95c6083ecfc91eb3">
-  <source>Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.</source>
-  <target>Asta di Bernoulli: le fasi costruttive arriveranno in una versione successiva. Usa l’asta di Timoshenko.</target>
-</trans-unit>
 <trans-unit id="s34775a7376d97b32">
   <source>Ein Spannglied ist nur in Timoshenko-Stäben und in Bernoulli-Stäben mit Schichtenquerschnitt möglich.</source>
   <target>Un cavo è possibile solo nelle aste di Timoshenko e nelle aste di Bernoulli con sezione a strati.</target>
@@ -9798,6 +9790,22 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s15cd451e14b2c9d8">
   <source>vertikal verschieblich</source>
   <target>Carrello verticale</target>
+</trans-unit>
+<trans-unit id="s58564142d4395827">
+  <source>Schichtenstab: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
+  <target>Asta a strati: viscosità e ritiro arriveranno in una fase di ampliamento successiva</target>
+</trans-unit>
+<trans-unit id="s777a9ba8383e61d6">
+  <source>Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe</source>
+  <target>Asta a strati con cavo: le fasi costruttive arriveranno in una fase di ampliamento successiva</target>
+</trans-unit>
+<trans-unit id="s9bb0178613d56a1f">
+  <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Betonstahl entlastet, der vorher geflossen ist. d2beam rechnet die Entlastung auf derselben Kennlinie, die bleibende Dehnung fehlt. Das Ergebnis ist dort nicht brauchbar.</source>
+  <target>Nota: Asta <x id="0" equiv-text="${namen}"/>: qui viene scaricato acciaio d’armatura che prima si era snervato. d2beam calcola lo scarico sulla stessa curva, manca la deformazione permanente. Il risultato lì non è utilizzabile.</target>
+</trans-unit>
+<trans-unit id="s5eb0e110af4a0dbd">
+  <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Beton entlastet, der vorher auf Druck versagt hat. d2beam rechnet danach wieder mit dem unbeschädigten Beton. Das Ergebnis ist dort nicht brauchbar.</source>
+  <target>Nota: Asta <x id="0" equiv-text="${namen}"/>: qui viene scaricato calcestruzzo che prima aveva ceduto a compressione. d2beam calcola poi di nuovo con il calcestruzzo integro. Il risultato lì non è utilizzabile.</target>
 </trans-unit>
 </body>
 </file>

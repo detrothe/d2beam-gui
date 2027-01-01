@@ -390,7 +390,7 @@ export function cad_rechnen(nur_pruefen = false) {
             if (lasten_text !== '') fehler(lasten_text)
             if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
         }
-        let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false
+        let hat_schicht = false, hat_rubin = false, ideell_vorsp = false, schicht_vorsp = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
             if (obj.elTyp !== CAD_STAB) continue
@@ -426,12 +426,12 @@ export function cad_rechnen(nur_pruefen = false) {
                 }
                 for (const text of versatz_pruefen(obj)) fehler(text)
             } else if (ist_bernoulli) {
-                hat_bernoulli = true
                 if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
                 if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
                 if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.`))
             } else if (ist_schicht) {
                 hat_schicht = true
+                if (sg.length > 0) schicht_vorsp = true
                 const q = schichtquerschnitt_von(obj.name_querschnitt)
                 if (!q) fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${obj.name_querschnitt} gibt es nicht`))
                 else if (schicht_pruefen(q) !== '') fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${q.name} ist fehlerhaft (${schicht_pruefen(q)})`))
@@ -483,7 +483,8 @@ export function cad_rechnen(nur_pruefen = false) {
         }
         if (hat_schicht) {
             // nichtlineares Material (Stufe 4b), nach Th. II. O. mit Art B (von Kármán, Stufe 4c)
-            if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
+            if (hat_zeiteffekte(nkombinationen)) fehler(msg('Schichtenstab: Kriechen und Schwinden kommen in einer späteren Ausbaustufe'))
+            if (schicht_vorsp && hat_bauphasen(nkombinationen)) fehler(msg('Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe'))
             // Entlastung und Wiederbelastung des Materials sind nicht zyklisch beschrieben (Entwurf Zeitintegration, Stufe 6)
             if (zeitintegration && matprop_zv > 0) fehler(msg('Schichtenstab: bei der Zeitintegration nur mit linearen Materialeigenschaften, es fehlen Materialgesetze für wechselnde Belastung'))
         }
@@ -495,7 +496,6 @@ export function cad_rechnen(nur_pruefen = false) {
             if (art !== '0' && (art !== '1' || zeitverlauf_rechnen())) fehler(text)
             if (hat_bauphasen(nkombinationen)) fehler(msg('Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.'))
         }
-        if (hat_bernoulli && hat_bauphasen(nkombinationen)) fehler(msg('Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.'))
         if (ideell_vorsp) {
             if (hat_bauphasen(nkombinationen)) fehler(msg('Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe'))
         }
@@ -1560,7 +1560,7 @@ export function cad_rechnen(nur_pruefen = false) {
                     for (let j = e === 'a' ? 0 : 3; j < (e === 'a' ? 3 : 6); j++) {
                         if (element[ie].gelenk[j] !== 1) continue
                         if (element[ie].feder[j]) { fehler_bau(msg(str`Stab mit der ID ${nr}: ein Federgelenk kann nicht ${was} werden`)); continue }
-                        if (element[ie].elTyp > 0) continue
+                        if (!ist_biegestab(element[ie].elTyp)) continue
                         if (ziel[ie][j] >= 0 && ziel[ie][j] !== i) { fehler_bau(msg(str`Ein Gelenk des Stabes mit der ID ${nr} wird in mehreren Bauphasen ${was} (${komb_titel(ziel[ie][j])} und ${komb_titel(i)})`)); continue }
                         ziel[ie][j] = i
                         gefunden = true

@@ -42,24 +42,28 @@ export function zustand_kopie<T>(v: T, memo = new Map<any, any>()): T {
 
 /** Gesicherten Zustand quelle in ziel übernehmen. Felder und Feldelemente werden an Ort und Stelle überschrieben,
  *  damit die ausgenommenen Ergebnisfelder (auch in verschachtelten Objekten) erhalten bleiben. Die Quelle bleibt
- *  unverändert und kann mehrfach geladen werden. */
-export function zustand_laden(ziel: object, quelle: object, memo = new Map<any, any>()) {
+ *  unverändert und kann mehrfach geladen werden.
+ *  belegt: schon überschriebene Felder und Objekte des Ziels. Zeigen im Ziel zwei Verweise auf dasselbe Feld, im gesicherten
+ *  Zustand aber auf zwei verschiedene (Bernoulli-Stab: K = K0 ohne Normalkraft), bekommt der zweite ein eigenes. */
+export function zustand_laden(ziel: object, quelle: object, memo = new Map<any, any>(), belegt = new Set<any>()) {
     memo.set(quelle, ziel)
-    for (const k of Object.keys(quelle)) (ziel as any)[k] = wert((ziel as any)[k], (quelle as any)[k], memo)
+    belegt.add(ziel)
+    for (const k of Object.keys(quelle)) (ziel as any)[k] = wert((ziel as any)[k], (quelle as any)[k], memo, belegt)
 }
 
-function wert(alt: any, neu: any, memo: Map<any, any>): any {
+function wert(alt: any, neu: any, memo: Map<any, any>, belegt: Set<any>): any {
     if (neu === null || typeof neu !== 'object') return neu
     if (memo.has(neu)) return memo.get(neu)
-    if (Array.isArray(neu) && Array.isArray(alt)) {
+    if (Array.isArray(neu) && Array.isArray(alt) && !belegt.has(alt)) {
         memo.set(neu, alt)
+        belegt.add(alt)
         alt.length = neu.length
-        for (let i = 0; i < neu.length; i++) alt[i] = wert(alt[i], neu[i], memo)
+        for (let i = 0; i < neu.length; i++) alt[i] = wert(alt[i], neu[i], memo, belegt)
         return alt
     }
     if (!Array.isArray(neu) && !ArrayBuffer.isView(neu) && !(neu instanceof Map) && !(neu instanceof Set)
-        && alt !== null && typeof alt === 'object' && !Array.isArray(alt) && Object.getPrototypeOf(alt) === Object.getPrototypeOf(neu)) {
-        zustand_laden(alt, neu, memo)
+        && alt !== null && typeof alt === 'object' && !belegt.has(alt) && !Array.isArray(alt) && Object.getPrototypeOf(alt) === Object.getPrototypeOf(neu)) {
+        zustand_laden(alt, neu, memo, belegt)
         return alt
     }
     // neue Kopie (zusammen mit memo, damit gemeinsame Verweise gemeinsam bleiben)

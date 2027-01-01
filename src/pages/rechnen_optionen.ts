@@ -18,6 +18,10 @@ export let THIIO_flag = 0;
 export function set_THIIO_flag(wert: number) { THIIO_flag = wert; }
 export let matprop_flag = 0;       // Materialeigenschaften 0=linear, 1=nichtlinear
 export function set_matprop_flag(wert: number) { matprop_flag = wert; }
+// Bauphasen und Zeitabschnitte rechnen auch mit der Wahl „linear“ über die nichtlineare Rechnung (matprop_flag = 1);
+// Schichtenstäbe bleiben dann ungerissen
+export let bauphasen_erzwungen = false;
+export function set_bauphasen_erzwungen(wert: boolean) { bauphasen_erzwungen = wert; }
 export let matprop_zv = 0;
 export function set_matprop_zv(wert: number) { matprop_zv = wert; }
 export let P_delta = false;

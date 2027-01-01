@@ -30,7 +30,7 @@ import { node, nelem, nnodes, nloads, neloads, eload } from "./rechnen_zustand";
 import { element as stab } from "./rechnen_zustand"
 import { querschnittset } from "./querschnitte"
 import { ist_biegestab } from "./stabtypen"
-import type { THauptspannung, TSchichtSpannungen } from "./schicht_rechnen"
+import { hauptspannungen_zuwachs, spannungen_zuwachs, type THauptspannung, type TSchichtSpannungen } from "./schicht_rechnen"
 import { maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_w0 } from "./rechnen_ergebnisse";
 import { maxValue_lf, maxValue_komb } from "./rechnen_system";
 import { THIIO_flag, einflusslinien } from "./rechnen_optionen";
@@ -1444,7 +1444,13 @@ function spannungs_zeilen(ielem: number, lf: number, bau_a: number, th2: boolean
     const zeilen = bau_sg_zeilen(ielem, lf, bau_a, show_gleichgewichtSG, th2)
     if (zeilen.length < 2) return null
     const x: number[] = [], so: number[] = [], su: number[] = []
+    const schicht_zuwachs = bau_a >= 0 && ist_schicht_el(ielem)
     for (const r of zeilen) {
+        if (schicht_zuwachs) {
+            const sp = schicht_spannungen(ielem, r.x, lf, bau_a)
+            x.push(r.x); so.push(sp.so); su.push(sp.su)
+            continue
+        }
         const [o, u] = spannungen_el(ielem, r.x, r.N, r.M, lf)!
         x.push(r.x); so.push(o); su.push(u)
     }
@@ -1866,7 +1872,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     if (typeof schicht.spannungen_bei === 'function') {
         const zl = bau_sg_zeilen(best, lf_index, bau_a, show_gleichgewichtSG, th2)
         const N = zl[i - 1].N + t * (zl[i].N - zl[i - 1].N), M = zl[i - 1].M + t * (zl[i].M - zl[i - 1].M)
-        const sp = schicht.spannungen_bei(x, N, M, lf_index)
+        const sp = schicht_spannungen(best, x, lf_index, bau_a)
         ao = sp.zo; au = sp.zu; so = sp.so; su = sp.su; stahl = sp.stahl; umriss = sp.zeilen
         verlauf = sp.verlauf; zustand = sp.zustand
         const l_stab = element[best].sl
@@ -1883,7 +1889,8 @@ function draw_spannungsschnitt(x0: number, z0: number) {
             const zs = Array.from({ length: 61 }, (_, k) => ao + k / 60 * (au - ao))
             for (const l of stahl) if (l.z > ao + eps && l.z < au - eps) zs.push(l.z - eps, l.z + eps)
             zs.sort((a, b) => a - b)
-            schub = schicht.hauptspannungen_bei(x, N, M, dN, V, zs, lf_index)
+            if (bau_a >= 0) schub = schicht_hauptspannungen(best, x, zs, lf_index, bau_a)
+            else schub = schicht.hauptspannungen_bei(x, N, M, dN, V, zs, lf_index)
         }
     } else {
         const qs = spannung_qs(best, x)
@@ -2179,24 +2186,16 @@ function ist_schicht_el(ielem: number): boolean {
 // Streifen) aus der Zustandslinie: N, M, V linear zwischen den Zeilen, dN/dx aus der Steigung von N
 export function hs_an_stelle(ielem: number, x: number, lf: number, nz: number, bau_a = -1): { zo: number, zu: number, p: THauptspannung[] } | null {
     if (!ist_schicht_el(ielem)) return null
-    const { th2 } = sg_auswahl()
-    const zl = bau_sg_zeilen(ielem, lf, bau_a, show_gleichgewichtSG, th2)
-    if (zl.length < 2) return null
-    let i = 1
-    while (i < zl.length - 1 && zl[i].x < x) i++
-    const a = zl[i - 1], b = zl[i], dx = b.x - a.x
-    const t = dx > 0 ? Math.min(1, Math.max(0, (x - a.x) / dx)) : 0
-    const N = a.N + t * (b.N - a.N), M = a.M + t * (b.M - a.M), V = a.V + t * (b.V - a.V)
-    const dN = dx > 0 ? (b.N - a.N) / dx : 0
+    const g = schicht_schnitt(ielem, x, lf)
+    if (!g) return null
     const e = element[ielem] as any
-    const sp = e.spannungen_bei(x, N, M, lf)
+    const sp = e.spannungen_bei(x, g.N, g.M, lf)
     const zs = Array.from({ length: nz }, (_, k) => sp.zo + (k + 0.5) / nz * (sp.zu - sp.zo))
-    return { zo: sp.zo, zu: sp.zu, p: e.hauptspannungen_bei(x, N, M, dN, V, zs, lf) }
+    return { zo: sp.zo, zu: sp.zu, p: schicht_hauptspannungen(ielem, x, zs, lf, bau_a) }
 }
 
-// Spannungen eines Schichtenstabes an der Stelle x [m] aus der Zustandslinie (N, M linear zwischen den Zeilen), App-Test
-export function sp_an_stelle(ielem: number, x: number, lf: number): TSchichtSpannungen | null {
-    if (!ist_schicht_el(ielem)) return null
+// Schnittgrößen an der Stelle x [m] aus der Zustandslinie, linear zwischen den Zeilen
+function schicht_schnitt(ielem: number, x: number, lf: number): { N: number, M: number, V: number, dN: number } | null {
     const { th2 } = sg_auswahl()
     const zl = bau_sg_zeilen(ielem, lf, -1, show_gleichgewichtSG, th2)
     if (zl.length < 2) return null
@@ -2204,7 +2203,33 @@ export function sp_an_stelle(ielem: number, x: number, lf: number): TSchichtSpan
     while (i < zl.length - 1 && zl[i].x < x) i++
     const a = zl[i - 1], b = zl[i], dx = b.x - a.x
     const t = dx > 0 ? Math.min(1, Math.max(0, (x - a.x) / dx)) : 0
-    return (element[ielem] as any).spannungen_bei(x, a.N + t * (b.N - a.N), a.M + t * (b.M - a.M), lf)
+    const dN = dx > 0 ? (b.N - a.N) / dx : 0
+    return { N: a.N + t * (b.N - a.N), M: a.M + t * (b.M - a.M), V: a.V + t * (b.V - a.V), dN }
+}
+
+// Spannungen in der Kombination lf, bei bau_a >= 0 als Zuwachs gegenüber der Kombination bau_a (Differenz der Zustände)
+function schicht_spannungen(ielem: number, x: number, lf: number, bau_a: number): TSchichtSpannungen {
+    const e = element[ielem] as any
+    const g = schicht_schnitt(ielem, x, lf)!
+    const sp: TSchichtSpannungen = e.spannungen_bei(x, g.N, g.M, lf)
+    if (bau_a < 0 || !bau_aktiv(ielem, bau_a)) return sp
+    const ga = schicht_schnitt(ielem, x, bau_a)!
+    return spannungen_zuwachs(sp, e.spannungen_bei(x, ga.N, ga.M, bau_a))
+}
+
+function schicht_hauptspannungen(ielem: number, x: number, zs: number[], lf: number, bau_a: number): THauptspannung[] {
+    const e = element[ielem] as any
+    const g = schicht_schnitt(ielem, x, lf)!
+    const p: THauptspannung[] = e.hauptspannungen_bei(x, g.N, g.M, g.dN, g.V, zs, lf)
+    if (bau_a < 0 || !bau_aktiv(ielem, bau_a)) return p
+    const ga = schicht_schnitt(ielem, x, bau_a)!
+    return hauptspannungen_zuwachs(p, e.hauptspannungen_bei(x, ga.N, ga.M, ga.dN, ga.V, zs, bau_a))
+}
+
+// Spannungen eines Schichtenstabes an der Stelle x [m] aus der Zustandslinie (N, M linear zwischen den Zeilen), App-Test
+export function sp_an_stelle(ielem: number, x: number, lf: number, bau_a = -1): TSchichtSpannungen | null {
+    if (!ist_schicht_el(ielem) || !schicht_schnitt(ielem, x, lf)) return null
+    return schicht_spannungen(ielem, x, lf, bau_a)
 }
 
 function draw_hauptspannungen(two: Two) {

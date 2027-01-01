@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 1.1.2027"
+date: "Stand 2.1.2027"
 lang: de
 ---
 
@@ -427,7 +427,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 | Zugkraft versteift den Stab (Theorie II. Ordnung) | – | ja | – | ja ^6^ | – |
 | nichtlineares Material | – | – | – | ja | ja ^7^ |
 | nichtlineare Federgelenke, Fließgelenke | ja | ja | ja | ja | – |
-| Bauzustände | ja | – | – | – | ja |
+| Bauzustände | ja | – | ja | ja ^13^ | ja |
 | Kriechen und Schwinden | ja ^8^ | – | – | – | ja ^8^ |
 | **Dynamik** | | | | | |
 | Eigenfrequenzen, Eigenformen | ja | ja | ja | ja | ja |
@@ -448,6 +448,7 @@ Anmerkungen:
 10. nur in der Statik, $\Delta w$ nur nach Theorie I. Ordnung; nicht mit Bauzuständen, Kriechen und Spanngliedern ohne Verbund
 11. nur Theorie I. Ordnung, linear, am Endsystem; nicht mit Spanngliedern ohne Verbund (Kapitel 23)
 12. nur für „Zug + Druck“; die Last steht in den Knoten
+13. nicht mit Spanngliedern; ohne Kriechen und Schwinden, auch nichtlinear mit gerissenem Beton (Kapitel 17)
 
 Verschiedene Stabarten darfst du in einem System mischen. Bei der Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
 schließt den Zeitverlauf und das Antwortspektrum aus.
@@ -4702,6 +4703,40 @@ $\mathbf{R} - \mathbf{R}_{int}$ ist dann nicht mehr null, und zwar genau um die 
 Knoten ausgeübt hat. Die Newton-Iteration bringt sie als Last auf das Restsystem. Das ist das Ausbauen einer Sprieße
 oder Hilfsstütze: Ihre Kraft geht auf das Tragwerk über. Eine eigene Rechnung dafür braucht es nicht.
 
+## Bauphasen beim Schichtenstab
+
+Die Gleichungen gelten für alle Stäbe, die Bauzustände können: Timoshenko-, Bernoulli- und Fachwerkstab. Beim Schichtenstab mit
+nichtlinearem Material (Kapitel 20) kommt dreierlei dazu.
+
+**Der Riss bleibt.** Ein Querschnitt, der in einer Bauphase reißt, ist in allen späteren Phasen und Kombinationen gerissen, auch wenn
+das Moment wieder kleiner wird (Abschnitt „Rissgedächtnis“). Gehen mehrere Kombinationen von derselben Bauphase aus, beginnt jede
+mit den Rissen vom Ende dieser Phase und weiß nichts von den anderen. Ein neu eingebauter Stab ist spannungslos und ungerissen.
+
+**Die Kraft geht in Stufen über.** Beim Ausbau einer Stütze kann der Beton in einem Zug auf ganzer Länge reißen. d2beam merkt sich
+deshalb das Residuum $\mathbf{r}_0 = \mathbf{R} - \mathbf{R}_{int}$ gleich nach der Systemänderung und hält davon den Anteil
+$1 - \lambda$ noch fest:
+
+$$
+\mathbf{K}_T\,\Delta\mathbf{u} = \mathbf{R}(\lambda) - \mathbf{R}_{int} - (1 - \lambda)\,\mathbf{r}_0 .
+$$
+
+Mit den Laststufen der Phase wächst $\lambda$ von 0 auf 1. Am Ende steht die ganze Kraft auf dem Restsystem. Genauso geht es beim
+Entfernen eines Lagers und beim Öffnen eines Gelenks.
+
+**Beispiel (Test t127b2).** Ein Stahlbetonbalken 30/60 (C30/37, oben und unten je 4 Ø 20, $z = 5$ cm) mit $L = 6$ m und $q = 30$ kN/m steht in $B_1$ in der Mitte auf einer Hilfsstütze.
+Sie trägt $1{,}25\cdot 30\cdot 3 = 112{,}5$ kN, das Moment über ihr ist $-30\cdot 3^2/8 = -33{,}75$ kNm, der Balken bleibt
+ungerissen. In $B_2$ wird sie ausgebaut. Das Moment in der Mitte wächst um $112{,}5\cdot 6/4 = 168{,}75$ kNm auf
+$30\cdot 6^2/8 = 135$ kNm, der Balken reißt. Durchbiegung ($8{,}16$ mm) und Lagerkräfte sind dieselben wie bei einer
+Rechnung ohne Hilfsstütze in einem Zug. Das muss so sein, weil in $B_1$ nichts gerissen ist. Ist der Balken schon über der Hilfsstütze
+gerissen, unterscheiden sich die Ergebnisse.
+
+**Zuwachs der Bauphase.** Mit gerissenem Querschnitt lassen sich Spannungen nicht überlagern. Die Grafik „Zuwachs der Bauphase“ zeigt
+beim Schichtenstab deshalb die Differenz der Zustände am Ende dieser und der vorigen Phase.
+
+**Grenzen.** Ein Gedächtnis gibt es nur für Risse. Wird Stahl entlastet, der vorher geflossen ist, oder Beton, der vorher auf Druck
+versagt hat, fehlt die bleibende Dehnung, und das Ergebnis ist dort nicht brauchbar. d2beam schreibt dann einen Hinweis mit den
+betroffenen Stäben ins Protokoll. Noch nicht möglich sind Bauphasen mit Spanngliedern sowie Kriechen und Schwinden.
+
 ## Lage beim Einbau
 
 Ein neuer Stab wird zwischen den **verschobenen** Lagen seiner Knoten eingebaut, Sollkoordinate $\mathbf{X}$ plus
@@ -5252,7 +5287,8 @@ Abschnitt dieses Kapitels, „Bernoulli-Stab mit normalem Querschnitt“. Kurz z
 - Vorspannung mit sofortigem Verbund (Spannglieder) und Spannschloss gibt es, siehe Abschnitt „Vorspannung mit
   sofortigem Verbund und Spannschloss“ unten, dazu Spannglieder ohne Verbund, auch mit
   nichtlinearem Material und nach Th. II. O. (Abschnitte „Spannglied ohne Verbund“).
-- Noch nicht möglich sind Vorspannung mit nachträglichem Verbund, Bauphasen sowie Kriechen und Schwinden.
+- Bauphasen gibt es ohne Spannglieder, auch mit gerissenem Beton (Kapitel 17, „Bauphasen beim Schichtenstab“).
+- Noch nicht möglich sind Vorspannung mit nachträglichem Verbund sowie Kriechen und Schwinden.
 
 ## Querschnitt aus Schichten
 
@@ -6463,7 +6499,7 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 **Was es noch nicht gibt.**
 
 - Vorspannung mit nachträglichem Verbund,
-- Bauphasen sowie Kriechen und Schwinden,
+- Kriechen und Schwinden sowie Bauphasen mit Spanngliedern,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.
 
@@ -6556,8 +6592,8 @@ Knotenverformungen sind schon mit dem kubischen Ansatz exakt, und $N$, $V$ und $
   genau rechnen willst und die Schubverformung klein ist.
 - Mit Schichtenquerschnitt nimmst du sie für gerissenen Stahlbeton und nichtlineares Material.
 
-**Was mit normalem Querschnitt nicht geht.** Bewehrung, Spannglieder, Kriechen und Schwinden sowie Bauphasen. d2beam meldet das
-vor der Rechnung. Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf, Zeitintegration, Temperatur, Gelenke,
+**Was mit normalem Querschnitt nicht geht.** Bewehrung, Spannglieder sowie Kriechen und Schwinden. d2beam meldet das
+vor der Rechnung. Bauphasen, Theorie II. Ordnung, Knickeigenwerte, Dynamik, Zeitverlauf, Zeitintegration, Temperatur, Gelenke,
 Federgelenke, starre Enden, Bettung und Schubbettung gibt es wie beim Timoshenko-Stab.
 
 # Dynamik: Antwortspektrum

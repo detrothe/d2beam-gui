@@ -104,6 +104,7 @@ import {
     stadyn,
     THIIO_flag,
     matprop_flag,
+    bauphasen_erzwungen,
     matprop_zv,
     P_delta,
     dyn_N_art,
@@ -119,6 +120,7 @@ import {
     einflusslinien,
     set_THIIO_flag,
     set_matprop_flag,
+    set_bauphasen_erzwungen,
     set_matprop_zv,
     set_P_delta,
     set_einheit_kraft,
@@ -313,7 +315,6 @@ let erdbeben_wiederholung = false
 let erdbeben_meldung_vorlauf = ''
 let erdbeben_endsystem_text = ''        // Hinweis: Eigenwerte am Endsystem des Bauablaufs
 let kette_th2_linear = false        // Th. II. O. mit linearem Material, aber Ausgangszustand bzw. Laststeigerung: Rechnung über nonlinear()
-let bauphasen_erzwungen = false     // Bauzustände ohne „Materialeigenschaften nichtlinear“: nichtlinear gerechnet
 // Zeitverlauf aus einer Kombination in einem Modell mit Bauphasen (Stufe 6b): Lager mit Bauphase wie in nonlinear()
 // als steife Federn; System am Ende der Kette des Ausgangszustands; im Endsystem fehlende Lager (Knoten · 3 + Richtung)
 let zv_bau_lager_frei = false
@@ -615,8 +616,8 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
         }
         // Bauzustände (Stufe 6a) gehen über die Kette der Kombinationen in nonlinear(): auch bei Th. I. O. und
         // linearen Materialeigenschaften nichtlinear rechnen (lineare Federn bleiben linear)
-        bauphasen_erzwungen = false
-        if (stadyn !== 1 && matprop_flag === 0 && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) { set_matprop_flag(1); bauphasen_erzwungen = true }
+        set_bauphasen_erzwungen(false)
+        if (stadyn !== 1 && matprop_flag === 0 && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) { set_matprop_flag(1); set_bauphasen_erzwungen(true) }
         // Ausgangszustand und Laststeigerung nach Th. II. O. auch mit linearem Material: gleiche Rechnung in Schritten, aber matprop_flag
         // bleibt 0 (Federkennlinien, Ausfall und Schichtenstäbe wirken linear)
         kette_th2_linear = false
@@ -5828,6 +5829,29 @@ function kriechspannung_hinweis() {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function entlastung_hinweis() {
+    //-----------------------------------------------------------------------------------------------------------
+    // Schichtenstäbe nichtlinear: Die Kennlinien kennen nur die Risse als Gedächtnis. Nach dem Fließen des Stahls oder dem
+    // Versagen des Betons auf Druck ist eine Entlastung falsch gerechnet (zurück auf derselben Kennlinie)
+    const stahl = new Set<string>()
+    const beton = new Set<string>()
+    for (let ie = 0; ie < nelem_Balken; ie++) {
+        const e = el[ie]
+        if (!e.isActive || !(e instanceof CSchichtStab) || !e.nl) continue
+        if (e.entlastung.stahl) stahl.add(el_name(ie))
+        if (e.entlastung.beton) beton.add(el_name(ie))
+    }
+    if (stahl.size > 0) {
+        const namen = [...stahl].join(', ')
+        write_hinweis(msg(str`Hinweis: Stab ${namen}: Hier wird Betonstahl entlastet, der vorher geflossen ist. d2beam rechnet die Entlastung auf derselben Kennlinie, die bleibende Dehnung fehlt. Das Ergebnis ist dort nicht brauchbar.`))
+    }
+    if (beton.size > 0) {
+        const namen = [...beton].join(', ')
+        write_hinweis(msg(str`Hinweis: Stab ${namen}: Hier wird Beton entlastet, der vorher auf Druck versagt hat. d2beam rechnet danach wieder mit dem unbeschädigten Beton. Das Ergebnis ist dort nicht brauchbar.`))
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function cholesky_solve_equation(stiff: number[][], R: number[]) {
     //---------------------------------------------------------------------------------------------------------------
     {
@@ -6603,6 +6627,15 @@ interface TBauSicherung {
     linear: (k: number) => boolean      // Kombination k verhält sich vom geladenen Zustand aus linear
 }
 
+// Schichtenstäbe mit nichtlinearem Material: die Kräfte, die bei einer Systemänderung frei werden (ausgebaute Stäbe,
+// entfernte Lager, geöffnete Gelenke), gehen mit den Laststufen der Bauphase auf das übrige System. bestimmen: Kräfte nach der
+// Systemänderung merken, faktor: noch nicht umgelagerter Anteil (1 - λ), loeschen: am Ende der Phase
+interface TBauUmlagerung {
+    bestimmen: (iKomb: number) => void
+    faktor: (f: number) => void
+    loeschen: () => void
+}
+
 // Ergebnis einer Gleichgewichtsiteration; aussichtslos: kein brauchbarer Stand (NaN, kein ε0 zu N), eps_force: Residuum
 // am Ende eines nicht konvergierten Versuchs
 type TIterErgebnis = { konvergiert: boolean, singulaer: boolean, aussichtslos?: boolean, eps_force?: number, abgebrochen?: boolean }
@@ -6611,7 +6644,8 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
     iteriere: (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung) => Promise<TIterErgebnis>,
     innere_kraefte: (iKomb: number) => void, u: number[], u_gesamt: number[],
     bauphase_anwenden?: (k: number, faktoren: number[]) => boolean, sicherung?: TBauSicherung, stufen_auto = false,
-    weiter_ohne_konvergenz = false, merken?: (lam: number, neu: boolean, speichern: boolean) => TStabVerformung): Promise<{ ergebnis: TLaststeigerung, abbruch_text: string }> {
+    weiter_ohne_konvergenz = false, merken?: (lam: number, neu: boolean, speichern: boolean) => TStabVerformung,
+    umlagerung?: TBauUmlagerung): Promise<{ ergebnis: TLaststeigerung, abbruch_text: string }> {
     //-----------------------------------------------------------------------------------------------------------
     // Rechnet die Kette glieder (0-basierte Kombinationen) nacheinander: Lasten der vorherigen Glieder fest, die des
     // aktuellen Glieds mit λ (voll: λ = 1/n, 2/n, …, 1; steigern: Δλ, 2Δλ, … bis λmax). Nach jedem konvergierten
@@ -6627,6 +6661,8 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
     // in den nächsten Schritt ein. Halbiert und abgebrochen wird nur, wenn der Versuch keinen brauchbaren Stand liefert
     // (singulär, NaN, kein ε0 zu N) oder die Verformungen aus dem Ruder laufen: Zuwachs je Δλ über das 1000-Fache des
     // ersten Schritts.
+    // umlagerung: nur Bauphasen mit Schichtenstäben nichtlinear, siehe TBauUmlagerung. Eine Phase mit einem Schritt beginnt dann
+    // wie bei stufen_auto mit Δλ = 1/8.
     // merken (Laststufen zum Abspielen, nl_stufen.ts): in der letzten Kombination der Kette zu Beginn (λ = 0, neu) und
     // nach jedem übernommenen Schritt. Gibt die Verformungen im Stab zurück; bei den Kombinationen davor nur dafür (speichern = false).
 
@@ -6677,6 +6713,10 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
         if (bauphase_anwenden?.(k, f_fest)) {
             innere_kraefte(iKomb)
             for (let i = 0; i < neq; i++) { u_konv[i] = u[i]; ug_konv[i] = u_gesamt[i]; ut_konv[i] = U_total[i] }
+            if (umlagerung && !ist_wegsteuerung(p)) {
+                setze(f_fest)
+                umlagerung.bestimmen(iKomb)
+            }
         }
         if (ohne_verbund_vorhanden()) {             // Spannglieder ohne Verbund: spannen bzw. verankern
             setze(f_fest)
@@ -6689,8 +6729,9 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
         const ziele = p.aufbringen === 'zyklisch' ? zyklus_ziele(p.zyklus).map((z) => z / 1000.0) : [p.u_ziel / 1000.0]
         let dlam = steigern ? p.dlambda : linear ? 1.0 : 1.0 / Math.max(1, p.n_schritte)     // bei weg: Schrittweite in t
         const lam_max = steigern ? p.lambda_max : 1.0
-        const dlam0 = dlam, dlam_min = stufen_auto && !steigern && !ist_weg ? dlam / 512.0 : dlam / 64.0
-        if (stufen_auto && !steigern && !ist_weg) dlam = dlam0 / 8.0
+        const auto = !steigern && !ist_weg && (stufen_auto || (umlagerung !== undefined && p.bauphase && p.n_schritte <= 1))
+        const dlam0 = dlam, dlam_min = auto ? dlam / 512.0 : dlam / 64.0
+        if (auto) dlam = dlam0 / 8.0
         let lam = 0.0
         let grund = ''
         let in_folge = 0                                        // konvergierte Schritte seit dem letzten Halbieren
@@ -6799,6 +6840,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                 if (verlauf.abbrechen) { grund = abbruch_grund(); break }
                 const lam_neu = Math.min(lam + dlam, lam_max)
                 setze(faktoren(k, lam_neu))
+                umlagerung?.faktor(Math.max(0.0, 1.0 - lam_neu))
                 verlauf_schritt(lam_neu, dlam)
                 const r = await iteriere(iKomb, false, false)
                 if (r.abgebrochen) { zurueck(); grund = abbruch_grund(); break }
@@ -6826,6 +6868,8 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                 }
             }
         }
+
+        umlagerung?.loeschen()
 
         // Kriechen und Schwinden (Stufe 6b): Zuwachs der Schnittgrößen merken, dann Zeitschritte über die Dauer
         if (kr_el.length > 0 && grund === '') {
@@ -7258,7 +7302,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 for (let gi = glieder.length - 2; gi >= 0; gi--) {
                     const z = bau_gesichert.get(bau_schluessel(glieder[gi], faktor))
                     if (!z) continue
-                    const memo = new Map<any, any>()
+                    const memo = new Map<any, any>(), belegt = new Set<any>()
                     for (let ie = 0; ie < el.length; ie++) {
                         // Ausgabestellen x_ gehören nicht zum Zustand, sie werden aber mit der Stablänge gestreckt
                         // (geometrie_setzen): auf die geladene Länge umrechnen, sonst passen sie nach dem
@@ -7266,7 +7310,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                         // Ebenso hängen die Elementlasten (eload) von der Lage des Stabes ab: neu berechnen
                         const e = el[ie] as any
                         const sl_vor = e.sl, geo_vor = [e.x1, e.z1, e.x2, e.z2]
-                        zustand_laden(e, z.el[ie], memo)
+                        zustand_laden(e, z.el[ie], memo, belegt)
                         const sl_neu = e.sl, x_ = e.x_
                         if (Array.isArray(x_) && sl_vor > 0.0 && sl_neu > 0.0 && sl_neu !== sl_vor) for (let i = 0; i < x_.length; i++) x_[i] *= sl_neu / sl_vor
                         if (sl_neu !== sl_vor || [e.x1, e.z1, e.x2, e.z2].some((v, i) => v !== geo_vor[i])) {
@@ -7401,6 +7445,40 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         }
     }
 
+    // Lasten aus Schiefstellung und Stabvorverformung der Kombination auf Rv addieren
+    const vorverformung_addieren = (iKomb: number, Rv: number[]) => {
+        const pel = new Array(10).fill(0.0)
+        for (ielem = 0; ielem < nelem; ielem++) {
+            if (el[ielem].isActive) {
+                el[ielem].berechneElementlasten_Vorverformung(pel, pg, iKomb - 1)
+
+                for (j = 0; j < el[ielem].neqeG; j++) {
+                    lmj = el[ielem].lm[j]
+                    if (lmj >= 0) {
+                        Rv[lmj] = Rv[lmj] - pel[j]
+                    }
+                }
+            }
+        }
+    }
+
+    // Bauphasen mit Schichtenstäben nichtlinear: nach der Systemänderung fehlende Kräfte R - R_innen und der Anteil davon,
+    // der im laufenden Schritt noch als Ersatzlast wirkt
+    let umlagerung_R: number[] | null = null
+    let umlagerung_faktor = 0.0
+    const bau_umlagerung: TBauUmlagerung = {
+        bestimmen: (iKomb) => {
+            const Rv = new Array(neq).fill(0.0)
+            lasten_addieren(iKomb, Rv)
+            if (it_global > 0) vorverformung_addieren(iKomb, Rv)
+            for (let i = 0; i < neq; i++) Rv[i] -= R_internal[i]
+            umlagerung_R = Rv
+            umlagerung_faktor = 1.0
+        },
+        faktor: (f) => { umlagerung_faktor = f },
+        loeschen: () => { umlagerung_R = null }
+    }
+
     const iteriere = async (iKomb: number, nur_schiefstellung: boolean, melden: boolean, weg?: TWegsteuerung): Promise<TIterErgebnis> => {
 
         let rest_alt = Infinity
@@ -7448,22 +7526,10 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             const mit_kopplung = weg !== undefined && THIIO_flag === 1 && it_global > 0 && normalkraft_koppelt
             if (mit_kopplung) innere_kraefte(iKomb)
 
-            if (it_global > 0) {
+            if (it_global > 0) vorverformung_addieren(iKomb, R)
 
-                let pel = new Array(10).fill(0.0)
-
-                for (ielem = 0; ielem < nelem; ielem++) {
-                    if (el[ielem].isActive) {
-                        el[ielem].berechneElementlasten_Vorverformung(pel, pg, iKomb - 1)
-
-                        for (j = 0; j < el[ielem].neqeG; j++) {
-                            lmj = el[ielem].lm[j]
-                            if (lmj >= 0) {
-                                R[lmj] = R[lmj] - pel[j]
-                            }
-                        }
-                    }
-                }
+            if (umlagerung_R) {
+                for (i = 0; i < neq; i++) R[i] -= umlagerung_faktor * umlagerung_R[i]
             }
 
             if (weg && mit_kopplung) normalkraft_koppeln(iKomb, weg)
@@ -7949,7 +8015,8 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
             const erg = await laststeigerung_rechnen(iKomb, glieder, ke, setze, iteriere, innere_kraefte, u, u_gesamt,
                 gestaffelt ? bau_anwenden : undefined, gestaffelt ? bau_sicherung(iKomb, faktor_bau_schluessel) : undefined,
-                ist_standard(get_komb_r(iKomb - 1)), schicht_nl, still ? undefined : stufe_merken_nl(iKomb))
+                ist_standard(get_komb_r(iKomb - 1)), schicht_nl, still ? undefined : stufe_merken_nl(iKomb),
+                gestaffelt && schicht_nl ? bau_umlagerung : undefined)
             abbruch_text = erg.abbruch_text
             laststeigerung[iKomb - 1] = erg.ergebnis
             eps_disp = 0.0; eps_force = 0.0     // Meldungen stehen in der Schritttabelle
@@ -7974,6 +8041,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         ausgabe(iKomb, newDiv)
         rubin_meldungen()
         kriechspannung_hinweis()
+        entlastung_hinweis()
 
         if (ohne_verbund_vorhanden()) {
             const ist_ausgang = (k: number) => {

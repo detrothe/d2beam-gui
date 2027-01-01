@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.24.2 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
+Stand 2. Januar 2027, V4.25.0 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (1.1.2027):** V4.24.2: Schichtenstab, Stufe K0 (Rissgedächtnis als Zustandsobjekt, Risszonen als Liste, freie Dehnung
+- **Stand beim Sichern (2.1.2027):** V4.25.0: Stufe K1, Bauphasen für Schichtenstab (linear und gerissen) und Bernoulli-Stäbe, Th. I. und II. O.,
+  ohne Spannglied, siehe `schicht_kriechen_entwurf.md`, Handbuch Kap. 17 „Bauphasen beim Schichtenstab“, Tests t127. Volle Regression: 5102 Zeilen und 1051 Dateien,
+  Ergebnisse sonst wie V4.24.2. Bei t63 stehen jetzt auch Risse des ersten Schritts in den Ereignissen (fehlten bisher).
+- **Davor (1.1.2027):** V4.24.2: Schichtenstab, Stufe K0 (Rissgedächtnis als Zustandsobjekt, Risszonen als Liste, freie Dehnung
   an festen Höhen vorbereitet), siehe `schicht_kriechen_entwurf.md`. In der App nichts Neues. Volle Regression: 5039 Zeilen und 993 Dateien,
   Ergebnisse wie V4.24.0.
 - **Davor (1.1.2027):** V4.24.1: Lager-Dialog mit viertem Bild „vertikal verschieblich“, Bilder flacher und zwei je Zeile,
@@ -342,9 +345,13 @@ Entwurf: `schichtenstab_entwurf.md`.
   Verluste beim Schichtenstab, Bauphasen mit Spannglied. Beim Timoshenko-Stab seit V4.22.0 fertig (auch Th. II. O.).
 - Kriechen über 0,45 f_ck(t_0): Hinweis seit V4.23.0, auf Wunsch nichtlinear nach Gl. (3.7) seit V4.24.0 (`TBeton.nichtlinear`, Timoshenko- und
   Fachwerkstab). Ein Faktor je Querschnitt aus der Randspannung; nicht gerechnet wird die Verteilung über die Höhe.
-- Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
+- **Beobachtung beim Testen von K1 (nicht geändert):** Nach Th. II. O. mit Versatz der Stabenden beim Einbau zählt ΔN·u beim Einbau doppelt,
+  weil P-Δ mit der Gesamtverschiebung rechnet und der Versatz zusätzlich wirkt (Timoshenko und Bernoulli gleich). t30a nach Th. II. O.: 724,44 statt
+  etwa 722,1 kNm (0,3 %). Mit dem Nutzer klären, ob das geändert werden soll.
+- Spannungsanzeige des nichtlinearen Schichtenstabs ohne Rissgedächtnis: nach Entlastung unter das Rissmoment erscheint der Querschnitt ungerissen.
+- Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis, seit V4.25.0 Hinweis im Protokoll).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: nicht aus Fortran übernehmen. **Entwurf vom 1.1.2027:**
-  `schicht_kriechen_entwurf.md` (Stufen K0–K5, alle Fragen wie empfohlen entschieden). K0 fertig (V4.24.2), als Nächstes K1 (Bauphasen ohne Zeit), Probe
+  `schicht_kriechen_entwurf.md` (Stufen K0–K5, alle Fragen wie empfohlen entschieden). K0 (V4.24.2) und K1 (Bauphasen ohne Zeit, V4.25.0) fertig, als Nächstes K2 (Kriechen und Schwinden), Probe
   `nachrechnung/schicht_kriechen_probe.py`.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
 - Verbund/Schlupf V2 (Schlupf am Stabende als Federgelenk).

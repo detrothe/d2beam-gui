@@ -240,8 +240,8 @@
 				<li><b>Fachwerkstab</b> Zug + Druck, nur Zug oder nur Druck: mit den normalen Querschnitten.</li>
 			</ul>
 			<p>
-				Mit einem normalen Querschnitt rechnet der Bernoulli-Stab linear-elastisch und ohne Bewehrung, Spannglieder, Kriechen
-				und Bauphasen. Mit einem <b>Schichtenquerschnitt</b> heißt er in dieser Dokumentation <b>Schichtenstab</b>: Dann sind
+				Mit einem normalen Querschnitt rechnet der Bernoulli-Stab linear-elastisch und ohne Bewehrung, Spannglieder und
+				Kriechen. Mit einem <b>Schichtenquerschnitt</b> heißt er in dieser Dokumentation <b>Schichtenstab</b>: Dann sind
 				Bewehrung, Spannglieder und nichtlineares Material (gerissener Beton) möglich.
 			</p>
 			<p>
@@ -285,7 +285,7 @@
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Zugkraft versteift den Stab (Theorie II. Ordnung)</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>6</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">nichtlineares Material</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>7</sup></td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">nichtlineare Federgelenke, Fließgelenke</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td></tr>
-					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Bauzustände</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
+					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Bauzustände</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>10</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Kriechen und Schwinden</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>8</sup></td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">–</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja <sup>8</sup></td></tr>
 					<tr><th colspan="6" style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left; background-color: rgba(128, 128, 128, 0.2);">Dynamik</th></tr>
 					<tr><td style="border: 1px solid #999; padding: 0.2rem 0.5rem; text-align: left;">Eigenfrequenzen, Eigenformen</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td><td style="border: 1px solid #999; padding: 0.2rem 0.5rem;">ja</td></tr>
@@ -303,6 +303,7 @@
 				<li>als „nur Zug“ oder „nur Druck“</li>
 				<li>nicht mit Bewehrung oder Spanngliedern; beim Fachwerkstab nur für „Zug + Druck“</li>
 				<li>Zeitintegration nur mit linearem Material</li>
+				<li>nicht mit Spanngliedern; ohne Kriechen und Schwinden</li>
 			</ol>
 
 			<h3 id="polygon">Querschnittsart Polygon</h3>
@@ -387,10 +388,15 @@
 				länger, zeigt ein Dialog den Fortschritt. Dort kannst du abbrechen, der letzte erreichte Zustand wird dann ausgegeben.
 			</p>
 			<p>
-				<b>Grenzen:</b> Der Schichtenstab ist schubstarr. Bauphasen, Kriechen und Schwinden gehen mit ihm noch nicht, und die
+				<b>Grenzen:</b> Der Schichtenstab ist schubstarr. Kriechen und Schwinden sowie Bauphasen mit Spanngliedern gehen mit ihm noch nicht, und die
 				Zeitintegration rechnet ihn nur mit linearem Material. Spannglieder beschreibt der Abschnitt
 				<a href="#vorspannung">Vorspannung</a>, die Theorie das
 				<a href="Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">Theorie-Handbuch</a> in Kapitel 20.
+			</p>
+			<p>
+				<b>Bauphasen:</b> Mit „Bauzustände berücksichtigen“ kannst du zum Beispiel eine Hilfsstütze ausbauen und siehst, wie der Balken dabei
+				reißt. Risse aus einer Bauphase bleiben in allen folgenden Phasen und Kombinationen. Wird Stahl entlastet, der vorher geflossen ist, ist
+				das Ergebnis dort nicht brauchbar. d2beam schreibt dann einen Hinweis ins Protokoll.
 			</p>
 
 			<h2 id="gui">

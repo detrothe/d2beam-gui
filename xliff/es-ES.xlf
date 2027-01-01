@@ -5105,10 +5105,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>ohne Betonklasse keine Risse</source>
   <target>sin clase de hormigón no hay fisuras</target>
 </trans-unit>
-<trans-unit id="s55518ed44309ce67">
-  <source>Schichtenstab: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
-  <target>Barra por capas: las fases constructivas y la fluencia llegarán en una etapa de ampliación posterior</target>
-</trans-unit>
 <trans-unit id="sdf6c2577dc59c7eb">
   <source>Hinweis: Schichtenstäbe mit nichtlinearem Material rechnen mit mindestens 50 Iterationen je Schritt</source>
   <target>Nota: las barras por capas con material no lineal se calculan con al menos 50 iteraciones por paso</target>
@@ -8016,10 +8012,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la fluencia y la retracción no son posibles con la barra de Bernoulli. Usa la barra de Timoshenko.</target>
 </trans-unit>
-<trans-unit id="s95c6083ecfc91eb3">
-  <source>Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.</source>
-  <target>Barra de Bernoulli: las fases constructivas llegarán en una etapa posterior. Usa la barra de Timoshenko.</target>
-</trans-unit>
 <trans-unit id="s34775a7376d97b32">
   <source>Ein Spannglied ist nur in Timoshenko-Stäben und in Bernoulli-Stäben mit Schichtenquerschnitt möglich.</source>
   <target>Un tendón solo es posible en barras de Timoshenko y en barras de Bernoulli con sección por capas.</target>
@@ -9799,6 +9791,22 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s15cd451e14b2c9d8">
   <source>vertikal verschieblich</source>
   <target>Apoyo móvil vertical</target>
+</trans-unit>
+<trans-unit id="s58564142d4395827">
+  <source>Schichtenstab: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
+  <target>Barra por capas: la fluencia y la retracción llegarán en una etapa de ampliación posterior</target>
+</trans-unit>
+<trans-unit id="s777a9ba8383e61d6">
+  <source>Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe</source>
+  <target>Barra por capas con tendón: las fases constructivas llegarán en una etapa de ampliación posterior</target>
+</trans-unit>
+<trans-unit id="s9bb0178613d56a1f">
+  <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Betonstahl entlastet, der vorher geflossen ist. d2beam rechnet die Entlastung auf derselben Kennlinie, die bleibende Dehnung fehlt. Das Ergebnis ist dort nicht brauchbar.</source>
+  <target>Nota: Barra <x id="0" equiv-text="${namen}"/>: aquí se descarga acero de armadura que antes había plastificado. d2beam calcula la descarga sobre la misma curva, falta la deformación permanente. El resultado no es utilizable en ese lugar.</target>
+</trans-unit>
+<trans-unit id="s5eb0e110af4a0dbd">
+  <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Beton entlastet, der vorher auf Druck versagt hat. d2beam rechnet danach wieder mit dem unbeschädigten Beton. Das Ergebnis ist dort nicht brauchbar.</source>
+  <target>Nota: Barra <x id="0" equiv-text="${namen}"/>: aquí se descarga hormigón que antes había fallado a compresión. Después, d2beam vuelve a calcular con el hormigón sin dañar. El resultado no es utilizable en ese lugar.</target>
 </trans-unit>
 </body>
 </file>

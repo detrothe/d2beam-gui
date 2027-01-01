@@ -4707,7 +4707,6 @@ PRUEFUNGEN.append(('t94h9_stoss_zentral', 'zentrale Differenzen mit Stabmasse: m
                    lambda z: zv_text(z, r'max w Knoten 2 = ([\d,]+) mm') / zv_text(zwilling('t88c_kugel_zentrale_differenzen'), r'max w Knoten 2 = ([\d,]+) mm')))
 for _m, _text in (('t94i1_meldung_bewehrung', 'nur ohne Bewehrung'), ('t94i2_meldung_spannglied', 'nur ohne Spannglied'),
                   ('t94i3_meldung_kriechen', 'Kriechen und Schwinden gehen nicht beim Bernoulli-Stab'),
-                  ('t94i4_meldung_bauphase', 'Bernoulli-Stab: Bauphasen kommen'),
                   ('t94h6_zentrale_differenzen', 'Ohne Masse: Stab 1 innerer Freiheitsgrad')):
     PRUEFUNGEN.append((_m, f'Meldung „{_text} …“', 1.0, 0.0, lambda z, t=_text: float(zaehle(z, t) > 0)))
 PRUEFUNGEN.append(('t94j_gleicher_name', 'gleicher Name: der Schichtquerschnitt gilt, w = P L³/(3 EI) [mm]', 50 * 27 / 3 / 178200 * 1000, 0.006,
@@ -6291,6 +6290,85 @@ _pr124('t126h_nl_kriechen_ueber_fck', 'σ_c > f_ck(t0): Faktor begrenzt auf exp(
 _pr124('t126h_nl_kriechen_ueber_fck', 'σ_c > f_ck(t0): Hinweis', 1, 0, lambda z: float(sum(r.startswith('Hinweis: Die Betondruckspannung ist größer als f_ck(t₀)') for r in z)))
 _X126 = _zweifeld126()
 _pr124('t126i_nl_kriechen_zweifeld', 'Zweifeldträger: Stützmoment nach nichtlinearem Kriechen [kNm] (linear −250)', _X126, 0.3, lambda z: zahl([r for r in tabelle(ab_ueberschrift(z, _K124), 'Stabendkräfte') if r[0] == '1.20'][0][6]))
+
+
+# t127: Bauphasen beim Bernoulli- und beim Schichtenstab (V4.25.0), Kommentare in modelle.py
+_TAB127 = ('## Knotenverformungen', '## Lagerreaktionen', '## Stabendkräfte')
+def _tabellen127(zeilen):
+    """Werte der drei Tabellen: (Abschnitt, Tabelle, Nummer) -> Zahlen; lies() zählt Bauphasen und Kombinationen durch"""
+    erg, abschnitt, tab = {}, None, None
+    for r in zeilen:
+        if re.match(r'## Kombination \d', r): abschnitt, tab = r[3:].strip(), None
+        elif r.startswith('## Umhüllende'): abschnitt = None
+        elif r.startswith(_TAB127): tab = r[3:18]
+        elif r.startswith('##'): tab = None
+        elif abschnitt and tab and re.match(r'[\d.]+\t', r):
+            f = r.split('\t')
+            erg[(abschnitt, tab, f[0].strip())] = [zahl(v) for v in f[1:] if ist_zahl(v)]
+    return erg
+
+def _abstand127(a, b, tausch=None, nur=None, tab=None):
+    """größte Abweichung der Tabellen von a und b; tausch = Abschnitt in a -> Abschnitt in b (sonst alle, gleicher Name);
+    nur = nur die Spalte mit dieser Nummer, tab = nur diese Tabelle"""
+    A, B = _tabellen127(a), _tabellen127(b)
+    m, n = 0.0, 0
+    for (abschnitt, t, nr), werte in A.items():
+        if tausch and abschnitt not in tausch: continue
+        if tab and not t.startswith(tab): continue
+        ziel = B[((tausch or {}).get(abschnitt, abschnitt), t, nr)]
+        for i, (x, y) in enumerate(zip(werte, ziel)):
+            if nur is not None and i != nur: continue
+            m = max(m, abs(x - y)); n += 1
+    return m if n > 0 else float('nan')
+
+_T127 = (('t30a_bau_stiel_riegel_soll', 'bsn'), ('t30a2_bau_stiel_riegel_ohne_versatz', 'bn'), ('t30a3_bau_stiel_riegel_lage', 'bsn'),
+         ('t30b_bau_kragarm_fachwerkstab', 'bn'), ('t30d_bau_gelenk_schliessen', 'bsn'), ('t30d2_bau_gelenk_oeffnen', 'bn'),
+         ('t30e_bau_spriesse', 'bsn'), ('t30f_bau_lager_setzen_entfernen', 'bsn'), ('t30g_bau_linear_ueberlagert', 'bsn'),
+         ('t30h_bau_faktor', 'bn'), ('t30j_bau_gelenk_knotenverformung', 'bn'), ('t30i_bau_rahmen_zweistoeckig', 'bn'),
+         ('t55b_erdbeben_bau_verband_ausgebaut', 'bs'))
+_ART127 = {'b': 'Bernoulli 2', 's': 'Schichtenstab 2 linear', 'n': 'Schichtenstab 2, nichtlineare Rechnung', 't': 'Timoshenko'}
+for _q, _arten in _T127:
+    for _a in _arten:
+        # multimodal (t55b) zählen auch die Eigenformen der inneren Freiheitsgrade
+        PRUEFUNGEN.append((f't127a_{_q.split("_")[0]}_{_a}', f'{_ART127[_a]} wie Timoshenko: größte Abweichung', 0.0, 0.0201 if 't55' in _q else 0.0101,
+                           lambda z, q=_q: _abstand127(zwilling(q), z)))
+for _q in ('t30a', 't30d', 't30e'):
+    for _a in 'bs':
+        PRUEFUNGEN.append((f't127a_{_q}_2{_a}', f'Th. II. O.: {_ART127[_a]} wie Timoshenko: größte Abweichung', 0.0, 0.0101,
+                           lambda z, q=_q: _abstand127(zwilling(f't127a_{q}_2t'), z)))
+    # Art B (von Kármán) enthält die Verkürzung der Achse aus der Krümmung, darum nur die Lagerkräfte und -momente
+    PRUEFUNGEN.append((f't127a_{_q}_2n', f'Th. II. O.: {_ART127["n"]} (Art B): Lagermoment wie Timoshenko', 0.0, 0.35,
+                       lambda z, q=_q: _abstand127(zwilling(f't127a_{q}_2t'), z, nur=2, tab='Lagerreak')))
+for _q in ('t32a_zv_bau_spriesse', 't32d_zv_bau_noch_nicht_eingebaut'):
+    for _a in 'bs':
+        PRUEFUNGEN.append((f't127a_{_q.split("_")[0]}_{_a}', f'Zeitverlauf: {_ART127[_a]} wie Timoshenko, abweichende Werte', 0.0, 0.0,
+                           lambda z, q=_q: _t94_abweichungen(z, q, '## Zeitverlauf')))
+PRUEFUNGEN.append(('t127b1_riss_eine_phase', 'gerissen: eine Bauphase wie direkt: größte Abweichung', 0.0, 0.0101,
+                   lambda z: _abstand127(z, z, {'Kombination 1': 'Kombination 2'})))
+for _m, _text in (('t127b2_riss_hilfslager_ausbauen', 'Hilfslager'), ('t127b3_riss_hilfsstuetze_ausbauen', 'Hilfsstütze'),
+                  ('t127b9_riss_hilfslager_th2', 'Th. II. O. (Art B): Hilfslager')):
+    PRUEFUNGEN.append((_m, f'gerissen: {_text} ausgebaut wie direkt ohne Stütze: größte Abweichung', 0.0, 0.0201,
+                       lambda z: _abstand127(z, z, {'Kombination 2': 'Kombination 3'})))
+# Zuwachs in der Grafik beim Ausbau: Moment und gerissen die Stahlspannung als Differenz der Zustände B2 und B1
+for _m in ('t127b2_riss_hilfslager_ausbauen', 't127b3_riss_hilfsstuetze_ausbauen'):
+    PRUEFUNGEN.append((_m, 'Zuwachs des Moments in Feldmitte von B1 zu B2 (Grafik) wie Differenz der Stabendkräfte', 0.0, 0.0101,
+                       lambda z: float(bau_stab(z, 2, True, '12', 4)) - (wert(z, 'Stabendkräfte', '1.12', 6, '## Kombination 2') - wert(z, 'Stabendkräfte', '1.12', 6, '## Kombination 1'))))
+    PRUEFUNGEN.append((_m, 'Zuwachs der Stahlspannung in Feldmitte = B2 - B1 [N/mm²]', 0.0, 0.00001,
+                       lambda z: (lambda s: s[2] - (s[0] - s[1]))([float(r.split('\t')[5]) for r in z if r.startswith('SP\t')])))
+PRUEFUNGEN.append(('t127b4_riss_zwei_kombinationen', 'zwei Kombinationen ab B1, Reihenfolge vertauscht: größte Abweichung', 0.0, 0.0,
+                   lambda z: _abstand127(z, zwilling('t127b5_riss_zwei_kombinationen_vertauscht'), {'Kombination 1': 'Kombination 1', 'Kombination 2': 'Kombination 3', 'Kombination 3': 'Kombination 2'})))
+PRUEFUNGEN.append(('t127b4_riss_zwei_kombinationen', 'wie die Kette von Kombinationen ohne Bauphase: größte Abweichung', 0.0, 0.0101,
+                   lambda z: _abstand127(z, zwilling('t127b6_riss_kette'))))
+# noch nicht eingebaute Stäbe fehlen in allen Tabellen der Bauphase, auch in denen des Schichtenstabs
+for _a in 'sn':
+    PRUEFUNGEN.append((f't127a_t30a_{_a}', 'Tabellen zu Stab 2 in B1 (noch nicht eingebaut)', 0.0, 0.0,
+                       lambda z: float(zaehle(z[z.index('## Kombination 1'):z.index('## Kombination 2')], '## Element 2'))))
+    PRUEFUNGEN.append((f't127a_t30a_{_a}', 'Tabellen zu Stab 2 in B2 vorhanden', 1.0, 0.0,
+                       lambda z: float(zaehle(z[z.index('## Kombination 2'):], '## Element 2') > 0)))
+for _m, _soll in (('t127b7_fliessen_entlasten', 1.0), ('t127b8_fliessen_ohne_entlasten', 0.0), ('t127b4_riss_zwei_kombinationen', 0.0)):
+    PRUEFUNGEN.append((_m, 'Hinweis „Entlastung nach dem Fließen“', _soll, 0.0, lambda z: float(zaehle(z, 'der vorher geflossen ist') > 0)))
+for _m, _text in (('t127m1_meldung_kriechen', 'Schichtenstab: Kriechen und Schwinden kommen'), ('t127m2_meldung_spannglied', 'Schichtenstab mit Spannglied: Bauphasen kommen')):
+    PRUEFUNGEN.append((_m, f'Meldung „{_text} …“', 1.0, 0.0, lambda z, t=_text: float(zaehle(z, t) > 0)))
 
 
 def main():

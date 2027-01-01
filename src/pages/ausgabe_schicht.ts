@@ -4,6 +4,7 @@
 
 import { msg, str } from '@lit/localize';
 import { el } from './rechnen_system';
+import { bau_stab_status } from './rechnen_ergebnisse';
 import { nelem, nlastfaelle } from './rechnen_zustand';
 import { el_name } from './elementnamen';
 import { myFormat } from './utility';
@@ -75,6 +76,8 @@ export function hat_ideell_staebe(): boolean {
     return false
 }
 const ist_schicht = (ielem: number) => typeof (el[ielem] as any)?.spannungen_bei === 'function' && el[ielem].isActive
+// Bauzustände: in der Kombination lf noch nicht oder nicht mehr im System
+const fehlt_im_bauzustand = (ielem: number, lf: number, theorie2: boolean) => theorie2 && bau_stab_status(ielem, lf) !== 0
 // Element mit Spannglied (Schichtenstab oder Biegestab mit ideellen Querschnittswerten)
 export function hat_spannglieder(): boolean {
     for (let ielem = 0; ielem < nelem; ielem++) {
@@ -92,6 +95,7 @@ function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean
     const erg: TSchichtTabelle[] = []
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!ist_schicht(ielem)) continue
+        if (fehlt_im_bauzustand(ielem, lf, theorie2)) continue
         const e = el[ielem] as any
         const zeilen = sg_zeilen(e, lf, gleichgewicht, theorie2)
         if (zeilen.length < 2) continue
@@ -123,6 +127,7 @@ function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean
     // Biegestab mit Bewehrung bzw. Spannglied (ideelle Querschnittswerte): Beton oben und unten, Stahl, Spannglied
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!ist_ideell(ielem)) continue
+        if (fehlt_im_bauzustand(ielem, lf, theorie2)) continue
         const e = el[ielem] as any
         const zeilen = sg_zeilen(e, lf, gleichgewicht, theorie2)
         if (zeilen.length < 2) continue
@@ -170,6 +175,7 @@ function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean, 
     for (let ielem = 0; ielem < nelem; ielem++) {
         const schicht = ist_schicht(ielem)
         if (!schicht && !ist_ideell(ielem)) continue
+        if (fehlt_im_bauzustand(ielem, lf, theorie2)) continue
         const e = el[ielem] as any
         if (schicht && !e.sd?.lagen?.some((l: any) => l.spann)) continue
         if (!schicht && !(e.spann_ideell?.length > 0)) continue
@@ -463,6 +469,7 @@ function haupt_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean):
     const erg: THauptTabelle[] = []
     for (let ielem = 0; ielem < nelem; ielem++) {
         if (!ist_schicht(ielem)) continue
+        if (fehlt_im_bauzustand(ielem, lf, theorie2)) continue
         const e = el[ielem] as any
         if (typeof e.hauptspannungen_bei !== 'function') continue
         const zeilen = sg_zeilen(e, lf, gleichgewicht, theorie2)

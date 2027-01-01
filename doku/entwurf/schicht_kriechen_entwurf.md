@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Kriechen, Schwinden und Bauphasen beim Schichtenstab"
-subtitle: "Stand 1. Januar 2027 – alle Fragen entschieden, Stufe K0 umgesetzt (V4.24.2)"
+subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2) und K1 (V4.25.0) umgesetzt"
 lang: de
 ---
 
@@ -18,7 +18,7 @@ Verbund mit Reibung (P2) bleibt zurückgestellt.
 
 | | Timoshenko-Stab | Schichtenstab |
 |---|---|---|
-| Bauphasen | ja | abgewiesen (`cad_rechnen.ts`) |
+| Bauphasen | ja | seit K1 (V4.25.0), ohne Spannglied |
 | Kriechen und Schwinden | ja, je Querschnitt | abgewiesen |
 | Kriechen über 0,45 $f_{ck}(t_0)$ | ja, ein Faktor je Querschnitt | – |
 | Relaxation des Spannstahls | ja, im Verbund | – |
@@ -222,6 +222,22 @@ Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt al
 - **Offen für K3:** Der abfallende Ast (Beton ohne Ø) merkt sich Dehnungsebenen. Mit freier Dehnung sind das keine Ebenen mehr.
 - **Probe** `nachrechnung/schicht_zustand.ts`: sichern und mehrfach laden, freie Dehnung wie Temperatur, Riss im Inneren, Fuge, Tangente. Die
   Proben brauchen in node `browser_ersatz.mjs`, der Aufruf steht im Kopf der Datei.
+
+# Umsetzung K1 (V4.25.0, 2. Januar 2027)
+
+- **Bauphasen** gehen jetzt beim Bernoulli-Stab und beim Schichtenstab, linear und gerissen, nach Theorie I. und II. Ordnung. Abgewiesen bleiben
+  Kriechen und Schwinden (K2) und Bauphasen mit Spannglied (K4).
+- **Umlagerung in Laststufen:** Beim Ausbau geht die frei werdende Kraft mit $1-\lambda$ auf das System (`TBauUmlagerung` in `rechnen.ts`),
+  nur bei nichtlinearen Schichtenstäben. Eine Phase mit einem Schritt beginnt dann mit $\Delta\lambda = 1/8$.
+- **Hinweis im Protokoll**, wenn geflossener Stahl oder auf Druck versagter Beton entlastet wird (`entlastung_pruefen`).
+- **Grafik „Zuwachs der Bauphase“:** beim Schichtenstab Differenz der beiden Zustände statt Spannungen aus der Differenz von $N$ und $M$.
+- **Nebenbei behoben:** `zustand_laden` überschrieb beim Bernoulli-Stab $K_0$ mit $K$ (dasselbe Feld), Folge: falsche Werte nach Theorie II. Ordnung
+  ab der zweiten Phase. „Gelenk schließen“ wurde bei Bernoulli-Stäben abgewiesen.
+- **Tests t127:** lineare Zwillinge der t30-, t32- und t55-Modelle gleich dem Timoshenko-Stab (höchstens 0,02 Abweichung durch Rundung), gerissen: eine
+  Phase = direkt, Hilfsstütze ausbauen = direkt, zwei Kombinationen vertauscht, Kette, Theorie II. Ordnung.
+- **Grenze:** Art B (von Kármán, nichtlineares Material) enthält die Verkürzung der Achse aus der Biegung, deshalb weicht die waagerechte
+  Verschiebung nach Theorie II. Ordnung vom Timoshenko-Stab ab. Die Spannungsanzeige rechnet aus $N$ und $M$ ohne Rissgedächtnis: Nach
+  Entlastung unter das Rissmoment zeigt sie den Querschnitt ungerissen (wie schon bisher bei Ketten von Kombinationen).
 
 # Was nicht dazugehört
 

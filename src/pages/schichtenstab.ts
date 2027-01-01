@@ -22,7 +22,7 @@
 import type { TNormalkraftKopplung } from './element';
 import { CBernoulliStab, GAUSS_LAST } from './bernoullistab';
 import { kombiTabelle } from './rechnen_system';
-import { THIIO_flag, matprop_flag, P_delta, stadyn } from './rechnen_optionen';
+import { THIIO_flag, bauphasen_erzwungen, matprop_flag, P_delta, stadyn } from './rechnen_optionen';
 import { eload, neloads, nlastfaelle } from './rechnen_zustand';
 import {
     alpha_beton, TSchichtElement, brutto_flaeche, brutto_momente, integrationspunkte,
@@ -88,6 +88,11 @@ export class CSchichtStab extends CBernoulliStab {
     // Spannglieder ohne Verbund, nichtlinear oder Th. II. O.: Zuwachs Δσ_p / E_p je Kombination und Lage („komb“ im Namen: gehört zu den
     // Ergebnissen je Kombination und wird mit den Laststufen gespeichert)
     vd_zuwachs_komb: number[][] = []
+    // Dehnungen der bestätigten Schritte nach dem Fließen des Stahls bzw. dem Druckversagen des Betons je Integrationspunkt und ob
+    // danach entlastet wurde (Hinweis im Protokoll, dafür haben die Kennlinien kein Gedächtnis)
+    private eps_fliess: number[] = []
+    private eps_versagt: number[] = []
+    entlastung = { stahl: false, beton: false }
     N_ip: number[] = []                               // Normalkraft in den Integrationspunkten [kN] (Ausgabe, Test)
     // Th. II. O. mit nichtlinearem Material (Art B, von Kármán): Vorverformung als lokale Endwerte (Schiefstellung und
     // Stabvorverformung, w-Anteile 1, 2, 4, 5 wie in berechneElementlasten_Vorverformung)
@@ -326,7 +331,7 @@ export class CSchichtStab extends CBernoulliStab {
     initialisiereElementdaten(ielem: number) {
         super.initialisiereElementdaten(ielem)
         if (!this.isActive) return
-        this.nl = matprop_flag === 1 && stadyn !== 1
+        this.nl = matprop_flag === 1 && stadyn !== 1 && !bauphasen_erzwungen
         this.KT = null
         // Eigengewicht aus der Bruttofläche am Anfang und Ende des Teilelements (Voute: trapezförmig)
         eload[ielem].pL = brutto_flaeche(this.sd, this.sd.xa) * this.wichte
@@ -689,11 +694,25 @@ export class CSchichtStab extends CBernoulliStab {
 
     reset_element(): void {
         super.reset_element()
+        this.spannungslos()                                // Beginn einer Kombination
+    }
+
+    // Bauzustände: ein neu eingebauter Stab ist spannungslos und hat keine Risse
+    einbauen(u: number[], lage: number[], versatz: number[]) {
+        super.einbauen(u, lage, versatz)
+        this.spannungslos()
+    }
+
+    // Zustand des Materials und der Formulierung am unbelasteten, ungerissenen Stab
+    private spannungslos() {
         this.KT = null; this.KG = null
         this.mat_ip = []
-        this.gedaechtnis = []                              // Gedächtnis zurücksetzen (Beginn einer Kombination)
+        this.gedaechtnis = []
+        this.zustand_ip = []
         this.n_koef = []; this.eps_ip = []; this.n_koef_best = []; this.eps_ip_best = []
         this.d0_imp = new Array(6).fill(0.0)
+        this.eps_fliess = []; this.eps_versagt = []
+        this.entlastung = { stahl: false, beton: false }
     }
 
     // Laststeigerung: Schritt konvergiert bzw. verworfen (Gedächtnis der Integrationspunkte)
@@ -701,7 +720,24 @@ export class CSchichtStab extends CBernoulliStab {
         super.bestaetigen_schritt()
         for (const m of this.mat_ip) m.bestaetigen?.()
         this.n_koef_best = this.n_koef.slice(); this.eps_ip_best = this.eps_ip.slice()
+        if (this.nl) this.entlastung_pruefen()
     }
+
+    // wird Stahl nach dem Fließen oder Beton nach dem Druckversagen entlastet? Erst ab 1 % der Dehnung, sonst meldete schon die
+    // Umlagerung innerhalb eines Schritts eine Entlastung
+    private entlastung_pruefen() {
+        for (let g = 0; g < this.zustand_ip.length; g++) {
+            const zst = this.zustand_ip[g]
+            const stahl_vor = this.eps_fliess[g] ?? 0.0
+            const beton_vor = this.eps_versagt[g] ?? 0.0
+            if (stahl_vor > 0.0 && zst.eps_s_max < 0.99 * stahl_vor) this.entlastung.stahl = true
+            if (beton_vor < 0.0 && zst.eps_c_min > 0.99 * beton_vor) this.entlastung.beton = true
+            this.eps_fliess[g] = Math.max(stahl_vor, zst.eps_s_max)
+            if (zst.versagt) this.eps_versagt[g] = Math.min(beton_vor, zst.eps_c_min)
+            else this.eps_versagt[g] = beton_vor
+        }
+    }
+
     schritt_verwerfen(): void {
         for (const m of this.mat_ip) m.verwerfen?.()
         this.n_koef = this.n_koef_best.slice(); this.eps_ip = this.eps_ip_best.slice()

@@ -368,16 +368,18 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
             continue
         }
         const ec = eps_beton(q, z)
-        const rs = mat.stahl(eps_stahl(q, z, l, j), l, ec, q), rc = mat.beton(ec, q.zr + z * 100)
+        const es = eps_stahl(q, z, l, j)
+        const rs = mat.stahl(es, l, ec, q), rc = mat.beton(ec, q.zr + z * 100)
         add(z, l.As / 1e4, rs.s - rc.s, rs.Et - rc.Et, -Math.min(rc.Et, 0))
-        if (zst) { if (rs.fliesst) zst.fliesst = true; if (rs.bruch) zst.bruch = true }
+        if (zst) { if (rs.fliesst) { zst.fliesst = true; zst.eps_s_max = Math.max(zst.eps_s_max, Math.abs(es)) } if (rs.bruch) zst.bruch = true }
     }
     return { N, M, EA, ES, EI, neg: { EA: nEA, ES: nES, EI: nEI } }
 }
 
 // Zustände der Fasern eines Querschnitts: Beton gerissen bzw. auf Druck versagt, Stahl fließt bzw. über ε_uk
-// eps_c_min: größte Betonstauchung (kleinste mechanische Dehnung des Betons, ≤ 0)
-export interface TFaserZustaende { riss: boolean; versagt: boolean; fliesst: boolean; bruch: boolean; eps_c_min: number }
+// eps_c_min: größte Betonstauchung (kleinste mechanische Dehnung des Betons, ≤ 0), eps_s_max: größter Betrag der Dehnung
+// des fließenden Stahls, 0 = nichts fließt
+export interface TFaserZustaende { riss: boolean; versagt: boolean; fliesst: boolean; bruch: boolean; eps_c_min: number; eps_s_max: number }
 
 //------------------------------------------------------------------------------------------------
 // Antwort des Querschnitts an der Stelle x auf die Gesamtdehnung der Bezugsachse ε0 und die Krümmung κ [1/m] bei der
@@ -391,7 +393,7 @@ export function querschnitt_antwort(sd: TSchichtElement, x: number, eps0: number
     mat: TSchichtMaterial, merken: boolean | 'schritt' = true, zw: TZwang = {}): { N: number; M: number; EA: number; ES: number; EI: number; roh: { EA: number; ES: number; EI: number }; zst: TFaserZustaende } {
     const q = zustand_geometrie(sd, x, To, Tu, zw)
     q.eps0 = eps0; q.kappa = kappa
-    const zst: TFaserZustaende = { riss: false, versagt: false, fliesst: false, bruch: false, eps_c_min: 0 }
+    const zst: TFaserZustaende = { riss: false, versagt: false, fliesst: false, bruch: false, eps_c_min: 0, eps_s_max: 0 }
     const r = integriere(q, mat, Infinity, zst)
     // Risskante, die beim Weiterbelasten wandert: ihr Anteil macht die Tangente konsistent (der Newton konvergiert
     // dann quadratisch statt linear). Er ist negativ; kurz nach dem Reißen fällt die M-κ-Linie (oder sie ist fast
@@ -561,6 +563,45 @@ export function hauptspannungen(sd: TSchichtElement, x: number, N: number, M: nu
         const tau = b > 0 ? -dF / b : 0
         const rb = mat.beton(eps_beton(q, z), q.zr + z * 100)
         return { z, zbar: q.zr + z * 100, sx: rb.s, tau, ...hauptspannung(rb.s, tau), biegeriss: !!rb.riss }
+    })
+}
+
+//------------------------------------------------------------------------------------------------
+// Bauzustände: Zuwachs der Spannungen gegenüber dem Ausgangszustand vor. Gerissen ist das nicht die Spannung aus dem Zuwachs
+// von N und M, darum die Differenz der beiden Gesamtzustände
+export function spannungen_zuwachs(jetzt: TSchichtSpannungen, vor: TSchichtSpannungen): TSchichtSpannungen {
+    const erg: TSchichtSpannungen = { ...jetzt, so: jetzt.so - vor.so, su: jetzt.su - vor.su, zustand: undefined, verlauf: [] }
+    erg.stahl = jetzt.stahl.map((l, j) => ({ ...l, s: l.s - (vor.stahl[j]?.s ?? 0.0), fliesst: undefined, riss: undefined, w: undefined }))
+    erg.zeilen = jetzt.zeilen.map((r, k) => ({ ...r, s: r.s - (vor.zeilen[k]?.s ?? 0.0) }))
+    if (jetzt.verlauf.length > 1 && vor.verlauf.length > 1) {
+        // alle Höhen beider Verläufe, an jeder inneren Höhe knapp darüber und darunter (Sprung am Riss)
+        const eps = 1e-6 * (jetzt.zu - jetzt.zo)
+        const hoehen: number[] = [jetzt.zo, jetzt.zu]
+        for (const p of [...jetzt.verlauf, ...vor.verlauf]) {
+            if (p.z > jetzt.zo + 2 * eps && p.z < jetzt.zu - 2 * eps) hoehen.push(p.z - eps, p.z + eps)
+        }
+        hoehen.sort((a, b) => a - b)
+        for (const z of hoehen) erg.verlauf.push({ z, s: verlauf_bei(jetzt.verlauf, z) - verlauf_bei(vor.verlauf, z) })
+    }
+    return erg
+}
+
+// Betonspannung auf der Höhe z aus dem Verlauf, linear zwischen den Punkten
+function verlauf_bei(verlauf: { z: number; s: number }[], z: number): number {
+    for (let i = 1; i < verlauf.length; i++) {
+        const a = verlauf[i - 1], b = verlauf[i]
+        if (b.z > a.z && z >= a.z && z <= b.z) return a.s + (b.s - a.s) * (z - a.z) / (b.z - a.z)
+    }
+    if (z < verlauf[0].z) return verlauf[0].s
+    return verlauf[verlauf.length - 1].s
+}
+
+// dasselbe für die Hauptspannungen: Zuwachs von σx und τ, daraus σ1, σ2 und die Richtung
+export function hauptspannungen_zuwachs(jetzt: THauptspannung[], vor: THauptspannung[]): THauptspannung[] {
+    return jetzt.map((p, k) => {
+        const sx = p.sx - vor[k].sx
+        const tau = p.tau - vor[k].tau
+        return { ...p, sx, tau, ...hauptspannung(sx, tau) }
     })
 }
 

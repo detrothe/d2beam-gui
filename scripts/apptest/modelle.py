@@ -3323,7 +3323,6 @@ m = spann_modell("t94i2", [(0, 50, False, 0.5), (10, 50, False, 0.5)]); m.d["ver
 a = m.knoten(0, 0); b = m.knoten(10, 0); m.stab(a, b)["stabTyp"] = 5; m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
 m.save("t94i2_meldung_spannglied.d2beam")
 mit_bernoulli94("t31a_kriechen_einfeldtraeger", "t94i3_meldung_kriechen")
-mit_bernoulli94("t30a_bau_stiel_riegel_soll", "t94i4_meldung_bauphase")
 
 m = schicht_modell("t94j", 5, wichte=0); m.d["version"] = 13; m.d["schichtquerschnitte"][0]["name"] = "t"
 a = m.knoten(0, 0); b = m.knoten(3, 0); st = m.stab(a, b); m.schicht(st); st["name_querschnitt"] = "t"; m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 50.0)
@@ -4622,3 +4621,107 @@ m.save("t126g_nl_kriechen_relaxation.d2beam")
 zeit126("t126h_nl_kriechen_ueber_fck", F=5000.0)
 def _toleranz126(m): m.d["epsForce_tol"] = "1e-8"            # wie voreingestellt, 1e-12 geht bei so vielen Elementen in der Rundung unter
 zeit126("t126i_nl_kriechen_zweifeld", _toleranz126, q=20.0, staebe=2, nTeil=20)
+
+# t127: Bauphasen beim Bernoulli-Stab und beim Schichtenstab (V4.25.0, Stufe K1 aus doku/entwurf/schicht_kriechen_entwurf.md)
+#   a) Zwillinge der Modelle t30, t32, t55 (schubstarrer Timoshenko-Stab) mit Bernoulli-Stab 2 (_b), Schichtenstab 2 linear (_s) und
+#      Schichtenstab 2 mit „Materialeigenschaften nichtlinear“ und linearen Kennlinien (_n, keine Betonklasse): gleiche Werte
+#      _2: dasselbe nach Th. II. O. (Timoshenko, Bernoulli und Schichtenstab, 8 Elemente je Stab)
+#   b) gerissen, C30/37, B500B, 30/60, 4 Ø 20 unten und oben (Kommentare bei den Modellen)
+T127Z = (("t30a_bau_stiel_riegel_soll", "bsn"), ("t30a2_bau_stiel_riegel_ohne_versatz", "bn"), ("t30a3_bau_stiel_riegel_lage", "bsn"),
+         ("t30b_bau_kragarm_fachwerkstab", "bn"), ("t30d_bau_gelenk_schliessen", "bsn"), ("t30d2_bau_gelenk_oeffnen", "bn"),
+         ("t30e_bau_spriesse", "bsn"), ("t30f_bau_lager_setzen_entfernen", "bsn"), ("t30g_bau_linear_ueberlagert", "bsn"),
+         ("t30h_bau_faktor", "bn"), ("t30j_bau_gelenk_knotenverformung", "bn"), ("t30i_bau_rahmen_zweistoeckig", "bn"),
+         ("t32a_zv_bau_spriesse", "bs"), ("t32d_zv_bau_noch_nicht_eingebaut", "bs"), ("t55b_erdbeben_bau_verband_ausgebaut", "bs"))
+T127_TH2 = ("t30a_bau_stiel_riegel_soll", "t30d_bau_gelenk_schliessen", "t30e_bau_spriesse")
+def _stabtyp127(d, art):
+    """Biegestäbe auf Bernoulli-Stab 2 (b) bzw. Schichtenstab 2 (s, n) umstellen; Rechteck mit gleichem A und I"""
+    namen = set()
+    for e in d["elements"]:
+        if e["className"] != "TCAD_Stab" or e["stabTyp"] != 0: continue
+        e["stabTyp"] = 5
+        if art == "b": continue
+        namen.add(e["name_querschnitt"])
+        e.update({"name_querschnitt": "s_" + e["name_querschnitt"], "int_art": 1, "n_int": 4, "qs_umgekehrt": False, "bewehrung": []})
+        if art == "n":
+            e["bewehrung"] = [{"satz": e["name_querschnitt"], "xa": 0, "xe": -1, "vom_ende": False, "verankert_a": False, "verankert_e": False}]
+    d["schichtquerschnitte"] = []; d["bewehrungssaetze"] = []
+    for w in d["qswerte"]:
+        if w[0] not in namen: continue
+        h = (12.0 * w[3] / w[4]) ** 0.5; b = w[4] / h
+        d["schichtquerschnitte"].append({"name": "s_" + w[0], "zeilen": [{"b": b, "z": 0}, {"b": b, "z": h}], "Ecm": w[2], "wichte": 0,
+                                         "klasse": "", "offset": None, "dz_max": 5})
+        if art == "n":               # Beton ohne Klasse trägt keinen Zug: A und I aus zwei linearen Stahllagen, Beton fast ohne Steifigkeit
+            d["schichtquerschnitte"][-1]["Ecm"] = w[2] * 1e-7
+            i = (w[3] / w[4]) ** 0.5
+            d["bewehrungssaetze"].append({"name": "s_" + w[0], "sorte": "", "Es": w[2], "alpha_T": w[12], "lagen": [
+                {"n": None, "d": None, "As": w[4] / 2.0, "z": h / 2.0 + v * i, "bezug": "o"} for v in (-1, 1)]})
+for _q, _arten in T127Z:
+    for _a in _arten:
+        d = json.load(open(_q + ".d2beam")); d["version"] = max(d["version"], 13)
+        _stabtyp127(d, _a)
+        if _a == "n": d["matprop_flag"] = "1"; d["epsForce_tol"] = "1e-10"
+        json.dump(d, open("t127a_" + _q.split("_")[0] + "_" + _a + ".d2beam", "w"), indent=1)
+for _q in T127_TH2:
+    for _a in "tbsn":
+        d = json.load(open(_q + ".d2beam")); d["version"] = max(d["version"], 13); d["THIIO_flag"] = "1"; d["epsForce_tol"] = "1e-9"
+        if _a != "t": _stabtyp127(d, _a)
+        if _a == "n": d["matprop_flag"] = "1"
+        for e in d["elements"]:
+            if e["className"] == "TCAD_Stab" and e["stabTyp"] != 1: e["nTeil"] = 8
+        for e in d["elements"]:                       # Druck im Stiel bzw. im Träger
+            if e["className"] == "TCAD_Knotenlast" and e["knlast"]["lf"] == 1 and "t30a" in _q:
+                e["knlast"].update({"Pz": 200.0, "Pz_org": 200.0, "p": [e["knlast"]["Px"], 200.0, 0]})
+        json.dump(d, open("t127a_" + _q.split("_")[0] + "_2" + _a + ".d2beam", "w"), indent=1)
+
+def riss127(name, lfs, kombis, stuetze="lager", nTeil=12):
+    """Balken 2 x 3 m, gelenkig, mit Hilfsstütze in der Mitte (Lager bzw. Fachwerkstab), Schichtenstab 2; lfs = Gleichlasten je Lastfall"""
+    m = schicht_modell(name, 5, None, (("unten", 0, -1), ("oben", 0, -1)), wichte=0, kombis=kombis, nlf=len(lfs))
+    m.d["version"] = 13; m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-9"
+    m.d["schichtquerschnitte"][0].update({"klasse": "C30/37", "norm": "DE", "beton_nl": C3037, "eps_e": 0.01})
+    _l = {"n": 4, "d": 20, "As": 4 * 3.141592653589793, "z": 5}
+    m.d["bewehrungssaetze"] = [{"name": "unten", "sorte": "B500B", "norm": "DE", "stahl_nl": B500B, "Es": 200000, "lagen": [{**_l, "bezug": "u"}]},
+                               {"name": "oben", "sorte": "B500B", "norm": "DE", "stahl_nl": B500B, "Es": 200000, "lagen": [{**_l, "bezug": "o"}]}]
+    a = m.knoten(0, 0); c = m.knoten(3, 0); b = m.knoten(6, 0)
+    for st in (m.stab(a, c, nTeil=nTeil), m.stab(c, b, nTeil=nTeil)):
+        m.schicht(st)
+        for i, q in enumerate(lfs):
+            if q: m.streckenlast(st, i + 1, 1, q, q)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    if stuetze == "lager": m.lager(c, (0, 1, 0))
+    elif stuetze == "stab":
+        qs(m, "fw", 30000, 1.0, 100.0)
+        f = m.knoten(3, 3); st = m.stab(c, f); st["stabTyp"] = 1; st["name_querschnitt"] = "fw"; m.lager(f, (1, 1, 0))
+    return m
+# b1: eine Bauphase (B1) = direkte Rechnung (K1), q = 30 kN/m ohne Hilfsstütze
+m = riss127("t127b1", [30.0], [["B", "1"], ["direkt", "1"]], "keine")
+m.d["kombination_nl"] = [bau(knl()), knl()]; m.save("t127b1_riss_eine_phase.d2beam")
+# b2: Hilfsstütze (Lager) in B2 ausgebaut, q = 30 kN/m: in B1 ungerissen (M = 34 kNm), danach M = 135 kNm wie direkt (K1, Endsystem)
+# b3: dasselbe mit einem Fachwerkstab als Stütze
+for _n, _s, _aus in (("t127b2_riss_hilfslager_ausbauen", "lager", {"lager_aus": "2"}), ("t127b3_riss_hilfsstuetze_ausbauen", "stab", {"aus": "3"})):
+    m = riss127(_n[:6], [30.0], [["B1", "1"], ["B2", ""], ["direkt", "1"]], _s)
+    m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1), **_aus), knl()]
+    m.d["apptest"] = {"bau_grafik": [[2, True]], "sp": [[12, 0.25, 2, 0], [12, 0.25, 1, 0], [12, 0.25, 2, 1]], "pdf": _s == "stab"}
+    m.save(_n + ".d2beam")
+# b4, b5: zwei Kombinationen ab dem Ende derselben Bauphase (B1: q = 15 kN/m, M = 67,5 kNm gerissen), K1 und K2 vertauscht: gleiche
+#      Ergebnisse, auch wenn die erste Kombination weiter reißt (Rissgedächtnis aus der Sicherung)
+for _n, _r in (("t127b4_riss_zwei_kombinationen", (["viel", "", "1", ""], ["wenig", "", "", "1"])),
+               ("t127b5_riss_zwei_kombinationen_vertauscht", (["wenig", "", "", "1"], ["viel", "", "1", ""]))):
+    m = riss127(_n[:6], [15.0, 25.0, -10.0], [["B1", "1", "", ""]] + list(_r), "keine")
+    m.d["kombination_nl"] = [bau(knl()), knl(ausgang=1, n=4), knl(ausgang=1, n=4)]; m.save(_n + ".d2beam")
+# b6: wie b4 ohne Bauphase als Kette von Kombinationen mit Ausgangszustand
+m = riss127("t127b6", [15.0, 25.0, -10.0], [["g", "1", "", ""], ["viel", "", "1", ""], ["wenig", "", "", "1"]], "keine")
+m.d["kombination_nl"] = [knl(n=4), knl(ausgang=1, n=4), knl(ausgang=1, n=4)]; m.save("t127b6_riss_kette.d2beam")
+# b7: Stahl fließt in B1 (q = 72 kN/m, M = 324 kNm > M_y), in B2 entlastet: Hinweis; b8: Zuwachs ohne Entlastung: kein Hinweis
+for _n, _q in (("t127b7_fliessen_entlasten", -40.0), ("t127b8_fliessen_ohne_entlasten", 2.0)):
+    m = riss127(_n[:6], [72.0, _q], [["B1", "1", ""], ["B2", "", "1"]], "keine")
+    m.d["kombination_nl"] = [bau(knl(n=6)), bau(knl(ausgang=1, n=4))]; m.save(_n + ".d2beam")
+# b9: Hilfslager ausgebaut nach Th. II. O. (Art B) mit N = -300 kN (LF 2) wie direkt (K1)
+m = riss127("t127b9", [30.0, 0.0], [["B1", "1", "1"], ["B2", "", ""], ["direkt", "1", "1"]], "lager", nTeil=4)
+m.d["THIIO_flag"] = "1"; m.d["epsForce_tol"] = "1e-8"
+m.knotenlast(2, 2, -300.0, 0.0)
+m.d["kombination_nl"] = [bau(knl(n=10)), bau(knl(ausgang=1, n=10), lager_aus="2"), knl(n=10)]; m.save("t127b9_riss_hilfslager_th2.d2beam")
+# Meldungen: Kriechen und Spannglied mit Bauphasen bleiben beim Schichtenstab gesperrt
+m = riss127("t127m1", [30.0], [["K1", "1"]], "keine"); _k = knl(); _k.update({"dauer": 100}); m.d["kombination_nl"] = [_k]
+m.save("t127m1_meldung_kriechen.d2beam")
+d = json.load(open("t59a_spann_gerade.d2beam")); d["bauablauf"] = json.load(open("t127b1_riss_eine_phase.d2beam"))["bauablauf"]
+json.dump(d, open("t127m2_meldung_spannglied.d2beam", "w"), indent=1)

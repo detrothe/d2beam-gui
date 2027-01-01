@@ -157,7 +157,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 1.1.2027</p>
+<p class="date">Stand 2.1.2027</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -381,9 +381,11 @@ Antwortspektrum</a></li>
 <li><a href="#grundgedanke-2" id="toc-grundgedanke-2"><span class="toc-section-number">17.1</span> Grundgedanke</a></li>
 <li><a href="#stäbe-einbauen-und-ausbauen" id="toc-stäbe-einbauen-und-ausbauen"><span class="toc-section-number">17.2</span> Stäbe einbauen und
 ausbauen</a></li>
-<li><a href="#lage-beim-einbau" id="toc-lage-beim-einbau"><span class="toc-section-number">17.3</span> Lage beim Einbau</a></li>
-<li><a href="#lager-und-gelenke" id="toc-lager-und-gelenke"><span class="toc-section-number">17.4</span> Lager und Gelenke</a></li>
-<li><a href="#bauablauf-und-nachweiskombinationen" id="toc-bauablauf-und-nachweiskombinationen"><span class="toc-section-number">17.5</span> Bauablauf und
+<li><a href="#bauphasen-beim-schichtenstab" id="toc-bauphasen-beim-schichtenstab"><span class="toc-section-number">17.3</span> Bauphasen beim
+Schichtenstab</a></li>
+<li><a href="#lage-beim-einbau" id="toc-lage-beim-einbau"><span class="toc-section-number">17.4</span> Lage beim Einbau</a></li>
+<li><a href="#lager-und-gelenke" id="toc-lager-und-gelenke"><span class="toc-section-number">17.5</span> Lager und Gelenke</a></li>
+<li><a href="#bauablauf-und-nachweiskombinationen" id="toc-bauablauf-und-nachweiskombinationen"><span class="toc-section-number">17.6</span> Bauablauf und
 Nachweiskombinationen</a></li>
 </ul></li>
 <li><a href="#kriechen-und-schwinden" id="toc-kriechen-und-schwinden"><span class="toc-section-number">18</span> Kriechen und Schwinden</a>
@@ -2584,8 +2586,8 @@ Fließgelenke</td>
 <td style="text-align: left;">Bauzustände</td>
 <td style="text-align: center;">ja</td>
 <td style="text-align: center;">–</td>
-<td style="text-align: center;">–</td>
-<td style="text-align: center;">–</td>
+<td style="text-align: center;">ja</td>
+<td style="text-align: center;">ja <sup>13</sup></td>
 <td style="text-align: center;">ja</td>
 </tr>
 <tr>
@@ -2653,6 +2655,8 @@ Spanngliedern ohne Verbund</li>
 <li>nur Theorie I. Ordnung, linear, am Endsystem; nicht mit
 Spanngliedern ohne Verbund (Kapitel 23)</li>
 <li>nur für „Zug + Druck“; die Last steht in den Knoten</li>
+<li>nicht mit Spanngliedern; ohne Kriechen und Schwinden, auch
+nichtlinear mit gerissenem Beton (Kapitel 17)</li>
 </ol>
 <p>Verschiedene Stabarten darfst du in einem System mischen. Bei der
 Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
@@ -10932,7 +10936,68 @@ bisher auf die Knoten ausgeübt hat. Die Newton-Iteration bringt sie als
 Last auf das Restsystem. Das ist das Ausbauen einer Sprieße oder
 Hilfsstütze: Ihre Kraft geht auf das Tragwerk über. Eine eigene Rechnung
 dafür braucht es nicht.</p>
-<h2 data-number="17.3" id="lage-beim-einbau"><span class="header-section-number">17.3</span> Lage beim Einbau</h2>
+<h2 data-number="17.3" id="bauphasen-beim-schichtenstab"><span class="header-section-number">17.3</span> Bauphasen beim
+Schichtenstab</h2>
+<p>Die Gleichungen gelten für alle Stäbe, die Bauzustände können:
+Timoshenko-, Bernoulli- und Fachwerkstab. Beim Schichtenstab mit
+nichtlinearem Material (Kapitel 20) kommt dreierlei dazu.</p>
+<p><strong>Der Riss bleibt.</strong> Ein Querschnitt, der in einer
+Bauphase reißt, ist in allen späteren Phasen und Kombinationen gerissen,
+auch wenn das Moment wieder kleiner wird (Abschnitt „Rissgedächtnis“).
+Gehen mehrere Kombinationen von derselben Bauphase aus, beginnt jede mit
+den Rissen vom Ende dieser Phase und weiß nichts von den anderen. Ein
+neu eingebauter Stab ist spannungslos und ungerissen.</p>
+<p><strong>Die Kraft geht in Stufen über.</strong> Beim Ausbau einer
+Stütze kann der Beton in einem Zug auf ganzer Länge reißen. d2beam merkt
+sich deshalb das Residuum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mn>0</mn></msub><mo>=</mo><mi>𝐑</mi><mo>−</mo><msub><mi>𝐑</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{r}_0 = \mathbf{R} - \mathbf{R}_{int}</annotation></semantics></math>
+gleich nach der Systemänderung und hält davon den Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">1 - \lambda</annotation></semantics></math>
+noch fest:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐊</mi><mi>T</mi></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>𝐮</mi><mo>=</mo><mi>𝐑</mi><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>𝐑</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi></mrow></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mn>0</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{K}_T\,\Delta\mathbf{u} = \mathbf{R}(\lambda) - \mathbf{R}_{int} - (1 - \lambda)\,\mathbf{r}_0 .
+</annotation></semantics></math></p>
+<p>Mit den Laststufen der Phase wächst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+von 0 auf 1. Am Ende steht die ganze Kraft auf dem Restsystem. Genauso
+geht es beim Entfernen eines Lagers und beim Öffnen eines Gelenks.</p>
+<p><strong>Beispiel (Test t127b2).</strong> Ein Stahlbetonbalken 30/60
+(C30/37, oben und unten je 4 Ø 20,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">z = 5</annotation></semantics></math>
+cm) mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>
+m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">q = 30</annotation></semantics></math>
+kN/m steht in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>1</mn></msub><annotation encoding="application/x-tex">B_1</annotation></semantics></math>
+in der Mitte auf einer Hilfsstütze. Sie trägt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>25</mn><mo>⋅</mo><mn>30</mn><mo>⋅</mo><mn>3</mn><mo>=</mo><mn>112</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">1{,}25\cdot 30\cdot 3 = 112{,}5</annotation></semantics></math>
+kN, das Moment über ihr ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>30</mn><mo>⋅</mo><msup><mn>3</mn><mn>2</mn></msup><mi>/</mi><mn>8</mn><mo>=</mo><mi>−</mi><mn>33</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">-30\cdot 3^2/8 = -33{,}75</annotation></semantics></math>
+kNm, der Balken bleibt ungerissen. In
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>2</mn></msub><annotation encoding="application/x-tex">B_2</annotation></semantics></math>
+wird sie ausgebaut. Das Moment in der Mitte wächst um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>112</mn><mo>,</mo><mn>5</mn><mo>⋅</mo><mn>6</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>168</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">112{,}5\cdot 6/4 = 168{,}75</annotation></semantics></math>
+kNm auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>⋅</mo><msup><mn>6</mn><mn>2</mn></msup><mi>/</mi><mn>8</mn><mo>=</mo><mn>135</mn></mrow><annotation encoding="application/x-tex">30\cdot 6^2/8 = 135</annotation></semantics></math>
+kNm, der Balken reißt. Durchbiegung
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>,</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">8{,}16</annotation></semantics></math>
+mm) und Lagerkräfte sind dieselben wie bei einer Rechnung ohne
+Hilfsstütze in einem Zug. Das muss so sein, weil in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>1</mn></msub><annotation encoding="application/x-tex">B_1</annotation></semantics></math>
+nichts gerissen ist. Ist der Balken schon über der Hilfsstütze gerissen,
+unterscheiden sich die Ergebnisse.</p>
+<p><strong>Zuwachs der Bauphase.</strong> Mit gerissenem Querschnitt
+lassen sich Spannungen nicht überlagern. Die Grafik „Zuwachs der
+Bauphase“ zeigt beim Schichtenstab deshalb die Differenz der Zustände am
+Ende dieser und der vorigen Phase.</p>
+<p><strong>Grenzen.</strong> Ein Gedächtnis gibt es nur für Risse. Wird
+Stahl entlastet, der vorher geflossen ist, oder Beton, der vorher auf
+Druck versagt hat, fehlt die bleibende Dehnung, und das Ergebnis ist
+dort nicht brauchbar. d2beam schreibt dann einen Hinweis mit den
+betroffenen Stäben ins Protokoll. Noch nicht möglich sind Bauphasen mit
+Spanngliedern sowie Kriechen und Schwinden.</p>
+<h2 data-number="17.4" id="lage-beim-einbau"><span class="header-section-number">17.4</span> Lage beim Einbau</h2>
 <p>Ein neuer Stab wird zwischen den <strong>verschobenen</strong> Lagen
 seiner Knoten eingebaut, Sollkoordinate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐗</mi><annotation encoding="application/x-tex">\mathbf{X}</annotation></semantics></math>
@@ -11039,7 +11104,7 @@ m, das Einspannmoment ist
 kNm. Mit „Lage folgt“ ist die Spitze um 44,4 mm mitgewandert:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mo>+</mo><mn>50</mn><mo>⋅</mo><mn>6</mn><mo>,</mo><mn>0444</mn><mo>=</mo><mn>702</mn><mo>,</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">400 + 50 \cdot 6{,}0444 = 702{,}22</annotation></semantics></math>
 kNm.</p>
-<h2 data-number="17.4" id="lager-und-gelenke"><span class="header-section-number">17.4</span> Lager und Gelenke</h2>
+<h2 data-number="17.5" id="lager-und-gelenke"><span class="header-section-number">17.5</span> Lager und Gelenke</h2>
 <p><strong>Lager setzen und entfernen.</strong> Ein Lager mit Bauphase
 wird intern wie ein starres Lager mit Ausfall behandelt (Abschnitt
 15.2): Die Richtung ist frei und bekommt eine sehr steife Feder,
@@ -11125,7 +11190,7 @@ M_B = 0 - \frac{q\cdot L^2}{8} = -45\ \mathrm{kNm}, \qquad B = 2 \cdot \frac{q\c
 kNm und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">B = 150</annotation></semantics></math>
 kN.</p>
-<h2 data-number="17.5" id="bauablauf-und-nachweiskombinationen"><span class="header-section-number">17.5</span> Bauablauf und
+<h2 data-number="17.6" id="bauablauf-und-nachweiskombinationen"><span class="header-section-number">17.6</span> Bauablauf und
 Nachweiskombinationen</h2>
 <p><strong>Ausgangszustand.</strong> Eine Kombination kann vom
 „Bauablauf, Ende von
@@ -12074,8 +12139,10 @@ gibt es, siehe Abschnitt „Vorspannung mit sofortigem Verbund und
 Spannschloss“ unten, dazu Spannglieder ohne Verbund, auch mit
 nichtlinearem Material und nach Th. II. O. (Abschnitte „Spannglied ohne
 Verbund“).</li>
-<li>Noch nicht möglich sind Vorspannung mit nachträglichem Verbund,
-Bauphasen sowie Kriechen und Schwinden.</li>
+<li>Bauphasen gibt es ohne Spannglieder, auch mit gerissenem Beton
+(Kapitel 17, „Bauphasen beim Schichtenstab“).</li>
+<li>Noch nicht möglich sind Vorspannung mit nachträglichem Verbund sowie
+Kriechen und Schwinden.</li>
 </ul>
 <h2 data-number="20.2" id="querschnitt-aus-schichten"><span class="header-section-number">20.2</span> Querschnitt aus Schichten</h2>
 <p><strong>Polygonzeilen.</strong> Der Querschnitt ist symmetrisch zur
@@ -14537,7 +14604,7 @@ Stabes.</p>
 <p><strong>Was es noch nicht gibt.</strong></p>
 <ul>
 <li>Vorspannung mit nachträglichem Verbund,</li>
-<li>Bauphasen sowie Kriechen und Schwinden,</li>
+<li>Kriechen und Schwinden sowie Bauphasen mit Spanngliedern,</li>
 <li>Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die
 Hauptspannungen sind nur eine Anzeige,</li>
 <li>Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab
@@ -14807,8 +14874,8 @@ die Schubverformung klein ist.</li>
 nichtlineares Material.</li>
 </ul>
 <p><strong>Was mit normalem Querschnitt nicht geht.</strong> Bewehrung,
-Spannglieder, Kriechen und Schwinden sowie Bauphasen. d2beam meldet das
-vor der Rechnung. Theorie II. Ordnung, Knickeigenwerte, Dynamik,
+Spannglieder sowie Kriechen und Schwinden. d2beam meldet das vor der
+Rechnung. Bauphasen, Theorie II. Ordnung, Knickeigenwerte, Dynamik,
 Zeitverlauf, Zeitintegration, Temperatur, Gelenke, Federgelenke, starre
 Enden, Bettung und Schubbettung gibt es wie beim Timoshenko-Stab.</p>
 <h1 data-number="21" id="dynamik-antwortspektrum"><span class="header-section-number">21</span> Dynamik: Antwortspektrum</h1>

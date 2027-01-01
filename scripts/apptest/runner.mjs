@@ -450,7 +450,8 @@ for (const f of files) {
       const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/schichtenstab.ts'));
       (await import(url)).schicht_optionen.gerissen = true;
     }
-    // Spannungen im Schichtenstab (Modell-Feld apptest.sp: [[Element, x], …], Lastfall 1):
+    // Spannungen im Schichtenstab (Modell-Feld apptest.sp: [[Element, x], …], Lastfall 1, oder
+    // [Element, x, Kombination, Ausgangszustand]: Zuwachs, 0 = gesamt):
     // SP Element x σo σu σs(1. Lage) Nulllinie[m] konvergiert gerissen fließt w[mm] s_r[mm] (w, s_r: Zuggurt der 1. Lage)
     const sp = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).sp ?? [])};
     if (sp.length > 0) {
@@ -459,8 +460,8 @@ for (const f of files) {
       const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/grafik.ts'));
       const g = await import(url);
       const f = (x) => x === null || x === undefined ? '-' : x.toFixed(6);
-      for (const [iel, x] of sp) {
-        const r = g.sp_an_stelle(iel - 1, x, 0);
+      for (const [iel, x, k = 1, vor = 0] of sp) {
+        const r = g.sp_an_stelle(iel - 1, x, k - 1, vor - 1);
         if (!r) { txt += 'SP' + tab + iel + tab + x + tab + 'keine' + nl; continue; }
         const zs = r.zustand;
         txt += 'SP' + tab + iel + tab + f(x) + tab + [r.so, r.su, r.stahl[0]?.s, zs?.nulllinie].map(f).join(tab) + tab +
