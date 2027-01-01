@@ -9511,6 +9511,10 @@ The file is saved in the default download folder</target>
   <source>Der Bedeutungsbeiwert γ_I muss größer als null sein.</source>
   <target>The importance factor γ_I must be greater than zero.</target>
 </trans-unit>
+<trans-unit id="s7e04d038e89e5ca1">
+  <source>Für S_1 und S_2 gibt die Norm keine Werte an, dafür ist eine besondere Untersuchung nötig (3.1.2(4)). Ihre Werte kannst du unter „Vier Äste, eigene Werte“ eingeben.</source>
+  <target>The code gives no values for S_1 and S_2; a special study is required (3.1.2(4)). You can enter its values under “Four branches, own values”.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

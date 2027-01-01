@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.20.5 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.20.6 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,8 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (1.1.2027):** V4.20.5 (nur Doku): Handbuch 21.3 zu Österreich berichtigt: γ_I und β wie in der EN.
+- **Stand beim Sichern (1.1.2027):** V4.20.6: Hinweis zu S₁ und S₂ bei der Baugrundklasse (EN 1998-1, alle Sprachen). Rechenkern unverändert.
+- **Davor (1.1.2027):** V4.20.5 (nur Doku): Handbuch 21.3 zu Österreich berichtigt: γ_I und β wie in der EN.
 - **Davor (1.1.2027):** V4.20.4 (nur Doku): Handbuch 21.3 mit Absatz zu Österreich (EN 1998-1, Typ 1), siehe Abschnitt 3a.
 - **Davor (1.1.2027):** V4.20.3: γ_I bei „EN 1998-1 (empfohlene Werte)“ als Zahlenfeld (vorher Auswahl 0,8 bis 1,4), Anlass
   Österreich mit γ_I = 1,1, siehe Abschnitt 3a. Die volle Regression hat jetzt 4935 Zeilen (ausgezählt).
@@ -490,6 +491,8 @@ q, β und änderbarem Faktor β₀ (2,5; Italien gibt ihn meines Wissens je Ort 
   - Fundstellen (am 1.1.2027 nachgelesen): ziegel.at/ziegeltechnik/mauerwerk/bemessung/einwirkungen (Tabellen nur als Bilder); Diplomarbeiten
     der TU Wien: R. Anastasov, Erdbebenertüchtigung von Gründerzeitbauwerken, 2019, repositum.tuwien.at/handle/20.500.12708/10468;
     R. Sonnek, Nachbemessungstafeln für gemauerte gründerzeitliche …, 2022, repositum.tuwien.at/handle/20.500.12708/20055.
+- **Idee (Nutzer, 1.1.2027, noch nicht beauftragt): eigene Spektren unter einem Namen speichern,** damit man die Werte seiner Norm nicht bei
+  jedem Projekt eintippt: Ablage im localStorage, wahlweise als Datei sichern und wieder einlesen.
 - Ersatzkraftverfahren (λ, Grenze T_1), θ und Stockwerksverschiebung bleiben nach EN 1998-1, für die Schweiz ungeprüft: Hinweis im Dialog.
 - Frei verfügbar: Italien NTC 2018, Frankreich Erlass 22.10.2010, Spanien NCSE-02.
 

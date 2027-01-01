@@ -35,6 +35,7 @@ export const en1998_1: TSpektrum = {
         {
             id: 'baugrund', text: () => msg('Baugrundklasse'), art: 'auswahl', vorgabe: 'A',
             auswahl: ['A', 'B', 'C', 'D', 'E'].map((k) => ({ wert: k, text: () => k })),
+            hilfe: () => msg('Für S_1 und S_2 gibt die Norm keine Werte an, dafür ist eine besondere Untersuchung nötig (3.1.2(4)). Ihre Werte kannst du unter „Vier Äste, eigene Werte“ eingeben.'),
         },
         { id: 'agR', text: () => msg('Referenz-Bodenbeschleunigung a_gR'), art: 'zahl', einheit: 'm/s²', vorgabe: '1.0' },
         {

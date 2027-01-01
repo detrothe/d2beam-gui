@@ -9512,6 +9512,10 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Der Bedeutungsbeiwert γ_I muss größer als null sein.</source>
   <target>El coeficiente de importancia γ_I debe ser mayor que cero.</target>
 </trans-unit>
+<trans-unit id="s7e04d038e89e5ca1">
+  <source>Für S_1 und S_2 gibt die Norm keine Werte an, dafür ist eine besondere Untersuchung nötig (3.1.2(4)). Ihre Werte kannst du unter „Vier Äste, eigene Werte“ eingeben.</source>
+  <target>La norma no da valores para S_1 y S_2; se necesita un estudio especial (3.1.2(4)). Puedes introducir sus valores en «Cuatro ramas, valores propios».</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
