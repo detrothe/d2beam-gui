@@ -505,9 +505,11 @@ t59i Meldungen. Die Vorschläge unten sind die ursprüngliche Liste.
   Betondehnung. Der Zuwachs im laufenden Schritt geht nicht über den effektiven Modul, sondern als Fixpunkt (`kr_ideell_korrektur`), weil der
   Stahl seine Steifigkeit behält. Gilt auch für Betonstahl ohne Spannglied.
 - **Relaxation:** `spannstahl_relaxation.ts`, EN 1992-1-1, 3.3.2 mit äquivalenter Zeit (Anhang D). Klasse und $\rho_{1000}$ am
-  Spannstahlsatz (`relaxation`, Dateiversion 25, fehlt = keine; neue Sätze Klasse 2, 2,5 %). Die Beiwerte aller drei Klassen stimmen mit
-  der freien Bibliothek „Blueprints“ (Formeln 3.28 bis 3.30) und einem Beispiel von SOFiSTiK überein; die Norm selbst liegt nicht vor.
+  Spannstahlsatz (`relaxation`, Dateiversion 25, fehlt = keine; neue Sätze Klasse 2, 2,5 %). Gegen DIN EN 1992-1-1:2011-01 geprüft (1.1.2027,
+  `vorlagen/DIN EN`): Gl. (3.28) bis (3.30), $\rho_{1000}$, Endwert, Anhang D, Gl. (5.46), dazu 3.1.4 und Anhang B. Anhang D schreibt 9,09 statt
+  9,1 im Exponenten der Klasse 2 (Rundung). Der deutsche NA verweist für die Relaxation auf die Zulassung und hat bei 7.2(5) eigene Grenzen,
+  beides steht im Handbuch.
 - **Ausgabe:** Zustand je Kombination in `TSGKontext.kr_i`; Tabelle Spannglieder mit Δσ_p,c+s und Δσ_p,r.
-- **Beobachtung, nicht geändert:** Beim Timoshenko-Stab ohne Bewehrung und Spannglied fehlt nach Th. II. O. mit Kriechen derselbe Anteil
-  $-N\cdot w_{kr}$ im Moment zwischen den Knoten. Er verschwindet mit der Elementteilung.
+- **Timoshenko-Stab ohne Bewehrung und Spannglied:** Nach Th. II. O. mit Kriechen fehlte derselbe Anteil $-N\cdot w_{kr}$ im Moment
+  zwischen den Knoten, behoben in V4.22.1 (Tests t124n, t124o).
 - Tests t124a–m, t60f.

@@ -4531,3 +4531,7 @@ m.d["kombination_nl"].append(knl(ausgang=1))
 m.save("t124l_kette.d2beam")
 #   m) E(t): Spannglied in der Schwerachse, Belastung nach 10 Tagen mit E(10 d) = 0,9508 E, 0,001 Tage, ohne Kriechen
 m = zeit124("t124m_e_t", _Z30, dict(beton(kriechen=False, schwinden=True, fck=30), e_t=True), stahl=False, q=0.0, dauer=0.001)
+#   n) wie k ohne Spannglied (Timoshenko-Stab ohne Stahl, ein Element), o) mit zehn Teilelementen: die Vordehnungen aus dem
+#      Kriechen geben auch zwischen den Knoten den Anteil −N·w zum Moment (fehlte bis V4.22.0)
+zeit124("t124n_th2_kriechen_ohne_stahl", _Z30, beton(fck=30), stahl=False, spann=False, th2=True, nTeil=1, F=500.0)
+zeit124("t124o_th2_kriechen_ohne_stahl_10", _Z30, beton(fck=30), stahl=False, spann=False, th2=True, nTeil=10, F=500.0)

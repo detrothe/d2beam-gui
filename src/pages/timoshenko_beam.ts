@@ -3365,7 +3365,7 @@ export class CTimoshenko_beam extends CElement {
             if (ctx.kr) {
                 const f = this.kr_feld(ctx.kr, x)
                 ux += f.u; uxG += f.u; wx += f.w; wxG += f.w; phix -= f.phi; phixG -= f.phi
-                if (NL2 < 0.0 && this.ideell_bs) Mx = Mx - NL2 * f.w
+                if (NL2 < 0.0) Mx = Mx - NL2 * f.w
             }
 
             disp = Math.sqrt(ux * ux + wx * wx) * 1000.0

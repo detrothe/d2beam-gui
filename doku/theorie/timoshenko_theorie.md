@@ -4872,7 +4872,8 @@ der Eingabe $h_0 = 0$ bestimmt d2beam $h_0$ beim Rechteck, beim TQ und beim Poly
 Umfang an. Beispiel Plattenbalken, Platte $230/20$ cm, Steg $30/40$ cm: $A_c = 5800$ cm²,
 $u = 230 + 30 + 2\cdot 20 + (230 - 30) + 2\cdot 40$ $= 580$ cm, also $h_0 = 2\cdot 5800/580 = 20$ cm $= 200$ mm. Gib $h_0$ selbst
 ein, wenn ein Teil der Oberfläche nicht austrocknet (z. B. unter einer Abdichtung), beim Hohlkasten, dessen Innenflächen im
-Polygon nicht vollständig vorkommen, und bei Querschnitten, die du nur über ihre Querschnittswerte eingibst.
+Polygon nicht vollständig vorkommen, und bei Querschnitten, die du nur über ihre Querschnittswerte eingibst. Beim Hohlkasten zählt in Deutschland der
+innere Umfang zur Hälfte mit (NA zu 3.1.4 (5)).
 
 **Kriechzahl** (EC 2, Anhang B):
 
@@ -4912,7 +4913,12 @@ $\beta_c = \beta_{ds} = 1$ und $\varepsilon_{ca}$ der Endwert.
 
 **E-Modul abhängig vom Alter** (Schalter $E(t)$, EC 2, 3.1.2):
 $E_{cm}(t) = \beta_{cc}(t)^{0{,}3}\cdot E_{cm}$ mit $\beta_{cc}(t) = \exp\!\big(s\cdot(1 - \sqrt{28/t})\big)$ und
-$s = 0{,}38$, $0{,}25$, $0{,}20$ für S, N, R.
+$s = 0{,}38$, $0{,}25$, $0{,}20$ für S, N, R. Der deutsche Nationale Anhang setzt für hochfeste Betone bei allen Zementen $s = 0{,}20$;
+wähle dort für $E(t)$ die Klasse R, beachte aber, dass sie auch Kriechzahl und Schwindmaß ändert.
+
+**Grenze des linearen Kriechens.** d2beam rechnet das Kriechen proportional zur Spannung. Nach EC 2, 3.1.4 (4) gilt das nur, solange die
+Betondruckspannung bei Belastungsbeginn höchstens $0{,}45\,f_{ck}(t_0)$ beträgt. Darüber kriecht der Beton stärker. d2beam prüft diese
+Grenze nicht, vergleiche die Spannungen selbst.
 
 **Schwinden vor dem Einbau.** Bei Fertigteilen ist ein Teil des Schwindens schon vor dem Einbau abgelaufen. Mit
 dem Schalter „Schwinden vor dem Einbau“ wird das bis dahin aufgelaufene Schwindmaß im ersten Zeitschritt mit
@@ -4948,6 +4954,11 @@ $$
 (abschnittsweise exakt integriert) und das freie Ende mit der Steifigkeitsmatrix zurückgestellt:
 $\mathbf{r} = -\mathbf{k}\,[0, 0, 0, u_L, w_L, \varphi_L]^T$. Die Verformung im Stab ist die Kragarmverformung minus
 dieser Rückstellung mit den Ansatzfunktionen (Abschnitt 4.4).
+
+Nach Theorie II. Ordnung gibt diese Verformung $w_{kr}(x)$ auch zwischen den Knoten ein Moment, $\Delta M = -N\cdot w_{kr}$. Ein Einfeldträger aus
+Beton mit $L = 10$ m, $q = 20$ kN/m und $F = 500$ kN Druck hat nach 50 Jahren $M(L/2) = 279{,}8$ kNm. Ohne Teilung des Stabes
+gibt d2beam $279{,}1$ kNm, mit zehn Teilelementen den genauen Wert (Tests t124n und t124o). Bis Version 4.22.0 fehlte $\Delta M$ beim Stab ohne
+Bewehrung und Spannglied; ohne Teilung waren es $275{,}0$ kNm.
 
 Fachwerkstäbe kriechen ebenso, nur mit der Normalkraft und einer gleichmäßigen Vordehnung. Liegen Betonstahl oder ein Spannglied im
 Timoshenko-Stab, kriecht nur der Beton; wie sich die Spannungen dann umlagern, steht in Kapitel 20 („Kriechen, Schwinden und Relaxation beim
@@ -6025,6 +6036,10 @@ erfasst d2beam mit dem **Verfahren der äquivalenten Zeit** (Anhang D): Zur Span
 gehört eine Zeit $t_e$, nach der er bei konstanter Spannung gerade so groß wäre. Von dort geht es um $\Delta t$ weiter.
 Als Spannung gilt das Mittel aus Anfang und Ende des Schritts ohne den Abzug der Relaxation.
 
+In **Deutschland** ersetzt der Nationale Anhang (DIN EN 1992-1-1/NA:2013-04) die Absätze 3.3.2 (4) bis (7): Für die Relaxation gelten die
+Angaben in der Zulassung des Spannstahls. Die Formeln oben sind dort also nur eine Näherung. Steht in der Zulassung ein anderer Wert nach
+1000 Stunden, kannst du $\rho_{1000}$ anpassen; den zeitlichen Verlauf gibt weiter die Formel vor.
+
 **Beispiel.** Rechteck $30/60$ cm, C30/37 mit $E = 33\,000$ MN/m², $RH = 50$ %, Belastung nach 10 Tagen, ein Spannglied $A_p = 10$ cm² in halber Höhe mit
 $\sigma_{p0} = 1000$ N/mm², St 1660/1860, Klasse 2, kein Betonstahl. Nach 18 250 Tagen (50 Jahren) ist $\varphi/1{,}05 = 2{,}715$, und
 ab dem Einbau kommt das Schwindmaß $-0{,}410$ ‰ dazu.
@@ -6140,6 +6155,10 @@ Die Norm meint mit 7.2(5) die Spannung nach allen Verlusten. Beim Timoshenko-Sta
 die Kombination eine Dauer hat (Abschnitt „Kriechen, Schwinden und Relaxation beim Timoshenko-Stab“). Sonst erfasst du sie über den Faktor, den
 du der Vorspannung in der Kombination gibst. Bei linearer Rechnung ist der
 Querschnitt ungerissen; reißt der Beton, ist $\sigma_p$ größer als in der Tabelle.
+
+Der deutsche Nationale Anhang (DIN EN 1992-1-1/NA:2013-04) übernimmt die Grenzen aus 5.10.2.1 und 5.10.3, weicht aber bei 7.2(5) ab:
+$0{,}65\,f_{pk}$ unter der quasi-ständigen Kombination nach allen Verlusten, dazu $\min(0{,}90\,f_{p0,1k};\ 0{,}80\,f_{pk})$ unter der seltenen
+Kombination. d2beam vergleicht nur mit den empfohlenen Werten der EN, diese beiden Grenzen prüfst du selbst.
 
 Liegt schon das eingegebene $\sigma_{p0}$ über seiner Grenze, steht vor der Rechnung ein Hinweis im Protokoll. Gerechnet
 wird trotzdem. Ohne Festigkeiten (Sorte „frei“) und für Spannstahl nach ASTM gibt es keinen Vergleich.

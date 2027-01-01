@@ -6116,6 +6116,13 @@ _pr124('t124j_th2_kriechen', 'Th. II. O. mit Kriechen: w(L/2) [mm]', _wj124 * 10
 _pr124('t124j_th2_kriechen', 'Th. II. O. mit Kriechen: M(L/2) = q L²/8 + F w [kNm]', 250 + 500 * _wj124, 0.02,
        lambda z: zahl(tabelle(ab_ueberschrift(z, _K124), None, element='1.5')[-1][3]))
 _pr124('t124k_th2_kriechen_ein_teil', 'Th. II. O. mit Kriechen, ein Element: M(L/2) [kNm]', 250 + 500 * _wj124, 0.4, lambda z: zahl(_zeile124(z, 5.0)[3]))
+# n), o) dasselbe ohne Stahl (Kriechen über den effektiven Modul)
+_pr124('t124n_th2_kriechen_ohne_stahl', 'Th. II. O. mit Kriechen ohne Stahl, ein Element: M(L/2) − q L²/8 − F w(L/2) [kNm]', 0.0, 0.01,
+       lambda z: zahl(_zeile124(z, 5.0)[3]) - 250 - 500 * zahl(_zeile124(z, 5.0)[5]) / 1000)
+_pr124('t124n_th2_kriechen_ohne_stahl', 'Th. II. O. mit Kriechen ohne Stahl, ein Element: M(L/2) [kNm]', 250 + 500 * _wj124, 0.8, lambda z: zahl(_zeile124(z, 5.0)[3]))
+_pr124('t124o_th2_kriechen_ohne_stahl_10', 'Th. II. O. mit Kriechen ohne Stahl: w(L/2) [mm]', _wj124 * 1000, 0.03, lambda z: wert(z, 'Knotenverformungen', '7', 2, _K124))
+_pr124('t124o_th2_kriechen_ohne_stahl_10', 'Th. II. O. mit Kriechen ohne Stahl: M(L/2) [kNm]', 250 + 500 * _wj124, 0.03,
+       lambda z: zahl(tabelle(ab_ueberschrift(z, _K124), None, element='1.5')[-1][3]))
 # l) Kette: kurzzeitige Last nach 18250 Tagen wirkt elastisch, die Verluste bleiben stehen
 _pr124('t124l_kette', 'Kette: Zuwachs von σ_p aus q in K2 = n_p M e_p / I_i [N/mm²]', 195 / 33 * 250 * _ie(_PG, 5) / (_EIa / 33000e3) / 1000, 0.02,
        lambda z: sg_tab(z, '## Kombination 2', 5.0, 8) - sg_tab(z, _K124, 5.0, 8))
