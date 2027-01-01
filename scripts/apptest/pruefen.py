@@ -6142,6 +6142,35 @@ def _gl546():
 _pr124('t124b_zeit_relaxation', 'Verluste gegen EN 1992-1-1, Gl. (5.46) [N/mm²]', _gl546(), 3.0,
        lambda z: -sg_tab(z, _K124, 0.0, 6) - sg_tab(z, _K124, 0.0, 7))
 
+# t125: Hinweis Betondruckspannung über 0,45 f_ck(t0) bei Belastungsbeginn: (Stab, Alter, σ_c, Grenze) je Hinweis
+def _hinweise125(z):
+    liste = []
+    for r in z:
+        t = re.match(r'Hinweis: Stab (\S+): Die Betondruckspannung ist im Alter von (\S+) Tagen mit (\S+) N/mm² größer als 0,45 f_ck\(t₀\) = (\S+) N/mm²', r)
+        if t: liste.append((t.group(1), zahl(t.group(2)), zahl(t.group(3)), zahl(t.group(4))))
+    return liste
+_grenze125 = 0.45 * (38 * math.exp(0.25 * (1 - math.sqrt(2.8))) - 8)
+_W125 = 0.3 * 0.6 ** 2 / 6 * 1000
+for _m, _n125, _sig125, _gr125, _alter125 in (
+        ('t125a_sigma_c_ueber', 1, 250 / _W125, _grenze125, 10),
+        ('t125a2_sigma_c_zso_null', 1, 250 / _W125, _grenze125, 10),
+        ('t125b_sigma_c_unter', 0, 0, 0, 0),
+        ('t125c_sigma_c_parabel', 1, 302.5 / _W125, _grenze125, 10),      # M(5,5 m) = 20·5,5·4,5/2 + 100·0,55
+        ('t125d_sigma_c_kette', 1, 375 / _W125, 13.5, 28),
+        ('t125e_sigma_c_fachwerk', 1, 2400 / 180, _grenze125, 10),
+        ('t125f_sigma_c_bauphasen', 2, 250 / _W125, _grenze125, 10),
+        ('t124a_zeit_zentrisch', 1, 1 / (0.18 + (195 / 33 - 1) * 1e-3) + 250 / _W125, _grenze125, 10),
+        ('t124c_nur_relaxation', 0, 0, 0, 0)):
+    _pr124(_m, 'Hinweis σ_c > 0,45 f_ck(t0): Anzahl', _n125, 0, lambda z: float(len(_hinweise125(z))))
+    if _n125 == 0: continue
+    _pr124(_m, 'Hinweis σ_c > 0,45 f_ck(t0): σ_c [N/mm²]', _sig125, 0.0051, lambda z: _hinweise125(z)[-1][2])
+    _pr124(_m, 'Hinweis σ_c > 0,45 f_ck(t0): Grenze [N/mm²]', _gr125, 0.0051, lambda z: _hinweise125(z)[-1][3])
+    _pr124(_m, 'Hinweis σ_c > 0,45 f_ck(t0): Betonalter [Tage]', _alter125, 0, lambda z: _hinweise125(z)[-1][1])
+_pr124('t125g_temperatur_zso_null', 'Rechteck mit z_so = 0 in der Datei: u aus T_u = 20 K, T_o = 0 [mm]', 1e-5 * 10 * 5 * 1000, 0.001,
+       lambda z: abs(wert(z, 'Knotenverformungen', '2', 1, '## Lastfall 1')))
+_pr124('t125e_sigma_c_fachwerk', 'Hinweis σ_c > 0,45 f_ck(t0): zwei Stäbe, ungünstigster Stab 1', 1.0, 0,
+       lambda z: float(_hinweise125(z)[0][0] == '1' and any(r.startswith('Die Grenze 0,45 f_ck(t₀) ist in 2 Stäben') for r in z)))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

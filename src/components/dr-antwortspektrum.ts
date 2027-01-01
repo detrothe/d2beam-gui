@@ -59,7 +59,7 @@ export class drAntwortspektrum extends LitElement {
          .haken > .grau { display: block; margin-left: 1.7rem; }
          .inhalt { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0.5rem 1.5rem; }
          a.gfz { display: inline-block; padding: 0.25rem 0.6rem; border: 1px solid #888; border-radius: 4px;
-                 text-decoration: none; font-size: 0.875rem; margin: 0.2rem 0; }
+                 text-decoration: none; font-size: 1rem; margin: 0.2rem 0; }
          svg { width: 100%; height: auto; display: block; }
          dialog:not([open]) { display: none; }
          dialog[open] {
@@ -134,7 +134,7 @@ export class drAntwortspektrum extends LitElement {
                         ${SPEKTREN.map((x) => html`<option value=${x.id} .selected=${x.id === s.id}>${x.name()}</option>`)}
                         ${this.eigene_normen().map((n) => html`<option value=${norm_id(n)} .selected=${norm_id(n) === s.id}>${this.norm_text(n)}</option>`)}
                      </select>
-                     <div><sl-button size="small" id="id_eigene_normen" @click=${() => this._el<drEigeneNormen>('id_dialog_eigene_normen').oeffnen(e.norm?.name ?? '')}>${msg('Eigene Normen')}</sl-button></div>
+                     <div><sl-button id="id_eigene_normen" @click=${() => this._el<drEigeneNormen>('id_dialog_eigene_normen').oeffnen(e.norm?.name ?? '')}>${msg('Eigene Normen')}</sl-button></div>
                   </div>
                   ${this.norm_abgleich()}
                   ${s.quelle ? html`<div>
@@ -542,11 +542,11 @@ export class drAntwortspektrum extends LitElement {
       const gespeichert = gespeicherte_norm(norm.name);
       if (!gespeichert) {
          return html`<div class="hinweis" id="id_norm_abgleich">${msg('Diese Norm steht im Projekt, aber nicht in deiner Liste eigener Normen.')}
-            <p><sl-button size="small" id="id_norm_in_liste" @click=${() => this._norm_in_liste(norm)}>${msg('In meine Liste übernehmen')}</sl-button></p></div>`;
+            <p><sl-button id="id_norm_in_liste" @click=${() => this._norm_in_liste(norm)}>${msg('In meine Liste übernehmen')}</sl-button></p></div>`;
       }
       if (gleiche_werte(gespeichert, norm)) return '';
       return html`<div class="hinweis" id="id_norm_abgleich">${msg('In deiner Liste hat diese Norm andere Werte. Das Projekt rechnet mit den Werten, die es selbst gespeichert hat.')}
-         <p><sl-button size="small" id="id_norm_aus_liste" @click=${() => this._norm_aus_liste(gespeichert)}>${msg('Werte aus meiner Liste übernehmen')}</sl-button></p></div>`;
+         <p><sl-button id="id_norm_aus_liste" @click=${() => this._norm_aus_liste(gespeichert)}>${msg('Werte aus meiner Liste übernehmen')}</sl-button></p></div>`;
    }
 
    private _norm_in_liste(norm: TEigeneNorm) {

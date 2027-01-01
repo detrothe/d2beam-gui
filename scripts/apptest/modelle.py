@@ -4535,3 +4535,44 @@ m = zeit124("t124m_e_t", _Z30, dict(beton(kriechen=False, schwinden=True, fck=30
 #      Kriechen geben auch zwischen den Knoten den Anteil −N·w zum Moment (fehlte bis V4.22.0)
 zeit124("t124n_th2_kriechen_ohne_stahl", _Z30, beton(fck=30), stahl=False, spann=False, th2=True, nTeil=1, F=500.0)
 zeit124("t124o_th2_kriechen_ohne_stahl_10", _Z30, beton(fck=30), stahl=False, spann=False, th2=True, nTeil=10, F=500.0)
+
+# t125: Hinweis im Protokoll, wenn die Betondruckspannung bei Belastungsbeginn über 0,45 f_ck(t0) liegt (EN 1992-1-1, 3.1.4 (4)).
+#   Querschnitt 30/60, C30/37, Alter 10 Tage: f_ck(10) = 24,11, Grenze 10,85 N/mm². Einfeldträger 10 m, ein Element
+#   a) q = 20 kN/m: σ_c = 13,89, Hinweis; b) q = 15 kN/m: σ_c = 10,42, kein Hinweis
+#   c) q = 20 und Endmoment 100 kNm: das größte Feldmoment liegt zwischen den Stellen Anfang, Mitte, Ende
+#   d) Kette: K1 q = 10 (18 Tage), K2 dazu q = 20 im Alter 28 Tage (100 Tage), K3 wie K2 aber ohne Zeit danach
+#   a2) wie a, in der Datei steht z_so = 0 wie beim automatisch angelegten Rechteck: gleiches Ergebnis
+#   g) Kragarm mit z_so = 0, T_o = 0, T_u = 20 K: u = α_T · 10 K · L (bis V4.22.1: 0)
+#   e) zwei Fachwerkstäbe mit N = −2200 und −2400 kN; f) wie a als Bauphase, zweite Phase ohne Last und ohne Zeit
+zeit124("t125a_sigma_c_ueber", _Z30, beton(fck=30), stahl=False, spann=False, nTeil=1)
+zeit124("t125b_sigma_c_unter", _Z30, beton(fck=30), stahl=False, spann=False, nTeil=1, q=15.0)
+m = zeit124("t125a2_sigma_c_zso_null", _Z30, beton(fck=30), stahl=False, spann=False, nTeil=1)
+m.d["qswerte"][0][11] = 0; m.save("t125a2_sigma_c_zso_null.d2beam")
+m = M("t125g", nlf=1)
+m.d["qswerte"][0][11] = 0
+a = m.knoten(0, 0); b = m.knoten(5, 0); st = m.stab(a, b); m.lager(a, (1, 1, 1))
+temperaturlast(m, st, 1, 0.0, 20.0)
+m.save("t125g_temperatur_zso_null.d2beam")
+m = zeit124("t125c_sigma_c_parabel", _Z30, beton(fck=30), stahl=False, spann=False, nTeil=1)
+m.knotenlast(1, 2, 0.0, 0.0, 100.0); m.save("t125c_sigma_c_parabel.d2beam")
+m = zeit124("t125d_sigma_c_kette", _Z30, beton(fck=30), stahl=False, spann=False, nTeil=1)
+m.d["combination"] = [["K1", "0", "0.5"], ["K2", "0", "1"], ["K3", "0", "1"]]; m.d["ncombinations"] = 3
+_k1, _k2 = knl(), knl(ausgang=1)
+_k1.update({"dauer": 18, "dphi": 0.02}); _k2.update({"dauer": 100, "dphi": 0.02})
+m.d["kombination_nl"] = [_k1, _k2, knl(ausgang=1)]
+m.save("t125d_sigma_c_kette.d2beam")
+m = M("t125e", nlf=1, kombis=[["K1", "1"]])
+m.d["qswerte"] = []; m.d["qsclassname"] = []
+qs_beton(m, "c30", 33000, 30, 60, beton(fck=30))
+kn = [m.knoten(5.0 * i, 0) for i in range(3)]
+for i in range(2):
+    st = m.stab(kn[i], kn[i + 1]); st["stabTyp"] = 1; st["name_querschnitt"] = "c30"
+m.lager(kn[0], (1, 1, 1)); m.lager(kn[1], (0, 1, 1)); m.lager(kn[2], (0, 1, 1))
+m.knotenlast(kn[1], 1, -200.0, 0.0); m.knotenlast(kn[2], 1, -2200.0, 0.0)
+_k1 = knl(); _k1.update({"dauer": 18250, "dphi": 0.02}); m.d["kombination_nl"] = [_k1]
+m.save("t125e_sigma_c_fachwerk.d2beam")
+m = zeit124("t125f_sigma_c_bauphasen", _Z30, beton(fck=30), stahl=False, spann=False, nTeil=1)
+m.d["combination"] = [["Phase 1", "0", "1"], ["Phase 2", "0", "0"]]; m.d["ncombinations"] = 2
+_k1 = knl(); _k1.update({"dauer": 18250, "dphi": 0.02})
+m.d["kombination_nl"] = [bau(_k1), bau(knl(ausgang=1))]
+m.save("t125f_sigma_c_bauphasen.d2beam")

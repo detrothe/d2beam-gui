@@ -43,7 +43,7 @@ export class drEigeneNormen extends LitElement {
               background: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.1)); }
          .knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
          table { width: 100%; max-width: 32rem; margin: 0.3rem 0; padding: 0; box-sizing: border-box; border-collapse: collapse; table-layout: fixed; }
-         th { font-size: 0.875rem; font-weight: normal; text-align: left; padding: 0.2rem; vertical-align: bottom; overflow-wrap: anywhere; }
+         th { font-size: 1rem; font-weight: normal; text-align: left; padding: 0.2rem; vertical-align: bottom; overflow-wrap: anywhere; }
          td { padding: 0.15rem; }
          td input { width: 100%; min-width: 0; }
          th:last-child { width: 2.4rem; }
@@ -324,9 +324,9 @@ export class drEigeneNormen extends LitElement {
                </select>
             </div>
             <div class="knoepfe">
-               <sl-button size="small" id="id_en_neu" @click=${this._neu}>${msg('Neu')}</sl-button>
-               <sl-button size="small" id="id_en_kopie" ?disabled=${neu} @click=${this._kopieren}>${msg('Kopieren')}</sl-button>
-               <sl-button size="small" id="id_en_loeschen" ?disabled=${neu} @click=${this._loeschen}>${msg('Löschen')}</sl-button>
+               <sl-button id="id_en_neu" @click=${this._neu}>${msg('Neu')}</sl-button>
+               <sl-button id="id_en_kopie" ?disabled=${neu} @click=${this._kopieren}>${msg('Kopieren')}</sl-button>
+               <sl-button id="id_en_loeschen" ?disabled=${neu} @click=${this._loeschen}>${msg('Löschen')}</sl-button>
             </div>
 
             <h3>${msg('Werte der Norm')}</h3>
@@ -356,7 +356,7 @@ export class drEigeneNormen extends LitElement {
                </tbody>
             </table>
             <div class="knoepfe">
-               <sl-button size="small" id="id_en_klasse_dazu" @click=${this._klasse_dazu}>${msg('Baugrundklasse hinzufügen')}</sl-button>
+               <sl-button id="id_en_klasse_dazu" @click=${this._klasse_dazu}>${msg('Baugrundklasse hinzufügen')}</sl-button>
             </div>
             ${this._zahlenfeld('id_en_beta0', 'beta0', msg('Faktor β_0'), msg('Plateau des elastischen Spektrums: β_0 · a_g · S; nach EN 1998-1 ist β_0 = 2,5'))}
             ${this._zahlenfeld('id_en_a0', 'a0', msg('Beginn des ersten Astes'), msg('Faktor für a_g · S bei T = 0; EN 1998-1: 2/3 (0,6667), DIN 4149: 1'))}
@@ -372,9 +372,9 @@ export class drEigeneNormen extends LitElement {
             <h3>${msg('Datei')}</h3>
             <p class="hinweis">${msg('Die Normen stehen nur in diesem Browser. Sichere sie als JSON-Datei, zum Weitergeben oder für ein anderes Gerät. Die Datei kannst du auch im Texteditor ergänzen, zum Beispiel um weitere Normen, und wieder einlesen.')}</p>
             <div class="knoepfe">
-               <sl-button size="small" id="id_en_eine" ?disabled=${neu} @click=${() => this._datei_sichern(false)}>${msg('Diese Norm sichern')}</sl-button>
-               <sl-button size="small" id="id_en_alle" ?disabled=${this.normen.length === 0} @click=${() => this._datei_sichern(true)}>${msg('Alle Normen sichern')}</sl-button>
-               <sl-button size="small" id="id_en_einlesen" @click=${() => this._el<HTMLInputElement>('id_en_datei').click()}>${msg('Aus Datei einlesen')}</sl-button>
+               <sl-button id="id_en_eine" ?disabled=${neu} @click=${() => this._datei_sichern(false)}>${msg('Diese Norm sichern')}</sl-button>
+               <sl-button id="id_en_alle" ?disabled=${this.normen.length === 0} @click=${() => this._datei_sichern(true)}>${msg('Alle Normen sichern')}</sl-button>
+               <sl-button id="id_en_einlesen" @click=${() => this._el<HTMLInputElement>('id_en_datei').click()}>${msg('Aus Datei einlesen')}</sl-button>
                <input type="file" id="id_en_datei" hidden accept=".json,application/json" @change=${this._datei_gewaehlt} />
             </div>
          </dialog>

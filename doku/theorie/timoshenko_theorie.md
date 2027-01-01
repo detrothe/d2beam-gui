@@ -4917,8 +4917,18 @@ $s = 0{,}38$, $0{,}25$, $0{,}20$ für S, N, R. Der deutsche Nationale Anhang set
 wähle dort für $E(t)$ die Klasse R, beachte aber, dass sie auch Kriechzahl und Schwindmaß ändert.
 
 **Grenze des linearen Kriechens.** d2beam rechnet das Kriechen proportional zur Spannung. Nach EC 2, 3.1.4 (4) gilt das nur, solange die
-Betondruckspannung bei Belastungsbeginn höchstens $0{,}45\,f_{ck}(t_0)$ beträgt. Darüber kriecht der Beton stärker. d2beam prüft diese
-Grenze nicht, vergleiche die Spannungen selbst.
+Betondruckspannung bei Belastungsbeginn höchstens $0{,}45\,f_{ck}(t_0)$ beträgt. Darüber kriecht der Beton stärker. d2beam vergleicht
+deshalb jedes Mal, wenn nach dem Aufbringen der Lasten Zeit vergeht, die größte Randspannung des Betons mit dieser Grenze. Ist sie
+überschritten, steht nach der Ausgabe der Kombination ein Hinweis im Protokoll, mit dem ungünstigsten Stab und der Zahl der betroffenen
+Stäbe. Gerechnet wird trotzdem linear. Bei Querschnitten mit Bewehrung oder Spannglied zählt die Spannung im Beton des ideellen
+Querschnitts. Die Festigkeit kommt aus EC 2, 3.1.2 (5):
+$$
+f_{ck}(t) = \beta_{cc}(t)\,(f_{ck} + 8) - 8 \ \text{N/mm}^2 \quad \text{für } t < 28 \text{ Tage}, \qquad f_{ck}(t) = f_{ck} \quad \text{ab 28 Tagen.}
+$$
+Unter drei Tagen verlangt die Norm Versuche, d2beam nimmt auch dort diese Formel. Beispiel: C30/37 mit Zement N, belastet nach 10 Tagen:
+$\beta_{cc} = 0{,}845$, $f_{ck}(10) = 24{,}1$ N/mm², Grenze $10{,}85$ N/mm². Ein Einfeldträger 30/60 cm mit $L = 10$ m und $q = 20$ kN/m hat
+$\sigma_c = 13{,}89$ N/mm², hier erscheint der Hinweis. Bei $q = 15$ kN/m sind es $10{,}42$ N/mm², hier nicht. Die Spannung gilt für die
+Lasten der gerechneten Kombination. Die Norm meint beim Kriechen die quasi-ständigen Lasten, lass also nur diese über längere Zeit wirken.
 
 **Schwinden vor dem Einbau.** Bei Fertigteilen ist ein Teil des Schwindens schon vor dem Einbau abgelaufen. Mit
 dem Schalter „Schwinden vor dem Einbau“ wird das bis dahin aufgelaufene Schwindmaß im ersten Zeitschritt mit

@@ -686,6 +686,10 @@ Momente in kNm (beim Riegel das größte Feldmoment):
 - In B5 bekommt der frische Riegel OG schon ohne eigene Last ein kleines Moment von etwa −2 kNm. Das Erdgeschoss
   kriecht weiter, während der Riegel OG schon mit ihm verbunden ist.
 
+> **Hinweis im Protokoll:** Ab B4 meldet d2beam, dass die Betondruckspannung bei Belastungsbeginn größer ist als
+> 0,45 f~ck~(t~0~). Das ist die Grenze für lineares Kriechen in EN 1992-1-1, 3.1.4 (4). Im EG-Stiel sind es im Alter von
+> 21 Tagen 14,0 N/mm² bei einer Grenze von 12,85 N/mm². Der Beton kriecht dann etwas stärker, als d2beam rechnet.
+
 ## Was du daraus lernst
 
 - **Ein Bauzustand kann maßgebend sein.** Beim Betonieren des Obergeschosses wird der Erdgeschoss-Riegel mehr

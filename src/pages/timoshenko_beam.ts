@@ -15,7 +15,7 @@ import { bau_gelenk_auf, bau_gelenk_zu } from "./kombination_nl"
 import { BubbleSort } from "./lib"
 import { Federgesetz, erzeuge_federgesetz, get_federkennlinie } from "./federkennlinien"
 import { TExtremaElement, TSGPunkt } from "./extremwerte"
-import { e_faktor, kriechzahl, schwindmass } from "./kriechen_ec2"
+import { e_faktor, kriechspannung_pruefen, kriechzahl, schwindmass, type TKriechspannung } from "./kriechen_ec2"
 
 // Daten eines Lastfalls bzw. einer Kombination für die Auswertung der Schnittgrößen entlang des Stabes
 interface TSGKontext {
@@ -107,6 +107,7 @@ export class CTimoshenko_beam extends CElement {
     kr_eps: number[][] = [[], [], []]
     kr_sek: number[][] = [[], [], []]
     kr_hist: { tau: number, s: number[][], last: boolean }[] = []   // last: aus Lasten bzw. Systemänderung
+    kr_ueber: TKriechspannung | null = null      // Betondruckspannung über 0,45 f_ck(t0) bei Belastungsbeginn, größte Überschreitung
     kr_r: number[] = new Array(6).fill(0.0)
     kr_phih = 0.0
     // Anteil von Bettung und Schubbettung an estm (lokal): der Boden kriecht nicht, er bleibt beim Kriechen ohne 1/(1 + φ_h)
@@ -758,6 +759,7 @@ export class CTimoshenko_beam extends CElement {
         const leer = () => Array.from({ length: n_spann }, () => new Array(n).fill(0.0))
         this.kr_relax = leer(); this.kr_relax_n = leer(); this.kr_sp_n = leer(); this.kr_cs = leer()
         this.kr_hist = []
+        this.kr_ueber = null
         this.kr_phih = 0.0
         this.kr_schwind_vor = !!this.kr_beton?.schwinden_vor_einbau
     }
@@ -898,6 +900,35 @@ export class CTimoshenko_beam extends CElement {
         const ds = s.map((r, k) => r.map((v, i) => v - this.kr_sek[k][i]))
         this.kr_sek = s
         if (this.kr_beton!.kriechen && ds.some((r) => r.some((v) => v !== 0.0))) this.kr_hist.push({ tau: this.kr_alter(T), s: ds, last: true })
+    }
+    // nach kr_merken, wenn danach Zeit vergeht: größte Betondruckspannung mit der Grenze des linearen Kriechens vergleichen
+    kr_druckspannung_pruefen(T: number) {
+        if (!this.kr_aktiv() || !this.kr_beton!.kriechen) return
+        // Ränder des Betonquerschnitts ab der Systemlinie, nach unten positiv
+        let z_achse = this.zso
+        if (!(z_achse > 0.0 && z_achse < this.h)) z_achse = this.h / 2.0       // Querschnittswerte ohne z_so
+        if (this.ideell_bs) z_achse = this.ideell_bs.zi
+        const raender = [-z_achse, this.h - z_achse]
+        let sigma_min = 0.0          // kN/m², Druck negativ
+        for (const z of raender) {
+            const sigma: number[] = []
+            for (let i = 0; i < this.kr_sek[0].length; i++) {
+                if (this.ideell_bs) sigma.push(this.emodul * (this.kr_sek[0][i] + this.kr_sek[2][i] * z))     // dort Dehnungen des Betons
+                else sigma.push(this.kr_sek[0][i] / this.area + this.kr_sek[2][i] / this.Iy * z)
+            }
+            // je Abschnitt drei Werte: Parabel, der kleinste Wert kann zwischen den Stellen liegen
+            for (let i = 0; i + 2 < sigma.length; i += 3) {
+                const a = sigma[i], m = sigma[i + 1], e = sigma[i + 2]
+                sigma_min = Math.min(sigma_min, a, m, e)
+                const c1 = -3.0 * a + 4.0 * m - e
+                const c2 = 2.0 * a - 4.0 * m + 2.0 * e
+                if (c2 > 0.0) {
+                    const xi = -c1 / (2.0 * c2)
+                    if (xi > 0.0 && xi < 1.0) sigma_min = Math.min(sigma_min, a + c1 * xi + c2 * xi * xi)
+                }
+            }
+        }
+        this.kr_ueber = kriechspannung_pruefen(-sigma_min / 1000.0, this.kr_alter(T), this.kr_beton!, this.kr_ueber)
     }
     // Dehnung je Schnittgröße: N/EA, V/(G A_s) = V·η/EI, M/EI (Beton und Stahl: N und M sind dort schon Dehnungen)
     private kr_nachgiebigkeit(): number[] {

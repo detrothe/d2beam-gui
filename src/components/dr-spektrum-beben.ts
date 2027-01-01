@@ -243,7 +243,7 @@ export class drSpektrumBeben extends LitElement {
             </select><span></span></div>
          </div>
          ${this._zahlenfeld('id_b_T1', html`T<sub>1</sub> (${msg('leer = unbekannt')})`, 's', b.T1 > 0.0 ? b.T1 : NaN, 'any', (x) => this._setze({ T1: Number.isNaN(x) ? 0.0 : x }))}
-         ${T1 > 0.0 && T1 !== b.T1 ? html`<div class="zeile"><sl-button size="small" id="id_b_T1_rechnung" style="justify-self: start"
+         ${T1 > 0.0 && T1 !== b.T1 ? html`<div class="zeile"><sl-button id="id_b_T1_rechnung" style="justify-self: start"
             @click=${() => this._setze({ T1: T1 })}>${msg(str`T₁ = ${myFormat(T1, 0, 4)} s aus der letzten Rechnung`)}</sl-button></div>` : ''}
          <div class="haken">
             <sl-checkbox id="id_b_anheben" .checked=${b.anheben} @sl-change=${(ev: Event) => this._setze({ anheben: (ev.target as HTMLInputElement).checked })}>

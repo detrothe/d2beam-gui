@@ -1316,6 +1316,8 @@ async function calculate() {
 
                 height = querschnittset[index].height / 100.0     // in m
                 width = querschnittset[index].width / 100.0     // in m
+                // Rechteck: Schwerpunkt immer in halber Höhe. Der automatisch angelegte Querschnitt und ältere Dateien haben hier zso = 0
+                if (definedQuerschnitt === 1) zso = height / 2.0
                 if (definedQuerschnitt === 1) {
                     b = width
                     area = width * height
@@ -5790,6 +5792,28 @@ function rubin_meldungen() {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function kriechspannung_hinweis() {
+    //-----------------------------------------------------------------------------------------------------------
+    // Kriechen: Betondruckspannung zu Beginn eines Zeitabschnitts der Kette über 0,45 f_ck(t0), EN 1992-1-1, 3.1.4 (4).
+    // Eine Zeile je Kombination mit dem ungünstigsten Stab
+    const staebe = new Set<number>()
+    let ie_max = -1
+    for (const ie of kr_el) {
+        if (!el[ie].isActive || !el[ie].kr_ueber) continue
+        staebe.add(el_gruppe(ie))
+        if (ie_max < 0) ie_max = ie
+        else if (el[ie].kr_ueber.sigma * el[ie_max].kr_ueber.grenze > el[ie_max].kr_ueber.sigma * el[ie].kr_ueber.grenze) ie_max = ie
+    }
+    if (ie_max < 0) return
+    const u = el[ie_max].kr_ueber
+    const sigma = myFormat(u.sigma, 2, 2)
+    const grenze = myFormat(u.grenze, 2, 2)
+    const alter = myFormat(u.alter, 0, 1)
+    write_hinweis(msg(str`Hinweis: Stab ${el_name(ie_max)}: Die Betondruckspannung ist im Alter von ${alter} Tagen mit ${sigma} N/mm² größer als 0,45 f_ck(t₀) = ${grenze} N/mm² (EN 1992-1-1, 3.1.4 (4)). Der Beton kriecht dann stärker als gerechnet, d2beam rechnet das Kriechen linear.`))
+    if (staebe.size > 1) write_hinweis(msg(str`Die Grenze 0,45 f_ck(t₀) ist in ${staebe.size} Stäben überschritten, genannt ist der ungünstigste.`))
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function cholesky_solve_equation(stiff: number[][], R: number[]) {
     //---------------------------------------------------------------------------------------------------------------
     {
@@ -6802,6 +6826,9 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                 else if (!r.konvergiert) grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz')
             }
             for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_merken(kr_zeit, iKomb - 1)
+            if (grund === '' && Number.isFinite(kr_zeit) && (p.bis_unendlich || p.dauer > 0)) {
+                for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_druckspannung_pruefen(kr_zeit)
+            }
             // bis t = ∞ (Stufe 6c): Zeitschritte wie sonst (Δφ, Betonalter höchstens × 1,5), bis in allen Stäben
             // höchstens noch Δφ = 0,001 bzw. 0,1 % des Endschwindmaßes ausstehen, dann ein letzter Schritt auf t = ∞
             const T_ende = p.bis_unendlich ? Infinity : kr_zeit + Math.max(0.0, p.dauer)
@@ -7932,6 +7959,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
 
         ausgabe(iKomb, newDiv)
         rubin_meldungen()
+        kriechspannung_hinweis()
 
         if (ohne_verbund_vorhanden()) {
             const ist_ausgang = (k: number) => {

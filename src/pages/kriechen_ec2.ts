@@ -160,7 +160,37 @@ export function e_faktor(t: number, b: TBeton): number {
     //--------------------------------------------------------------------------------------------
     // E_cm(t) / E_cm = (f_cm(t) / f_cm)^0,3 mit f_cm(t) = β_cc(t) f_cm, β_cc = exp(s (1 - √(28/t))) (EC 2, 3.1.2)
     if (!b.e_t) return 1.0;
+    return beta_cc(t, b) ** 0.3;
+}
+
+//------------------------------------------------------------------------------------------------
+// β_cc(t) nach (3.2): Entwicklung der Betonfestigkeit mit dem Alter t [Tage]
+function beta_cc(t: number, b: TBeton): number {
     const s = b.zement === 'S' ? 0.38 : b.zement === 'R' ? 0.20 : 0.25;
-    const bcc = Math.exp(s * (1.0 - Math.sqrt(28.0 / Math.max(t, 0.5))));
-    return bcc ** 0.3;
+    return Math.exp(s * (1.0 - Math.sqrt(28.0 / Math.max(t, 0.5))));
+}
+
+//------------------------------------------------------------------------------------------------
+// f_ck(t) [N/mm²] nach 3.1.2 (5): f_cm(t) - 8 bis zum Alter von 28 Tagen, danach f_ck
+export function fck_alter(t: number, b: TBeton): number {
+    if (t >= 28.0) return b.fck;
+    return Math.max(0.0, beta_cc(t, b) * (b.fck + 8.0) - 8.0);
+}
+
+//------------------------------------------------------------------------------------------------
+// Grenze des linearen Kriechens nach 3.1.4 (4): Betondruckspannung im Alter t0 höchstens 0,45 f_ck(t0)
+const K_SIGMA_LINEAR = 0.45;
+
+export interface TKriechspannung {
+    sigma: number;                  // größte Betondruckspannung [N/mm²], positiv
+    grenze: number;                 // 0,45 f_ck(t0) [N/mm²]
+    alter: number;                  // Betonalter t0 [Tage]
+}
+
+// sigma = Betondruckspannung [N/mm²], positiv; liefert bisher, wenn die Grenze eingehalten ist oder dort weiter überschritten war
+export function kriechspannung_pruefen(sigma: number, alter: number, b: TBeton, bisher: TKriechspannung | null): TKriechspannung | null {
+    const grenze = K_SIGMA_LINEAR * fck_alter(alter, b);
+    if (sigma <= grenze * (1.0 + 1.0e-6) + 1.0e-9) return bisher;
+    if (bisher && sigma * bisher.grenze <= bisher.sigma * grenze) return bisher;
+    return { sigma: sigma, grenze: grenze, alter: alter };
 }

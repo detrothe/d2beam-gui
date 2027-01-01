@@ -9771,6 +9771,14 @@ The file is saved in the default download folder</target>
   <source>Mit Zeitschritten gerechnet: Δσ_p,c+s = Änderung aus Kriechen und Schwinden des Betons (mit der elastischen Rückfederung, wenn die Vorspannung nachlässt), Δσ_p,r = Verlust aus der Relaxation des Spannstahls; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</source>
   <target>Calculated with time steps: Δσ_p,c+s = change due to creep and shrinkage of the concrete (including the elastic recovery when the prestress decreases), Δσ_p,r = loss due to relaxation of the prestressing steel; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</target>
 </trans-unit>
+<trans-unit id="s6bb2706583286f56">
+  <source>Hinweis: Stab <x id="0" equiv-text="${el_name(ie_max)}"/>: Die Betondruckspannung ist im Alter von <x id="1" equiv-text="${alter}"/> Tagen mit <x id="2" equiv-text="${sigma}"/> N/mm² größer als 0,45 f_ck(t₀) = <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 3.1.4 (4)). Der Beton kriecht dann stärker als gerechnet, d2beam rechnet das Kriechen linear.</source>
+  <target>Note: Member <x id="0" equiv-text="${el_name(ie_max)}"/>: At an age of <x id="1" equiv-text="${alter}"/> days the concrete compressive stress of <x id="2" equiv-text="${sigma}"/> N/mm² exceeds 0.45 f_ck(t₀) = <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 3.1.4 (4)). The concrete then creeps more than calculated, as d2beam uses linear creep.</target>
+</trans-unit>
+<trans-unit id="s8a25d02ad2ad8332">
+  <source>Die Grenze 0,45 f_ck(t₀) ist in <x id="0" equiv-text="${staebe.size}"/> Stäben überschritten, genannt ist der ungünstigste.</source>
+  <target>The limit 0.45 f_ck(t₀) is exceeded in <x id="0" equiv-text="${staebe.size}"/> members; the most unfavourable one is given.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

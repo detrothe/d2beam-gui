@@ -9772,6 +9772,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Mit Zeitschritten gerechnet: Δσ_p,c+s = Änderung aus Kriechen und Schwinden des Betons (mit der elastischen Rückfederung, wenn die Vorspannung nachlässt), Δσ_p,r = Verlust aus der Relaxation des Spannstahls; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</source>
   <target>Calculado con pasos de tiempo: Δσ_p,c+s = variación por fluencia y retracción del hormigón (con la recuperación elástica cuando disminuye el pretensado), Δσ_p,r = pérdida por relajación del acero de pretensado; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</target>
 </trans-unit>
+<trans-unit id="s6bb2706583286f56">
+  <source>Hinweis: Stab <x id="0" equiv-text="${el_name(ie_max)}"/>: Die Betondruckspannung ist im Alter von <x id="1" equiv-text="${alter}"/> Tagen mit <x id="2" equiv-text="${sigma}"/> N/mm² größer als 0,45 f_ck(t₀) = <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 3.1.4 (4)). Der Beton kriecht dann stärker als gerechnet, d2beam rechnet das Kriechen linear.</source>
+  <target>Nota: Barra <x id="0" equiv-text="${el_name(ie_max)}"/>: a la edad de <x id="1" equiv-text="${alter}"/> días, la tensión de compresión del hormigón de <x id="2" equiv-text="${sigma}"/> N/mm² supera 0,45 f_ck(t₀) = <x id="3" equiv-text="${grenze}"/> N/mm² (EN 1992-1-1, 3.1.4 (4)). El hormigón fluye entonces más de lo calculado, pues d2beam calcula la fluencia de forma lineal.</target>
+</trans-unit>
+<trans-unit id="s8a25d02ad2ad8332">
+  <source>Die Grenze 0,45 f_ck(t₀) ist in <x id="0" equiv-text="${staebe.size}"/> Stäben überschritten, genannt ist der ungünstigste.</source>
+  <target>El límite 0,45 f_ck(t₀) se supera en <x id="0" equiv-text="${staebe.size}"/> barras; se indica la más desfavorable.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

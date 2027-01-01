@@ -1,6 +1,6 @@
 import { msg } from '@lit/localize';
 import { CElement, massen_konzentriert, traegheit_abweichung, type TNormalkraftKopplung } from "./element"
-import { e_faktor, kriechzahl, schwindmass } from "./kriechen_ec2"
+import { e_faktor, kriechspannung_pruefen, kriechzahl, schwindmass, type TKriechspannung } from "./kriechen_ec2"
 
 import {
     lagerkraft,
@@ -340,6 +340,7 @@ export class CTruss extends CElement {
     kr_sek = 0.0
     kr_et = 0.0
     kr_hist: { tau: number, dN: number, last: boolean }[] = []
+    kr_ueber: TKriechspannung | null = null      // Betondruckspannung über 0,45 f_ck(t0) bei Belastungsbeginn
     kr_phih = 0.0
     kr_tau_mitte = 0.0
     kr_N = 0.0
@@ -358,6 +359,7 @@ export class CTruss extends CElement {
         this.kr_T_ein = T_ein
         this.kr_eps = 0.0; this.kr_sek = 0.0; this.kr_et = 0.0; this.kr_N = 0.0; this.kr_Nn = 0.0
         this.kr_hist = []
+        this.kr_ueber = null
         this.kr_phih = 0.0
         this.kr_schwind_vor = !!this.kr_beton?.schwinden_vor_einbau
     }
@@ -377,6 +379,11 @@ export class CTruss extends CElement {
         this.kr_sek = N
         this.kr_et = 0.0
         if (this.kr_beton!.kriechen && dN !== 0.0) this.kr_hist.push({ tau: this.kr_alter(T), dN, last: true })
+    }
+    kr_druckspannung_pruefen(T: number) {
+        if (!this.kr_aktiv() || !this.kr_beton!.kriechen) return
+        const sigma = -this.kr_sek / this.area / 1000.0
+        this.kr_ueber = kriechspannung_pruefen(sigma, this.kr_alter(T), this.kr_beton!, this.kr_ueber)
     }
     kr_dphi(T0: number, T1: number): number {
         if (!this.kr_aktiv()) return 0.0
