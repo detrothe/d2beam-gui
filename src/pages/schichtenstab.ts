@@ -29,7 +29,7 @@ import {
     p_wert, schichtspannungen, querschnitt_steifigkeit, temperatur_schnittgroessen, zeilen_bei, zref_bei, type TSchichtSpannungen,
     hauptspannungen, type THauptspannung, material_linear, type TSchichtMaterial,
 } from './schicht_rechnen';
-import { material_nichtlinear, zuggurte } from './schicht_material';
+import { material_nichtlinear, neues_gedaechtnis, zuggurte, type TRissGedaechtnis } from './schicht_material';
 import { querschnitt_antwort, type TFaserZustaende, type TSchichtLage, type TZwang } from './schicht_rechnen';
 import { msg } from '@lit/localize';
 
@@ -72,7 +72,8 @@ export class CSchichtStab extends CBernoulliStab {
     sd!: TSchichtElement
     ideell = { EA: 0, ES: 0, EI: 0, zs: 0, h: 0 }   // in der Elementmitte, für Ausgabe und Anzeige
     nl = false                         // nichtlineares Material (Stufe 4b)
-    private mat_ip: TSchichtMaterial[] = []           // Kennlinien der Systemrechnung je Integrationspunkt (mit Gedächtnis)
+    private mat_ip: TSchichtMaterial[] = []           // Kennlinien der Systemrechnung je Integrationspunkt (nicht gesichert, zustand.ts)
+    private gedaechtnis: TRissGedaechtnis[] = []      // gemerkte Risse je Integrationspunkt (wird mit dem Zustand gesichert)
     private KT: number[][] | null = null              // Tangente (n × n) im zuletzt berechneten Zustand
     private KG: number[][] | null = null              // Art B: Anteil ∫ N b_w b_wᵀ dx darin (Spannungssteifigkeit, n × n)
     private Fint: number[] = []                       // innere Kräfte ∫ Bᵀ (N, M) dx (n)
@@ -361,6 +362,24 @@ export class CSchichtStab extends CBernoulliStab {
         return this.lastvektor_zwang(art, To, Tu, zw)
     }
 
+    // Kennlinien und Gedächtnis der Integrationspunkte, falls noch nicht da (ein geladenes Gedächtnis bleibt)
+    private kennlinien_anlegen(anzahl: number) {
+        if (this.gedaechtnis.length !== anzahl) {
+            this.gedaechtnis = []
+            for (let g = 0; g < anzahl; g++) this.gedaechtnis.push(neues_gedaechtnis())
+        }
+        if (this.mat_ip.length !== anzahl) {
+            const zg = zuggurte(this.sd)
+            this.mat_ip = []
+            for (let g = 0; g < anzahl; g++) this.mat_ip.push(material_nichtlinear(this.sd, () => this.gedaechtnis_von(g), zg))
+        }
+    }
+
+    private gedaechtnis_von(g: number): TRissGedaechtnis {
+        if (!this.gedaechtnis[g]) this.gedaechtnis[g] = neues_gedaechtnis()      // Zustand ohne Gedächtnis geladen
+        return this.gedaechtnis[g]
+    }
+
     // innere Kräfte, Tangente und Zustände der Integrationspunkte zu den lokalen Freiheitsgraden d, Temperatur aus der
     // Kombination lf (Index ab 0, −1 = keine)
     private nl_auswerten(d: number[], lf: number) {
@@ -391,10 +410,7 @@ export class CSchichtStab extends CBernoulliStab {
         const KG = this.karman() ? Array.from(Array(n), () => new Array(n).fill(0.0)) : null
         const zst: TFaserZustaende[] = []
         const ip = integrationspunkte(this.sd.int_art, this.sd.n_int)
-        if (this.mat_ip.length !== ip.xi.length) {
-            const zg = zuggurte(this.sd)
-            this.mat_ip = ip.xi.map(() => material_nichtlinear(this.sd, true, zg))
-        }
+        this.kennlinien_anlegen(ip.xi.length)
         for (let g = 0; g < ip.xi.length; g++) {
             const xi = ip.xi[g], wg = ip.w[g] * L
             const Be = this.ansatz.map((f) => f.u ? p_wert(f.d1, xi) / L : 0.0)
@@ -445,10 +461,7 @@ export class CSchichtStab extends CBernoulliStab {
         const ip = integrationspunkte(this.sd.int_art, this.sd.n_int)
         const ng = ip.xi.length
         const np = Math.min(this.sd.p + 1, ng)          // Grad des Normalkraftfeldes höchstens wie die Integration erlaubt
-        if (this.mat_ip.length !== ng) {
-            const zg = zuggurte(this.sd)
-            this.mat_ip = ip.xi.map(() => material_nichtlinear(this.sd, true, zg))
-        }
+        this.kennlinien_anlegen(ng)
         const wg: number[] = [], x: number[] = [], P: number[][] = [], Be: number[][] = [], Bk: number[][] = []
         const eu: number[] = [], ka: number[] = []
         for (let g = 0; g < ng; g++) {
@@ -677,7 +690,8 @@ export class CSchichtStab extends CBernoulliStab {
     reset_element(): void {
         super.reset_element()
         this.KT = null; this.KG = null
-        this.mat_ip = []                                   // Gedächtnis zurücksetzen (Beginn einer Kombination)
+        this.mat_ip = []
+        this.gedaechtnis = []                              // Gedächtnis zurücksetzen (Beginn einer Kombination)
         this.n_koef = []; this.eps_ip = []; this.n_koef_best = []; this.eps_ip_best = []
         this.d0_imp = new Array(6).fill(0.0)
     }

@@ -35,7 +35,16 @@ export interface TSchichtLage {
 // ε_p0 = σ_p0 / E_p, die mechanische Dehnung der Lage ist ε + ε_p0), ef = zusätzliche mechanische Dehnung aller Fasern
 // (Spannschloss: δ_s / L, der Stab will um δ_s kürzer sein)
 // vd_zuwachs = davon der Anteil aus ΔP der Spannglieder ohne Verbund (nur für die Ausgabe von σ_p0)
-export interface TZwang { vd?: number[]; vd_zuwachs?: number[]; ef?: number }
+// frei = freie Dehnung des Betons aus Kriechen und Schwinden über die Höhe (Stahl ohne sie), fehlt = keine
+export interface TZwang { vd?: number[]; vd_zuwachs?: number[]; ef?: number; frei?: TFreieDehnung }
+
+// Freie Dehnung des Betons an festen Höhen z̄ [cm ab Oberkante, aufsteigend], dazwischen linear. Zwei gleiche Höhen: Sprung
+// (Fuge zwischen zwei Betonen), es gilt die Seite des Stücks
+export interface TFreieDehnung { zbar: number[]; eps: number[] }
+
+// Feste Höhen eines Querschnitts für die Spannungsgeschichte: oben, Mitte und unten jeder Teilschicht (dz_max), z̄ in cm.
+// betonteil = Nummer des Betons je Höhe (eigenes Alter, vorerst überall 0)
+export interface TFesteHoehen { zbar: number[]; betonteil: number[] }
 
 // Daten eines Teilelements (gesetzt in cad_rechnen, gelesen von CSchichtStab)
 export interface TSchichtElement {
@@ -240,8 +249,40 @@ function temp_bei(q: TQuerschnittZustand, z: number): number {
     return q.zu > q.zo ? q.To + (q.Tu - q.To) * (z - q.zo) / (q.zu - q.zo) : q.To
 }
 
+// freie Dehnung des Betons auf der Höhe z̄ [cm], außerhalb der festen Höhen der Randwert
+function freie_dehnung_bei(f: TFreieDehnung, zbar: number): number {
+    const n = f.zbar.length
+    if (n === 0) return 0
+    if (zbar <= f.zbar[0]) return f.eps[0]
+    for (let i = 0; i + 1 < n; i++) {
+        const z1 = f.zbar[i], z2 = f.zbar[i + 1]
+        if (z2 > z1 && zbar <= z2) return f.eps[i] + (f.eps[i + 1] - f.eps[i]) * (zbar - z1) / (z2 - z1)
+    }
+    return f.eps[n - 1]
+}
+
 // mechanische Dehnung des Betons bzw. einer Lage auf der Höhe z
-export const eps_beton = (q: TQuerschnittZustand, z: number) => q.eps0 + z * q.kappa - alpha_beton(q.sd.q) * temp_bei(q, z) + (q.zw.ef ?? 0)
+export function eps_beton(q: TQuerschnittZustand, z: number): number {
+    const eps = q.eps0 + z * q.kappa - alpha_beton(q.sd.q) * temp_bei(q, z) + (q.zw.ef ?? 0)
+    if (!q.zw.frei) return eps
+    return eps - freie_dehnung_bei(q.zw.frei, q.zr + z * 100)
+}
+
+// Abschnitte [za, ze] [m ab Bezugsachse] zwischen z1 und z2, in denen die mechanische Dehnung des Betons linear ist: ohne freie
+// Dehnung einer, sonst geteilt an deren festen Höhen
+export function lineare_abschnitte(q: TQuerschnittZustand, z1: number, z2: number): [number, number][] {
+    if (!q.zw.frei) return [[z1, z2]]
+    const erg: [number, number][] = []
+    let za = z1
+    for (const zbar of q.zw.frei.zbar) {
+        const z = (zbar - q.zr) / 100
+        if (z <= za + 1e-12 || z >= z2 - 1e-12) continue
+        erg.push([za, z])
+        za = z
+    }
+    erg.push([za, z2])
+    return erg
+}
 // (Spannglied ohne Verbund: nur die Vordehnung, die Dehnung des Querschnitts an der Stelle x geht nicht ein)
 function eps_stahl(q: TQuerschnittZustand, z: number, l: TSchichtLage, j: number): number {
     const vordehnung = (q.zw.vd?.[j] ?? 0) * (l.vd_anteil ? l.vd_anteil(q.x) : 1)
@@ -273,6 +314,19 @@ function betonschichten(q: TQuerschnittZustand): { z1: number; z2: number; b1: n
             const t1 = k / n, t2 = (k + 1) / n
             const b = (t: number) => (q.Z[i].b + (q.Z[i + 1].b - q.Z[i].b) * t) / 100
             erg.push({ z1: (za + (ze - za) * t1 - q.zr) / 100, z2: (za + (ze - za) * t2 - q.zr) / 100, b1: b(t1), b2: b(t2) })
+        }
+    }
+    return erg
+}
+
+// feste Höhen des Querschnitts an der Stelle x (dieselbe Teilung wie betonschichten)
+export function feste_hoehen(sd: TSchichtElement, x: number): TFesteHoehen {
+    const q = zustand_geometrie(sd, x, 0, 0)
+    const erg: TFesteHoehen = { zbar: [], betonteil: [] }
+    for (const t of betonschichten(q)) {
+        for (const z of [t.z1, (t.z1 + t.z2) / 2, t.z2]) {
+            erg.zbar.push(q.zr + z * 100)
+            erg.betonteil.push(0)
         }
     }
     return erg
@@ -368,7 +422,7 @@ export function querschnitt_antwort(sd: TSchichtElement, x: number, eps0: number
 }
 
 // Dehnung am Rand z eines Stücks, ein klein wenig zur Mitte zm hin (am Sprung der Kennlinie gilt die Seite des Stücks)
-const eps_innen = (q: TQuerschnittZustand, z: number, zm: number) => eps_beton(q, z + (zm - z) * 1e-9)
+export const eps_innen = (q: TQuerschnittZustand, z: number, zm: number) => eps_beton(q, z + (zm - z) * 1e-9)
 
 // Stücke der Betonschichten bis z_bis, an den Knicken der Kennlinie geteilt; b(z) Breite [m]
 function beton_stuecke(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infinity) {
@@ -378,16 +432,24 @@ function beton_stuecke(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = In
         const ze = Math.min(t.z2, z_bis)
         if (ze <= t.z1) continue
         const b = (z: number) => t.b1 + (t.b2 - t.b1) * (z - t.z1) / (t.z2 - t.z1)
+        const abschnitte = lineare_abschnitte(q, t.z1, ze)
         const punkte = [t.z1, ze]
+        for (let i = 1; i < abschnitte.length; i++) punkte.push(abschnitte[i][0])
         for (const zg of mat.z_grenzen?.() ?? []) {
             const z = (zg - q.zr) / 100
             if (z > t.z1 && z < ze) punkte.push(z)
         }
         if (knicke.length > 0) {
-            const e1 = eps_beton(q, t.z1), e2 = eps_beton(q, ze)
-            for (const ek of knicke) if ((e1 - ek) * (e2 - ek) < 0) punkte.push(t.z1 + (ze - t.z1) * (ek - e1) / (e2 - e1))
-            punkte.sort((u, v) => u - v)
+            for (const [za, zb] of abschnitte) {
+                let e1 = eps_beton(q, za), e2 = eps_beton(q, zb)
+                if (q.zw.frei) {                                // an einer Fuge gilt die Seite des Abschnitts
+                    e1 = eps_innen(q, za, (za + zb) / 2)
+                    e2 = eps_innen(q, zb, (za + zb) / 2)
+                }
+                for (const ek of knicke) if ((e1 - ek) * (e2 - ek) < 0) punkte.push(za + (zb - za) * (ek - e1) / (e2 - e1))
+            }
         }
+        if (knicke.length > 0 || abschnitte.length > 1) punkte.sort((u, v) => u - v)
         for (let i = 0; i + 1 < punkte.length; i++) if (punkte[i + 1] > punkte[i]) erg.push({ za: punkte[i], zb: punkte[i + 1], b })
     }
     return erg

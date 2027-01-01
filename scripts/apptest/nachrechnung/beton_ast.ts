@@ -6,7 +6,7 @@
 // Aufruf aus dem Repo:
 //   node_modules/.bin/rolldown scripts/apptest/nachrechnung/beton_ast.ts --platform node --format esm -o $TMPDIR/a.mjs && node $TMPDIR/a.mjs
 import { querschnitt_antwort, querschnitt_loesen, schichtspannungen, type TSchichtElement } from '../../../src/pages/schicht_rechnen';
-import { abfallender_ast, ast_fuer, beton_ec2, material_nichtlinear } from '../../../src/pages/schicht_material';
+import { abfallender_ast, ast_fuer, beton_ec2, material_nichtlinear, neues_gedaechtnis } from '../../../src/pages/schicht_material';
 import type { TBetonKlasse, TStahlSorte } from '../../../src/pages/normen';
 
 const C30: TBetonKlasse = { name: 'C30/37', fck: 30, fcm: 38, fctm: 2.9, Ecm: 33000, eps_c1: 2.16, eps_cu1: 3.5 }
@@ -63,7 +63,7 @@ const sp = schichtspannungen(sdA, 3, 0, 80, 0, 0, matA)
 console.log('      M = 80 kNm: σ unten ' + sp.su.toFixed(3) + ' N/mm², Stahl ' + sp.stahl[0].s.toFixed(1) + ' N/mm²')
 
 // Gedächtnis: Belasten bis κ1, entlasten, wieder belasten
-const matG = material_nichtlinear(sdA, true)
+const ged = neues_gedaechtnis(), matG = material_nichtlinear(sdA, () => ged)
 const antwort = (k: number) => { matG.iteration_beginnen?.(); const r = querschnitt_antwort(sdA, 3, 0, k, 0, 0, matG); return r }
 const k1 = 1.2e-3
 const r1 = antwort(k1); matG.bestaetigen?.()

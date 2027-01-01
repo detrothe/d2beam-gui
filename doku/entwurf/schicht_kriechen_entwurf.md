@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Kriechen, Schwinden und Bauphasen beim Schichtenstab"
-subtitle: "Stand 1. Januar 2027 – Vorschlag, noch nichts umgesetzt"
+subtitle: "Stand 1. Januar 2027 – alle Fragen entschieden, Stufe K0 umgesetzt (V4.24.2)"
 lang: de
 ---
 
@@ -12,7 +12,7 @@ was nur er kann: Der Querschnitt reißt, und das Kriechen verteilt sich über di
 Gesetzt ist nach deinen früheren Entscheidungen: Aus Fortran (Modelle 7 bis 9, `eps0`) wird nichts übernommen, und der nachträgliche
 Verbund mit Reibung (P2) bleibt zurückgestellt.
 
-**Deine Entscheidungen stehen in Abschnitt „Fragen an dich“, jede mit Empfehlung.** Du kannst sie mit „alle wie empfohlen“ beantworten.
+**Entschieden am 1. Januar 2027:** alle acht Fragen wie empfohlen, also jeweils Antwort a).
 
 # Ausgangslage
 
@@ -159,7 +159,7 @@ Ereignisse wie „Riss“ stehen mit ihrem Betonalter in der Schritttabelle. Die
 | K4 | Timoshenko-Stab mit Spannglied (t124), solange nichts reißt; Gl. (5.46) |
 | K5 | Zwei Betone mit verschiedenem Alter, Nachrechnung in Python |
 
-# Fragen an dich
+# Fragen an dich (alle mit a) entschieden)
 
 **1. Kriechen je Faser oder je Querschnitt?**
 
@@ -207,6 +207,21 @@ Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt al
 
 - a) **Ja, nur die Bauphasen (Empfehlung).** Der Schichtenstab baut auf derselben Klasse auf. Kriechen bleibt dort dem Timoshenko-Stab vorbehalten.
 - b) Nein.
+
+# Umsetzung K0 (V4.24.2, 1. Januar 2027)
+
+- **Gedächtnis:** `TRissGedaechtnis` (bestätigt, Versuch, bis zum Schrittende) steht als reine Daten je Integrationspunkt am Element
+  (`gedaechtnis` in `schichtenstab.ts`) und wird mit `zustand_kopie` gesichert. Die Kennlinien (`mat_ip`) sind Funktionen, sie werden nicht
+  mehr kopiert und holen sich den aktuellen Stand bei jedem Zugriff.
+- **Risszonen als Liste** (`zone_dazu`), vom Rand aus bis $\pm\infty$. Die Zugversteifung rechnet unverändert mit dem Bereich von der obersten
+  bis zur untersten Risskante. Bei Rissen an beiden Rändern zählt damit auch ungerissener Beton dazwischen mit: in K3 ansehen.
+- **Feste Höhen** (`feste_hoehen`) mit einer Nummer des Betonteils für K5, **freie Dehnung** als `frei` in `TZwang`. Dehnung, Teilung an Nulllinie
+  und Risskante und die Tangente der Risskanten berücksichtigen sie. In der App setzt sie noch niemand, das kommt mit K2.
+- **Regression:** alle Ergebnisse wie vorher. Nur der Iterationsweg von t44b ist anders: Liegt die Risskante in einem gemerkten Riss vom anderen
+  Rand, zählt sie jetzt nicht mehr zur Tangente, weil dort keine Spannung mehr wegfällt.
+- **Offen für K3:** Der abfallende Ast (Beton ohne Ø) merkt sich Dehnungsebenen. Mit freier Dehnung sind das keine Ebenen mehr.
+- **Probe** `nachrechnung/schicht_zustand.ts`: sichern und mehrfach laden, freie Dehnung wie Temperatur, Riss im Inneren, Fuge, Tangente. Die
+  Proben brauchen in node `browser_ersatz.mjs`, der Aufruf steht im Kopf der Datei.
 
 # Was nicht dazugehört
 

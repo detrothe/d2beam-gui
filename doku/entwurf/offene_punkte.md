@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.24.1 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.24.2 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (1.1.2027):** V4.24.1: Lager-Dialog mit viertem Bild „vertikal verschieblich“, Bilder flacher und zwei je Zeile,
+- **Stand beim Sichern (1.1.2027):** V4.24.2: Schichtenstab, Stufe K0 (Rissgedächtnis als Zustandsobjekt, Risszonen als Liste, freie Dehnung
+  an festen Höhen vorbereitet), siehe `schicht_kriechen_entwurf.md`. In der App nichts Neues. Volle Regression: 5039 Zeilen und 993 Dateien,
+  Ergebnisse wie V4.24.0.
+- **Davor (1.1.2027):** V4.24.1: Lager-Dialog mit viertem Bild „vertikal verschieblich“, Bilder flacher und zwei je Zeile,
   „verschiebliches Lager“ heißt jetzt „horizontal verschieblich“. Nur Oberfläche, headless geprüft (Stabwerk und Fachwerk, 1280 und 390 px).
 - **Davor (1.1.2027):** V4.24.0: nichtlineares Kriechen nach EN 1992-1-1, Gl. (3.7) auf Wunsch (Häkchen am Querschnitt, Dateiversion 26),
   Tests t126a–i, Handbuch Kap. 18. Volle Regression: 5039 Zeilen und 993 Dateien.
@@ -341,7 +344,7 @@ Entwurf: `schichtenstab_entwurf.md`.
   Fachwerkstab). Ein Faktor je Querschnitt aus der Randspannung; nicht gerechnet wird die Verteilung über die Höhe.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: nicht aus Fortran übernehmen. **Entwurf vom 1.1.2027:**
-  `schicht_kriechen_entwurf.md` (Stufen K0–K5, acht Fragen an den Nutzer, noch nicht beantwortet), Probe
+  `schicht_kriechen_entwurf.md` (Stufen K0–K5, alle Fragen wie empfohlen entschieden). K0 fertig (V4.24.2), als Nächstes K1 (Bauphasen ohne Zeit), Probe
   `nachrechnung/schicht_kriechen_probe.py`.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
 - Verbund/Schlupf V2 (Schlupf am Stabende als Federgelenk).

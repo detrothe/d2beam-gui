@@ -26,7 +26,7 @@
 // Noch ohne Gedächtnis (Entlastung); das folgt mit der nichtlinearen Systemrechnung.
 
 import { type TSchichtElement, type TSchichtLage, type TSchichtMaterial, type TMaterialPunkt, type TQuerschnittZustand,
-    breite_bei, eps_beton, zeilen_bei } from './schicht_rechnen';
+    breite_bei, eps_beton, eps_innen, lineare_abschnitte, zeilen_bei } from './schicht_rechnen';
 import { lage_z, type TPolygonZeile } from './schichtquerschnitt';
 import type { TBetonKlasse, TStahlSorte } from './normen';
 
@@ -169,20 +169,75 @@ export function zuggurte(sd: TSchichtElement): Map<TSchichtLage, TZuggurt | null
     return erg
 }
 
-// gerissener Bereich [z̄_von, z̄_bis] (cm ab Oberkante) im Zustand q: mechanische Betondehnung > ε_cr (linear in z)
-function risszone(q: TQuerschnittZustand, ecr: number): [number, number] | null {
-    const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
-    const eo = eps_beton(q, (zo - q.zr) / 100), eu = eps_beton(q, (zu - q.zr) / 100)
+// gerissener Bereich [z̄_von, z̄_bis] in cm ab Oberkante. Im Gedächtnis reicht ein Riss vom Rand bis −∞ bzw. ∞
+export type TRisszone = [number, number]
+
+// gerissener Teil des Abschnitts [zo, zu] (z̄ in cm), in dem die Betondehnung linear von eo auf eu läuft; null = kein Riss
+function riss_im_abschnitt(zo: number, zu: number, eo: number, eu: number, ecr: number): TRisszone | null {
     if (eo <= ecr && eu <= ecr) return null
     if (eo > ecr && eu > ecr) return [zo, zu]
     const zc = zo + (zu - zo) * (ecr - eo) / (eu - eo)
     return eo > ecr ? [zo, zc] : [zc, zu]
 }
 
-// Risszone als Gedächtnis eines Querschnitts: Weil die Dehnung linear in z ist, reicht ein Riss immer von einem Rand
-// nach innen. Die Vereinigung über den Verlauf ist deshalb je Rand ein Bereich bis zur tiefsten Risskante:
-// oben = gerissen von der Oberkante bis z̄ [cm], unten = gerissen ab z̄ bis zur Unterkante (null = kein Riss)
-interface TRissGedaechtnis { oben: number | null; unten: number | null }
+// gerissene Bereiche im Zustand q: mechanische Betondehnung > ε_cr. Ohne freie Dehnung (Kriechen, Schwinden) ist sie linear über
+// die Höhe, dann gibt es höchstens einen Bereich, und er reicht bis zum Rand
+function risszonen(q: TQuerschnittZustand, ecr: number): TRisszone[] {
+    const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
+    if (!q.zw.frei) {
+        const zone = riss_im_abschnitt(zo, zu, eps_beton(q, (zo - q.zr) / 100), eps_beton(q, (zu - q.zr) / 100), ecr)
+        if (!zone) return []
+        return [zone]
+    }
+    let erg: TRisszone[] = []
+    for (const [za, ze] of lineare_abschnitte(q, (zo - q.zr) / 100, (zu - q.zr) / 100)) {
+        const zm = (za + ze) / 2
+        const zone = riss_im_abschnitt(q.zr + za * 100, q.zr + ze * 100, eps_innen(q, za, zm), eps_innen(q, ze, zm), ecr)
+        if (zone) erg = zone_dazu(erg, zone)
+    }
+    return erg
+}
+
+// Vereinigung: die Liste bleibt aufsteigend und ohne Überschneidung, was sich berührt, wird ein Bereich (1e-9 cm Spiel)
+export function zone_dazu(zonen: TRisszone[], neu: TRisszone): TRisszone[] {
+    let von = neu[0], bis = neu[1]
+    const erg: TRisszone[] = []
+    for (const z of zonen) {
+        if (z[1] < von - 1e-9 || z[0] > bis + 1e-9) {
+            erg.push([z[0], z[1]])
+        } else {
+            von = Math.min(von, z[0])
+            bis = Math.max(bis, z[1])
+        }
+    }
+    erg.push([von, bis])
+    erg.sort((a, b) => a[0] - b[0])
+    return erg
+}
+
+// Gedächtnis eines Querschnitts als reine Daten: Es steht am Element und wird mit ihm gesichert (zustand.ts), die Kennlinien
+// greifen nur darauf zu. Die Listen werden nie geteilt, sondern kopiert, weil zustand_laden sie an Ort und Stelle überschreibt.
+// huelle: abfallender Ast, größte mechanische Dehnung je Höhe als obere Hülle der gemerkten Dehnungsebenen ε(z̄) = a + c z̄
+// (z̄ [cm], am Integrationspunkt fest). Mit freier Dehnung sind das keine Ebenen mehr: kommt mit Stufe K3
+type TGerade = [number, number]
+interface TRissStand { zonen: TRisszone[]; huelle: TGerade[] }
+export interface TRissGedaechtnis {
+    best: TRissStand        // bestätigt
+    vers: TRissStand        // Versuch (seit dem letzten bestätigten Schritt)
+    schritt: TRissStand     // bis zum Schrittende gemerkt (Sprung von N)
+}
+
+function leerer_stand(): TRissStand {
+    return { zonen: [], huelle: [] }
+}
+
+function stand_kopie(s: TRissStand): TRissStand {
+    return { zonen: s.zonen.map(([von, bis]): TRisszone => [von, bis]), huelle: s.huelle.map(([a, c]): TGerade => [a, c]) }
+}
+
+export function neues_gedaechtnis(): TRissGedaechtnis {
+    return { best: leerer_stand(), vers: leerer_stand(), schritt: leerer_stand() }
+}
 
 // Materialschnittstelle mit den Kennlinien oben für ein Teilelement. Stahl: blank, solange der Beton auf der Höhe
 // der Lage ungerissen ist, danach Zuggurt mit der gerissenen Fläche des Zustands (σ springt beim Reißen auf die
@@ -194,7 +249,8 @@ interface TRissGedaechtnis { oben: number | null; unten: number | null }
 // gemerkten Risse, gemischte Formulierung am Sprung von N), so hängt die Antwort nur von der aktuellen Verformung ab
 // (ohne diesen Aufruf wächst das Gedächtnis über die Iterationen). verwerfen setzt auf den bestätigten Stand zurück.
 // Druckversagen und Fließen noch ohne Gedächtnis.
-export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = false,
+// gedaechtnis liefert bei jedem Zugriff den aktuellen Stand (er kann mit dem Element neu geladen werden), null = ohne
+export function material_nichtlinear(sd: TSchichtElement, gedaechtnis: (() => TRissGedaechtnis) | null = null,
     zg: Map<TSchichtLage, TZuggurt | null> = zuggurte(sd)): TSchichtMaterial {
     const Ec = sd.q.Ecm, k = sd.q.beton_nl ?? null
     const knicke = [0]                                        // Knicke und Sprünge der Betonkennlinie (mechanische Dehnung)
@@ -203,13 +259,7 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
     if (ecr > 0) knicke.push(ecr)
     if (ast) knicke.push(ast.ee)
     if (k) knicke.push(-k.eps_cu1 / 1000)
-    const best: TRissGedaechtnis = { oben: null, unten: null }      // bestätigt
-    const vers: TRissGedaechtnis = { oben: null, unten: null }      // Versuch (seit dem letzten bestätigten Schritt)
-    const schritt: TRissGedaechtnis = { oben: null, unten: null }   // bis zum Schrittende gemerkt (Sprung von N)
-    // Gedächtnis des abfallenden Astes: größte mechanische Dehnung je Höhe als obere Hülle der gemerkten Dehnungsebenen
-    // ε(z̄) = a + c z̄ (z̄ [cm], am Integrationspunkt fest); Entlastung und Wiederbelastung über die Sekante zum Ursprung
-    type TGerade = [number, number]
-    let best_h: TGerade[] = [], vers_h: TGerade[] = [], schritt_h: TGerade[] = []
+    // abfallender Ast: Entlastung und Wiederbelastung über die Sekante zum Ursprung
     const huelle = (h: TGerade[], zb: number) => h.reduce((m, [a, c]) => Math.max(m, a + c * zb), -Infinity)
     const gerade_dazu = (h: TGerade[], g: TGerade, zo: number, zu: number): TGerade[] => {
         const w = (x: TGerade, z: number) => x[0] + x[1] * z
@@ -217,24 +267,31 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
         return [...h.filter((x) => !(w(g, zo) >= w(x, zo) && w(g, zu) >= w(x, zu))), g]
     }
     const beton_ast = (eps: number, zbar: number): TMaterialPunkt => {
-        if (eps <= 0 || !ast) return beton_ec2(eps, Ec, k, ast)
-        const emax = huelle(vers_h, zbar)
+        if (eps <= 0 || !ast || !gedaechtnis) return beton_ec2(eps, Ec, k, ast)
+        const emax = huelle(gedaechtnis().vers.huelle, zbar)
         if (!(emax > ast.er) || eps >= emax) return beton_ec2(eps, Ec, k, ast)     // ungerissen oder auf dem Ast
         const Es = beton_ec2(emax, Ec, k, ast).s / emax                             // Sekante (0 nach ε_e)
         return { s: Es * eps, Et: Es, riss: true }
     }
-    const gerissen = (zb: number) => mit_gedaechtnis && ((vers.oben !== null && zb < vers.oben) || (vers.unten !== null && zb > vers.unten))
-    const zone = (q: TQuerschnittZustand): [number, number] | undefined => {      // Risszone für den Zuggurt (mit Gedächtnis)
-        const rz = risszone(q, ecr)
-        if (!mit_gedaechtnis) return rz ?? undefined
+    const gerissen = (zb: number): boolean => {
+        if (!gedaechtnis) return false
+        for (const [von, bis] of gedaechtnis().vers.zonen) {
+            if (zb > von && zb < bis) return true
+        }
+        return false
+    }
+    // Risszone für den Zuggurt (mit Gedächtnis): von der obersten bis zur untersten Risskante
+    const zone = (q: TQuerschnittZustand): TRisszone | undefined => {
         const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
-        let a = rz ? rz[0] : Infinity, b = rz ? rz[1] : -Infinity
-        if (vers.oben !== null) { a = Math.min(a, zo); b = Math.max(b, vers.oben) }
-        if (vers.unten !== null) { a = Math.min(a, vers.unten); b = Math.max(b, zu) }
+        let a = Infinity, b = -Infinity
+        for (const [von, bis] of risszonen(q, ecr)) { a = Math.min(a, von); b = Math.max(b, bis) }
+        if (gedaechtnis) {
+            for (const [von, bis] of gedaechtnis().vers.zonen) { a = Math.min(a, Math.max(von, zo)); b = Math.max(b, Math.min(bis, zu)) }
+        }
         return b > a ? [a, b] : undefined
     }
     const mat: TSchichtMaterial = {
-        beton: (eps, zbar) => ast ? (mit_gedaechtnis ? beton_ast(eps, zbar) : beton_ec2(eps, Ec, k, ast))
+        beton: (eps, zbar) => ast ? (gedaechtnis ? beton_ast(eps, zbar) : beton_ec2(eps, Ec, k, ast))
             : eps > 0 && gerissen(zbar) ? { s: 0, Et: 0, riss: true } : beton_ec2(eps, Ec, k),
         stahl: (eps, l: TSchichtLage, eps_c?: number, q?: TQuerschnittZustand) => {
             if (l.spann) return stahl_bilinear(eps, l.Es, l.stahl)       // Spannstahl blank (Kennlinie nach EC 2 3.3.6)
@@ -249,50 +306,78 @@ export function material_nichtlinear(sd: TSchichtElement, mit_gedaechtnis = fals
         nichtlinear: true,
         zuggurte: zg,
     }
-    if (mit_gedaechtnis) {
-        mat.z_grenzen = () => [vers.oben, vers.unten].filter((z): z is number => z !== null)
-        const vereinigen = (g: TRissGedaechtnis, o: number | null, u: number | null) => {
-            if (o !== null) g.oben = Math.max(g.oben ?? -Infinity, o)
-            if (u !== null) g.unten = Math.min(g.unten ?? Infinity, u)
+    if (gedaechtnis) {
+        mat.z_grenzen = () => {
+            const grenzen: number[] = []
+            for (const zone of gedaechtnis().vers.zonen) for (const z of zone) if (Number.isFinite(z)) grenzen.push(z)
+            return grenzen
         }
         mat.zustand_merken = (q, bis_schrittende = false) => {
             if (!(ecr > 0) && k) return
-            const rz = risszone(q, ecr)                          // ohne Betonklasse: ecr = 0, Risszone = Zugzone
-            if (!rz) return
+            const zonen = risszonen(q, ecr)                      // ohne Betonklasse: ecr = 0, Risszone = Zugzone
+            if (zonen.length === 0) return
+            const { vers, schritt } = gedaechtnis()
             const zo = q.Z[0].z, zu = q.Z[q.Z.length - 1].z
             if (ast) {                                           // Dehnungsebene in z̄ [cm] für die Hülle
                 const e0 = eps_beton(q, 0), c = (eps_beton(q, 1) - e0) / 100
                 const g: TGerade = [e0 - c * q.zr, c]
-                vers_h = gerade_dazu(vers_h, g, zo, zu)
-                if (bis_schrittende) schritt_h = gerade_dazu(schritt_h, g, zo, zu)
+                vers.huelle = gerade_dazu(vers.huelle, g, zo, zu)
+                if (bis_schrittende) schritt.huelle = gerade_dazu(schritt.huelle, [g[0], g[1]], zo, zu)
             }
-            const o = rz[0] <= zo + 1e-9 ? rz[1] : null, u = rz[1] >= zu - 1e-9 ? rz[0] : null
-            vereinigen(vers, o, u)
-            if (bis_schrittende) vereinigen(schritt, o, u)
+            for (const zone of zonen) {
+                let [von, bis] = zone
+                if (von <= zo + 1e-9) von = -Infinity
+                if (bis >= zu - 1e-9) bis = Infinity
+                vers.zonen = zone_dazu(vers.zonen, [von, bis])
+                if (bis_schrittende) schritt.zonen = zone_dazu(schritt.zonen, [von, bis])
+            }
         }
         // neue Iteration: Gedächtnis = bestätigter Stand und die bis zum Schrittende gemerkten Risse
         mat.iteration_beginnen = () => {
-            vers.oben = best.oben; vers.unten = best.unten; vereinigen(vers, schritt.oben, schritt.unten)
-            vers_h = best_h
-            for (const g of schritt_h) vers_h = gerade_dazu(vers_h, g, -1e9, 1e9)
+            const g = gedaechtnis()
+            g.vers = stand_kopie(g.best)
+            for (const zone of g.schritt.zonen) g.vers.zonen = zone_dazu(g.vers.zonen, zone)
+            for (const [a, c] of g.schritt.huelle) g.vers.huelle = gerade_dazu(g.vers.huelle, [a, c], -1e9, 1e9)
         }
         // wandernde Risskante: ε(z) = a + c z mechanisch (linear, auch mit Temperatur); Kante z_f bei ε = ε_cr. Sie
         // wandert beim Weiterbelasten, wenn sie nicht hinter der gemerkten Kante liegt (Riss wächst gerade); dabei
         // fällt die Spannung f_ctm auf der Breite b(z_f) weg: dN = −f_ctm b/|c| (dε0 + z_f dκ), dM = z_f dN
+        // Mit freier Dehnung gilt das in jedem ihrer Abschnitte, es kann mehrere Risskanten geben
         mat.sprung_tangente = (q) => {
             if (!(ecr > 0) || !k || ast) return null             // mit abfallendem Ast springt σ nicht
-            const a = eps_beton(q, 0), c = eps_beton(q, 1) - a
-            if (Math.abs(c) < 1e-12) return null
-            const zf = (ecr - a) / c
-            if (!(zf > q.zo && zf < q.zu)) return null
-            const zfb = q.zr + zf * 100
-            if (c > 0 && vers.unten !== null && zfb > vers.unten + 1e-6) return null       // Riss unten, Kante im gemerkten Riss
-            if (c < 0 && vers.oben !== null && zfb < vers.oben - 1e-6) return null
-            const f = -k.fctm * breite_bei(q, zf) / Math.abs(c)
-            return { EA: f, ES: f * zf, EI: f * zf * zf }
+            const { vers } = gedaechtnis()
+            let summe: { EA: number; ES: number; EI: number } | null = null
+            for (const [za, ze] of lineare_abschnitte(q, q.zo, q.zu)) {
+                let a = eps_beton(q, 0), c = eps_beton(q, 1) - a
+                if (q.zw.frei) {
+                    const zm = (za + ze) / 2
+                    const e1 = eps_innen(q, za, zm)
+                    c = (eps_innen(q, ze, zm) - e1) / (ze - za)
+                    a = e1 - c * za
+                }
+                if (Math.abs(c) < 1e-12) continue
+                const zf = (ecr - a) / c
+                if (!(zf > za && zf < ze)) continue
+                const zfb = q.zr + zf * 100
+                let im_riss = false                              // Kante im gemerkten Riss
+                for (const [von, bis] of vers.zonen) if (zfb > von + 1e-6 && zfb < bis - 1e-6) im_riss = true
+                if (im_riss) continue
+                const f = -k.fctm * breite_bei(q, zf) / Math.abs(c)
+                if (!summe) summe = { EA: 0, ES: 0, EI: 0 }
+                summe.EA += f; summe.ES += f * zf; summe.EI += f * zf * zf
+            }
+            return summe
         }
-        mat.bestaetigen = () => { best.oben = vers.oben; best.unten = vers.unten; schritt.oben = schritt.unten = null; best_h = vers_h; schritt_h = [] }
-        mat.verwerfen = () => { vers.oben = best.oben; vers.unten = best.unten; schritt.oben = schritt.unten = null; vers_h = best_h; schritt_h = [] }
+        mat.bestaetigen = () => {
+            const g = gedaechtnis()
+            g.best = stand_kopie(g.vers)
+            g.schritt = leerer_stand()
+        }
+        mat.verwerfen = () => {
+            const g = gedaechtnis()
+            g.vers = stand_kopie(g.best)
+            g.schritt = leerer_stand()
+        }
     }
     return mat
 }
