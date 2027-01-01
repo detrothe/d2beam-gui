@@ -14,7 +14,7 @@ mkdir -p ausgabe
 
 # Bilder und Beispieldateien nach public/
 rm -rf "$PUB/$DIR"; mkdir -p "$PUB/$DIR/bilder/app" "$PUB/$DIR/beispiele"
-cp bilder/app/*.png "$PUB/$DIR/bilder/app/"; cp beispiele/*.d2beam "$PUB/$DIR/beispiele/"
+cp bilder/app/*.png "$PUB/$DIR/bilder/app/"; cp beispiele/*.d2beam beispiele/*.json "$PUB/$DIR/beispiele/"
 
 # HTML: Pfade auf den Ordner unter public/, Stil eingebettet
 sed "s#](\(bilder\|beispiele\)/#]($DIR/\1/#g" tutorial_antwortspektrum.md > ausgabe/_html.md

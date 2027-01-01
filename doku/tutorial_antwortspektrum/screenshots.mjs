@@ -118,6 +118,93 @@ if (process.argv[2] === '4') {
 }
 
 //--------------------------------------------------------------------------------------------------------------------
+// Beispiel 5: eigene Norm, Schritt für Schritt wie im Text; „screenshots.sh 5“ macht nur diese Bilder
+async function beispiel_5() {
+  const B5 = (n) => `${BILDER}/b5_${n}.png`;
+  const pruefe = (was, ist, soll) => {
+    if (ist !== soll) { console.log('FEHLER', was, '\nist ', ist, '\nsoll', soll); process.exitCode = 1; } else console.log('ok', was);
+  };
+  await fenster(1800);
+  await laden(`${HIER}/beispiele/antwortspektrum_beispiel_1.d2beam`);
+  await dialog_auf();
+  await ev(`(() => {
+    window.__EN = () => __AS().shadowRoot.getElementById('id_dialog_eigene_normen').shadowRoot;
+    window.__feld = async (root, id, wert) => { const e = root.getElementById(id); e.value = wert; e.dispatchEvent(new Event('change', { bubbles: true })); await __sleep(150); };
+    window.__klick = async (root, id) => { root.getElementById(id).click(); await __sleep(700); };
+    // Rückfragen (confirm_dialog) mit ja beantworten
+    window.__alle = (root, liste = []) => { for (const e of root.querySelectorAll('*')) { liste.push(e); if (e.shadowRoot) __alle(e.shadowRoot, liste); } return liste; };
+    window.__ja = async () => { const k = __alle(document).filter((e) => /BUTTON/.test(e.tagName) && e.textContent.trim() === 'ja' && e.getBoundingClientRect().width > 0); if (k.length === 0) return false; k[k.length - 1].click(); await __sleep(700); return true; };
+    // gesicherte Datei abfangen
+    window.showSaveFilePicker = async () => ({ createWritable: async () => ({ write: async (b) => { window.__blob = b; }, close: async () => {} }) });
+    return true })()`);
+  // Schritt 1
+  await ev(`(async () => { await __klick(__AS().shadowRoot, 'id_eigene_normen'); const r = __EN();
+    await __feld(r, 'id_en_name', 'Übungsnorm'); await __feld(r, 'id_en_quelle', 'erfunden, Tutorial Antwortspektrum');
+    const werte = [['fest', '1.0', '0.1', '0.2', '1.0'], ['weich', '1.5', '0.1', '0.3', '1.0']];
+    const spalten = ['name', 'S', 'T_B', 'T_C', 'T_D'];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) await __feld(r, 'id_k_' + spalten[j] + '_' + i, werte[i][j]);
+    for (let i = 4; i >= 2; i--) await __klick(r, 'id_k_weg_' + i);
+    await __feld(r, 'id_en_beta0', '2.4'); await __feld(r, 'id_en_a0', '1'); await __feld(r, 'id_en_beta', '0.1');
+    await __klick(r, 'id_en_speichern'); return true })()`);
+  await bild(B5('dialog_norm'), await ev(`(() => { const d = __EN().getElementById('dialog_en'); d.scrollTop = 0;
+    const k = Array.from(d.querySelectorAll('h3')).find((z) => z.textContent.trim() === 'Datei');
+    const rd = d.getBoundingClientRect(); return { x: rd.x, y: rd.y, width: rd.width, height: k.getBoundingClientRect().y - rd.y - 4 } })()`));
+  // Schritt 2: gesicherte Datei gegen den Text im Tutorial, ergänzen, einlesen
+  const datei = await ev(`(async () => { await __klick(__EN(), 'id_en_eine'); return await window.__blob.text() })()`);
+  const bloecke = fs.readFileSync(`${HIER}/tutorial_antwortspektrum.md`, 'utf8').split('```\n');
+  pruefe('JSON wie im Tutorial', datei, bloecke[1]);
+  const ergaenzt = datei.replace('        { "name": "weich"', bloecke[3] + '        { "name": "weich"');
+  pruefe('ergänzte JSON wie uebungsnorm.json', ergaenzt, fs.readFileSync(`${HIER}/beispiele/uebungsnorm.json`, 'utf8'));
+  const gefragt = await ev(`(async () => { const r = __EN(); const e = r.getElementById('id_en_datei');
+    const dt = new DataTransfer(); dt.items.add(new File([${JSON.stringify(ergaenzt)}], 'uebungsnorm.json', { type: 'application/json' }));
+    e.files = dt.files; e.dispatchEvent(new Event('change')); await __sleep(900); return await __ja() })()`);
+  pruefe('Rückfrage beim Ersetzen', gefragt, true);
+  pruefe('Baugrundklassen nach dem Einlesen', await ev(`__EN().querySelectorAll('#id_en_klassen tbody tr').length`), 3);
+  // Schritt 3
+  await ev(`(async () => { await __klick(__EN(), 'id_en_schliessen'); const r = __AS().shadowRoot;
+    await __feld(r, 'id_norm', 'EIGEN:Übungsnorm'); await __sleep(400); return true })()`);
+  const felder = await ev(`Array.from(__AS().shadowRoot.querySelectorAll('#dialog_as input, #dialog_as select')).map((e) => e.id).slice(0, 8).join(' ')`);
+  console.log('Felder:', felder);
+  await ev(`(async () => { const r = __AS().shadowRoot; const f = (n) => Array.from(r.querySelectorAll('input, select')).find((e) => e.id.endsWith(n)).id;
+    await __feld(r, f('klasse'), 'weich'); await __feld(r, f('agR'), '0.6'); await __feld(r, f('gamma_I'), '1.2'); await __feld(r, f('_q'), '1.5'); await __sleep(500); return true })()`);
+  await bild(B5('dialog_spektrum'), await ev(`(() => { const d = __AS().shadowRoot.getElementById('dialog_as'); d.scrollTop = 0;
+    const k = Array.from(d.querySelectorAll('h3, div.zeile')).find((z) => z.textContent.trim().startsWith('Ersatzkraftverfahren in x'));
+    const rd = d.getBoundingClientRect(); return { x: rd.x, y: rd.y, width: rd.width, height: k.getBoundingClientRect().y - rd.y - 4 } })()`));
+  // Schritt 4
+  await ev(`(async () => { await __AS()._ok(); await __sleep(500); return true })()`);
+  await fenster(900);
+  await rechnen();
+  await fenster(1600);
+  await ev(`__tab('tab-ergebnisse')`);
+  const abschnitt = `Array.from(__H.getElementById('id_results').querySelectorAll('p, table')).map((e) => e.innerText).join(' ').match(/Ersatzkraftverfahren in x[^]{0,700}/)[0]`;
+  const schritt_4 = await ev(abschnitt);
+  console.log(schritt_4);
+  await bild(B5('ausdruck'), await ev(`__abschnitt('Antwortspektrum: Ersatzkraftverfahren in x', 1)`));
+  // Schritt 5
+  await fenster(1800);
+  await dialog_auf();
+  await ev(`(async () => { await __klick(__AS().shadowRoot, 'id_eigene_normen'); const r = __EN();
+    await __feld(r, 'id_k_S_2', '1.6'); await __klick(r, 'id_en_speichern'); await __klick(r, 'id_en_schliessen');
+    __AS().shadowRoot.getElementById('id_norm_abgleich').scrollIntoView({ block: 'center', behavior: 'instant' }); await __sleep(300); return true })()`);
+  await bild(B5('abgleich'), await ev(`__rect(__AS().shadowRoot.getElementById('id_norm_abgleich'))`));
+  await dialog_zu();
+  // die fertige Datei rechnet dasselbe, auch ohne die Liste im Browser
+  await fenster(900);
+  await laden(`${HIER}/beispiele/antwortspektrum_beispiel_5.d2beam`);
+  await dialog_auf();
+  console.log(await ev(`__AS().shadowRoot.getElementById('id_norm').selectedOptions[0].text + ' | ' + __AS().shadowRoot.getElementById('id_norm_abgleich').innerText`));
+  await dialog_zu();
+  await rechnen();
+  await ev(`__tab('tab-ergebnisse')`);
+  pruefe('Beispieldatei 5 wie Schritt 4', await ev(abschnitt), schritt_4);
+  console.log(await ev(`Array.from(__H.getElementById('id_results').querySelectorAll('table')).map((t) => t.innerText).filter((t) => t.includes('88.6') || t.includes('88,6')).join('\\n---\\n').slice(0, 900)`));
+}
+if (process.argv[2] === '5') {
+  await beispiel_5();
+  process.exit();
+}
+
+//--------------------------------------------------------------------------------------------------------------------
 // Beispiel 1: Ersatzkraftverfahren
 await laden(`${HIER}/beispiele/antwortspektrum_beispiel_1.d2beam`);
 const B = (n) => `${BILDER}/b1_${n}.png`;
@@ -173,4 +260,5 @@ console.log('Auswahl:', sel);
 await fenster(700);
 await grafik('Antwortspektrum', B2('grafik_multimodal'));
 await beispiel_4();
-process.exit(0);
+await beispiel_5();
+process.exit();

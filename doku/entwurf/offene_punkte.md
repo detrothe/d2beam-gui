@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.21.0 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.21.1 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (1.1.2027):** V4.21.0: Dialog **„Eigene Normen“** im Antwortspektrum (`spektren/eigene_normen.ts`,
+- **Stand beim Sichern (1.1.2027):** V4.21.1 (nur Doku): Tutorial Antwortspektrum mit Beispiel 5 (erfundene „Übungsnorm“: anlegen, als
+  JSON sichern, ergänzen, auswählen, rechnen; `screenshots.sh 5` prüft die Schritte in der App). Rechenkern unverändert.
+- **Davor (1.1.2027):** V4.21.0: Dialog **„Eigene Normen“** im Antwortspektrum (`spektren/eigene_normen.ts`,
   `dr-eigene-normen.ts`, Dateiversion 24, Test t123b, Handbuch 21.3, alle Sprachen), siehe Abschnitt 3a. Rechenkern unverändert. Volle
   Regression: 4945 Zeilen und 961 Dateien.
 - **Davor (1.1.2027):** V4.20.6: Hinweis zu S₁ und S₂ bei der Baugrundklasse (EN 1998-1, alle Sprachen). Rechenkern unverändert.

@@ -68,3 +68,25 @@ for ort, untergrund in (("west", "C-S"), ("ost", "A-R")):
                             "ersatzkraft": {"aktiv": True, "verteilung": "eigenform", "lambda": "1.0", "T1": "", "lf": 3}}
     json.dump(d, open(os.path.join(HIER, name + ".d2beam"), "w"), indent=1, ensure_ascii=False)
     print(name + ".d2beam")
+
+# Beispiel 5: dieselbe Stütze mit einer eigenen, erfundenen Norm; uebungsnorm.json ist die Datei zum Einlesen im Dialog „Eigene Normen“
+# S_d(T_1) = 0,72 · 1,5 · 2,4/1,5 · 0,3/0,8446 = 0,6138 m/s², F_b = 18,41 kN = 1,152 · Beispiel 1
+NORM = {"name": "Übungsnorm", "quelle": "erfunden, Tutorial Antwortspektrum", "beta0": 2.4, "a0": 1, "beta": 0.1, "klassen": [
+    {"name": "fest", "S": 1, "T_B": 0.1, "T_C": 0.2, "T_D": 1},
+    {"name": "mittel", "S": 1.2, "T_B": 0.1, "T_C": 0.25, "T_D": 1},
+    {"name": "weich", "S": 1.5, "T_B": 0.1, "T_C": 0.3, "T_D": 1}]}
+d = grundmodell("antwortspektrum_beispiel_5")
+d["version"] = 24                       # Dateiversion mit eigenen Normen
+d["antwortspektrum"] = {"id": "EIGEN:" + NORM["name"], "p": {"klasse": "weich", "agR": "0.6", "gamma_I": "1.2", "q": "1.5"}, "norm": NORM,
+                        "ersatzkraft": {"aktiv": True, "verteilung": "eigenform", "lambda": "1.0", "T1": "", "lf": 3}}
+json.dump(d, open(os.path.join(HIER, "antwortspektrum_beispiel_5.d2beam"), "w"), indent=1, ensure_ascii=False)
+print("antwortspektrum_beispiel_5.d2beam")
+
+# gleiche Form wie normen_text in spektren/eigene_normen.ts: jede Baugrundklasse in einer Zeile
+text = json.dumps({"format": "d2beam-eigene-normen", "version": 1, "normen": [NORM]}, indent=2, ensure_ascii=False)
+for k in NORM["klassen"]:
+    lang = json.dumps(k, indent=2, ensure_ascii=False).replace("\n", "\n" + 8 * " ")
+    kurz = "{ " + json.dumps(k, ensure_ascii=False)[1:-1] + " }"
+    text = text.replace(lang, kurz)
+open(os.path.join(HIER, "uebungsnorm.json"), "w").write(text + "\n")
+print("uebungsnorm.json")

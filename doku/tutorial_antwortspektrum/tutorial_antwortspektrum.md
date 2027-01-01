@@ -19,7 +19,8 @@ Dieses Tutorial zeigt dir an einer einfachen Kragstütze, wie du in d2beam
    (Beispiel 2),
 4. die **Verschiebungen**, die **Stockwerksverschiebung** und den Beiwert $\theta$ für die Theorie II. Ordnung
    ausrechnest (Beispiel 3),
-5. den **Standort** nach der neuen Norm eingibst und siehst, was sich gegenüber DIN 4149 geändert hat (Beispiel 4).
+5. den **Standort** nach der neuen Norm eingibst und siehst, was sich gegenüber DIN 4149 geändert hat (Beispiel 4),
+6. die Werte einer **eigenen Norm** einmal eingibst, als Datei sicherst und im Projekt auswählst (Beispiel 5).
 
 Alle Beispiele benutzen dieselbe Stütze. So siehst du, was sich von Verfahren zu Verfahren ändert und was
 gleich bleibt. Die Zahlen sind von Hand nachgerechnet; du kannst sie mit dem Taschenrechner nachvollziehen.
@@ -495,6 +496,144 @@ mehr zulässig, für einen Nachweis nimmst du das multimodale Verfahren aus Beis
 - **A-R für jeden Fels:** Verwittertes Gestein ist B-R oder C-R mit $S = 1{,}25$ bzw. $1{,}50$. Dann läge die Schule auch im Osten über
   der Grenze von 0,5 m/s².
 
+# Beispiel 5: eine eigene Norm
+
+## Die Aufgabe
+
+d2beam kennt die DIN 4149, die EN 1998-1 und deren deutschen Nationalen Anhang. Brauchst du eine andere Norm, gibst du ihre Werte
+**einmal** ein und wählst sie danach in jedem Projekt aus. Das geht für alle Normen, deren Bemessungsspektrum die vier Äste der
+EN 1998-1, 3.2.2.5, hat und nur andere Zahlen benutzt.
+
+Hier legst du eine **Übungsnorm** an und rechnest damit die Stütze aus Beispiel 1. Die Werte sind **erfunden** und gelten nirgends:
+
+| Baugrundklasse | $S$ | $T_B$ [s] | $T_C$ [s] | $T_D$ [s] |
+|:---------------|----:|----:|----:|----:|
+| fest | 1,0 | 0,1 | 0,2 | 1,0 |
+| weich | 1,5 | 0,1 | 0,3 | 1,0 |
+
+Dazu kommen $\beta_0 = 2{,}4$ (Plateau), der Beginn des ersten Astes mit dem Faktor 1 und die Untergrenze $\beta = 0{,}1$.
+Der Standort hat $a_{gR} = 0{,}6$ m/s² und den Untergrund „weich“, das Bauwerk $\gamma_I = 1{,}2$ und $q = 1{,}5$.
+
+Öffne zum Mitmachen die Datei [antwortspektrum_beispiel_1.d2beam](beispiele/antwortspektrum_beispiel_1.d2beam). Das fertige
+Beispiel ist [antwortspektrum_beispiel_5.d2beam](beispiele/antwortspektrum_beispiel_5.d2beam).
+
+## Schritt 1: Die Norm anlegen
+
+Klick im Register **Dynamik** auf **Antwortspektrum bearbeiten** und dort unter der Auswahl der Norm auf **Eigene Normen**. Hast du
+schon eigene Normen, klick auf **Neu**. Eine neue Norm ist mit den empfohlenen Werten der EN 1998-1, Typ 1, vorausgefüllt.
+
+1. Trag als **Name** „Übungsnorm“ ein. Unter **Quelle, Bemerkung** hältst du fest, woher die Werte kommen, bei einer wirklichen
+   Norm also Ausgabe und Tabelle.
+2. Überschreib in der Tabelle die Zeile A mit den Werten für „fest“ und die Zeile B mit denen für „weich“. Die Zeilen C, D und E
+   löschst du mit dem Kreuz am Ende der Zeile.
+3. Gib darunter 2,4 für den **Faktor** $\beta_0$, 1 für den **Beginn des ersten Astes** und 0,1 für die **Untergrenze** $\beta$ ein.
+4. Klick auf **Speichern**.
+
+![Dialog „Eigene Normen“ mit der gespeicherten Übungsnorm](bilder/app/b5_dialog_norm.png){width=65%}
+
+## Schritt 2: Als JSON-Datei sichern und ergänzen
+
+Die Norm steht jetzt nur in diesem Browser. Klick unten im Dialog auf **Diese Norm sichern**, dann bekommst du sie als Datei, zum
+Weitergeben oder für ein anderes Gerät. Das ist reiner Text, den du mit jedem Texteditor öffnen kannst:
+
+```
+{
+  "format": "d2beam-eigene-normen",
+  "version": 1,
+  "normen": [
+    {
+      "name": "Übungsnorm",
+      "quelle": "erfunden, Tutorial Antwortspektrum",
+      "beta0": 2.4,
+      "a0": 1,
+      "beta": 0.1,
+      "klassen": [
+        { "name": "fest", "S": 1, "T_B": 0.1, "T_C": 0.2, "T_D": 1 },
+        { "name": "weich", "S": 1.5, "T_B": 0.1, "T_C": 0.3, "T_D": 1 }
+      ]
+    }
+  ]
+}
+```
+
+Ergänze im Texteditor eine dritte Baugrundklasse, zum Beispiel zwischen den beiden vorhandenen:
+
+```
+        { "name": "mittel", "S": 1.2, "T_B": 0.1, "T_C": 0.25, "T_D": 1 },
+```
+
+In der Datei steht bei den Zahlen ein **Punkt** statt des Kommas, und zwischen zwei Zeilen der Tabelle gehört ein Komma, nach der
+letzten nicht. Speichere die Datei und hol sie mit **Aus Datei einlesen** zurück. Weil es die Übungsnorm schon mit anderen Angaben
+gibt, fragt d2beam, ob es sie ersetzen soll. Antworte mit **ja**, dann hat die Tabelle drei Zeilen. Zum Vergleich gibt es die
+ergänzte Datei hier: [uebungsnorm.json](beispiele/uebungsnorm.json). Öffnet der Browser sie als Text, klick mit der rechten Maustaste
+auf den Link und speichere das Ziel.
+
+## Schritt 3: Die Norm im Projekt auswählen
+
+Schließ den Dialog „Eigene Normen“. In der Auswahl **Norm** steht jetzt auch die Übungsnorm. Wähl sie aus und gib nur noch das ein,
+was zum Projekt gehört: Baugrundklasse **weich**, $a_{gR} = 0{,}6$ m/s², $\gamma_I = 1{,}2$ und $q = 1{,}5$.
+
+![Dialog Antwortspektrum mit der Übungsnorm und ihrem Spektrum](bilder/app/b5_dialog_spektrum.png)
+
+Prüf eine eigene Norm immer an den Kennwerten und an der Grafik, bevor du mit ihr rechnest:
+
+$$
+a_g = \gamma_I\cdot a_{gR} = 1{,}2\cdot 0{,}6 = 0{,}72\ \text{m/s}^2 ,
+$$
+
+$$
+S_{d,max} = a_g\cdot S\cdot\frac{\beta_0}{q} = 0{,}72\cdot 1{,}5\cdot\frac{2{,}4}{1{,}5} = 1{,}728\ \text{m/s}^2 .
+$$
+
+Bei $T = 0$ beginnt die Kurve mit $1\cdot a_g\cdot S = 1{,}08$ m/s², und rechts fällt sie nicht unter
+$\beta\cdot a_g = 0{,}072$ m/s².
+
+## Schritt 4: Rechnen und mit der Handrechnung vergleichen
+
+Das Ersatzkraftverfahren ist in der Datei schon eingeschaltet. Schließ den Dialog mit **ok** und rechne:
+
+![Ausdruck: Ersatzkraftverfahren mit der Übungsnorm](bilder/app/b5_ausdruck.png)
+
+Massen und Steifigkeit sind dieselben wie in Beispiel 1, also bleibt $T_1 = 0{,}8446$ s. Die Periode liegt zwischen
+$T_C = 0{,}3$ s und $T_D = 1$ s:
+
+$$
+S_d(T_1) = 1{,}728\cdot\frac{0{,}3}{0{,}8446} = 0{,}6138\ \text{m/s}^2, \qquad
+F_b = 0{,}6138\cdot 30\cdot 1{,}0 = 18{,}41\ \text{kN} .
+$$
+
+Das lässt sich auch mit Beispiel 1 kontrollieren. Dort waren $S$ und $T_C$ gleich, nur $\gamma_I = 1{,}0$ und $\beta_0 = 2{,}5$.
+Die Kräfte wachsen also auf das $1{,}2\cdot 2{,}4/2{,}5 = 1{,}152$-Fache: $F_b = 1{,}152\cdot 15{,}984 = 18{,}41$ kN und
+$M_\text{Fuß} = 1{,}152\cdot 76{,}93 = 88{,}62$ kNm.
+
+## Schritt 5: Wenn sich die Norm ändert
+
+Jedes Projekt speichert die Werte seiner Norm **selbst**. Ändere zur Probe im Dialog „Eigene Normen“ bei „weich“ den Wert $S$ auf
+1,6, klick auf **Speichern** und schließ ihn. Das Projekt rechnet weiter mit 1,5, und im Dialog Antwortspektrum steht ein Hinweis:
+
+![Hinweis, wenn die Liste andere Werte hat als das Projekt](bilder/app/b5_abgleich.png)
+
+Erst mit **Werte aus meiner Liste übernehmen** gelten die neuen Werte auch im Projekt. So ändert sich eine alte Berechnung nicht
+unbemerkt.
+
+Öffnest du die Datei zu Beispiel 5 auf einem Gerät, das die Übungsnorm nicht kennt, rechnet sie trotzdem. In der Auswahl steht dann
+„Übungsnorm (nur in diesem Projekt)“, und mit **In meine Liste übernehmen** holst du sie in deine Liste.
+
+## Was du daraus lernst
+
+- Die Norm liefert $S$, $T_B$, $T_C$, $T_D$, $\beta_0$ und $\beta$. Standort und Bauwerk liefern Baugrundklasse, $a_{gR}$,
+  $\gamma_I$ und $q$. Nur diese vier Angaben machst du in jedem Projekt neu.
+- Zwei Normen mit derselben Form des Spektrums lassen sich mit **einem Faktor** vergleichen, solange $T_C$ gleich ist und $T_1$ auf
+  demselben Ast liegt.
+
+## Typische Fehler
+
+- **Norm nicht gesichert:** Die Liste steht nur im Speicher deines Browsers. Löschst du die Websitedaten oder drückst in d2beam auf
+  **Löschen**, ist sie weg. Sichere sie deshalb als Datei.
+- **$a_g$ statt $a_{gR}$ eingetragen:** d2beam multipliziert selbst mit $\gamma_I$. Trägst du $a_g$ ein, zählt $\gamma_I$ doppelt.
+- **Nur die Zahlen verglichen:** Form des Spektrums, Ersatzkraftverfahren, $\theta$ und Stockwerksverschiebung folgen bei einer
+  eigenen Norm der EN 1998-1. Prüf, ob deine Norm dort etwas anderes verlangt. Ein vertikales Spektrum gibt es nicht.
+
 # Wie geht es weiter?
 
 - **Vertikalkomponente:** Bei weit gespannten oder lang auskragenden Bauteilen verlangt EN 1998-1, 4.3.3.5.2, auch
@@ -507,5 +646,5 @@ mehr zulässig, für einen Nachweis nimmst du das multimodale Verfahren aus Beis
   Grundzustand kann das Ende einer Bauphase sein (Tutorial Bauzustände, Theorie-Handbuch Kapitel 17 und 21).
 - **Andere Normen:** Im Dialog gibt es außer den hier benutzten auch die
   empfohlenen Werte der EN 1998-1, ein Spektrum mit vier Ästen und eigenen Werten ($a_g$, $S$, $T_B$, $T_C$, $T_D$,
-  $\beta_0$, $q$, $\beta$) und eine freie Wertetabelle. Mit dem Knopf „Eigene Normen“ gibst du die Werte deiner Norm
-  einmal ein und wählst sie danach in jedem Projekt aus.
+  $\beta_0$, $q$, $\beta$) und eine freie Wertetabelle. Die Werte einer weiteren Norm
+  speicherst du wie in Beispiel 5.

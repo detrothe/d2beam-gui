@@ -1,0 +1,18 @@
+{
+  "format": "d2beam-eigene-normen",
+  "version": 1,
+  "normen": [
+    {
+      "name": "Übungsnorm",
+      "quelle": "erfunden, Tutorial Antwortspektrum",
+      "beta0": 2.4,
+      "a0": 1,
+      "beta": 0.1,
+      "klassen": [
+        { "name": "fest", "S": 1, "T_B": 0.1, "T_C": 0.2, "T_D": 1 },
+        { "name": "mittel", "S": 1.2, "T_B": 0.1, "T_C": 0.25, "T_D": 1 },
+        { "name": "weich", "S": 1.5, "T_B": 0.1, "T_C": 0.3, "T_D": 1 }
+      ]
+    }
+  ]
+}
