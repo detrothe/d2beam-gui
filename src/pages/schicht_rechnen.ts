@@ -5,6 +5,7 @@
 //
 // Einheiten im Element: m, kN. Eingabe: Querschnitt in cm, E in MN/m², A_s in cm².
 
+import type { TRelaxation } from './spannstahl_relaxation';
 import {
     TBewehrungZuordnung, TBewehrungsLage, TPolygonZeile, TSchichtQuerschnitt, bewehrungssaetze, lage_z, polygon_bei,
     schichtquerschnitte, zuordnung_bereich,
@@ -26,6 +27,8 @@ export interface TSchichtLage {
     z_bei?: (x: number, Z: TPolygonZeile[]) => number
     vd_anteil?: (x: number) => number
     ohne_verbund?: boolean           // Spannglied ohne Verbund (P3): nur Kraft E_p ε_p0 A_p, keine Steifigkeit im Querschnitt
+    fpk?: number                     // Spannglied: Zugfestigkeit [N/mm²], 0 = nicht bekannt (Sorte „frei“)
+    relaxation?: TRelaxation         // Spannglied: Relaxation des Spannstahls, fehlt = keine
 }
 
 // Zwang außer Temperatur im Lastfall bzw. in der Kombination: vd = Vordehnung je Lage (Index wie sd.lagen; Spannglied

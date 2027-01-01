@@ -2199,7 +2199,7 @@ for _n, _f in (("t59f_spann_nl_weg", "weg"), ("t59g_spann_nl_gemischt", "gemisch
 #   b) Parabel 30 → 50 → 30 cm, nTeil = 1 (Teilelemente 0–5, 5–10 m)
 #   c) Zweifeldträger 2 × 10 m, Strang wie t59c, nTeil = 1; d) wie c mit Schubverformung (Schubfaktor 0,833)
 #   e) gerade, Übertragungslänge 2 m an beiden Enden
-#   f) Th. II. O. mit Spannglied-Vorspannung: Meldung; g) wie b mit „Materialeigenschaften nichtlinear“ (K1 = LF 1)
+#   f) Th. II. O. mit Spannglied-Vorspannung (K1 = LF 1, ohne äußere Druckkraft: wie Th. I. O.); g) wie b mit „Materialeigenschaften nichtlinear“ (K1 = LF 1)
 QS_R = ["R", "mat-1", 33000, 540000, 1800, 60, 30, 1, 0, 0, 0.3, 30, 1e-05, 0, 0, 0, 0, 0, 1]
 def ideell_modell(name, punkte, L=10.0, kombis=None, nlf=1, schub=0.0, lpt=0.0, th2=False):
     m = M(name, kombis=kombis, nlf=nlf, th2=th2)
@@ -2219,7 +2219,7 @@ _PP = [(0, 30, False, 0.5), (5, 50, True, 0.5), (10, 30, False, 0.5)]
 for _n, _p, _k, _nt, _lpt, _th2, _nl in (("t60a_ideell_gerade", _PG, [["K1", "1.0"], ["K2", "0.9"]], 10, 0.0, False, False),
                                         ("t60b_ideell_parabel", _PP, None, 1, 0.0, False, False),
                                         ("t60e_ideell_uebertragung", _PG, None, 1, 2.0, False, False),
-                                        ("t60f_ideell_th2_meldung", _PG, [["K1", "1.0"]], 1, 0.0, True, False),
+                                        ("t60f_ideell_th2", _PG, [["K1", "1.0"]], 1, 0.0, True, False),
                                         ("t60g_ideell_parabel_nl", _PP, [["K1", "1.0"]], 1, 0.0, False, True)):
     m = ideell_modell(_n, _p, kombis=_k, lpt=_lpt, th2=_th2)
     if _nl: m.d["matprop_flag"] = "1"
@@ -4476,3 +4476,58 @@ a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); kn
 m.d["antwortspektrum"] = as_spektrum("EIGEN:Testnorm", {"klasse": "weich", "agR": "1.0", "gamma_I": "1.2", "q": "2"}); m.d["antwortspektrum"]["norm"] = NORM123
 m.d["apptest"] = {"lastfall_e": True, "spektrum": [{"r": "h", "T": [0, 0.05, 0.2, 0.6, 2, 4]}]}
 m.save("t123b_ersatzkraft_eigene_norm.d2beam")
+
+# t124: Kriechen, Schwinden und Relaxation beim Timoshenko-Stab mit Bewehrung bzw. Spannglied, dazu Th. II. O. mit
+#   Spannglied. Querschnitt, Spannglied und Bewehrung wie t60 (30/60, C30/37, E = 33000, A_p = 10 cm², σ_p0 = 1000),
+#   Betonalter 10 Tage, RH 50 %, 18250 Tage, Δφ ≤ 0,02. Einfeldträger 10 m, LF 1 Vorspannung, LF 2 q = 20 kN/m.
+#   a) Spannglied in der Schwerachse, keine Bewehrung: Kriechen und Schwinden; b) dazu Relaxation (Klasse 2, 2,5 %)
+#   c) nur Relaxation (Beton ohne Kriechen und Schwinden); d) Spannglied z̄ = 50 cm und Betonstahl, alles zusammen
+#   e) Betonstahl oben und unten gleich, kein Spannglied, Druck N = −1000 kN (Umlagerung auf den Stahl)
+#   f) wie d über zwei Felder 2 × 10 m, nur Vorspannung; g) wie b bis t = ∞
+#   h) Th. II. O.: wie t60a mit Druck F = 1500 kN am Ende, 10 Teilelemente; i) ein Teilelement
+#   j) Th. II. O. mit Kriechen: wie a ohne Schwinden, F = 500 kN und q = 20 kN/m; k) wie j mit einem Teilelement
+def zeit124(name, punkte, bet, relax=None, staebe=1, nTeil=2, stahl=True, spann=True, th2=False, q=20.0, F=0.0, unendlich=False, dauer=18250):
+    nlf = 2
+    m = ideell_modell(name, punkte, L=10.0 * staebe, kombis=[["K1", "1", "1"]], nlf=nlf, th2=th2)
+    m.d["version"] = 25
+    m.d["qswerte"] = [list(m.d["qswerte"][0]) + ([bet] if bet else [])]
+    if relax: m.d["bewehrungssaetze"][1]["relaxation"] = {"klasse": relax[0], "rho1000": relax[1]}
+    if stahl == "symmetrisch":
+        m.d["bewehrungssaetze"][0]["lagen"] = [{"n": None, "d": None, "As": 20, "z": 5, "bezug": "o"}, {"n": None, "d": None, "As": 20, "z": 5, "bezug": "u"}]
+    if not spann: m.d["spannglieder"] = []
+    kn = [m.knoten(10.0 * i, 0) for i in range(staebe + 1)]
+    for i in range(staebe):
+        st = m.stab(kn[i], kn[i + 1], nTeil=nTeil); m.ideell(st)
+        if not stahl: st["bewehrung"] = []
+        if spann: vorspannung(m, st, 1, 1000.0)
+        if q: m.streckenlast(st, 2, 0, q, q)
+    m.lager(kn[0], (1, 1, 0))
+    for k in kn[1:]: m.lager(k, (0, 1, 0))
+    if F: m.knotenlast(kn[-1], 2, -F, 0.0)
+    k1 = knl()
+    if dauer: k1.update({"dauer": dauer, "dphi": 0.02})
+    if unendlich: k1["bis_unendlich"] = True
+    m.d["kombination_nl"] = [k1]
+    m.save(name + ".d2beam")
+    return m
+_Z30 = [(0, 30, False, 0.5), (10, 30, False, 0.5)]
+_B124 = beton(schwinden=True, fck=30)
+zeit124("t124a_zeit_zentrisch", _Z30, _B124, stahl=False)
+m = zeit124("t124b_zeit_relaxation", _Z30, _B124, relax=(2, 2.5), stahl=False)
+m.d["apptest"] = {"pdf": True}; m.save("t124b_zeit_relaxation.d2beam")
+zeit124("t124c_nur_relaxation", _Z30, None, relax=(2, 2.5), stahl=False)
+zeit124("t124d_zeit_exzentrisch", _PG, _B124, relax=(2, 2.5))
+zeit124("t124e_betonstahl", _PG, _B124, stahl="symmetrisch", spann=False, q=0.0, F=1000.0)
+zeit124("t124f_zweifeld", [(0, 50, False, 0.5), (20, 50, False, 0.5)], _B124, relax=(2, 2.5), staebe=2, nTeil=4, q=0.0)
+zeit124("t124g_unendlich", _Z30, _B124, relax=(2, 2.5), stahl=False, unendlich=True)
+zeit124("t124h_th2_spann", _PG, None, th2=True, nTeil=10, q=0.0, F=1500.0, dauer=0)
+zeit124("t124i_th2_spann_ein_teil", _PG, None, th2=True, nTeil=1, q=0.0, F=1500.0, dauer=0)
+zeit124("t124j_th2_kriechen", _Z30, beton(fck=30), stahl=False, th2=True, nTeil=10, F=500.0)
+zeit124("t124k_th2_kriechen_ein_teil", _Z30, beton(fck=30), stahl=False, th2=True, nTeil=1, F=500.0)
+#   l) Kette: K1 wie d nur mit Vorspannung (18250 Tage), K2 danach q = 20 kN/m ohne Zeit: Zuwachs elastisch
+m = zeit124("t124l_kette", _PG, _B124, relax=(2, 2.5))
+m.d["combination"] = [["K1", "1", "0"], ["K2", "0", "1"]]; m.d["ncombinations"] = 2     # Kette: Lasten kommen hinzu
+m.d["kombination_nl"].append(knl(ausgang=1))
+m.save("t124l_kette.d2beam")
+#   m) E(t): Spannglied in der Schwerachse, Belastung nach 10 Tagen mit E(10 d) = 0,9508 E, 0,001 Tage, ohne Kriechen
+m = zeit124("t124m_e_t", _Z30, dict(beton(kriechen=False, schwinden=True, fck=30), e_t=True), stahl=False, q=0.0, dauer=0.001)

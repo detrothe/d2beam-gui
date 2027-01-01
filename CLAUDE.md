@@ -8,7 +8,7 @@ Programmname immer klein: „d2beam“, nie „D2Beam“.
 - `npm run build` muss durchlaufen.
 - Bei Änderungen am Rechenkern oder beim Verschieben von Code: volle Regression mit
   `scripts/apptest/lauf.sh <name>` (4 Instanzen, höchstens 15 Minuten) und `python3 scripts/apptest/pruefen.py <name>`.
-  Erwartet: 4945 Zeilen ` ok`, 961 Ergebnisdateien, keine FEHLER. t12c schwankt in der letzten Stelle, das ist
+  Erwartet: 4988 Zeilen ` ok`, 974 Ergebnisdateien, keine FEHLER. t12c schwankt in der letzten Stelle, das ist
   kein Fehler. `pruefen.py` zählt fehlende Ergebnisdateien als bestanden, darum die ` ok`-Zeilen zählen.
 - Bedienwege, die die Regression nicht abdeckt (Undo/Redo, Dialoge, Mehrfachauswahl), zusätzlich headless in
   Chrome prüfen.

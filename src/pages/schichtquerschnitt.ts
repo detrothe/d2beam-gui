@@ -4,6 +4,7 @@
 // sich die Breite linear; ein Sprung sind zwei Zeilen mit gleichem z̄. Bewehrungslagen als Punktflächen A_s in z̄_s,
 // dort wird der Beton abgezogen (Nettoquerschnitt, wie in s3d).
 
+import type { TRelaxation } from './spannstahl_relaxation';
 import type { TBetonKlasse, TStahlSorte } from './normen';
 import { msg } from '@lit/localize';
 
@@ -202,6 +203,7 @@ export interface TBewehrungssatz {
     Es: number;             // [MN/m²]
     stahl_nl?: TStahlSorte | null;    // Werte der Sorte für die nichtlineare Rechnung (kopiert), null = frei
     alpha_T?: number;       // Wärmedehnzahl [1/K], fehlt = ALPHA_T_STAHL
+    relaxation?: TRelaxation;         // Spannstahl: Relaxation nach EN 1992-1-1, 3.3.2, fehlt = keine
     lagen: TBewehrungsLage[];
 }
 

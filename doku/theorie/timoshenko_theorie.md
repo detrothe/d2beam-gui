@@ -4949,7 +4949,9 @@ $$
 $\mathbf{r} = -\mathbf{k}\,[0, 0, 0, u_L, w_L, \varphi_L]^T$. Die Verformung im Stab ist die Kragarmverformung minus
 dieser Rückstellung mit den Ansatzfunktionen (Abschnitt 4.4).
 
-Fachwerkstäbe kriechen ebenso, nur mit der Normalkraft und einer gleichmäßigen Vordehnung.
+Fachwerkstäbe kriechen ebenso, nur mit der Normalkraft und einer gleichmäßigen Vordehnung. Liegen Betonstahl oder ein Spannglied im
+Timoshenko-Stab, kriecht nur der Beton; wie sich die Spannungen dann umlagern, steht in Kapitel 20 („Kriechen, Schwinden und Relaxation beim
+Timoshenko-Stab mit Bewehrung und Spannglied“).
 
 ## Der laufende Zeitschritt
 
@@ -5843,8 +5845,8 @@ es eine zusätzliche mechanische Dehnung $\delta_s/L$ aller Fasern (Beton, Beton
 Spannglied mit Übertragungslänge, ein parabelförmiges Spannglied mit Lastausgleich ($u = 8\,P_0\,f/L^2$) und einen
 Zweifeldträger mit dem Zwangmoment $1{,}5\cdot P_0\cdot e_p$ über der Mittelstütze.
 
-**Was es noch nicht gibt.** Nachträglicher Verbund (Spannen gegen den erhärteten Beton, Reibung), Verluste aus Kriechen, Schwinden und Relaxation (pauschal über den Faktor in der Kombination) und der
-Zuggurt um das Spannglied.
+**Was es noch nicht gibt.** Nachträglicher Verbund (Spannen gegen den erhärteten Beton, Reibung), Verluste aus Kriechen, Schwinden und Relaxation beim Schichtenstab (dort pauschal über den Faktor in der Kombination, der
+Timoshenko-Stab rechnet sie) und der Zuggurt um das Spannglied.
 
 ## Timoshenko-Stab mit Bewehrung und Spannglied (ideelle Querschnittswerte)
 
@@ -5909,8 +5911,26 @@ mit $I_0 = \int_0^L M_V\,dx$, $I_1 = \int_0^L x\,M_V\,dx$ und $\eta = EI_i/GA_s$
 Lastvektor; die Verformungen im Stab sind die Formfunktionen plus die Verformung des eingespannten Stabes. Weil die
 Vorspannung keine äußere Last ist, sind die Schnittgrößen linear über den Stab (keine Umlenkkräfte im
 Gesamtquerschnitt): im statisch bestimmten Träger $N = M = 0$, im unbestimmten System die Zwangschnittgrößen
-$M_{p,ind}$. Das gilt nach Th. I. O.; nach Th. II. O. weist d2beam die Vorspannung über ein Spannglied beim Timoshenko-Stab
-ab (dafür ist der Schichtenstab da). Ohne Spannglied im Stab bleibt die Vorspannung beim Timoshenko-Stab zentrisch,
+$M_{p,ind}$.
+
+**Theorie II. Ordnung.** Das Spannglied im Verbund liegt fest im Beton und verformt sich mit ihm. Seine Zugkraft und der Druck im
+Beton heben sich im Gesamtquerschnitt auf, deshalb lässt die Vorspannung den Stab nicht knicken. Für die geometrische Steifigkeit
+zählt nur die Normalkraft $N$ des Gesamtquerschnitts aus den äußeren Lasten. Die Krümmung aus der Vorspannung wirkt dagegen
+wie eine Vorverformung und wächst unter der Druckkraft an. Zwischen den Knoten kommt zum Moment der Anteil $-N\cdot w$ aus der
+Verformung des eingespannten Stabes dazu.
+
+Beispiel: der Einfeldträger $L = 10$ m mit dem geraden Spannglied aus dem Beispiel unten, dazu am Ende die Druckkraft $F = 1500$ kN.
+Mit der Krümmung $\kappa_0 = -P_0 e/EI_i$ aus der Vorspannung und $\alpha = \sqrt{F/EI_i}$ ist in Feldmitte
+
+$$
+w = \frac{\kappa_0}{\alpha^2}\left(\frac{1}{\cos(\alpha L/2)} - 1\right) = -13{,}50 \text{ mm}, \qquad M = F\cdot w = -20{,}26 \text{ kNm}
+$$
+
+statt $-12{,}42$ mm und $M = 0$ nach Theorie I. Ordnung. d2beam gibt mit zehn Teilelementen dieselben Werte. Ohne Teilung ist $M = -19{,}91$ kNm,
+weil die Ansatzfunktionen aus der Theorie I. Ordnung stammen (Tests t124h und t124i). Ein Spannglied ohne Verbund geht nach Theorie
+II. Ordnung nur im Schichtenstab.
+
+Ohne Spannglied im Stab bleibt die Vorspannung beim Timoshenko-Stab zentrisch,
 $N_V = \sigma_V\cdot A$, wie bisher.
 
 **Spannungen.** Die Tabelle „Schichtspannungen“ zeigt für den Timoshenko-Stab mit Bewehrung die Spannungen an Anfang, Mitte
@@ -5938,6 +5958,109 @@ Mitte um $\kappa L^2/8 = 12{,}42$ mm und verkürzt sich um $P_0 L/EA_i = 1{,}60$
 $+4{,}80$ (oben) und $-14{,}88$ MN/m² (unten), im Betonstahl $-80{,}2$ und im Spannstahl $931{,}5$ MN/m²
 (Test t60a). Der Schichtenstab gibt für dasselbe Spannglied ohne Betonstahl $13{,}19$ mm (Test t59a).
 
+## Kriechen, Schwinden und Relaxation beim Timoshenko-Stab mit Bewehrung und Spannglied
+
+Kriecht und schwindet der Beton, wird er kürzer. Der Stahl im Verbund macht das nur gegen Widerstand mit: Betonstahl bekommt
+Druck, das Spannglied verliert Zug. Dazu kommt die **Relaxation**: Unter konstanter Dehnung nimmt die Spannung im Spannstahl mit
+der Zeit ab. d2beam rechnet beides beim Timoshenko-Stab in denselben Zeitschritten wie das Kriechen ohne Stahl (Kapitel 18).
+
+**Was du eingibst.** Am Querschnitt die Betonparameter (Kriechen, Schwinden), im Spannstahlsatz die Relaxationsklasse mit
+$\rho_{1000}$ und in der Kombination eine Dauer. Ohne Dauer bleibt alles elastisch. Auch ohne Betonparameter rechnet d2beam
+die Relaxation, wenn die Kombination eine Dauer hat.
+
+**Querschnitt.** Der Beton hat neben der elastischen Dehnung eine **freie Dehnung** aus Kriechen und Schwinden, die linear über die
+Höhe verläuft, $\varepsilon_0(e) = e_0 + k_0\,e$. Das Spannglied hat den Spannungsverlust $\Delta\sigma_{pr}$ aus der Relaxation. Die
+Querschnitte bleiben eben, also gilt für die Dehnung $\varepsilon$ und die Krümmung $\kappa$ des ganzen Querschnitts
+
+$$
+\varepsilon = \frac{N - N_V}{EA_i} + \varepsilon^*, \qquad \kappa = \frac{M - M_V}{EI_i} + \kappa^*,
+$$
+$$
+\varepsilon^* = \frac{E\,(A_{cn}\,e_0 + S_{cn}\,k_0) + \sum A_p\,\Delta\sigma_{pr}}{EA_i},
+$$
+$$
+\kappa^* = \frac{E\,(S_{cn}\,e_0 + I_{cn}\,k_0) + \sum A_p\,\Delta\sigma_{pr}\,e_p}{EI_i} .
+$$
+
+$A_{cn}$, $S_{cn}$ und $I_{cn}$ sind die Werte des Betons ohne die Flächen der Stahllagen, auf die ideelle Schwerachse
+bezogen:
+
+$$
+A_{cn} = A_i - \sum n\,A_s - n_p\,A_p, \quad S_{cn} = -\sum n\,A_s\,e_s - n_p\,A_p\,e_p,
+$$
+$$
+I_{cn} = I_i - \sum n\,A_s\,e_s^2 - n_p\,A_p\,\overline{e^2} .
+$$
+
+$\varepsilon^*$ und $\kappa^*$ sind die Vordehnung und die Vorkrümmung, mit denen der Stab wie in Abschnitt 18.3 weiterrechnet. In
+statisch unbestimmten Systemen entstehen daraus von selbst die Umlagerungen der Zwangschnittgrößen.
+
+**Spannungen.** Der Beton spürt nur seine elastische Dehnung, der Stahl die ganze:
+
+$$
+\sigma_c(e) = E\,\big[\varepsilon - e_0 + (\kappa - k_0)\,e\big], \quad
+\sigma_s = E_s\,(\varepsilon + \kappa\,e_s), \quad
+\sigma_p = \sigma_{p0}\,a + E_p\,(\varepsilon + \kappa\,e_p) - \Delta\sigma_{pr} .
+$$
+
+**Zeitschritt.** Weil Beton und Stahl die Kräfte untereinander umlagern, speichert d2beam hier als Spannungsgeschichte nicht $N$ und $M$, sondern die
+Zuwächse der elastischen Betondehnung an drei Stellen je Abschnitt. Der Zuwachs im laufenden Schritt kriecht ab der
+Schrittmitte mit $\varphi_h$ wie in Abschnitt 18.4. Die Steifigkeit bleibt dabei aber $EA_i$, $EI_i$, denn der Stahl
+kriecht nicht. Der Kriechanteil kommt als freie Dehnung dazu, und d2beam wiederholt den Schritt, bis sich nichts mehr ändert.
+
+**Relaxation** (EN 1992-1-1, 3.3.2). Mit $\mu = \sigma_p/f_{pk}$, $\rho_{1000}$ in % und der Zeit $t$ in Stunden ist bei konstanter Dehnung
+
+$$
+\frac{\Delta\sigma_{pr}}{\sigma_p} = c\cdot\rho_{1000}\cdot e^{k\mu}\cdot\left(\frac{t}{1000}\right)^{0{,}75\,(1-\mu)}\cdot 10^{-5} .
+$$
+
+| Klasse | Spannstahl | $c$ | $k$ | $\rho_{1000}$ |
+|:--|:---------------------------|---:|---:|---:|
+| 1 | Draht, Litze, normal | 5,39 | 6,7 | 8 % |
+| 2 | Draht, Litze, niedrig | 0,66 | 9,1 | 2,5 % |
+| 3 | Stäbe | 1,98 | 8,0 | 4 % |
+
+Der Endwert gilt bei $t = 500\,000$ h (rund 57 Jahre). Sinkt $\sigma_p$ durch Kriechen und Schwinden, relaxiert der Stahl weniger. Das
+erfasst d2beam mit dem **Verfahren der äquivalenten Zeit** (Anhang D): Zur Spannung im Zeitschritt und zum bisherigen Verlust
+gehört eine Zeit $t_e$, nach der er bei konstanter Spannung gerade so groß wäre. Von dort geht es um $\Delta t$ weiter.
+Als Spannung gilt das Mittel aus Anfang und Ende des Schritts ohne den Abzug der Relaxation.
+
+**Beispiel.** Rechteck $30/60$ cm, C30/37 mit $E = 33\,000$ MN/m², $RH = 50$ %, Belastung nach 10 Tagen, ein Spannglied $A_p = 10$ cm² in halber Höhe mit
+$\sigma_{p0} = 1000$ N/mm², St 1660/1860, Klasse 2, kein Betonstahl. Nach 18 250 Tagen (50 Jahren) ist $\varphi/1{,}05 = 2{,}715$, und
+ab dem Einbau kommt das Schwindmaß $-0{,}410$ ‰ dazu.
+
+| | $\sigma_{p0}$ | elastisch | Kriechen, Schwinden | Relaxation | $\sigma_p$ |
+|:--------------------|------:|------:|------:|------:|------:|
+| ohne Relaxation (t124a) | 1000 | −31,96 | −152,50 | 0 | 815,55 |
+| mit Relaxation (t124b) | 1000 | −31,96 | −151,85 | −9,65 | 806,54 |
+| nur Relaxation (t124c) | 1000 | −31,96 | +0,52 | −16,25 | 952,31 |
+
+Alle Werte in N/mm². Die Relaxation allein kostet 16,25 N/mm², zusammen mit Kriechen und Schwinden nur 9,65. In der letzten Zeile steht in der
+Spalte Kriechen und Schwinden ein kleiner Gewinn: Lässt die Vorspannung nach, federt der Beton elastisch zurück. Eine unabhängige
+Querschnittsrechnung mit der Trapezregel gibt dieselben Werte auf 0,01 N/mm² genau.
+
+Zum Vergleich die Näherung EN 1992-1-1, Gl. (5.46), mit $\varphi/1{,}05$ statt $\varphi$, weil hier $E = E_{cm}$ ist:
+
+$$
+\Delta\sigma_{p,c+s+r} = \frac{|\varepsilon_{cs}|\,E_p + 0{,}8\,\Delta\sigma_{pr} + n_p\,\varphi\,|\sigma_c|}
+{1 + n_p\,\dfrac{A_p}{A_c}\left(1 + \dfrac{A_c}{I_c}\,z_{cp}^2\right)(1 + 0{,}8\,\varphi)}
+= 162{,}3 \text{ N/mm²} .
+$$
+
+d2beam kommt auf $151{,}85 + 9{,}65 = 161{,}5$ N/mm².
+
+**Genauigkeit.** Liegt das Spannglied in der Schwerachse oder liegen die Stähle symmetrisch, ist die Rechnung bis auf die Zeitschritte genau. Bei
+einem Spannglied mit Ausmitte fehlt wie bisher die Kopplung von Normalkraft und Biegung. Im Beispiel mit $\bar z_p = 50$ cm
+und Betonstahl unten ist $\sigma_p$ am Auflager $751{,}5$ statt $754{,}6$ N/mm² (Test t124d), das Zwangmoment über der Mittelstütze
+eines Zweifeldträgers wird 3 % zu groß (Test t124f). Der Beton ist immer ungerissen.
+
+**Theorie II. Ordnung mit Kriechen.** Der Stab kriecht unter dem Moment am verformten System, die Durchbiegung wächst also stärker als nach
+Theorie I. Ordnung. Im Beispiel mit dem zentrischen Spannglied, $q = 20$ kN/m und $F = 500$ kN wächst $w(L/2)$ nach 50 Jahren auf
+$59{,}54$ mm und $M(L/2)$ auf $250 + 500\cdot 0{,}05954 = 279{,}8$ kNm (Test t124j).
+
+**Grenzen.** Nicht möglich sind Bauphasen zusammen mit einem Spannglied, Spannglieder ohne Verbund mit Kriechen sowie Kriechen beim Schichten-,
+Bernoulli- und Rubin-Stab.
+
 ## Tabelle Spannglieder
 
 Für jeden Lastfall und jede Kombination zeigt die Ausgabe (und das PDF) nach den Schichtspannungen je Spannglied eine
@@ -5952,6 +6075,8 @@ Seiten dieselben Werte haben (ein Sprung bleibt sichtbar). Die Spalten:
   in einer Kombination mit dem Faktor des Lastfalls,
 - $\Delta\sigma_p = \sigma_p - \sigma_{p0}\cdot a$: Spannungsänderung aus dem Verbund, also aus der elastischen
   Verkürzung des Betons unter der Vorspannung und aus den übrigen Lasten des Lastfalls,
+- $\Delta\sigma_{p,c+s}$ und $\Delta\sigma_{p,r}$: nur, wenn mit Zeitschritten gerechnet ist, die Änderung aus Kriechen und
+  Schwinden und der Verlust aus der Relaxation; $\Delta\sigma_p$ ist dann nur der elastische Anteil,
 - $\sigma_p$: Spannung im Spannstahl [N/mm²], Zug positiv,
 - $P = \sigma_p\cdot A_p$: Kraft im Spannglied [kN]; mit $\sigma_p$ in N/mm² und $A_p$ in cm² ist
   $P = \sigma_p\cdot A_p / 10$.
@@ -6011,8 +6136,9 @@ Anfang, Mitte und Ende zeigt. Die Ausnutzung ist die Spannung geteilt durch die 
   stehen deshalb beide Grenzen, nach dem Spannen und im Gebrauch. Die erste gilt nur, wenn die Kombination den Zustand
   direkt nach dem Spannen beschreibt, zum Beispiel Vorspannung und Eigengewicht.
 
-Die Norm meint mit 7.2(5) die Spannung nach allen Verlusten. Kriechen, Schwinden und Relaxation erfasst d2beam beim
-Spannglied nur über den Faktor, den du der Vorspannung in der Kombination gibst. Bei linearer Rechnung ist der
+Die Norm meint mit 7.2(5) die Spannung nach allen Verlusten. Beim Timoshenko-Stab mit Spannglied im Verbund rechnet d2beam sie, wenn
+die Kombination eine Dauer hat (Abschnitt „Kriechen, Schwinden und Relaxation beim Timoshenko-Stab“). Sonst erfasst du sie über den Faktor, den
+du der Vorspannung in der Kombination gibst. Bei linearer Rechnung ist der
 Querschnitt ungerissen; reißt der Beton, ist $\sigma_p$ größer als in der Tabelle.
 
 Liegt schon das eingegebene $\sigma_{p0}$ über seiner Grenze, steht vor der Rechnung ein Hinweis im Protokoll. Gerechnet

@@ -431,19 +431,21 @@ Knicken</a></li>
 Verbund und Spannschloss</a></li>
 <li><a href="#timoshenko-stab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte" id="toc-timoshenko-stab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte"><span class="toc-section-number">20.12</span> Timoshenko-Stab mit Bewehrung
 und Spannglied (ideelle Querschnittswerte)</a></li>
-<li><a href="#tabelle-spannglieder" id="toc-tabelle-spannglieder"><span class="toc-section-number">20.13</span> Tabelle Spannglieder</a></li>
-<li><a href="#grenzen-für-die-spannstahlspannung" id="toc-grenzen-für-die-spannstahlspannung"><span class="toc-section-number">20.14</span> Grenzen für die
+<li><a href="#kriechen-schwinden-und-relaxation-beim-timoshenko-stab-mit-bewehrung-und-spannglied" id="toc-kriechen-schwinden-und-relaxation-beim-timoshenko-stab-mit-bewehrung-und-spannglied"><span class="toc-section-number">20.13</span> Kriechen, Schwinden und
+Relaxation beim Timoshenko-Stab mit Bewehrung und Spannglied</a></li>
+<li><a href="#tabelle-spannglieder" id="toc-tabelle-spannglieder"><span class="toc-section-number">20.14</span> Tabelle Spannglieder</a></li>
+<li><a href="#grenzen-für-die-spannstahlspannung" id="toc-grenzen-für-die-spannstahlspannung"><span class="toc-section-number">20.15</span> Grenzen für die
 Spannstahlspannung</a></li>
-<li><a href="#mehrere-spannglieder-und-lastfälle" id="toc-mehrere-spannglieder-und-lastfälle"><span class="toc-section-number">20.15</span> Mehrere Spannglieder und
+<li><a href="#mehrere-spannglieder-und-lastfälle" id="toc-mehrere-spannglieder-und-lastfälle"><span class="toc-section-number">20.16</span> Mehrere Spannglieder und
 Lastfälle</a></li>
-<li><a href="#spannglied-ohne-verbund" id="toc-spannglied-ohne-verbund"><span class="toc-section-number">20.16</span> Spannglied ohne Verbund</a></li>
-<li><a href="#spannglied-ohne-verbund-bei-nichtlinearem-material" id="toc-spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="toc-section-number">20.17</span> Spannglied ohne Verbund bei
+<li><a href="#spannglied-ohne-verbund" id="toc-spannglied-ohne-verbund"><span class="toc-section-number">20.17</span> Spannglied ohne Verbund</a></li>
+<li><a href="#spannglied-ohne-verbund-bei-nichtlinearem-material" id="toc-spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="toc-section-number">20.18</span> Spannglied ohne Verbund bei
 nichtlinearem Material</a></li>
-<li><a href="#spannglied-ohne-verbund-nach-theorie-ii.-ordnung" id="toc-spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="toc-section-number">20.18</span> Spannglied ohne Verbund nach
+<li><a href="#spannglied-ohne-verbund-nach-theorie-ii.-ordnung" id="toc-spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="toc-section-number">20.19</span> Spannglied ohne Verbund nach
 Theorie II. Ordnung</a></li>
-<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.19</span> Bettung, Kriechen und
+<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.20</span> Bettung, Kriechen und
 Grenzen</a></li>
-<li><a href="#bernoulli-stab-mit-normalem-querschnitt" id="toc-bernoulli-stab-mit-normalem-querschnitt"><span class="toc-section-number">20.20</span> Bernoulli-Stab mit normalem
+<li><a href="#bernoulli-stab-mit-normalem-querschnitt" id="toc-bernoulli-stab-mit-normalem-querschnitt"><span class="toc-section-number">20.21</span> Bernoulli-Stab mit normalem
 Querschnitt</a></li>
 </ul></li>
 <li><a href="#dynamik-antwortspektrum" id="toc-dynamik-antwortspektrum"><span class="toc-section-number">21</span> Dynamik: Antwortspektrum</a>
@@ -11394,7 +11396,10 @@ Steifigkeitsmatrix zurückgestellt:
 Die Verformung im Stab ist die Kragarmverformung minus dieser
 Rückstellung mit den Ansatzfunktionen (Abschnitt 4.4).</p>
 <p>Fachwerkstäbe kriechen ebenso, nur mit der Normalkraft und einer
-gleichmäßigen Vordehnung.</p>
+gleichmäßigen Vordehnung. Liegen Betonstahl oder ein Spannglied im
+Timoshenko-Stab, kriecht nur der Beton; wie sich die Spannungen dann
+umlagern, steht in Kapitel 20 („Kriechen, Schwinden und Relaxation beim
+Timoshenko-Stab mit Bewehrung und Spannglied“).</p>
 <h2 data-number="18.4" id="der-laufende-zeitschritt"><span class="header-section-number">18.4</span> Der laufende Zeitschritt</h2>
 <p>Auch der Zuwachs der Schnittgrößen <strong>im</strong> laufenden
 Schritt kriecht schon, sonst hinge das Ergebnis stark von der
@@ -13170,8 +13175,9 @@ und einen Zweifeldträger mit dem Zwangmoment
 über der Mittelstütze.</p>
 <p><strong>Was es noch nicht gibt.</strong> Nachträglicher Verbund
 (Spannen gegen den erhärteten Beton, Reibung), Verluste aus Kriechen,
-Schwinden und Relaxation (pauschal über den Faktor in der Kombination)
-und der Zuggurt um das Spannglied.</p>
+Schwinden und Relaxation beim Schichtenstab (dort pauschal über den
+Faktor in der Kombination, der Timoshenko-Stab rechnet sie) und der
+Zuggurt um das Spannglied.</p>
 <h2 data-number="20.12" id="timoshenko-stab-mit-bewehrung-und-spannglied-ideelle-querschnittswerte"><span class="header-section-number">20.12</span> Timoshenko-Stab mit Bewehrung
 und Spannglied (ideelle Querschnittswerte)</h2>
 <p>Bewehrungssätze und Spannglieder gibt es auch für den
@@ -13286,10 +13292,42 @@ die Vorspannung keine äußere Last ist, sind die Schnittgrößen linear
 bestimmten Träger
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>M</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N = M = 0</annotation></semantics></math>,
 im unbestimmten System die Zwangschnittgrößen
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>p</mi><mo>,</mo><mi>i</mi><mi>n</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">M_{p,ind}</annotation></semantics></math>.
-Das gilt nach Th. I. O.; nach Th. II. O. weist d2beam die Vorspannung
-über ein Spannglied beim Timoshenko-Stab ab (dafür ist der Schichtenstab
-da). Ohne Spannglied im Stab bleibt die Vorspannung beim Timoshenko-Stab
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>p</mi><mo>,</mo><mi>i</mi><mi>n</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">M_{p,ind}</annotation></semantics></math>.</p>
+<p><strong>Theorie II. Ordnung.</strong> Das Spannglied im Verbund liegt
+fest im Beton und verformt sich mit ihm. Seine Zugkraft und der Druck im
+Beton heben sich im Gesamtquerschnitt auf, deshalb lässt die Vorspannung
+den Stab nicht knicken. Für die geometrische Steifigkeit zählt nur die
+Normalkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+des Gesamtquerschnitts aus den äußeren Lasten. Die Krümmung aus der
+Vorspannung wirkt dagegen wie eine Vorverformung und wächst unter der
+Druckkraft an. Zwischen den Knoten kommt zum Moment der Anteil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>N</mi><mo>⋅</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">-N\cdot w</annotation></semantics></math>
+aus der Verformung des eingespannten Stabes dazu.</p>
+<p>Beispiel: der Einfeldträger
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m mit dem geraden Spannglied aus dem Beispiel unten, dazu am Ende die
+Druckkraft
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1500</mn></mrow><annotation encoding="application/x-tex">F = 1500</annotation></semantics></math>
+kN. Mit der Krümmung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><msub><mi>P</mi><mn>0</mn></msub><mi>e</mi><mi>/</mi><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\kappa_0 = -P_0 e/EI_i</annotation></semantics></math>
+aus der Vorspannung und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><msqrt><mrow><mi>F</mi><mi>/</mi><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\alpha = \sqrt{F/EI_i}</annotation></semantics></math>
+ist in Feldmitte</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mfrac><msub><mi>κ</mi><mn>0</mn></msub><msup><mi>α</mi><mn>2</mn></msup></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>13</mn><mo>,</mo><mn>50</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> mm</mtext></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>M</mi><mo>=</mo><mi>F</mi><mo>⋅</mo><mi>w</mi><mo>=</mo><mi>−</mi><mn>20</mn><mo>,</mo><mn>26</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kNm</mtext></mrow></mrow><annotation encoding="application/x-tex">
+w = \frac{\kappa_0}{\alpha^2}\left(\frac{1}{\cos(\alpha L/2)} - 1\right) = -13{,}50 \text{ mm}, \qquad M = F\cdot w = -20{,}26 \text{ kNm}
+</annotation></semantics></math></p>
+<p>statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>12</mn><mo>,</mo><mn>42</mn></mrow><annotation encoding="application/x-tex">-12{,}42</annotation></semantics></math>
+mm und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">M = 0</annotation></semantics></math>
+nach Theorie I. Ordnung. d2beam gibt mit zehn Teilelementen dieselben
+Werte. Ohne Teilung ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>−</mi><mn>19</mn><mo>,</mo><mn>91</mn></mrow><annotation encoding="application/x-tex">M = -19{,}91</annotation></semantics></math>
+kNm, weil die Ansatzfunktionen aus der Theorie I. Ordnung stammen (Tests
+t124h und t124i). Ein Spannglied ohne Verbund geht nach Theorie II.
+Ordnung nur im Schichtenstab.</p>
+<p>Ohne Spannglied im Stab bleibt die Vorspannung beim Timoshenko-Stab
 zentrisch,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>V</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>V</mi></msub><mo>⋅</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">N_V = \sigma_V\cdot A</annotation></semantics></math>,
 wie bisher.</p>
@@ -13359,7 +13397,260 @@ MN/m² (Test t60a). Der Schichtenstab gibt für dasselbe Spannglied ohne
 Betonstahl
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>,</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">13{,}19</annotation></semantics></math>
 mm (Test t59a).</p>
-<h2 data-number="20.13" id="tabelle-spannglieder"><span class="header-section-number">20.13</span> Tabelle Spannglieder</h2>
+<h2 data-number="20.13" id="kriechen-schwinden-und-relaxation-beim-timoshenko-stab-mit-bewehrung-und-spannglied"><span class="header-section-number">20.13</span> Kriechen, Schwinden und
+Relaxation beim Timoshenko-Stab mit Bewehrung und Spannglied</h2>
+<p>Kriecht und schwindet der Beton, wird er kürzer. Der Stahl im Verbund
+macht das nur gegen Widerstand mit: Betonstahl bekommt Druck, das
+Spannglied verliert Zug. Dazu kommt die <strong>Relaxation</strong>:
+Unter konstanter Dehnung nimmt die Spannung im Spannstahl mit der Zeit
+ab. d2beam rechnet beides beim Timoshenko-Stab in denselben
+Zeitschritten wie das Kriechen ohne Stahl (Kapitel 18).</p>
+<p><strong>Was du eingibst.</strong> Am Querschnitt die Betonparameter
+(Kriechen, Schwinden), im Spannstahlsatz die Relaxationsklasse mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mn>1000</mn></msub><annotation encoding="application/x-tex">\rho_{1000}</annotation></semantics></math>
+und in der Kombination eine Dauer. Ohne Dauer bleibt alles elastisch.
+Auch ohne Betonparameter rechnet d2beam die Relaxation, wenn die
+Kombination eine Dauer hat.</p>
+<p><strong>Querschnitt.</strong> Der Beton hat neben der elastischen
+Dehnung eine <strong>freie Dehnung</strong> aus Kriechen und Schwinden,
+die linear über die Höhe verläuft,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>e</mi><mn>0</mn></msub><mo>+</mo><msub><mi>k</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mi>e</mi></mrow><annotation encoding="application/x-tex">\varepsilon_0(e) = e_0 + k_0\,e</annotation></semantics></math>.
+Das Spannglied hat den Spannungsverlust
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mi>r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_{pr}</annotation></semantics></math>
+aus der Relaxation. Die Querschnitte bleiben eben, also gilt für die
+Dehnung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
+und die Krümmung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+des ganzen Querschnitts</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mfrac><mrow><mi>N</mi><mo>−</mo><msub><mi>N</mi><mi>V</mi></msub></mrow><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub></mrow></mfrac><mo>+</mo><msup><mi>ε</mi><mo>*</mo></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>κ</mi><mo>=</mo><mfrac><mrow><mi>M</mi><mo>−</mo><msub><mi>M</mi><mi>V</mi></msub></mrow><mrow><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub></mrow></mfrac><mo>+</mo><msup><mi>κ</mi><mo>*</mo></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\varepsilon = \frac{N - N_V}{EA_i} + \varepsilon^*, \qquad \kappa = \frac{M - M_V}{EI_i} + \kappa^*,
+</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ε</mi><mo>*</mo></msup><mo>=</mo><mfrac><mrow><mi>E</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mn>0</mn></msub><mo>+</mo><msub><mi>S</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>k</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo>∑</mo><msub><mi>A</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mi>r</mi></mrow></msub></mrow><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\varepsilon^* = \frac{E\,(A_{cn}\,e_0 + S_{cn}\,k_0) + \sum A_p\,\Delta\sigma_{pr}}{EA_i},
+</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>κ</mi><mo>*</mo></msup><mo>=</mo><mfrac><mrow><mi>E</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mn>0</mn></msub><mo>+</mo><msub><mi>I</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>k</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo>∑</mo><msub><mi>A</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mi>r</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>p</mi></msub></mrow><mrow><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\kappa^* = \frac{E\,(S_{cn}\,e_0 + I_{cn}\,k_0) + \sum A_p\,\Delta\sigma_{pr}\,e_p}{EI_i} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">A_{cn}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">S_{cn}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">I_{cn}</annotation></semantics></math>
+sind die Werte des Betons ohne die Flächen der Stahllagen, auf die
+ideelle Schwerachse bezogen:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><mo>=</mo><msub><mi>A</mi><mi>i</mi></msub><mo>−</mo><mo>∑</mo><mi>n</mi><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>s</mi></msub><mo>−</mo><msub><mi>n</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>p</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>S</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><mo>=</mo><mi>−</mi><mo>∑</mo><mi>n</mi><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>s</mi></msub><mo>−</mo><msub><mi>n</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>p</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+A_{cn} = A_i - \sum n\,A_s - n_p\,A_p, \quad S_{cn} = -\sum n\,A_s\,e_s - n_p\,A_p\,e_p,
+</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mrow><mi>c</mi><mi>n</mi></mrow></msub><mo>=</mo><msub><mi>I</mi><mi>i</mi></msub><mo>−</mo><mo>∑</mo><mi>n</mi><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><msubsup><mi>e</mi><mi>s</mi><mn>2</mn></msubsup><mo>−</mo><msub><mi>n</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mover><msup><mi>e</mi><mn>2</mn></msup><mo accent="true">¯</mo></mover><mi>.</mi></mrow><annotation encoding="application/x-tex">
+I_{cn} = I_i - \sum n\,A_s\,e_s^2 - n_p\,A_p\,\overline{e^2} .
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ε</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\varepsilon^*</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>κ</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\kappa^*</annotation></semantics></math>
+sind die Vordehnung und die Vorkrümmung, mit denen der Stab wie in
+Abschnitt 18.3 weiterrechnet. In statisch unbestimmten Systemen
+entstehen daraus von selbst die Umlagerungen der Zwangschnittgrößen.</p>
+<p><strong>Spannungen.</strong> Der Beton spürt nur seine elastische
+Dehnung, der Stahl die ganze:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>E</mi><mspace width="0.167em"></mspace><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">[</mo><mi>ε</mi><mo>−</mo><msub><mi>e</mi><mn>0</mn></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>κ</mi><mo>−</mo><msub><mi>k</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>e</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>σ</mi><mi>s</mi></msub><mo>=</mo><msub><mi>E</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>ε</mi><mo>+</mo><mi>κ</mi><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mspace width="0.167em"></mspace><mi>a</mi><mo>+</mo><msub><mi>E</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>ε</mi><mo>+</mo><mi>κ</mi><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>p</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mi>r</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sigma_c(e) = E\,\big[\varepsilon - e_0 + (\kappa - k_0)\,e\big], \quad
+\sigma_s = E_s\,(\varepsilon + \kappa\,e_s), \quad
+\sigma_p = \sigma_{p0}\,a + E_p\,(\varepsilon + \kappa\,e_p) - \Delta\sigma_{pr} .
+</annotation></semantics></math></p>
+<p><strong>Zeitschritt.</strong> Weil Beton und Stahl die Kräfte
+untereinander umlagern, speichert d2beam hier als Spannungsgeschichte
+nicht
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+sondern die Zuwächse der elastischen Betondehnung an drei Stellen je
+Abschnitt. Der Zuwachs im laufenden Schritt kriecht ab der Schrittmitte
+mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>h</mi></msub><annotation encoding="application/x-tex">\varphi_h</annotation></semantics></math>
+wie in Abschnitt 18.4. Die Steifigkeit bleibt dabei aber
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>A</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">EA_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><msub><mi>I</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">EI_i</annotation></semantics></math>,
+denn der Stahl kriecht nicht. Der Kriechanteil kommt als freie Dehnung
+dazu, und d2beam wiederholt den Schritt, bis sich nichts mehr
+ändert.</p>
+<p><strong>Relaxation</strong> (EN 1992-1-1, 3.3.2). Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><msub><mi>σ</mi><mi>p</mi></msub><mi>/</mi><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mu = \sigma_p/f_{pk}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mn>1000</mn></msub><annotation encoding="application/x-tex">\rho_{1000}</annotation></semantics></math>
+in % und der Zeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+in Stunden ist bei konstanter Dehnung</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mi>r</mi></mrow></msub></mrow><msub><mi>σ</mi><mi>p</mi></msub></mfrac><mo>=</mo><mi>c</mi><mo>⋅</mo><msub><mi>ρ</mi><mn>1000</mn></msub><mo>⋅</mo><msup><mi>e</mi><mrow><mi>k</mi><mi>μ</mi></mrow></msup><mo>⋅</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>t</mi><mn>1000</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>0</mn><mo>,</mo><mn>75</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\Delta\sigma_{pr}}{\sigma_p} = c\cdot\rho_{1000}\cdot e^{k\mu}\cdot\left(\frac{t}{1000}\right)^{0{,}75\,(1-\mu)}\cdot 10^{-5} .
+</annotation></semantics></math></p>
+<div class="tabelle">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Klasse</th>
+<th style="text-align: left;">Spannstahl</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mn>1000</mn></msub><annotation encoding="application/x-tex">\rho_{1000}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Draht, Litze, normal</td>
+<td style="text-align: right;">5,39</td>
+<td style="text-align: right;">6,7</td>
+<td style="text-align: right;">8 %</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Draht, Litze, niedrig</td>
+<td style="text-align: right;">0,66</td>
+<td style="text-align: right;">9,1</td>
+<td style="text-align: right;">2,5 %</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Stäbe</td>
+<td style="text-align: right;">1,98</td>
+<td style="text-align: right;">8,0</td>
+<td style="text-align: right;">4 %</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Der Endwert gilt bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>500</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">t = 500\,000</annotation></semantics></math>
+h (rund 57 Jahre). Sinkt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+durch Kriechen und Schwinden, relaxiert der Stahl weniger. Das erfasst
+d2beam mit dem <strong>Verfahren der äquivalenten Zeit</strong> (Anhang
+D): Zur Spannung im Zeitschritt und zum bisherigen Verlust gehört eine
+Zeit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>e</mi></msub><annotation encoding="application/x-tex">t_e</annotation></semantics></math>,
+nach der er bei konstanter Spannung gerade so groß wäre. Von dort geht
+es um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>
+weiter. Als Spannung gilt das Mittel aus Anfang und Ende des Schritts
+ohne den Abzug der Relaxation.</p>
+<p><strong>Beispiel.</strong> Rechteck
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
+cm, C30/37 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>33</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 33\,000</annotation></semantics></math>
+MN/m²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>H</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">RH = 50</annotation></semantics></math>
+%, Belastung nach 10 Tagen, ein Spannglied
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_p = 10</annotation></semantics></math>
+cm² in halber Höhe mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1000</annotation></semantics></math>
+N/mm², St 1660/1860, Klasse 2, kein Betonstahl. Nach 18 250 Tagen (50
+Jahren) ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mi>/</mi><mn>1</mn><mo>,</mo><mn>05</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>715</mn></mrow><annotation encoding="application/x-tex">\varphi/1{,}05 = 2{,}715</annotation></semantics></math>,
+und ab dem Einbau kommt das Schwindmaß
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>410</mn></mrow><annotation encoding="application/x-tex">-0{,}410</annotation></semantics></math>
+‰ dazu.</p>
+<div class="tabelle">
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math></th>
+<th style="text-align: right;">elastisch</th>
+<th style="text-align: right;">Kriechen, Schwinden</th>
+<th style="text-align: right;">Relaxation</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ohne Relaxation (t124a)</td>
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">−31,96</td>
+<td style="text-align: right;">−152,50</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">815,55</td>
+</tr>
+<tr>
+<td style="text-align: left;">mit Relaxation (t124b)</td>
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">−31,96</td>
+<td style="text-align: right;">−151,85</td>
+<td style="text-align: right;">−9,65</td>
+<td style="text-align: right;">806,54</td>
+</tr>
+<tr>
+<td style="text-align: left;">nur Relaxation (t124c)</td>
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">−31,96</td>
+<td style="text-align: right;">+0,52</td>
+<td style="text-align: right;">−16,25</td>
+<td style="text-align: right;">952,31</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Alle Werte in N/mm². Die Relaxation allein kostet 16,25 N/mm²,
+zusammen mit Kriechen und Schwinden nur 9,65. In der letzten Zeile steht
+in der Spalte Kriechen und Schwinden ein kleiner Gewinn: Lässt die
+Vorspannung nach, federt der Beton elastisch zurück. Eine unabhängige
+Querschnittsrechnung mit der Trapezregel gibt dieselben Werte auf 0,01
+N/mm² genau.</p>
+<p>Zum Vergleich die Näherung EN 1992-1-1, Gl. (5.46), mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mi>/</mi><mn>1</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">\varphi/1{,}05</annotation></semantics></math>
+statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>,
+weil hier
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><msub><mi>E</mi><mrow><mi>c</mi><mi>m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">E = E_{cm}</annotation></semantics></math>
+ist:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mo>,</mo><mi>c</mi><mo>+</mo><mi>s</mi><mo>+</mo><mi>r</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>ε</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub><mo stretchy="false" form="prefix">|</mo><mspace width="0.167em"></mspace><msub><mi>E</mi><mi>p</mi></msub><mo>+</mo><mn>0</mn><mo>,</mo><mn>8</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mi>r</mi></mrow></msub><mo>+</mo><msub><mi>n</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mi>φ</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">|</mo><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><mrow><mn>1</mn><mo>+</mo><msub><mi>n</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mstyle displaystyle="true"><mfrac><msub><mi>A</mi><mi>p</mi></msub><msub><mi>A</mi><mi>c</mi></msub></mfrac></mstyle><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mstyle displaystyle="true"><mfrac><msub><mi>A</mi><mi>c</mi></msub><msub><mi>I</mi><mi>c</mi></msub></mfrac></mstyle><mspace width="0.167em"></mspace><msubsup><mi>z</mi><mrow><mi>c</mi><mi>p</mi></mrow><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>8</mn><mspace width="0.167em"></mspace><mi>φ</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mn>162</mn><mo>,</mo><mn>3</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> N/mm²</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta\sigma_{p,c+s+r} = \frac{|\varepsilon_{cs}|\,E_p + 0{,}8\,\Delta\sigma_{pr} + n_p\,\varphi\,|\sigma_c|}
+{1 + n_p\,\dfrac{A_p}{A_c}\left(1 + \dfrac{A_c}{I_c}\,z_{cp}^2\right)(1 + 0{,}8\,\varphi)}
+= 162{,}3 \text{ N/mm²} .
+</annotation></semantics></math></p>
+<p>d2beam kommt auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>151</mn><mo>,</mo><mn>85</mn><mo>+</mo><mn>9</mn><mo>,</mo><mn>65</mn><mo>=</mo><mn>161</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">151{,}85 + 9{,}65 = 161{,}5</annotation></semantics></math>
+N/mm².</p>
+<p><strong>Genauigkeit.</strong> Liegt das Spannglied in der Schwerachse
+oder liegen die Stähle symmetrisch, ist die Rechnung bis auf die
+Zeitschritte genau. Bei einem Spannglied mit Ausmitte fehlt wie bisher
+die Kopplung von Normalkraft und Biegung. Im Beispiel mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>p</mi></msub><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\bar z_p = 50</annotation></semantics></math>
+cm und Betonstahl unten ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+am Auflager
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>751</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">751{,}5</annotation></semantics></math>
+statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>754</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">754{,}6</annotation></semantics></math>
+N/mm² (Test t124d), das Zwangmoment über der Mittelstütze eines
+Zweifeldträgers wird 3 % zu groß (Test t124f). Der Beton ist immer
+ungerissen.</p>
+<p><strong>Theorie II. Ordnung mit Kriechen.</strong> Der Stab kriecht
+unter dem Moment am verformten System, die Durchbiegung wächst also
+stärker als nach Theorie I. Ordnung. Im Beispiel mit dem zentrischen
+Spannglied,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">q = 20</annotation></semantics></math>
+kN/m und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">F = 500</annotation></semantics></math>
+kN wächst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w(L/2)</annotation></semantics></math>
+nach 50 Jahren auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>59</mn><mo>,</mo><mn>54</mn></mrow><annotation encoding="application/x-tex">59{,}54</annotation></semantics></math>
+mm und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">M(L/2)</annotation></semantics></math>
+auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>250</mn><mo>+</mo><mn>500</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>05954</mn><mo>=</mo><mn>279</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">250 + 500\cdot 0{,}05954 = 279{,}8</annotation></semantics></math>
+kNm (Test t124j).</p>
+<p><strong>Grenzen.</strong> Nicht möglich sind Bauphasen zusammen mit
+einem Spannglied, Spannglieder ohne Verbund mit Kriechen sowie Kriechen
+beim Schichten-, Bernoulli- und Rubin-Stab.</p>
+<h2 data-number="20.14" id="tabelle-spannglieder"><span class="header-section-number">20.14</span> Tabelle Spannglieder</h2>
 <p>Für jeden Lastfall und jede Kombination zeigt die Ausgabe (und das
 PDF) nach den Schichtspannungen je Spannglied eine Tabelle entlang des
 Spannglieds, beim Schichtenstab wie beim Timoshenko-Stab. Die Zeilen
@@ -13387,6 +13678,13 @@ in einer Kombination mit dem Faktor des Lastfalls,</li>
 Spannungsänderung aus dem Verbund, also aus der elastischen Verkürzung
 des Betons unter der Vorspannung und aus den übrigen Lasten des
 Lastfalls,</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mo>,</mo><mi>c</mi><mo>+</mo><mi>s</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_{p,c+s}</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mo>,</mo><mi>r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_{p,r}</annotation></semantics></math>:
+nur, wenn mit Zeitschritten gerechnet ist, die Änderung aus Kriechen und
+Schwinden und der Verlust aus der Relaxation;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_p</annotation></semantics></math>
+ist dann nur der elastische Anteil,</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>:
 Spannung im Spannstahl [N/mm²], Zug positiv,</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>σ</mi><mi>p</mi></msub><mo>⋅</mo><msub><mi>A</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">P = \sigma_p\cdot A_p</annotation></semantics></math>:
@@ -13483,7 +13781,7 @@ N/mm²,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>465</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">P = 465{,}7</annotation></semantics></math>
 kN. Für „alle Kombinationen“ (Umhüllende) zeichnet die Grafik
 nichts.</p>
-<h2 data-number="20.14" id="grenzen-für-die-spannstahlspannung"><span class="header-section-number">20.14</span> Grenzen für die
+<h2 data-number="20.15" id="grenzen-für-die-spannstahlspannung"><span class="header-section-number">20.15</span> Grenzen für die
 Spannstahlspannung</h2>
 <p>Unter den Tabellen der Spannglieder vergleicht d2beam das größte
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
@@ -13559,10 +13857,12 @@ deshalb beide Grenzen, nach dem Spannen und im Gebrauch. Die erste gilt
 nur, wenn die Kombination den Zustand direkt nach dem Spannen
 beschreibt, zum Beispiel Vorspannung und Eigengewicht.</li>
 </ul>
-<p>Die Norm meint mit 7.2(5) die Spannung nach allen Verlusten.
-Kriechen, Schwinden und Relaxation erfasst d2beam beim Spannglied nur
-über den Faktor, den du der Vorspannung in der Kombination gibst. Bei
-linearer Rechnung ist der Querschnitt ungerissen; reißt der Beton, ist
+<p>Die Norm meint mit 7.2(5) die Spannung nach allen Verlusten. Beim
+Timoshenko-Stab mit Spannglied im Verbund rechnet d2beam sie, wenn die
+Kombination eine Dauer hat (Abschnitt „Kriechen, Schwinden und
+Relaxation beim Timoshenko-Stab“). Sonst erfasst du sie über den Faktor,
+den du der Vorspannung in der Kombination gibst. Bei linearer Rechnung
+ist der Querschnitt ungerissen; reißt der Beton, ist
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
 größer als in der Tabelle.</p>
 <p>Liegt schon das eingegebene
@@ -13602,7 +13902,7 @@ N/mm², mehr als
 N/mm². Mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1440</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1440</annotation></semantics></math>
 N/mm² sind alle drei Grenzen eingehalten (Tests t65a und t65b).</p>
-<h2 data-number="20.15" id="mehrere-spannglieder-und-lastfälle"><span class="header-section-number">20.15</span> Mehrere Spannglieder und
+<h2 data-number="20.16" id="mehrere-spannglieder-und-lastfälle"><span class="header-section-number">20.16</span> Mehrere Spannglieder und
 Lastfälle</h2>
 <p>Ein Spannglied mit sofortigem Verbund ist <strong>immer im
 Querschnitt vorhanden</strong>, in jedem Lastfall und in jeder
@@ -13685,7 +13985,7 @@ mit, ausgegeben wird nur SG 1; in Lastfall 2 nur SG 2. Eine Kombination
 mit beiden Lastfällen zeigt beide. Soll ein Spannglied erst später zum
 Querschnitt gehören (eingebaut in einer späteren Bauphase), geht das
 noch nicht.</p>
-<h2 data-number="20.16" id="spannglied-ohne-verbund"><span class="header-section-number">20.16</span> Spannglied ohne Verbund</h2>
+<h2 data-number="20.17" id="spannglied-ohne-verbund"><span class="header-section-number">20.17</span> Spannglied ohne Verbund</h2>
 <p>Ein Spannglied ohne Verbund (Monolitze) liegt im Hüllrohr und ist nur
 an seinen beiden Enden verankert. Dazwischen kann es gleiten. Du wählst
 es im Dialog Spannglied mit <strong>Verbund: ohne Verbund</strong>, beim
@@ -13815,7 +14115,7 @@ Beim Schichtenstab geht es auch mit nichtlinearem Material und nach
 Theorie II. Ordnung (nächste Abschnitte). Externe Spannglieder, die
 zwischen Umlenkstellen frei liegen, gibst du als Fachwerkstäbe mit
 Vorspannung ein.</p>
-<h2 data-number="20.17" id="spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="header-section-number">20.17</span> Spannglied ohne Verbund bei
+<h2 data-number="20.18" id="spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="header-section-number">20.18</span> Spannglied ohne Verbund bei
 nichtlinearem Material</h2>
 <p>Stellst du die Materialeigenschaften auf „nichtlinear“, darf der
 Beton reißen. Lastfälle lassen sich dann nicht mehr überlagern, und
@@ -13938,7 +14238,7 @@ N/mm² ist überall im Spannglied gleich. Eine unabhängige Rechnung, die
 den Querschnitt an vielen Stellen löst und die Dehnung in Höhe des
 Spannglieds über die Länge integriert, liefert dieselben Werte (Test
 t63b).</p>
-<h2 data-number="20.18" id="spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="header-section-number">20.18</span> Spannglied ohne Verbund nach
+<h2 data-number="20.19" id="spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="header-section-number">20.19</span> Spannglied ohne Verbund nach
 Theorie II. Ordnung</h2>
 <p>Auch nach Theorie II. Ordnung geht das Spannglied ohne Verbund nur in
 <strong>Schichtenstäben</strong>, mit linearem und mit nichtlinearem
@@ -14069,7 +14369,7 @@ N/mm² und
 mm. Eine unabhängige Rechnung, die Querschnitt und Gleichgewicht am
 verformten Stab an vielen Stellen löst, liefert dieselben Werte (Tests
 t64e und t64f), auch hinter dem Höchstwert der Last (Test t64g).</p>
-<h2 data-number="20.19" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.19</span> Bettung, Kriechen und
+<h2 data-number="20.20" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.20</span> Bettung, Kriechen und
 Grenzen</h2>
 <p><strong>Bettung und Schubbettung.</strong> Die Matrix der elastischen
 Bettung und der Schubbettung (Kapitel 10) läuft beim Schichtenstab über
@@ -14090,7 +14390,7 @@ Hauptspannungen sind nur eine Anzeige,</li>
 <li>Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab
 ihrem Anfang sofort mit voller Fläche.</li>
 </ul>
-<h2 data-number="20.20" id="bernoulli-stab-mit-normalem-querschnitt"><span class="header-section-number">20.20</span> Bernoulli-Stab mit normalem
+<h2 data-number="20.21" id="bernoulli-stab-mit-normalem-querschnitt"><span class="header-section-number">20.21</span> Bernoulli-Stab mit normalem
 Querschnitt</h2>
 <p>Die Bernoulli-Stäbe 1 bis 4 rechnen auch mit den normalen,
 linear-elastischen Querschnitten, die der Timoshenko-Stab benutzt.

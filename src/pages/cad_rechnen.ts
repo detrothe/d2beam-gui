@@ -390,7 +390,7 @@ export function cad_rechnen(nur_pruefen = false) {
             if (lasten_text !== '') fehler(lasten_text)
             if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
         }
-        let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false, ideell_bew = false
+        let hat_schicht = false, hat_bernoulli = false, hat_rubin = false, ideell_vorsp = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
             if (obj.elTyp !== CAD_STAB) continue
@@ -437,7 +437,6 @@ export function cad_rechnen(nur_pruefen = false) {
                 else if (schicht_pruefen(q) !== '') fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${q.name} ist fehlerhaft (${schicht_pruefen(q)})`))
             } else if (sg.length > 0 || (obj.bewehrung ?? []).length > 0) {
                 // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
-                ideell_bew = true
                 bewehrung_querschnitt_pruefen(obj, ql_name)
                 if (sg.length > 0 && lasten_von(obj).some((l) => l.typ === 3)) ideell_vorsp = true
             }
@@ -497,10 +496,7 @@ export function cad_rechnen(nur_pruefen = false) {
             if (hat_bauphasen(nkombinationen)) fehler(msg('Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.'))
         }
         if (hat_bernoulli && hat_bauphasen(nkombinationen)) fehler(msg('Bernoulli-Stab: Bauphasen kommen in einer späteren Ausbaustufe. Nimm den Timoshenko-Stab.'))
-        if (ideell_bew && hat_zeiteffekte(nkombinationen)) fehler(msg('Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe'))
         if (ideell_vorsp) {
-            // Vorspannung über ein Spannglied beim Biegestab: Einspannkräfte und Verformungen im Stab nach Th. I. O.
-            if (THIIO_flag === 1) fehler(msg('Vorspannung über ein Spannglied beim Timoshenko-Stab nur nach Theorie I. Ordnung; für Th. II. O. den Bernoulli-Stab mit Schichtenquerschnitt nehmen'))
             if (hat_bauphasen(nkombinationen)) fehler(msg('Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe'))
         }
         if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }

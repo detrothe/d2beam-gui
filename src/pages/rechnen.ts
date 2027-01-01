@@ -251,7 +251,7 @@ import {
 } from "./spann_ohne_verbund"
 import { spannglied_laenge, spannglied_lage, spannglied_ohne_verbund, spannglieder } from "./spannglied"
 import { set_wahre_tangente } from "./schicht_rechnen"
-import { beton_aktiv } from "./kriechen_ec2"
+import { beton_aktiv, TBeton } from "./kriechen_ec2"
 import { CTruss } from "./truss"
 import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
@@ -1379,6 +1379,10 @@ async function calculate() {
                 const b = querschnittset[index].beton!
                 el[ielem].kr_beton = b
                 el[ielem].kr_h0 = b.h0 > 0.0 ? b.h0 : h0_aller_arten(querschnittset[index])
+            } else if (bau_modus === 2 && el[ielem] instanceof CTimoshenko_beam && (el[ielem] as CTimoshenko_beam).hat_relaxation()) {
+                // nur Relaxation des Spannstahls: der Beton bekommt weder Kriechen noch Schwinden
+                el[ielem].kr_beton = new TBeton()
+                el[ielem].kr_h0 = 100.0
             }
             el[ielem].initialisiereElementdaten(ielem)
         }
@@ -6801,6 +6805,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             // bis t = ∞ (Stufe 6c): Zeitschritte wie sonst (Δφ, Betonalter höchstens × 1,5), bis in allen Stäben
             // höchstens noch Δφ = 0,001 bzw. 0,1 % des Endschwindmaßes ausstehen, dann ein letzter Schritt auf t = ∞
             const T_ende = p.bis_unendlich ? Infinity : kr_zeit + Math.max(0.0, p.dauer)
+            const hat_ideell = kr_el.some((ie) => el[ie].kr_ideell())
             let n_schritte = 0
             while (kr_zeit < T_ende * (1.0 - 1e-12) && grund === '') {
                 if (++n_schritte > 2000) { grund = msg('zu viele Zeitschritte'); break }
@@ -6810,13 +6815,28 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                     for (const ie of kr_el) if (el[ie].isActive) rest = Math.max(rest, el[ie].kr_rest(kr_zeit))
                     T1 = rest <= 1.0e-3 ? Infinity : kr_naechster_zeitpunkt(kr_zeit, kr_zeit + 1.0e7, p.dphi)
                 } else T1 = kr_naechster_zeitpunkt(kr_zeit, T_ende, p.dphi)
-                for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_schritt(kr_zeit, T1)
+                for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_schritt(kr_zeit, T1, iKomb - 1)
                 setze(faktoren(k, lam))
                 verlauf_schritt(lam, 0.0)
                 const r = await iteriere(iKomb, false, false)
                 if (r.abgebrochen) { grund = abbruch_grund(); break }
                 if (!r.konvergiert) { grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz'); break }
-                for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_bestaetigen()
+                // Querschnitte aus Beton und Stahl: Kriechen des Zuwachses und Relaxation (Fixpunkt)
+                if (hat_ideell) {
+                    let d = 1.0
+                    for (let it = 0; it < 50 && grund === ''; it++) {
+                        d = 0.0
+                        for (const ie of kr_el) if (el[ie].isActive) d = Math.max(d, el[ie].kr_ideell_korrektur(iKomb - 1))
+                        setze(faktoren(k, lam))
+                        const r2 = await iteriere(iKomb, false, false)
+                        if (r2.abgebrochen) grund = abbruch_grund()
+                        else if (!r2.konvergiert) grund = r2.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz')
+                        if (d < 1e-7) break
+                    }
+                    if (grund === '' && d >= 1e-7) grund = msg('keine Konvergenz')
+                    if (grund !== '') break
+                }
+                for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_bestaetigen(iKomb - 1)
                 kr_zeit = T1
                 schritt_bestaetigen()
                 erg.schritte[erg.schritte.length - 1].ereignisse.unshift(Number.isFinite(kr_zeit) ? 't = ' + myFormat(kr_zeit, 0, 2) + ' ' + msg('Tage') : 't = ∞')

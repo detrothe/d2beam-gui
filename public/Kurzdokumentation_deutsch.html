@@ -1188,11 +1188,14 @@
 				keine Rolle. Bei nichtlinearem Material gilt auch hier die Reihenfolge von oben.
 			</p>
 			<p>
+				<b>Zeitabhängige Verluste:</b> Beim Timoshenko-Stab mit Spannglied im Verbund rechnet d2beam die Verluste aus Kriechen und Schwinden des Betons und aus der Relaxation des Spannstahls (EN 1992-1-1, 3.3.2). Gib am Querschnitt die Betonparameter ein, im Spannstahlsatz die Relaxationsklasse und in der Kombination eine Dauer. Die Tabelle „Spannglieder“ zeigt die Anteile dann getrennt: Δσ<sub>p,c+s</sub> aus Kriechen und Schwinden, Δσ<sub>p,r</sub> aus der Relaxation. Auch Betonstahl im Timoshenko-Stab nimmt an der Umlagerung teil. Ohne Dauer erfasst du die Verluste über den Faktor der Vorspannung, zum Beispiel 0,85.
+			</p>
+			<p>
 				Beim <b>Timoshenko-Stab</b> rechnet d2beam linear mit ideellen Querschnittswerten (Spannstahl und
-				Betonstahl mit n = E<sub>s</sub>/E), nur nach Theorie I. Ordnung. Für Theorie II. Ordnung, den
+				Betonstahl mit n = E<sub>s</sub>/E), mit Spannglied im Verbund auch nach Theorie II. Ordnung. Für den
 				gerissenen Zustand und nichtlineares Material nimmst du den <b>Schichtenstab</b>. Die Elementlast
 				„Spannschloss“ verkürzt einen Stab spannungsfrei um δ<sub>s</sub>. Noch nicht möglich sind
-				nachträglicher Verbund mit Reibung und zeitabhängige Verluste. Vier
+				nachträglicher Verbund mit Reibung und zeitabhängige Verluste beim Schichtenstab. Vier
 				Beispiele mit Handrechnung (gerades Spannglied mit Übertragungslänge, Parabel mit Lastausgleich,
 				Zwangmoment am Zweifeldträger, Spannglied ohne Verbund) stehen im
 				<a href="Tutorial_Vorspannung_deutsch.html" target="_blank">Tutorial Vorspannung</a>, die Theorie im

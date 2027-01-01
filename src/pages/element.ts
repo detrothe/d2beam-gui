@@ -202,12 +202,17 @@ export class CElement {
     // @ts-ignore
     kr_dphi(T0: number, T1: number): number { return 0.0 }
     // @ts-ignore
-    kr_schritt(T0: number, T1: number) { }
+    kr_schritt(T0: number, T1: number, ikomb = 0) { }
     // @ts-ignore
     kr_rest(T: number): number { return 0.0 }
-    kr_bestaetigen() { }
+    // @ts-ignore
+    kr_bestaetigen(ikomb = 0) { }
     // @ts-ignore
     kr_et_korrektur(T: number, ikomb: number): number { return 0.0 }
+    // Querschnitt aus Beton und Stahl (Timoshenko-Stab mit Bewehrung bzw. Spannglied): Eigenspannungen im laufenden Schritt
+    kr_ideell(): boolean { return false }
+    // @ts-ignore
+    kr_ideell_korrektur(ikomb: number): number { return 0.0 }
 
     // Größe c·|s| der intern sehr steifen Federn (aus berechneInterneKraefte), für die Konvergenzgrenze
     penalty_skala = 0.0

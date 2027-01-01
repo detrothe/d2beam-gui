@@ -47,7 +47,7 @@ Verbund“).
   nach dem Erhärten wird der Spannstahl gelöst. Ab dann haftet er am Beton und macht jede Dehnung des Betons mit.
   Spannglieder **ohne Verbund** zeigt Beispiel 4.
 - Beim **Timoshenko-Stab** rechnet d2beam mit **ideellen Querschnittswerten** $A_i$ und $I_i$: Der Spannstahl zählt
-  mit $n_p = E_p/E$ zum Querschnitt (dazu im ersten Beispiel mehr). Für die Theorie II. Ordnung oder den gerissenen
+  mit $n_p = E_p/E$ zum Querschnitt (dazu im ersten Beispiel mehr). Für den gerissenen
   Zustand brauchst du den Schichtenstab (Variante in Beispiel 4).
 
 ## Die Vorzeichen
@@ -648,7 +648,7 @@ stark gedehnt, ohne Verbund verteilt sich diese Dehnung wieder auf die ganze Lä
 
 # Wie geht es weiter?
 
-- **Schichtenstab:** Für den gerissenen Zustand, nichtlineares Material und die Theorie II. Ordnung nimmst du den
+- **Schichtenstab:** Für den gerissenen Zustand und nichtlineares Material nimmst du den
   Schichtenstab, also einen **Bernoulli-Stab** mit einem Schichtenquerschnitt. Spannglied und Vorspannung gibst du genauso ein; der
   Spannstahl ist dann eine Lage im Querschnitt, und d2beam rechnet über die Dehnung jeder Schicht.
 - **Theorie II. Ordnung ohne Verbund:** Das Spannglied im Hüllrohr folgt der Biegelinie. Seine Druckkraft auf den Beton
@@ -657,8 +657,10 @@ stark gedehnt, ohne Verbund verteilt sich diese Dehnung wieder auf die ganze Lä
   zuordnest, zählt beim Timoshenko-Stab ebenfalls zu den ideellen Querschnittswerten (dann mit eigener Schwerachse).
 - **Spannschloss:** Die Elementlast „Spannschloss“ verkürzt einen Stab um ein vorgegebenes Maß, etwa ein Zugband,
   das nachgespannt wird.
-- **Zeitabhängige Verluste:** Kriechen, Schwinden und Relaxation sind in d2beam beim Spannglied noch nicht
-  eingebaut. Pauschal kannst du sie mit einem Faktor auf den Lastfall Vorspannung in einer Kombination
+- **Zeitabhängige Verluste:** Kriechen, Schwinden und Relaxation rechnet d2beam beim Timoshenko-Stab mit Spannglied im
+  Verbund. Gib dafür am Querschnitt die Betonparameter, im Spannstahlsatz die Relaxationsklasse und in der Kombination eine Dauer
+  ein. Die Tabelle „Spannglieder“ zeigt dann die Verluste getrennt. Die Theorie mit einem Zahlenbeispiel steht im Theorie-Handbuch,
+  Kapitel 20. Sonst kannst du die Verluste pauschal mit einem Faktor auf den Lastfall Vorspannung in einer Kombination
   berücksichtigen, zum Beispiel 0,85 für $t = \infty$.
 - **Grenzen nach EN 1992-1-1:** Nach dem Lösen darf $\sigma_{pm0}$ höchstens $\min(0{,}75\,f_{pk};\ 0{,}85\,f_{p0,1k})$
   sein (5.10.3), im Gebrauch unter der seltenen Kombination höchstens $0{,}75\,f_{pk}$ (7.2(5)). d2beam

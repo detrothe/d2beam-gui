@@ -7103,10 +7103,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Die Grenze 5.10.3 gilt nur, wenn die Kombination den Zustand direkt nach dem Spannen beschreibt.</source>
   <target>Il limite di 5.10.3 vale solo se la combinazione descrive lo stato subito dopo la tesatura.</target>
 </trans-unit>
-<trans-unit id="seaa0c73e0de73c77">
-  <source>Kriechen, Schwinden und Relaxation berücksichtigt d2beam beim Spannglied nur, wenn du sie über den Faktor der Vorspannung in der Kombination erfasst.</source>
-  <target>d2beam considera viscosità, ritiro e rilassamento nel cavo solo se li introduci con il fattore della precompressione nella combinazione.</target>
-</trans-unit>
 <trans-unit id="se460af7100e84f70">
   <source>Gerechnet ist der ungerissene Querschnitt. Reißt der Beton, ist σ_p größer.</source>
   <target>Il calcolo usa la sezione non fessurata. Se il calcestruzzo si fessura, σ_p è maggiore.</target>
@@ -8098,14 +8094,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="scc5f8dfab04c6756">
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
   <target>Cavo senza aderenza: con la teoria del secondo ordine solo in aste di Bernoulli con sezione a strati, non in aste di Timoshenko</target>
-</trans-unit>
-<trans-unit id="s35ed702c45760228">
-  <source>Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
-  <target>Asta di Timoshenko con armatura o cavo: la viscosità verrà in una fase successiva</target>
-</trans-unit>
-<trans-unit id="s7d1b1145ef964e8a">
-  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab nur nach Theorie I. Ordnung; für Th. II. O. den Bernoulli-Stab mit Schichtenquerschnitt nehmen</source>
-  <target>Precompressione tramite cavo nelle aste di Timoshenko solo con la teoria del primo ordine; per il secondo ordine usa l’asta di Bernoulli con sezione a strati</target>
 </trans-unit>
 <trans-unit id="se3e1b353e3f14950">
   <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
@@ -9738,6 +9726,50 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sa09aaa7fdb66a3e7">
   <source>Eigene Norm: Die Form des Spektrums, das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
   <target>Norma personale: la forma dello spettro, il metodo delle forze laterali con il suo limite per T_1, il coefficiente θ e lo spostamento di interpiano seguono la EN 1998-1. Verifica tu stesso se la tua norma se ne discosta. Qui non c’è uno spettro verticale.</target>
+</trans-unit>
+<trans-unit id="s7f43af9723747d1e">
+  <source>Relaxation</source>
+  <target>Rilassamento</target>
+</trans-unit>
+<trans-unit id="se5f44a5b33c2843e">
+  <source>1: Draht, Litze, normal</source>
+  <target>1: filo, trefolo, normale</target>
+</trans-unit>
+<trans-unit id="s85c0979225dbb0ce">
+  <source>2: Draht, Litze, niedrig</source>
+  <target>2: filo, trefolo, bassa</target>
+</trans-unit>
+<trans-unit id="s2cc80394f941ad54">
+  <source>3: Stäbe</source>
+  <target>3: barre</target>
+</trans-unit>
+<trans-unit id="sab24375202d23b19">
+  <source>Wirkt nur beim Timoshenko-Stab mit Spannglied im Verbund, wenn die Kombination eine Dauer hat.</source>
+  <target>Agisce solo per l’asta di Timoshenko con cavo aderente, se la combinazione ha una durata.</target>
+</trans-unit>
+<trans-unit id="s797a23c3220f6616">
+  <source>Dafür braucht der Stahl Festigkeiten: Wähle eine Sorte oder „eigene Werte“.</source>
+  <target>Per questo l’acciaio ha bisogno delle resistenze: scegli un tipo o «valori propri».</target>
+</trans-unit>
+<trans-unit id="s3d4d5d386ce6a1f0">
+  <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Timoshenko-Stab, Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
+  <target>Viscosità, ritiro e rilassamento non sono inclusi qui. Dai una durata alla combinazione (asta di Timoshenko, cavo aderente) oppure tienine conto con il fattore della precompressione.</target>
+</trans-unit>
+<trans-unit id="s891fd647043f00f4">
+  <source>Spannglied <x id="0" equiv-text="${namen}"/>: ohne Relaxation gerechnet, im Spannstahlsatz ist keine Relaxationsklasse gewählt oder die Festigkeit fehlt.</source>
+  <target>Cavo <x id="0" equiv-text="${namen}"/>: calcolato senza rilassamento, nel set di acciaio da precompressione non è scelta una classe di rilassamento o manca la resistenza.</target>
+</trans-unit>
+<trans-unit id="sb00b8a3eaa39ba78">
+  <source>aus Kriechen und Schwinden des Betons</source>
+  <target>dovuto a viscosità e ritiro del calcestruzzo</target>
+</trans-unit>
+<trans-unit id="sc8389c639decc623">
+  <source>aus der Relaxation des Spannstahls</source>
+  <target>dovuto al rilassamento dell’acciaio da precompressione</target>
+</trans-unit>
+<trans-unit id="sa3818f0f45c7206e">
+  <source>Mit Zeitschritten gerechnet: Δσ_p,c+s = Änderung aus Kriechen und Schwinden des Betons (mit der elastischen Rückfederung, wenn die Vorspannung nachlässt), Δσ_p,r = Verlust aus der Relaxation des Spannstahls; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</source>
+  <target>Calcolato con passi temporali: Δσ_p,c+s = variazione dovuta a viscosità e ritiro del calcestruzzo (con il ritorno elastico quando la precompressione diminuisce), Δσ_p,r = perdita dovuta al rilassamento dell’acciaio da precompressione; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</target>
 </trans-unit>
 </body>
 </file>

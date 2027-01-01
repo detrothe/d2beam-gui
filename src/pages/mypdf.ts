@@ -7,7 +7,7 @@ import { achs_marken, bau_zustand_text, dyn_N_text, keine_masse_text, knotenfede
 import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
 import { zv_erg } from "./zeitverlauf";
 import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
-  spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_HINWEIS_OHNE, SPANN_KOPF, spann_untertitel, spann_zeile_text,
+  spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_HINWEIS_OHNE, SPANN_HINWEIS_ZEIT, SPANN_KOPF, spann_spalte_sp, spann_untertitel, spann_zeile_text,
   spann_grenz_tabelle, GRENZ_TITEL, GRENZ_KOPF, grenz_zeile_text } from "./ausgabe_schicht";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
 import { el_name } from './elementnamen';
@@ -2251,12 +2251,13 @@ function pdf_spannglieder(lf_index: number, theorie2: boolean, yy: number, links
   doc.setFont("freesans_normal");
   yy = neueZeile(yy, fs, 1);
   for (const t of tabellen) {
-    yy = pdf_tabelle('<b>' + spann_untertitel(t) + '</b>', SPANN_KOPF(), t.zeilen.map(spann_zeile_text), yy, links, fs,
-      t.zeilen.map(() => [false, false, false, false, false, false, true, false]));
+    yy = pdf_tabelle('<b>' + spann_untertitel(t) + '</b>', SPANN_KOPF(t.zeit), t.zeilen.map((z) => spann_zeile_text(z, t.zeit)), yy, links, fs,
+      t.zeilen.map(() => SPANN_KOPF(t.zeit).map((_, k) => k === spann_spalte_sp(t))));
   }
   doc.setFontSize(fs - 1);
   let hinweis = SPANN_HINWEIS()
   if (tabellen.some((t) => t.ohne_verbund)) hinweis += '. ' + SPANN_HINWEIS_OHNE()
+  if (tabellen.some((t) => t.zeit)) hinweis += '. ' + SPANN_HINWEIS_ZEIT()
   for (const zeile of doc.splitTextToSize(hinweis, 180)) {
     yy = testSeite(yy, fs, 1, 1);
     doc.text(zeile, links, yy);

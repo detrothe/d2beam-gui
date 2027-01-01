@@ -803,11 +803,14 @@
 		With nonlinear material, the order described above applies here too.
 	</p>
 	<p>
+		<b>Time-dependent losses:</b> For the Timoshenko beam with a bonded tendon, d2beam calculates the losses due to creep and shrinkage of the concrete and relaxation of the prestressing steel (EN 1992-1-1, 3.3.2). Enter the concrete parameters in the cross-section, the relaxation class in the prestressing steel set and a duration in the combination. The table “Tendons” then shows the parts separately: Δσ<sub>p,c+s</sub> due to creep and shrinkage, Δσ<sub>p,r</sub> due to relaxation. Reinforcing steel in the Timoshenko beam also takes part in the redistribution. Without a duration, account for the losses with the factor of the prestress, for example 0.85.
+	</p>
+	<p>
 		For the <b>Timoshenko beam</b>, d2beam calculates linearly with transformed cross-section values (prestressing steel
-		and reinforcing steel with n = E<sub>s</sub>/E), first-order theory only. For second-order theory, the cracked
+		and reinforcing steel with n = E<sub>s</sub>/E), with a bonded tendon also according to second-order theory. For the cracked
 		state and nonlinear material, use the <b>layered beam</b>. The element load “Turnbuckle” shortens a member
 		stress-free by δ<sub>s</sub>. Not yet possible: post-tensioning with subsequent bond and friction, and
-		time-dependent losses. Four examples with hand calculations (straight tendon with transmission length, parabola
+		time-dependent losses in the layered beam. Four examples with hand calculations (straight tendon with transmission length, parabola
 		with load balancing, restraint moment in a two-span beam, unbonded tendon) are given in the
 		<a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutorial on prestressing</a> (in German, also as
 		<a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>), the theory in the

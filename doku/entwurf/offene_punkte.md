@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.21.1 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.22.0 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (1.1.2027):** V4.21.1 (nur Doku): Tutorial Antwortspektrum mit Beispiel 5 (erfundene „Übungsnorm“: anlegen, als
+- **Stand beim Sichern (1.1.2027):** V4.22.0: **Timoshenko-Stab mit Spannglied im Verbund nach Th. II. O.** und mit **Kriechen, Schwinden und
+  Relaxation** (auch Umlagerung auf Betonstahl), Relaxationsklasse am Spannstahlsatz, Tabelle Spannglieder mit den Verlusten,
+  Dateiversion 25, Tests t124a–m, Handbuch Kap. 20, Kurzdokus. Siehe `vorspannung_entwurf.md`, „Umsetzung P4“.
+  Volle Regression: 4988 Zeilen und 974 Dateien.
+- **Davor (1.1.2027):** V4.21.1 (nur Doku): Tutorial Antwortspektrum mit Beispiel 5 (erfundene „Übungsnorm“: anlegen, als
   JSON sichern, ergänzen, auswählen, rechnen; `screenshots.sh 5` prüft die Schritte in der App). Rechenkern unverändert.
 - **Davor (1.1.2027):** V4.21.0: Dialog **„Eigene Normen“** im Antwortspektrum (`spektren/eigene_normen.ts`,
   `dr-eigene-normen.ts`, Dateiversion 24, Test t123b, Handbuch 21.3, alle Sprachen), siehe Abschnitt 3a. Rechenkern unverändert. Volle
@@ -227,7 +231,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
      `zeitintegration_entwurf.md`.
   3. Zurückgestellt: künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben, `spektrum_beben_entwurf.md`), d2beam soll ein
      Lehrprogramm bleiben (Nutzer 27.12.2026). Die Anforderungen der Norm stehen im Handbuch 16.6.
-  4. Vorspannung: P4 (zeitabhängige Verluste) oder Biegestab mit Spannglied nach Th. II. O.; P2 (nachträglicher
+  4. Vorspannung: P4 und Th. II. O. beim Timoshenko-Stab sind fertig (V4.22.0), offen Kriechen beim Schichtenstab; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
   5. Tutorials, Kap. 20–23 und Kurzdoku übersetzen (en/es/fr/it).
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
@@ -321,7 +325,9 @@ Entwurf: `schichtenstab_entwurf.md`.
   V3.9.22: PDF-Tabelle „Schichtspannungen“: Textspalte nach dem längsten Text, Spannglied und erster Wert überdecken sich
   nicht mehr (Test t65i).
   **Offen bei der Vorspannung:** P2 nachträglicher Verbund (Reibung, Keilschlupf; zurückgestellt), P4 zeitabhängige
-  Verluste (Kriechen, Schwinden, Relaxation), Biegestab mit Spannglied nach Th. II. O. und mit Kriechen.
+  Verluste beim Schichtenstab, Bauphasen mit Spannglied. Beim Timoshenko-Stab seit V4.22.0 fertig (auch Th. II. O.).
+- Timoshenko-Stab ohne Bewehrung, Th. II. O. mit Kriechen: Im Moment zwischen den Knoten fehlt der Anteil −N·w aus den
+  Vordehnungen bei festen Enden. Verschwindet mit der Elementteilung. Beim Stab mit Bewehrung oder Spannglied ist er drin (`sg_wert`).
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: neu durchdenken, nicht aus Fortran übernehmen.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.

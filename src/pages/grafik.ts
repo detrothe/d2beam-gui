@@ -1614,7 +1614,8 @@ function draw_spannungslinien(two: Two) {
 
 //--------------------------------------------------------------------------------------------------------
 // Spannglieder: σ_p entlang der Stäbe als Fläche auf der Unterseite (Zug positiv), je Spannglied eine Farbe, dazu die
-// eingeprägte Vorspannung σ_p0 mit Übertragungslänge gestrichelt; der Abstand der Linien ist Δσ_p aus dem Verbund.
+// eingeprägte Vorspannung σ_p0 mit Übertragungslänge gestrichelt; der Abstand der Linien ist Δσ_p aus dem Verbund
+// (mit Zeitschritten einschließlich der Verluste aus Kriechen, Schwinden und Relaxation).
 // Nur für einen Lastfall bzw. eine Kombination (nicht für die Umhüllende). Werte mit der Maus.
 //--------------------------------------------------------------------------------------------------------
 const FARBEN_SPANN = ['#7b1fa2', '#00897b', '#e65100', '#5d4037', '#1565c0']

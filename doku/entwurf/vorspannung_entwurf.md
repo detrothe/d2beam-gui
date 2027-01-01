@@ -326,7 +326,8 @@ Rang-1-Kopplung in der Matrix das Kraftgrößenverfahren mit ΔP als Unbekannter
 
 # Zeitabhängige Verluste
 
-Kriechen und Schwinden gibt es beim Schichtenstab noch nicht. Vorschlag:
+**Beim Timoshenko-Stab mit Spannglied im Verbund und mit Betonstahl umgesetzt (V4.22.0), siehe „Umsetzung P4“ am Ende.** Beim
+Schichtenstab gibt es Kriechen und Schwinden noch nicht. Vorschlag:
 
 - **P1/P2:** pauschal über den Faktor der Kombination, z. B. $0{,}85 \cdot P$ für $t = \infty$. Ein Faktor auf
   $\varepsilon_{p0}$ entspricht einer kleineren Vordehnung; für Relaxation ist das genau, für Kriechen und Schwinden
@@ -402,7 +403,7 @@ darum in P1.
    Ersatzlasten.
 3. **P3 – ohne Verbund:** P3a linear Th. I. O. erledigt (V3.9.17), P3b nichtlinear erledigt (V3.9.18), P3c Th. II. O. im Hüllrohr
    erledigt (V3.9.19).
-4. **P4 – zeitabhängig:** Relaxation, mit Kriechen und Schwinden beim Schichtenstab.
+4. **P4 – zeitabhängig:** beim Timoshenko-Stab erledigt (V4.22.0), beim Schichtenstab offen.
 
 ## Umsetzung P1 (V3.7.35, 18. Dezember 2026)
 
@@ -494,3 +495,19 @@ t59i Meldungen. Die Vorschläge unten sind die ursprüngliche Liste.
 6. **Alte Vorspannung $\sigma_V$ beim Schichtenstab:** abweisen, wenn kein Spannstahlsatz da ist (Vorschlag), oder
    als Vordehnung $\sigma_V/E$ aller Fasern deuten wie beim Timoshenko-Stab?
 7. **P3 (ohne Verbund)** vorerst nur über Fachwerkstab mit starren Enden?
+
+## Umsetzung P4 beim Timoshenko-Stab und Th. II. O. (V4.22.0, 1. Januar 2027)
+
+- **Th. II. O.:** Abweisung in `cad_rechnen.ts` entfernt. Im Feldmoment fehlte der Anteil $-N\cdot w$ aus der Verformung der
+  Vorspannung bei festen Enden (`sg_wert`, Art 9). Ohne Verbund bleibt der Timoshenko-Stab abgewiesen.
+- **Kriechen und Schwinden:** Der Beton hat die freie Dehnung `kr_frei` [e0, γ, k0], daraus folgt mit
+  `ideell_zeit_vordehnung` die Vordehnung `kr_eps` des ganzen Querschnitts. Die Spannungsgeschichte steht als elastische
+  Betondehnung. Der Zuwachs im laufenden Schritt geht nicht über den effektiven Modul, sondern als Fixpunkt (`kr_ideell_korrektur`), weil der
+  Stahl seine Steifigkeit behält. Gilt auch für Betonstahl ohne Spannglied.
+- **Relaxation:** `spannstahl_relaxation.ts`, EN 1992-1-1, 3.3.2 mit äquivalenter Zeit (Anhang D). Klasse und $\rho_{1000}$ am
+  Spannstahlsatz (`relaxation`, Dateiversion 25, fehlt = keine; neue Sätze Klasse 2, 2,5 %). Die Beiwerte aller drei Klassen stimmen mit
+  der freien Bibliothek „Blueprints“ (Formeln 3.28 bis 3.30) und einem Beispiel von SOFiSTiK überein; die Norm selbst liegt nicht vor.
+- **Ausgabe:** Zustand je Kombination in `TSGKontext.kr_i`; Tabelle Spannglieder mit Δσ_p,c+s und Δσ_p,r.
+- **Beobachtung, nicht geändert:** Beim Timoshenko-Stab ohne Bewehrung und Spannglied fehlt nach Th. II. O. mit Kriechen derselbe Anteil
+  $-N\cdot w_{kr}$ im Moment zwischen den Knoten. Er verschwindet mit der Elementteilung.
+- Tests t124a–m, t60f.

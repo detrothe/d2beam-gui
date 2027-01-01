@@ -15,9 +15,14 @@
 // (Teilung an den Punkten des Spannglieds), M_V also ein Polynom 3. Grades.
 // Spannglied ohne Verbund (P3): zählt nicht zu A_i und I_i, nur N_V und M_V aus seiner Kraft; der Zuwachs ΔP kommt aus
 // spannglieder_ohne_verbund_rechnen (rechnen.ts) als eigene Elementlast.
+// Kriechen, Schwinden und Relaxation (Zeitschritte im Timoshenko-Stab, kr_…): Der Beton bekommt eine freie Dehnung, die
+// linear über die Höhe verläuft, ε_0(e) = e0 + k0 e, das Spannglied den Spannungsverlust Δσ_pr. Der Verbund hält beides
+// zusammen, im Querschnitt entstehen Eigenspannungen. Nach außen wirkt das wie eine Vordehnung eps und Vorkrümmung kap des
+// ganzen Querschnitts (ideell_zeit_vordehnung).
 // Reine Rechnung ohne DOM.
 
 import type { TSchichtLage } from './schicht_rechnen';
+import type { TRelaxation } from './spannstahl_relaxation';
 import type { TPolygonZeile } from './schichtquerschnitt';
 
 // Daten eines Teilelements (gesetzt in cad_rechnen, gelesen in rechnen)
@@ -34,6 +39,9 @@ export interface TIdeellSpann {
     e: [number, number, number];    // Abstand von der Systemlinie [m], nach unten positiv, bei x = 0, L/2, L (lokal)
     a: [number, number];            // Anteil der Vorspannung bei x = 0 und L
     ohne_verbund: boolean;
+    e2: number;                     // Mittel von e² über das Teilelement [m²]
+    fpk: number;                    // Zugfestigkeit [kN/m²], 0 = nicht bekannt
+    relaxation?: TRelaxation;       // fehlt = keine
 }
 
 export interface TIdeellWerte {
@@ -74,7 +82,7 @@ export function ideelle_werte(A: number, I: number, zso: number, h: number, Ec: 
         let m = 0
         for (let i = 0; i < 3; i++) m += w[i] * poly_wert(c, g[i]) ** 2
         if (!l.ohne_verbund) Ii += dA * m
-        spann.push({ name: l.spann, satz: l.satz ?? '', Ap: l.As / 1e4, e, a, ohne_verbund: l.ohne_verbund === true })
+        spann.push({ name: l.spann, satz: l.satz ?? '', Ap: l.As / 1e4, e, a, ohne_verbund: l.ohne_verbund === true, e2: m, fpk: (l.fpk ?? 0) * 1000, relaxation: l.relaxation })
         Es_p.push(l.Es)
     }
     return { A: Ai, I: Ii, zi, stahl: stahl.map((l) => ({ As: l.As / 1e4, e: stahl_z(l) - zi, Es: l.Es, satz: l.satz ?? '' })), spann, Ec, h, Es_p }
@@ -164,18 +172,70 @@ export function einspannung_vordehnung(NV: number[], MV: number[], L: number, EA
 }
 
 //------------------------------------------------------------------------------------------------
+// Zeitabhängige Dehnungen an einer Stelle (Zustand im Zeitschritt bzw. am Ende der Kombination)
+export interface TIdeellZeit {
+    e0: number; k0: number;         // freie Dehnung des Betons aus Kriechen und Schwinden: e0 + k0 e [-], [1/m]
+    eps: number; kap: number;       // daraus und aus der Relaxation: Vordehnung und Vorkrümmung des ganzen Querschnitts
+    relax: number[];                // je Spannglied: Verlust Δσ_pr aus Relaxation [kN/m²], positiv
+    verlust_cs: number[];           // je Spannglied: Änderung von σ_p aus Kriechen und Schwinden [kN/m²], negativ = Verlust
+}
+
+//------------------------------------------------------------------------------------------------
+// Abstand des Spannglieds i von der Systemlinie an der Stelle x [m] und Anteil seiner Vorspannung dort
+export function spann_e_bei(w: TIdeellWerte, i: number, x: number, L: number): number {
+    return poly_wert(poly_quadratisch(w.spann[i].e, L), x)
+}
+export function spann_anteil_bei(w: TIdeellWerte, i: number, x: number, L: number): number {
+    const a = w.spann[i].a
+    return a[0] + (a[1] - a[0]) * x / L
+}
+
+//------------------------------------------------------------------------------------------------
+// Vordehnung und Vorkrümmung des ganzen Querschnitts aus der freien Dehnung des Betons und der Relaxation:
+//   eps = (E_c A_cn e0 + E_c S_cn k0 + Σ A_p Δσ_pr) / EA_i,  kap = (E_c S_cn e0 + E_c I_cn k0 + Σ A_p Δσ_pr e_p) / EI_i
+// A_cn, S_cn, I_cn = Beton ohne die Flächen der Lagen. S_cn und I_cn als Rest aus A_i, I_i: eine gleichmäßige freie Dehnung
+// aller Teile gibt dann keine Krümmung, passend zu N = EA_i ε und M = EI_i κ ohne Kopplung
+export function ideell_zeit_vordehnung(w: TIdeellWerte, x: number, L: number, e0: number, k0: number, relax: number[]): { eps: number; kap: number } {
+    let A = w.A, S = 0, I = w.I
+    for (const st of w.stahl) {
+        const nA = st.Es / w.Ec * st.As
+        A -= nA
+        S -= nA * st.e
+        I -= nA * st.e * st.e
+    }
+    let N = 0, M = 0
+    for (let i = 0; i < w.spann.length; i++) {
+        const sp = w.spann[i]
+        const ep = spann_e_bei(w, i, x, L)
+        if (!sp.ohne_verbund) {
+            const nA = w.Es_p[i] / w.Ec * sp.Ap
+            A -= nA
+            S -= nA * ep
+            I -= nA * sp.e2                // wie in I_i
+        }
+        N += sp.Ap * relax[i]
+        M += sp.Ap * relax[i] * ep
+    }
+    const Ec = w.Ec * 1000                 // kN/m²
+    return { eps: (A * e0 + S * k0 + N / Ec) / w.A, kap: (S * e0 + I * k0 + M / Ec) / w.I }
+}
+
+//------------------------------------------------------------------------------------------------
 // Spannungen [N/mm²] an der Stelle x (lokal im Teilelement der Länge L) aus N, M des Gesamtquerschnitts [kN, kNm] und
 // der Vorspannung sigma_f [kN/m²] je Spannglied (schon mit dem Faktor des Lastfalls bzw. der Kombination):
 //   σ(e) = (N − N_V) / A_i + (M − M_V) e / I_i   im Beton, n σ(e) im Betonstahl, n_p σ(e_p) + σ_p0 a im Spannglied
 // Spannglied ohne Verbund: nur σ_p0 a + Δσ_p; zuwachs = Δσ_p aus ΔP
+// Mit zeit (Kriechen, Schwinden, Relaxation): Dehnung des Querschnitts um eps + kap e größer, Beton davon ohne e0 + k0 e,
+// Spannglied ohne den Relaxationsverlust
 // (Temperatur linear über die Höhe und gleiches α_T für Beton und Stahl: keine Eigenspannungen)
 export interface TIdeellSpannung {
     zbar: number; text: string; s: number; stahl: boolean; spann?: string; As?: number; satz?: string
     s0?: number                     // Spannglied: eingeprägte Vorspannung σ_p0 · a(x) [N/mm²] (ohne Verbundanteil)
+    cs?: number; pr?: number        // Spannglied: Änderung aus Kriechen und Schwinden bzw. aus Relaxation [N/mm²], negativ = Verlust
 }
 
 export function ideell_spannungen(w: TIdeellWerte, x: number, L: number, N: number, M: number,
-    sigma: { name: string; s: number; zuwachs: boolean }[]): TIdeellSpannung[] {
+    sigma: { name: string; s: number; zuwachs: boolean }[], zeit?: TIdeellZeit | null): TIdeellSpannung[] {
     let NV = 0, MV = 0
     const ep = w.spann.map((sp) => poly_wert(poly_quadratisch(sp.e, L), x))
     const ap = w.spann.map((sp) => sp.a[0] + (sp.a[1] - sp.a[0]) * x / L)
@@ -188,19 +248,35 @@ export function ideell_spannungen(w: TIdeellWerte, x: number, L: number, N: numb
         NV += sg.s * sp.Ap * ap[i]
         MV += sg.s * sp.Ap * ap[i] * ep[i]
     })
-    const sc = (e: number) => ((N - NV) / w.A + (M - MV) * e / w.I) / 1000
+    // Stahl: aus der Dehnung des Querschnitts, auf E_c bezogen; Beton: ohne seine freie Dehnung
+    const ss = (e: number) => {
+        let s = ((N - NV) / w.A + (M - MV) * e / w.I) / 1000
+        if (zeit) s += w.Ec * (zeit.eps + zeit.kap * e)
+        return s
+    }
+    const sc = (e: number) => {
+        let s = ss(e)
+        if (zeit) s -= w.Ec * (zeit.e0 + zeit.k0 * e)
+        return s
+    }
     const erg: TIdeellSpannung[] = [
         { zbar: 0, text: 'Beton', s: sc(-w.zi), stahl: false },
         { zbar: w.h * 100, text: 'Beton', s: sc(w.h - w.zi), stahl: false },
     ]
-    for (const st of w.stahl) erg.push({ zbar: (st.e + w.zi) * 100, text: 'Stahl', s: st.Es / w.Ec * sc(st.e), stahl: true, As: st.As * 1e4, satz: st.satz })
+    for (const st of w.stahl) erg.push({ zbar: (st.e + w.zi) * 100, text: 'Stahl', s: st.Es / w.Ec * ss(st.e), stahl: true, As: st.As * 1e4, satz: st.satz })
     w.spann.forEach((sp, i) => {
-        let zuwachs = w.Es_p[i] / w.Ec * sc(ep[i])
+        let zuwachs = w.Es_p[i] / w.Ec * ss(ep[i])
         if (sp.ohne_verbund) zuwachs = ds[i] / 1000
-        erg.push({
+        if (zeit) zuwachs -= zeit.relax[i] / 1000
+        const zeile: TIdeellSpannung = {
             zbar: (ep[i] + w.zi) * 100, text: 'Spannglied', s: zuwachs + s0[i] * ap[i] / 1000, stahl: true,
             spann: sp.name, As: sp.Ap * 1e4, satz: sp.satz, s0: s0[i] * ap[i] / 1000,
-        })
+        }
+        if (zeit) {
+            zeile.cs = zeit.verlust_cs[i] / 1000
+            zeile.pr = -zeit.relax[i] / 1000
+        }
+        erg.push(zeile)
     })
     return erg
 }

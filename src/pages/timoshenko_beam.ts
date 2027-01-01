@@ -1,6 +1,7 @@
 import { msg } from '@lit/localize';
 import { CElement, massen_konzentriert, traegheit_abweichung, type TNormalkraftKopplung } from "./element"
-import { einspannung_vordehnung, ideell_spannungen, spannglied_verlaengerung, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte } from "./ideell"
+import { einspannung_vordehnung, ideell_spannungen, ideell_zeit_vordehnung, spann_anteil_bei, spann_e_bei, spannglied_verlaengerung, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte, type TIdeellZeit } from "./ideell"
+import { relaxation_schritt, T_ENDE } from "./spannstahl_relaxation"
 
 import {
     lagerkraft, kombiTabelle, incr_neq, neq, u_lf, u0_komb, eigenform_container_u, maxValue_komb, maxValue_lf, eigenform_dyn, stabvorverformung_komb, R_internal
@@ -22,6 +23,8 @@ interface TSGKontext {
     edisp: number[]; edispG: number[]; wL: number; wLG: number; bw: number[]
     NL: number; VL: number; ML: number; normalkraft: number
     kr?: number[][] | null      // Kriechen und Schwinden: Vordehnungen (Verformungsverlauf im Stab)
+    // Querschnitt aus Beton und Stahl: Zustand für die Spannungen, an den Stellen wie kr (Abschnitte kr_grenzen)
+    kr_i?: { grenzen: number[], eps: number[][], frei: number[][], relax: number[][], cs: number[][] } | null
 }
 
 interface TSGWert extends TSGPunkt { disp: number }
@@ -113,6 +116,18 @@ export class CTimoshenko_beam extends CElement {
     kr_Sn: number[] = new Array(6).fill(0.0)
     kr_schwind_vor = false
     kr_et: number[][] = [[], [], []]   // E(t): seit dem letzten Merken angesetzte Vordehnungen (E/E(t) - 1)·Δ/E
+    // Querschnitt aus Beton und Stahl (ideell_bs): Der Beton kriecht und schwindet, der Stahl nicht. kr_frei = freie Dehnung
+    // des Betons [e0, γ, k0] je Stelle; kr_eps folgt daraus (kr_ideell_vordehnung). Die Spannungsgeschichte steht hier als
+    // elastische Dehnung des Betons [ε, V, κ]. Der Zuwachs im laufenden Schritt geht nicht über den effektiven Modul, sondern
+    // als freie Dehnung ein (Fixpunkt, kr_ideell_korrektur), weil der Stahl seine Steifigkeit behält.
+    kr_frei: number[][] = [[], [], []]
+    kr_phi_i = 0.0                  // φ des laufenden Schritts (statt kr_phih)
+    kr_im: number[][] = [[], [], []]     // im laufenden Schritt angesetztes Kriechen des Zuwachses
+    kr_dt = 0.0                     // Dauer des laufenden Schritts [Tage]
+    kr_relax: number[][] = []       // je Spannglied und Stelle: Relaxationsverlust [kN/m²], am Schrittanfang kr_relax_n
+    kr_relax_n: number[][] = []
+    kr_sp_n: number[][] = []        // je Spannglied und Stelle: σ_p ohne Relaxationsverlust am Schrittanfang
+    kr_cs: number[][] = []          // je Spannglied und Stelle: Änderung von σ_p aus Kriechen und Schwinden
     bau_akt_komb: (number[] | null)[] = []      // je Kombination: Verschiebung beim Einbau (lokal u1, w1, u2, w2) oder null
     // dazu die starren Enden beim Einbau: Knoten 1 und 2 (Richtungen des Knotens) und Drehung der Stabachse
     bau_akt_starr_komb: ({ u: number[], w: number[], phi: number } | null)[] = []
@@ -694,7 +709,21 @@ export class CTimoshenko_beam extends CElement {
     // Δε_cc = Σ ΔN_i/EA·[φ(t1,τ_i) - φ(t0,τ_i)]/1,05 (ebenso γ mit V/GA_s, κ mit M/EI) aus der Spannungsgeschichte,
     // dazu der Zuwachs des laufenden Schritts mit φ(t1, Schrittmitte) implizit (effektiver Modul K/(1 + φ_h)).
     kr_aktiv(): boolean {
-        return !!this.kr_beton && (this.kr_beton.kriechen || this.kr_beton.schwinden)
+        return !!this.kr_beton && (this.kr_beton.kriechen || this.kr_beton.schwinden || this.hat_relaxation())
+    }
+    // Spannglied im Verbund mit Relaxation: braucht auch ohne Kriechen und Schwinden Zeitschritte
+    hat_relaxation(): boolean {
+        if (!this.ideell_bs || !this.spann_ideell) return false
+        for (const sp of this.spann_ideell) {
+            if (!sp.ohne_verbund && sp.relaxation && sp.fpk > 0.0) return true
+        }
+        return false
+    }
+    kr_ideell(): boolean { return !!this.ideell_bs && this.kr_aktiv() }
+    // Feld, in dem die freien Dehnungen des Betons gesammelt werden
+    private kr_freie_dehnung(): number[][] {
+        if (this.ideell_bs) return this.kr_frei
+        return this.kr_eps
     }
     private kr_alter(T: number): number {
         return this.kr_beton!.alter_einbau + T - this.kr_T_ein
@@ -722,6 +751,12 @@ export class CTimoshenko_beam extends CElement {
         this.kr_sek = [0, 1, 2].map(() => new Array(n).fill(0.0))
         this.kr_et = [0, 1, 2].map(() => new Array(n).fill(0.0))
         this.kr_r.fill(0.0); this.kr_S.fill(0.0); this.kr_Sn.fill(0.0)
+        this.kr_frei = [0, 1, 2].map(() => new Array(n).fill(0.0))
+        this.kr_im = [0, 1, 2].map(() => new Array(n).fill(0.0))
+        this.kr_phi_i = 0.0
+        const n_spann = this.ideell_bs ? this.ideell_bs.spann.length : 0
+        const leer = () => Array.from({ length: n_spann }, () => new Array(n).fill(0.0))
+        this.kr_relax = leer(); this.kr_relax_n = leer(); this.kr_sp_n = leer(); this.kr_cs = leer()
         this.kr_hist = []
         this.kr_phih = 0.0
         this.kr_schwind_vor = !!this.kr_beton?.schwinden_vor_einbau
@@ -734,7 +769,107 @@ export class CTimoshenko_beam extends CElement {
             const p = this.sg_wert(ctx, xs[i], 0, NaN)
             s[0][i] = p.N; s[1][i] = p.V; s[2][i] = p.M
         }
+        if (this.ideell_bs) this.kr_betondehnungen(s, xs, ikomb)
         return s
+    }
+    // Querschnitt aus Beton und Stahl: statt N und M die elastische Dehnung und Krümmung des Betons (ersetzt s[0] und s[2])
+    private kr_betondehnungen(s: number[][], xs: number[], ikomb: number) {
+        const EA = this.emodul * this.area * this.faktor_dehn, EI = this.emodul * this.Iy
+        for (let i = 0; i < xs.length; i++) {
+            const { NV, MV } = this.vorspann_schnittgroessen(ikomb, xs[i])
+            s[0][i] = (s[0][i] - NV) / EA + this.kr_eps[0][i] - this.kr_frei[0][i]
+            s[2][i] = (s[2][i] - MV) / EI + this.kr_eps[2][i] - this.kr_frei[2][i]
+        }
+    }
+    // Schnittgrößen aus der Vordehnung der Spannglieder in der Kombination ikomb (Index ab 0) an der Stelle x
+    private vorspann_schnittgroessen(ikomb: number, x: number): { NV: number, MV: number } {
+        let NV = 0.0, MV = 0.0
+        const sigma = this.vorspannungen(ikomb)
+        for (let j = 0; j < sigma.length; j++) {
+            const sp = this.ideell_bs!.spann[j]
+            const N = sigma[j] * sp.Ap * spann_anteil_bei(this.ideell_bs!, j, x, this.sl)
+            NV += N
+            MV += N * spann_e_bei(this.ideell_bs!, j, x, this.sl)
+        }
+        return { NV, MV }
+    }
+    // σ_p0 je Spannglied [kN/m²] mit den Faktoren der Kombination ikomb
+    private vorspannungen(ikomb: number): number[] {
+        const summe: number[] = this.ideell_bs!.spann.map(() => 0.0)
+        if (!this.spann_ideell) return summe
+        for (let ie = 0; ie < neloads; ie++) {
+            const l = eload[ie]
+            if (l.element !== this.ielem || l.art !== 9) continue
+            const f = kombiTabelle[ikomb]?.[l.lf - 1] ?? 0.0
+            for (let j = 0; j < summe.length; j++) {
+                if (l.spannglied === '' || l.spannglied === this.ideell_bs!.spann[j].name) summe[j] += f * l.sigmaV
+            }
+        }
+        return summe
+    }
+    // σ_p je Spannglied und Stelle ohne den Relaxationsverlust; s = elastische Dehnungen des Betons an den Stellen xs
+    private kr_spannung_spannglied(s: number[][], xs: number[], ikomb: number): number[][] {
+        const w = this.ideell_bs!
+        const sigma0 = this.vorspannungen(ikomb)
+        const erg: number[][] = []
+        for (let j = 0; j < w.spann.length; j++) {
+            const Ep = w.Es_p[j] * 1000.0
+            const zeile: number[] = []
+            for (let i = 0; i < xs.length; i++) {
+                const e = spann_e_bei(w, j, xs[i], this.sl)
+                const dehnung = s[0][i] + this.kr_frei[0][i] + (s[2][i] + this.kr_frei[2][i]) * e
+                zeile.push(sigma0[j] * spann_anteil_bei(w, j, xs[i], this.sl) + Ep * dehnung)
+            }
+            erg.push(zeile)
+        }
+        return erg
+    }
+    // kr_eps = Vordehnung und Vorkrümmung des ganzen Querschnitts aus der freien Dehnung des Betons und der Relaxation
+    private kr_ideell_vordehnung() {
+        const xs = this.kr_stellen()
+        for (let i = 0; i < xs.length; i++) {
+            const relax = this.kr_relax.map((r) => r[i])
+            const v = ideell_zeit_vordehnung(this.ideell_bs!, xs[i], this.sl, this.kr_frei[0][i], this.kr_frei[2][i], relax)
+            this.kr_eps[0][i] = v.eps
+            this.kr_eps[1][i] = this.kr_frei[1][i]
+            this.kr_eps[2][i] = v.kap
+        }
+    }
+    // Querschnitt aus Beton und Stahl, nach jeder Gleichgewichtsrechnung im laufenden Schritt: Kriechen des Zuwachses ab der
+    // Schrittmitte und Relaxation mit den neuen Spannungen ansetzen (Fixpunkt); Rückgabe = größte relative Änderung
+    kr_ideell_korrektur(ikomb: number): number {
+        if (!this.kr_ideell()) return 0.0
+        const xs = this.kr_stellen()
+        const s = this.kr_schnittgroessen(ikomb)
+        const sp = this.kr_spannung_spannglied(s, xs, ikomb)
+        const c = this.kr_nachgiebigkeit()
+        const h = [1.0, 1.0, Math.max(this.h, 0.01)]       // Krümmung mal Höhe: vergleichbar mit einer Dehnung
+        let dmax = 0.0, gmax = 1.0e-9
+        for (let k = 0; k < 3; k++) for (let i = 0; i < xs.length; i++) {
+            const ziel = this.kr_phi_i * (s[k][i] - this.kr_sek[k][i]) * c[k]
+            const d = ziel - this.kr_im[k][i]
+            this.kr_frei[k][i] += d
+            this.kr_im[k][i] = ziel
+            dmax = Math.max(dmax, Math.abs(d) * h[k])
+            gmax = Math.max(gmax, Math.abs(this.kr_frei[k][i]) * h[k])
+        }
+        const w = this.ideell_bs!
+        for (let j = 0; j < w.spann.length; j++) {
+            const spann = w.spann[j]
+            if (spann.ohne_verbund || !spann.relaxation) continue
+            const sigma0 = this.vorspannungen(ikomb)[j]
+            const Ep = w.Es_p[j] * 1000.0
+            for (let i = 0; i < xs.length; i++) {
+                if (!(sigma0 * spann_anteil_bei(w, j, xs[i], this.sl) > 0.0)) continue      // noch nicht gespannt
+                const mittel = (this.kr_sp_n[j][i] + sp[j][i]) / 2.0
+                const neu = relaxation_schritt(spann.relaxation, spann.fpk, mittel, this.kr_relax_n[j][i], this.kr_dt)
+                dmax = Math.max(dmax, Math.abs(neu - this.kr_relax[j][i]) / Ep)
+                gmax = Math.max(gmax, neu / Ep)
+                this.kr_relax[j][i] = neu
+            }
+        }
+        this.kr_einspannkraefte()
+        return dmax / gmax
     }
     // E(t): der Zuwachs seit dem letzten Merken dehnt sich mit 1/E(t) statt 1/E: Vordehnung (E/E(t) - 1)·Δ/E.
     // Fixpunkt (nach jeder Gleichgewichtsiteration erneut), Rückgabe = größte relative Änderung
@@ -743,11 +878,12 @@ export class CTimoshenko_beam extends CElement {
         const f = 1.0 / e_faktor(this.kr_alter(T), this.kr_beton!) - 1.0
         const s = this.kr_schnittgroessen(ikomb)
         const c = this.kr_nachgiebigkeit()
+        const frei = this.kr_freie_dehnung()
         let dmax = 0.0, gmax = 0.0
         for (let k = 0; k < 3; k++) for (let i = 0; i < s[k].length; i++) {
             const ziel = f * (s[k][i] - this.kr_sek[k][i]) * c[k]
             const d = ziel - this.kr_et[k][i]
-            this.kr_eps[k][i] += d
+            frei[k][i] += d
             this.kr_et[k][i] = ziel
             dmax = Math.max(dmax, Math.abs(d)); gmax = Math.max(gmax, Math.abs(ziel))
         }
@@ -763,9 +899,10 @@ export class CTimoshenko_beam extends CElement {
         this.kr_sek = s
         if (this.kr_beton!.kriechen && ds.some((r) => r.some((v) => v !== 0.0))) this.kr_hist.push({ tau: this.kr_alter(T), s: ds, last: true })
     }
-    // Dehnung je Schnittgröße: N/EA, V/(G A_s) = V·η/EI, M/EI
+    // Dehnung je Schnittgröße: N/EA, V/(G A_s) = V·η/EI, M/EI (Beton und Stahl: N und M sind dort schon Dehnungen)
     private kr_nachgiebigkeit(): number[] {
         const EI = this.emodul * this.Iy, EA = this.emodul * this.area * this.faktor_dehn
+        if (this.ideell_bs) return [1.0, this.eta / EI, 1.0]
         return [1.0 / EA, this.eta / EI, 1.0 / EI]
     }
     // Schrittweitensteuerung: größter Zuwachs der Kriechzahl im Schritt T0 -> T1 für die Spannungen aus Lasten und
@@ -790,16 +927,24 @@ export class CTimoshenko_beam extends CElement {
             const e = schwindmass(Infinity, b, this.kr_h0)
             if (e !== 0.0) d = Math.max(d, Math.abs((e - schwindmass(a, b, this.kr_h0)) / e))
         }
+        if (this.hat_relaxation() && 24.0 * T < T_ENDE) d = Math.max(d, 1.0)       // Relaxation noch nicht am Endwert
         return d
     }
-    kr_schritt(T0: number, T1: number) {
+    kr_schritt(T0: number, T1: number, ikomb = 0) {
         if (!this.kr_aktiv()) return
+        const frei = this.kr_freie_dehnung()
+        if (this.ideell_bs) {
+            this.kr_dt = T1 - T0
+            this.kr_relax_n = this.kr_relax.map((r) => r.slice())
+            this.kr_sp_n = this.kr_spannung_spannglied(this.kr_sek, this.kr_stellen(), ikomb)
+            for (const r of this.kr_im) r.fill(0.0)
+        }
         const b = this.kr_beton!, a0 = this.kr_alter(T0), a1 = this.kr_alter(T1)
         const c = this.kr_nachgiebigkeit()
         if (b.kriechen) {
             for (const h of this.kr_hist) {
                 const f = (kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0)) / 1.05
-                if (f !== 0.0) for (let k = 0; k < 3; k++) for (let i = 0; i < h.s[k].length; i++) this.kr_eps[k][i] += f * h.s[k][i] * c[k]
+                if (f !== 0.0) for (let k = 0; k < 3; k++) for (let i = 0; i < h.s[k].length; i++) frei[k][i] += f * h.s[k][i] * c[k]
             }
             this.kr_tau_mitte = Math.sqrt(a0 * a1)
             this.kr_phih = kriechzahl(a1, this.kr_tau_mitte, b, this.kr_h0) / 1.05
@@ -808,14 +953,22 @@ export class CTimoshenko_beam extends CElement {
         if (b.e_t) this.kr_phih += 1.0 / e_faktor(Math.sqrt(a0 * a1), b) - 1.0
         if (b.schwinden) {
             const de = schwindmass(a1, b, this.kr_h0) - (this.kr_schwind_vor ? 0.0 : schwindmass(a0, b, this.kr_h0))
-            for (let i = 0; i < this.kr_eps[0].length; i++) this.kr_eps[0][i] += de
+            for (let i = 0; i < frei[0].length; i++) frei[0][i] += de
             this.kr_schwind_vor = false
+        }
+        if (this.ideell_bs) {
+            this.kr_phi_i = this.kr_phih
+            this.kr_phih = 0.0                   // volle Steifigkeit, siehe kr_ideell_korrektur
         }
         this.kr_einspannkraefte()
         this.kr_Sn = this.kr_S.slice()
     }
     // Ende des Zeitschritts: Zuwachs des Schritts mit φ_h zu den Vordehnungen, in die Spannungsgeschichte
-    kr_bestaetigen() {
+    kr_bestaetigen(ikomb = 0) {
+        if (this.kr_ideell()) {
+            this.kr_ideell_bestaetigen(ikomb)
+            return
+        }
         if (!this.kr_aktiv() || this.kr_phih === 0.0) return
         const dS = this.kr_S.map((v, i) => v - this.kr_Sn[i])
         const kriechen = this.kr_beton!.kriechen
@@ -831,9 +984,26 @@ export class CTimoshenko_beam extends CElement {
         this.kr_phih = 0.0
         this.kr_einspannkraefte()
     }
+    // dasselbe für den Querschnitt aus Beton und Stahl: das Kriechen des Zuwachses steckt schon in kr_frei
+    private kr_ideell_bestaetigen(ikomb: number) {
+        const xs = this.kr_stellen()
+        const s = this.kr_schnittgroessen(ikomb)
+        const sp = this.kr_spannung_spannglied(s, xs, ikomb)
+        for (let j = 0; j < sp.length; j++) {
+            for (let i = 0; i < xs.length; i++) this.kr_cs[j][i] += sp[j][i] - this.kr_sp_n[j][i]
+        }
+        if (this.kr_beton!.kriechen) {
+            const ds = s.map((r, k) => r.map((v, i) => v - this.kr_sek[k][i]))
+            this.kr_hist.push({ tau: this.kr_tau_mitte, s: ds, last: false })
+        }
+        this.kr_sek = s
+        this.kr_phi_i = 0.0
+        for (const r of this.kr_im) r.fill(0.0)
+    }
     // Einspannkräfte (lokal, wie re der Elementlasten) der Vordehnungen: Kragarm links eingespannt, Endverformung
     // d0 = (u, w, φ) am rechten Ende, dann r = -K[:, 3..5]·d0
     private kr_einspannkraefte() {
+        if (this.ideell_bs) this.kr_ideell_vordehnung()
         const f = this.kr_feld_kragarm(this.kr_eps, this.sl)
         // Vordehnungen stecken im Beton: Einspannkräfte mit der Stabsteifigkeit ohne Bettung
         const K = (i: number, j: number) => this.estm[i][j] - this.estmB[i][j]
@@ -2106,7 +2276,33 @@ export class CTimoshenko_beam extends CElement {
                 : lf < nlastfaelle ? (l.lf - 1 === lf ? 1 : 0) : (kombiTabelle[lf - nlastfaelle]?.[l.lf - 1] ?? 0)
             if (f !== 0) sigma.push({ name: l.spannglied, s: f * l.sigmaV, zuwachs: l.ist_zuwachs })
         }
-        return ideell_spannungen(this.ideell_bs, Math.min(Math.max(x, 0), this.sl), this.sl, N, M, sigma)
+        const x_stab = Math.min(Math.max(x, 0), this.sl)
+        return ideell_spannungen(this.ideell_bs, x_stab, this.sl, N, M, sigma, this.ideell_zeit_bei(x_stab, lf))
+    }
+
+    // Zustand aus Kriechen, Schwinden und Relaxation für die Spannungen, null = keine Zeitschritte gerechnet
+    private kr_zustand_spannungen() {
+        if (!this.kr_ideell() || (THIIO_flag === 0 && matprop_flag === 0)) return null
+        const gerechnet = this.kr_eps.some((r) => r.some((v) => v !== 0.0))
+        if (!gerechnet) return null
+        const kopie = (feld: number[][]) => feld.map((r) => r.slice())
+        return { grenzen: this.kr_grenzen.slice(), eps: kopie(this.kr_eps), frei: kopie(this.kr_frei), relax: kopie(this.kr_relax), cs: kopie(this.kr_cs) }
+    }
+
+    // derselbe Zustand in der Kombination lf an der Stelle x, zwischen den Stellen quadratisch wie die Vordehnungen
+    private ideell_zeit_bei(x: number, lf: number): TIdeellZeit | null {
+        if (THIIO_flag === 0 && matprop_flag === 0) return null
+        const z = this.sg_kontext_komb[lf]?.kr_i
+        if (!z) return null
+        let j = 0
+        while (j + 2 < z.grenzen.length && x > z.grenzen[j + 1] * this.sl) j++
+        const xa = z.grenzen[j] * this.sl, h = (z.grenzen[j + 1] - z.grenzen[j]) * this.sl
+        const t = h > 0.0 ? (x - xa) / h : 0.0
+        const wert = (r: number[]) => {
+            const a = r[3 * j], m = r[3 * j + 1], e = r[3 * j + 2]
+            return a + (-3.0 * a + 4.0 * m - e) * t + (2.0 * a - 4.0 * m + 2.0 * e) * t * t
+        }
+        return { e0: wert(z.frei[0]), k0: wert(z.frei[2]), eps: wert(z.eps[0]), kap: wert(z.eps[2]), relax: z.relax.map(wert), verlust_cs: z.cs.map(wert) }
     }
 
     //---------------------------------------------------------------------------------------------
@@ -2535,7 +2731,8 @@ export class CTimoshenko_beam extends CElement {
         return {
             ielem, iLastf, edisp, edispG, wL, wLG, bw,
             NL: this.NL, VL: this.VL, ML: this.ML, normalkraft: this.normalkraft,
-            kr: !(THIIO_flag === 0 && matprop_flag === 0) && this.kr_aktiv() && this.kr_eps.some((r) => r.some((v) => v !== 0.0)) ? this.kr_eps.map((r) => r.slice()) : null
+            kr: !(THIIO_flag === 0 && matprop_flag === 0) && this.kr_aktiv() && this.kr_eps.some((r) => r.some((v) => v !== 0.0)) ? this.kr_eps.map((r) => r.slice()) : null,
+            kr_i: this.kr_zustand_spannungen()
         }
     }
 
@@ -3153,6 +3350,7 @@ export class CTimoshenko_beam extends CElement {
                             ux += f.u * fact; uxG += f.u * fact
                             wx += f.w * fact; wxG += f.w * fact
                             phix += f.phi * fact; phixG += f.phi * fact
+                            if (NL2 < 0.0) Mx = Mx - NL2 * f.w * fact
                         }
                         else if (ist_weglast(eload[ieload].art)) {         // Knotenverformung, Versetzung
 
@@ -3167,6 +3365,7 @@ export class CTimoshenko_beam extends CElement {
             if (ctx.kr) {
                 const f = this.kr_feld(ctx.kr, x)
                 ux += f.u; uxG += f.u; wx += f.w; wxG += f.w; phix -= f.phi; phixG -= f.phi
+                if (NL2 < 0.0 && this.ideell_bs) Mx = Mx - NL2 * f.w
             }
 
             disp = Math.sqrt(ux * ux + wx * wx) * 1000.0

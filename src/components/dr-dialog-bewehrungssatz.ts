@@ -8,6 +8,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 import { ALPHA_T_STAHL, EIGENE_WERTE, TBewehrungssatz, TBewehrungsLage, as_aus_n_d, bewehrungssatz_pruefen } from '../pages/schichtquerschnitt';
 import { aktive_norm, type TStahlSorte } from '../pages/normen';
+import { RHO_1000, type TRelaxKlasse } from '../pages/spannstahl_relaxation';
 import { spann_grenzen_satz } from '../pages/spann_grenzen';
 import { myFormat } from '../pages/utility';
 import { schmal_css } from '../styles/dialog-css';
@@ -15,7 +16,7 @@ import { schmal_css } from '../styles/dialog-css';
 
 function bewehrungssatz_standard(name: string, art?: 'spann'): TBewehrungssatz {
    const n = aktive_norm(), s = sorten_von(art).find((s) => s.name === (art === 'spann' ? n.spannstahl_default : n.stahl_default))!;
-   if (art === 'spann') return { name, art, sorte: s.name, norm: n.id, Es: s.Es, stahl_nl: { ...s }, lagen: [{ n: null, d: null, As: 10, z: 0 }] };
+   if (art === 'spann') return { name, art, sorte: s.name, norm: n.id, Es: s.Es, stahl_nl: { ...s }, relaxation: { klasse: 2, rho1000: RHO_1000[2] }, lagen: [{ n: null, d: null, As: 10, z: 0 }] };
    return { name, sorte: s.name, norm: n.id, Es: s.Es, stahl_nl: { ...s }, lagen: [{ n: 4, d: 20, As: as_aus_n_d(4, 20), z: 55 }] };
 }
 
@@ -179,6 +180,39 @@ export class drDialogBewehrungssatz extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   private relaxation_auswahl() {
+      // Relaxation nach EN 1992-1-1, 3.3.2: Klasse und Verlust ρ_1000
+      if (this.b.art !== 'spann') return '';
+      const r = this.b.relaxation;
+      let klasse = '';
+      if (r) klasse = String(r.klasse);
+      const klasse_gewaehlt = (e: Event) => {
+         const k = Number((e.target as HTMLSelectElement).value);
+         if (k === 1 || k === 2 || k === 3) this.b = { ...this.b, relaxation: { klasse: k as TRelaxKlasse, rho1000: RHO_1000[k as TRelaxKlasse] } };
+         else this.b = { ...this.b, relaxation: undefined };
+      };
+      const rho_geaendert = (e: Event) => {
+         const text = (e.target as HTMLInputElement).value.replace(/,/g, '.').trim();
+         const v = Number(text);
+         if (!r) return;
+         if (text !== '' && v >= 0) this.b = { ...this.b, relaxation: { klasse: r.klasse, rho1000: v } };
+         else (e.target as HTMLInputElement).value = String(r.rho1000);      // ungültig: alten Wert wieder zeigen
+      };
+      return html`<div class="kasten">
+         <p class="titel">${msg('Relaxation')} <span class="hinweis">(EN 1992-1-1, 3.3.2)</span></p>
+         <p>${msg('Klasse')}: <select id="id_bw_relaxation" @change=${klasse_gewaehlt}>
+            <option value="" ?selected=${klasse === ''}>${msg('keine')}</option>
+            <option value="1" ?selected=${klasse === '1'}>${msg('1: Draht, Litze, normal')}</option>
+            <option value="2" ?selected=${klasse === '2'}>${msg('2: Draht, Litze, niedrig')}</option>
+            <option value="3" ?selected=${klasse === '3'}>${msg('3: Stäbe')}</option>
+         </select>
+         ${r ? html`&nbsp; ρ<sub>1000</sub>: <input id="id_bw_rho1000" type="number" step="any" min="0" .value=${String(r.rho1000)} @change=${rho_geaendert} /> %` : ''}</p>
+         <p class="hinweis">${msg('Wirkt nur beim Timoshenko-Stab mit Spannglied im Verbund, wenn die Kombination eine Dauer hat.')}
+            ${r && !this.b.stahl_nl ? msg('Dafür braucht der Stahl Festigkeiten: Wähle eine Sorte oder „eigene Werte“.') : ''}</p>
+      </div>`;
+   }
+
+   //----------------------------------------------------------------------------------------------
    private spann_grenzen_text() {
       // Grenzen der Spannstahlspannung nach EN 1992-1-1 zur gewählten Sorte
       if (this.b.art !== 'spann') return '';
@@ -201,13 +235,14 @@ export class drDialogBewehrungssatz extends LitElement {
          <p>${msg('Art')}: <select @change=${(e: Event) => {
                const art = (e.target as HTMLSelectElement).value === 'spann' ? 'spann' as const : undefined;
                const std = bewehrungssatz_standard(this.b.name, art);
-               this.b = { ...this.b, art, sorte: std.sorte, norm: std.norm, Es: std.Es, stahl_nl: std.stahl_nl };
+               this.b = { ...this.b, art, sorte: std.sorte, norm: std.norm, Es: std.Es, stahl_nl: std.stahl_nl, relaxation: std.relaxation };
             }}>
             <option value="" ?selected=${this.b.art !== 'spann'}>${msg('Betonstahl')}</option>
             <option value="spann" ?selected=${this.b.art === 'spann'}>${msg('Spannstahl (für ein Spannglied)')}</option>
          </select></p>
 
          ${this.stahl_auswahl()}
+         ${this.relaxation_auswahl()}
          ${this.spann_grenzen_text()}
 
          <div class="tabelle_rollt"><dr-tabelle id="id_bw_tabelle" nzeilen="1" nspalten="5"

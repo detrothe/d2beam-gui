@@ -90,7 +90,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 24;
+const DATEI_VERSION = 25;
 
 let lastFileHandle = 'documents';
 
@@ -1135,6 +1135,7 @@ export function str_inputToJSON() {
                                     // 23: Stab.voute_lage 3 (eigene Werte) mit Stab.versatz_a, versatz_e (Rubin-Stab, cm, fehlt = 0)
                                     // 24: antwortspektrum.norm und zeitverlauf.beben.norm (TEigeneNorm: Werte der eigenen Norm, id 'EIGEN:<Name>';
                                     //     fehlt = eingebautes Spektrum)
+                                    // 25: bewehrungssaetze[].relaxation (TRelaxation: klasse 1 bis 3, rho1000 in %, fehlt = keine Relaxation)
 
             system: system,
             dateiname: currentFilename,

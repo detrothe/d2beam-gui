@@ -15,6 +15,7 @@
 // Reine Rechnung ohne DOM, Probe scripts/apptest/nachrechnung/spannglied.ts.
 
 import type { TSchichtLage } from './schicht_rechnen';
+import { relaxation_aus_datei } from './spannstahl_relaxation';
 import { ALPHA_T_STAHL, type TBewehrungsLage, type TBewehrungssatz, type TPolygonZeile } from './schichtquerschnitt';
 
 export interface TSpanngliedPunkt {
@@ -185,6 +186,7 @@ export function spannglied_lage(g: TSpannglied, satz: TBewehrungssatz, s0: numbe
         lage: { n: null, d: null, As: Ap, z: 0, bezug: 'o' } as TBewehrungsLage, As: Ap, Es: satz.Es > 0 ? satz.Es : 195000,
         alphaT: satz.alpha_T ?? ALPHA_T_STAHL, satz: satz.name, stahl: satz.stahl_nl ?? null, spann: g.name,
         ohne_verbund: spannglied_ohne_verbund(g),
+        fpk: satz.stahl_nl ? satz.stahl_nl.fyk * satz.stahl_nl.k : 0, relaxation: relaxation_aus_datei(satz.relaxation),
         z_bei, vd_anteil: (x: number) => vorspann_anteil(g, s0 + x),
     }
 }

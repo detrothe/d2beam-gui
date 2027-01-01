@@ -473,9 +473,8 @@ und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>i</mi></msub><annotation encoding="application/x-tex">I_i</annotation></semantics></math>:
 Der Spannstahl zählt mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>p</mi></msub><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><mi>/</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">n_p = E_p/E</annotation></semantics></math>
-zum Querschnitt (dazu im ersten Beispiel mehr). Für die Theorie II.
-Ordnung oder den gerissenen Zustand brauchst du den Schichtenstab
-(Variante in Beispiel 4).</li>
+zum Querschnitt (dazu im ersten Beispiel mehr). Für den gerissenen
+Zustand brauchst du den Schichtenstab (Variante in Beispiel 4).</li>
 </ul>
 <h2 data-number="1.2" id="die-vorzeichen"><span
 class="header-section-number">1.2</span> Die Vorzeichen</h2>
@@ -1691,12 +1690,12 @@ Fehler.</li>
 <h1 data-number="6" id="wie-geht-es-weiter"><span
 class="header-section-number">6</span> Wie geht es weiter?</h1>
 <ul>
-<li><strong>Schichtenstab:</strong> Für den gerissenen Zustand,
-nichtlineares Material und die Theorie II. Ordnung nimmst du den
-Schichtenstab, also einen <strong>Bernoulli-Stab</strong> mit einem
-Schichtenquerschnitt. Spannglied und Vorspannung gibst du genauso ein;
-der Spannstahl ist dann eine Lage im Querschnitt, und d2beam rechnet
-über die Dehnung jeder Schicht.</li>
+<li><strong>Schichtenstab:</strong> Für den gerissenen Zustand und
+nichtlineares Material nimmst du den Schichtenstab, also einen
+<strong>Bernoulli-Stab</strong> mit einem Schichtenquerschnitt.
+Spannglied und Vorspannung gibst du genauso ein; der Spannstahl ist dann
+eine Lage im Querschnitt, und d2beam rechnet über die Dehnung jeder
+Schicht.</li>
 <li><strong>Theorie II. Ordnung ohne Verbund:</strong> Das Spannglied im
 Hüllrohr folgt der Biegelinie. Seine Druckkraft auf den Beton lässt den
 Stab deshalb nicht knicken, es zählt nur die äußere Normalkraft.</li>
@@ -1708,9 +1707,13 @@ zählt beim Timoshenko-Stab ebenfalls zu den ideellen Querschnittswerten
 verkürzt einen Stab um ein vorgegebenes Maß, etwa ein Zugband, das
 nachgespannt wird.</li>
 <li><strong>Zeitabhängige Verluste:</strong> Kriechen, Schwinden und
-Relaxation sind in d2beam beim Spannglied noch nicht eingebaut. Pauschal
-kannst du sie mit einem Faktor auf den Lastfall Vorspannung in einer
-Kombination berücksichtigen, zum Beispiel 0,85 für
+Relaxation rechnet d2beam beim Timoshenko-Stab mit Spannglied im
+Verbund. Gib dafür am Querschnitt die Betonparameter, im Spannstahlsatz
+die Relaxationsklasse und in der Kombination eine Dauer ein. Die Tabelle
+„Spannglieder“ zeigt dann die Verluste getrennt. Die Theorie mit einem
+Zahlenbeispiel steht im Theorie-Handbuch, Kapitel 20. Sonst kannst du
+die Verluste pauschal mit einem Faktor auf den Lastfall Vorspannung in
+einer Kombination berücksichtigen, zum Beispiel 0,85 für
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">t = \infty</annotation></semantics></math>.</li>
 <li><strong>Grenzen nach EN 1992-1-1:</strong> Nach dem Lösen darf
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mi>m</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{pm0}</annotation></semantics></math>

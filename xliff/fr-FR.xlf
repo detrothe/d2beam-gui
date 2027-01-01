@@ -7103,10 +7103,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Die Grenze 5.10.3 gilt nur, wenn die Kombination den Zustand direkt nach dem Spannen beschreibt.</source>
   <target>La limite de 5.10.3 ne vaut que si la combinaison décrit l'état juste après la mise en tension.</target>
 </trans-unit>
-<trans-unit id="seaa0c73e0de73c77">
-  <source>Kriechen, Schwinden und Relaxation berücksichtigt d2beam beim Spannglied nur, wenn du sie über den Faktor der Vorspannung in der Kombination erfasst.</source>
-  <target>d2beam ne tient compte du fluage, du retrait et de la relaxation pour le câble que si tu les introduis par le facteur de la précontrainte dans la combinaison.</target>
-</trans-unit>
 <trans-unit id="se460af7100e84f70">
   <source>Gerechnet ist der ungerissene Querschnitt. Reißt der Beton, ist σ_p größer.</source>
   <target>Le calcul utilise la section non fissurée. Si le béton se fissure, σ_p est plus grand.</target>
@@ -8098,14 +8094,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="scc5f8dfab04c6756">
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
   <target>Câble sans adhérence : au second ordre seulement dans des barres de Bernoulli à section multicouche, pas dans des barres de Timoshenko</target>
-</trans-unit>
-<trans-unit id="s35ed702c45760228">
-  <source>Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
-  <target>Barre de Timoshenko avec armature ou câble : le fluage viendra dans une étape ultérieure</target>
-</trans-unit>
-<trans-unit id="s7d1b1145ef964e8a">
-  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab nur nach Theorie I. Ordnung; für Th. II. O. den Bernoulli-Stab mit Schichtenquerschnitt nehmen</source>
-  <target>Précontrainte par câble dans les barres de Timoshenko seulement au premier ordre ; pour le second ordre utilise la barre de Bernoulli à section multicouche</target>
 </trans-unit>
 <trans-unit id="se3e1b353e3f14950">
   <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
@@ -9738,6 +9726,50 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sa09aaa7fdb66a3e7">
   <source>Eigene Norm: Die Form des Spektrums, das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
   <target>Norme personnelle : la forme du spectre, la méthode des forces latérales avec sa limite pour T_1, le coefficient θ et le déplacement entre étages suivent l’EN 1998-1. Vérifie toi-même si ta norme s’en écarte. Il n’y a pas de spectre vertical ici.</target>
+</trans-unit>
+<trans-unit id="s7f43af9723747d1e">
+  <source>Relaxation</source>
+  <target>Relaxation</target>
+</trans-unit>
+<trans-unit id="se5f44a5b33c2843e">
+  <source>1: Draht, Litze, normal</source>
+  <target>1 : fil, toron, normale</target>
+</trans-unit>
+<trans-unit id="s85c0979225dbb0ce">
+  <source>2: Draht, Litze, niedrig</source>
+  <target>2 : fil, toron, basse</target>
+</trans-unit>
+<trans-unit id="s2cc80394f941ad54">
+  <source>3: Stäbe</source>
+  <target>3 : barres</target>
+</trans-unit>
+<trans-unit id="sab24375202d23b19">
+  <source>Wirkt nur beim Timoshenko-Stab mit Spannglied im Verbund, wenn die Kombination eine Dauer hat.</source>
+  <target>N’agit que pour la barre de Timoshenko avec câble adhérent, si la combinaison a une durée.</target>
+</trans-unit>
+<trans-unit id="s797a23c3220f6616">
+  <source>Dafür braucht der Stahl Festigkeiten: Wähle eine Sorte oder „eigene Werte“.</source>
+  <target>Pour cela, l’acier a besoin de résistances : choisis une nuance ou « valeurs propres ».</target>
+</trans-unit>
+<trans-unit id="s3d4d5d386ce6a1f0">
+  <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Timoshenko-Stab, Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
+  <target>Le fluage, le retrait et la relaxation ne sont pas inclus ici. Donne une durée à la combinaison (barre de Timoshenko, câble adhérent) ou prends-les en compte avec le facteur de la précontrainte.</target>
+</trans-unit>
+<trans-unit id="s891fd647043f00f4">
+  <source>Spannglied <x id="0" equiv-text="${namen}"/>: ohne Relaxation gerechnet, im Spannstahlsatz ist keine Relaxationsklasse gewählt oder die Festigkeit fehlt.</source>
+  <target>Câble <x id="0" equiv-text="${namen}"/> : calculé sans relaxation, aucune classe de relaxation n’est choisie dans le jeu d’acier de précontrainte ou la résistance manque.</target>
+</trans-unit>
+<trans-unit id="sb00b8a3eaa39ba78">
+  <source>aus Kriechen und Schwinden des Betons</source>
+  <target>dû au fluage et au retrait du béton</target>
+</trans-unit>
+<trans-unit id="sc8389c639decc623">
+  <source>aus der Relaxation des Spannstahls</source>
+  <target>dû à la relaxation de l’acier de précontrainte</target>
+</trans-unit>
+<trans-unit id="sa3818f0f45c7206e">
+  <source>Mit Zeitschritten gerechnet: Δσ_p,c+s = Änderung aus Kriechen und Schwinden des Betons (mit der elastischen Rückfederung, wenn die Vorspannung nachlässt), Δσ_p,r = Verlust aus der Relaxation des Spannstahls; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</source>
+  <target>Calculé avec des pas de temps : Δσ_p,c+s = variation due au fluage et au retrait du béton (avec le retour élastique quand la précontrainte diminue), Δσ_p,r = perte due à la relaxation de l’acier de précontrainte ; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</target>
 </trans-unit>
 </body>
 </file>

@@ -7104,10 +7104,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Die Grenze 5.10.3 gilt nur, wenn die Kombination den Zustand direkt nach dem Spannen beschreibt.</source>
   <target>El límite de 5.10.3 solo vale si la combinación describe el estado inmediatamente después del tesado.</target>
 </trans-unit>
-<trans-unit id="seaa0c73e0de73c77">
-  <source>Kriechen, Schwinden und Relaxation berücksichtigt d2beam beim Spannglied nur, wenn du sie über den Faktor der Vorspannung in der Kombination erfasst.</source>
-  <target>d2beam solo tiene en cuenta la fluencia, la retracción y la relajación en el tendón si las incluyes mediante el factor del pretensado en la combinación.</target>
-</trans-unit>
 <trans-unit id="se460af7100e84f70">
   <source>Gerechnet ist der ungerissene Querschnitt. Reißt der Beton, ist σ_p größer.</source>
   <target>El cálculo usa la sección no fisurada. Si el hormigón se fisura, σ_p es mayor.</target>
@@ -8099,14 +8095,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="scc5f8dfab04c6756">
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
   <target>Tendón sin adherencia: con teoría de segundo orden solo en barras de Bernoulli con sección por capas, no en barras de Timoshenko</target>
-</trans-unit>
-<trans-unit id="s35ed702c45760228">
-  <source>Timoshenko-Stab mit Bewehrung bzw. Spannglied: Kriechen kommt in einer späteren Ausbaustufe</source>
-  <target>Barra de Timoshenko con armadura o tendón: la fluencia vendrá en una etapa posterior</target>
-</trans-unit>
-<trans-unit id="s7d1b1145ef964e8a">
-  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab nur nach Theorie I. Ordnung; für Th. II. O. den Bernoulli-Stab mit Schichtenquerschnitt nehmen</source>
-  <target>Pretensado mediante tendón en barras de Timoshenko solo con teoría de primer orden; para segundo orden usa la barra de Bernoulli con sección por capas</target>
 </trans-unit>
 <trans-unit id="se3e1b353e3f14950">
   <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
@@ -9739,6 +9727,50 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="sa09aaa7fdb66a3e7">
   <source>Eigene Norm: Die Form des Spektrums, das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
   <target>Norma propia: la forma del espectro, el método de las fuerzas laterales con su límite para T_1, el coeficiente θ y el desplazamiento entre plantas siguen EN 1998-1. Comprueba tú mismo si tu norma se aparta de ello. Aquí no hay espectro vertical.</target>
+</trans-unit>
+<trans-unit id="s7f43af9723747d1e">
+  <source>Relaxation</source>
+  <target>Relajación</target>
+</trans-unit>
+<trans-unit id="se5f44a5b33c2843e">
+  <source>1: Draht, Litze, normal</source>
+  <target>1: alambre, cordón, normal</target>
+</trans-unit>
+<trans-unit id="s85c0979225dbb0ce">
+  <source>2: Draht, Litze, niedrig</source>
+  <target>2: alambre, cordón, baja</target>
+</trans-unit>
+<trans-unit id="s2cc80394f941ad54">
+  <source>3: Stäbe</source>
+  <target>3: barras</target>
+</trans-unit>
+<trans-unit id="sab24375202d23b19">
+  <source>Wirkt nur beim Timoshenko-Stab mit Spannglied im Verbund, wenn die Kombination eine Dauer hat.</source>
+  <target>Solo actúa en la barra de Timoshenko con tendón adherente, si la combinación tiene una duración.</target>
+</trans-unit>
+<trans-unit id="s797a23c3220f6616">
+  <source>Dafür braucht der Stahl Festigkeiten: Wähle eine Sorte oder „eigene Werte“.</source>
+  <target>Para ello el acero necesita resistencias: elige un tipo o «valores propios».</target>
+</trans-unit>
+<trans-unit id="s3d4d5d386ce6a1f0">
+  <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Timoshenko-Stab, Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
+  <target>La fluencia, la retracción y la relajación no están incluidas aquí. Da una duración a la combinación (barra de Timoshenko, tendón adherente) o tenlas en cuenta con el factor del pretensado.</target>
+</trans-unit>
+<trans-unit id="s891fd647043f00f4">
+  <source>Spannglied <x id="0" equiv-text="${namen}"/>: ohne Relaxation gerechnet, im Spannstahlsatz ist keine Relaxationsklasse gewählt oder die Festigkeit fehlt.</source>
+  <target>Tendón <x id="0" equiv-text="${namen}"/>: calculado sin relajación, en el conjunto de acero de pretensado no hay clase de relajación elegida o falta la resistencia.</target>
+</trans-unit>
+<trans-unit id="sb00b8a3eaa39ba78">
+  <source>aus Kriechen und Schwinden des Betons</source>
+  <target>por fluencia y retracción del hormigón</target>
+</trans-unit>
+<trans-unit id="sc8389c639decc623">
+  <source>aus der Relaxation des Spannstahls</source>
+  <target>por relajación del acero de pretensado</target>
+</trans-unit>
+<trans-unit id="sa3818f0f45c7206e">
+  <source>Mit Zeitschritten gerechnet: Δσ_p,c+s = Änderung aus Kriechen und Schwinden des Betons (mit der elastischen Rückfederung, wenn die Vorspannung nachlässt), Δσ_p,r = Verlust aus der Relaxation des Spannstahls; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</source>
+  <target>Calculado con pasos de tiempo: Δσ_p,c+s = variación por fluencia y retracción del hormigón (con la recuperación elástica cuando disminuye el pretensado), Δσ_p,r = pérdida por relajación del acero de pretensado; σ_p = σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r</target>
 </trans-unit>
 </body>
 </file>

@@ -2793,10 +2793,6 @@ PRUEFUNGEN.append(('t60e_ideell_uebertragung', 'Biegestab ideell, Übertragungsl
                    lambda z: wert(z, 'Knotenverformungen', '2', 1, '## Lastfall 1')))
 PRUEFUNGEN.append(('t60h_ideell_bedienung', 'Biegestab ideell, Spannglied über die Bedienung: w(L/2) wie b [mm]', _wbi, 0.006,
                    lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Lastfall 1')))
-# f) Meldung bei Th. II. O.
-PRUEFUNGEN.append(('t60f_ideell_th2_meldung', 'Spannglied-Vorspannung beim Biegestab nach Th. II. O. abgewiesen', 1.0, 0.0,
-                   lambda z: 1.0 if any('beim Timoshenko-Stab nur nach Theorie I. Ordnung' in l for l in z) else 0.0))
-
 # i) Reihenfolge der Elementlasten (Vorspannung vor Streckenlasten): keine Fehlermeldung, Lasten wirken
 PRUEFUNGEN.append(('t60i_elementlasten_reihenfolge', 'Vorspannung vor Streckenlasten: keine Meldung „Lastart“', 0.0, 0.0,
                    lambda z: 1.0 if any('Lastart muss' in l for l in z) else 0.0))
@@ -5919,6 +5915,225 @@ for _text, _soll, _tol, _f in (
         ('Name der Norm in der Ausgabe', 1.0, 0.0, lambda z: float(any('Testnorm' in r for r in ek_abschnitt(z)))),
         ('Datei: Werte der Norm wieder ausgegeben', 1.0, 0.0, norm123)):
     PRUEFUNGEN.append(('t123b_ersatzkraft_eigene_norm', 'eigene Norm: ' + _text, _soll, _tol, _f))
+
+# t124: Kriechen, Schwinden, Relaxation am Querschnitt aus Beton und Stahl: unabhängige Querschnittsrechnung mit Trapezregel
+# für das Kriechintegral (die App rechnet mit der Schrittmitte), Ebenbleiben der Querschnitte mit voller Kopplung.
+def _phi124(t, t0, fck=30.0, RH=50.0, h0=200.0):
+    if t <= t0:
+        return 0.0
+    fcm = fck + 8
+    a1, a2, a3 = (35 / fcm) ** 0.7, (35 / fcm) ** 0.2, (35 / fcm) ** 0.5
+    phi_RH = (1 + (1 - RH / 100) / (0.1 * h0 ** (1 / 3)) * a1) * a2
+    bH = min(1.5 * (1 + (0.012 * RH) ** 18) * h0 + 250 * a3, 1500 * a3)
+    bc = 1.0 if math.isinf(t) else ((t - t0) / (bH + t - t0)) ** 0.3
+    return phi_RH * 16.8 / math.sqrt(fcm) / (0.1 + t0 ** 0.2) * bc / 1.05
+
+
+def _eps124(t, fck=30.0, RH=50.0, h0=200.0, ts=3.0):
+    ecd0 = 0.85 * (220 + 110 * 4) * math.exp(-0.12 * (fck + 8) / 10) * 1e-6 * 1.55 * (1 - (RH / 100) ** 3)
+    bds = 1.0 if math.isinf(t) else (t - ts) / (t - ts + 0.04 * math.sqrt(h0 ** 3))
+    return -(bds * 0.85 * ecd0 + (1 - math.exp(-0.2 * math.sqrt(t))) * 2.5 * (fck - 10) * 1e-6)     # k_h(200) = 0,85
+
+
+def _relax124(sigma, bisher, dt, fpk=1860.0, rho=2.5):
+    """Klasse 2, äquivalente Zeit; sigma ohne Relaxationsverlust [N/mm²], dt [Tage]"""
+    mu = sigma / fpk
+    a, n = 0.66 * rho * math.exp(9.1 * mu) * 1e-5 * sigma, 0.75 * (1 - mu)
+    te = 1000 / 24 * (bisher / a) ** (1 / n) if bisher > 0 else 0.0
+    return a * (min(te + dt, 500000 / 24) * 24 / 1000) ** n
+
+
+class _Schnitt124:
+    """Rechteck 30/60, E = 33000, A_p = 10 cm² bei zp [m], stahl [(A_s [m²], z [m])]; N, M [kN, kNm] um z = 0,30 m"""
+    def __init__(self, zp=None, stahl=(), kriechen=True, schwinden=True, relax=False, P=1000.0):
+        self.Ap = 1e-3 if zp is not None else 0.0
+        self.P = P if zp is not None else 0.0
+        self.ep = zp - 0.3 if zp is not None else 0.0
+        self.st = [(A, z - 0.3) for A, z in stahl]
+        self.kriechen, self.schwinden, self.relax = kriechen, schwinden, relax
+        self.hist, self.t, self.el, self.sr, self.sp = [], 10.0, (0.0, 0.0), 0.0, 0.0
+        self.An = 0.18 - sum(A for A, _ in self.st) - self.Ap
+        self.Sn = -sum(A * e for A, e in self.st) - self.Ap * self.ep
+        self.In = 0.3 * 0.6 ** 3 / 12 - sum(A * e * e for A, e in self.st) - self.Ap * self.ep ** 2
+
+    def loese(self, N, M, f0, f1, sr):
+        """Dehnung und Krümmung bei freier Dehnung f0 + f1·z des Betons und Relaxationsverlust sr [kN/m²]"""
+        E, Es, Ep, Ap, ep = 33000e3, 200000e3, 195000e3, self.Ap, self.ep
+        a = E * self.An + sum(Es * A for A, _ in self.st) + Ep * Ap
+        b = E * self.Sn + sum(Es * A * e for A, e in self.st) + Ep * Ap * ep
+        c = E * self.In + sum(Es * A * e * e for A, e in self.st) + Ep * Ap * ep * ep
+        r0 = N - self.P + Ap * sr + E * (self.An * f0 + self.Sn * f1)
+        r1 = M - self.P * ep + Ap * sr * ep + E * (self.Sn * f0 + self.In * f1)
+        d = a * c - b * b
+        return (r0 * c - r1 * b) / d, (r1 * a - r0 * b) / d
+
+    def spannung(self, e, k):
+        return (self.P / self.Ap + 195000e3 * (e + k * self.ep)) / 1000 if self.Ap else 0.0
+
+    def beginn(self, N, M):
+        e, k = self.loese(N, M, 0, 0, 0)
+        self.hist, self.el, self.sp = [(10.0, 10.0, e, k)], (e, k), self.spannung(e, k)
+        self.kap, self.eps = k, e
+        return k
+
+    def schritt(self, t, N, M, merken=False):
+        f0 = _eps124(t) - _eps124(10.0) if self.schwinden else 0.0
+        f1 = phih = 0.0
+        if self.kriechen:
+            for ta, tb, d0, d1 in self.hist:
+                p = (_phi124(t, ta) + _phi124(t, tb)) / 2
+                f0 += p * d0
+                f1 += p * d1
+            phih = _phi124(t, self.t) / 2
+        x, sr = self.el, self.sr
+        for _ in range(40):
+            g0, g1 = f0 + phih * (x[0] - self.el[0]), f1 + phih * (x[1] - self.el[1])
+            e, k = self.loese(N, M, g0, g1, sr * 1000)
+            x, sp = (e - g0, k - g1), self.spannung(e, k)
+            if self.relax:
+                sr = _relax124((self.sp + sp) / 2, self.sr, t - self.t)
+        if merken:
+            self.hist.append((self.t, t, x[0] - self.el[0], x[1] - self.el[1]))
+            self.el, self.sr, self.sp, self.t, self.kap, self.eps = x, sr, sp, t, k, e
+        return k
+
+    def ergebnis(self):
+        return {'eps': self.eps, 'kap': self.kap, 'sp': self.sp - self.sr, 'sr': self.sr, 'sc_o': 33000 * (self.el[0] - 0.3 * self.el[1]),
+                'ss': [200000 * (self.eps + self.kap * z) for _, z in self.st]}
+
+
+def _zeiten124(t_ende=18250.0, n=100):
+    t = [10 + 10 ** (-3 + (math.log10(1e6 if math.isinf(t_ende) else t_ende) + 3) * i / n) for i in range(n + 1)]
+    return t + [math.inf] if math.isinf(t_ende) else t
+
+
+def _schnitt124(M, N=0.0, t_ende=18250.0, n=100, **kw):
+    s = _Schnitt124(**kw)
+    s.beginn(N, M)
+    for t in _zeiten124(t_ende, n):
+        s.schritt(t, N, M, True)
+    return s.ergebnis()
+
+
+def _zweifeld124(n=100, **kw):
+    """Stützmoment (= Zwangmoment) 2 × 10 m, nur Vorspannung mit konstanter Exzentrizität: ∫ x/L κ dx = 0 in jedem Schritt"""
+    gp = [(5 * (1 + s * math.sqrt(0.6)), w) for s, w in ((-1, 5 / 9), (0, 8 / 9), (1, 5 / 9))]
+    q = [_Schnitt124(**kw) for _ in gp]
+    f = lambda schritt, X: sum(w * x / 10 * schritt(s, X * x / 10) for s, (x, w) in zip(q, gp))
+    X = None
+    for t in [None] + _zeiten124(n=n):
+        g = (lambda s, M: s.beginn(0.0, M)) if t is None else (lambda s, M, t=t: s.schritt(t, 0.0, M))
+        X0 = 0.0 if X is None else X
+        X1 = X0 + 10.0
+        for _ in range(3):                # Sekante, wegen der Relaxation nicht ganz linear
+            f0, f1 = f(g, X0), f(g, X1)
+            X0, X1 = X1, X1 - f1 * (X1 - X0) / (f1 - f0) if f1 != f0 else X1
+            if abs(X1 - X0) < 1e-9:
+                break
+        X = X1
+        for s, (x, _) in zip(q, gp):
+            s.beginn(0.0, X * x / 10) if t is None else s.schritt(t, 0.0, X * x / 10, True)
+    return X
+
+
+def _th2_kriechen124(F, q, L=10.0, n=100):
+    """w(L/2) nach Th. II. O. mit Kriechen (Spannglied in der Schwerachse, Biegung nur im Beton): Sinusreihe, je Glied
+    a = (1 + φ) ∘ (q_m + F k² a) / (EI k⁴), Volterra-Gleichung mit der Trapezregel"""
+    EI = 33000e3 * 0.3 * 0.6 ** 3 / 12
+    w = 0.0
+    for m in range(1, 12, 2):
+        k = m * math.pi / L
+        c, lam = 4 * q / (m * math.pi) / (EI * k ** 4), F / (EI * k ** 2)
+        a = c / (1 - lam)                 # Belastung: elastisch
+        s, hist, ta = c + lam * a, [(10.0, 10.0, c + lam * a)], 10.0
+        for t in _zeiten124(n=n):
+            f = sum((_phi124(t, x) + _phi124(t, y)) / 2 * d for x, y, d in hist)
+            ph = _phi124(t, ta) / 2
+            # a = s1 + f + ph (s1 − s), s1 = c + lam a
+            a = (c * (1 + ph) + f - ph * s) / (1 - lam * (1 + ph))
+            s1 = c + lam * a
+            hist.append((ta, t, s1 - s))
+            s, ta = s1, t
+        w += a * math.sin(m * math.pi / 2)
+    return w
+
+
+_K124 = '## Kombination 1'
+_ST124 = [(1e-3, 0.55)]
+def _pr124(modell, text, soll, tol, f):
+    PRUEFUNGEN.append((modell, text, soll, tol, f))
+# a) bis c), g): Spannglied in der Schwerachse (exakt), d) exzentrisch: d2beam vernachlässigt die Kopplung (n_p − 1) A_p e_p
+for _m, _kw124 in (('t124a_zeit_zentrisch', {}), ('t124b_zeit_relaxation', {'relax': True}),
+                ('t124c_nur_relaxation', {'relax': True, 'kriechen': False, 'schwinden': False}),
+                ('t124g_unendlich', {'relax': True, 't_ende': math.inf})):
+    _e124 = _schnitt124(0.0, zp=0.3, **_kw124)
+    _tol124 = 0.1 if _m == 't124g_unendlich' else 0.03
+    _pr124(_m, 'Spannglied zentrisch: σ_p nach den Verlusten [N/mm²]', _e124['sp'], _tol124, lambda z: sg_tab(z, _K124, 0.0, 8))
+    _pr124(_m, 'Spannglied zentrisch: Verlust aus Relaxation [N/mm²]', -_e124['sr'], _tol124, lambda z: sg_tab(z, _K124, 0.0, 7))
+    _pr124(_m, 'Summe σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r − σ_p [N/mm²]', 0.0, 0.021,
+           lambda z: sum(sg_tab(z, _K124, 2.5, i) for i in (4, 5, 6, 7)) - sg_tab(z, _K124, 2.5, 8))
+    _pr124(_m, 'Verkürzung u(L) [mm]', _e124['eps'] * 1e4, 0.011, lambda z: wert(z, 'Knotenverformungen', '2', 1, _K124))
+    _pr124(_m, 'Beton oben am Auflager σ_c [N/mm²]', _e124['sc_o'], 0.011,
+           lambda z: zahl(tabelle(ab_ueberschrift(z, _K124), 'Element 1.1  (ideelle')[0][2]))
+# a) Durchbiegung: nur der Beton trägt auf Biegung, w = 5 q L⁴ / (384 E I_cn) (1 + φ/1,05) mit I_cn = I_c
+_pr124('t124a_zeit_zentrisch', 'w(L/2) = (1 + φ) w_el [mm]', 5 * 20 * 1e4 / 384 / (33000e3 * 0.0054) * (1 + _phi124(18260.0, 10.0)) * 1000, 0.01,
+       lambda z: wert(z, 'Knotenverformungen', '3', 2, _K124))
+_pr124('t124b_zeit_relaxation', 'PDF: Tabelle Spannglieder mit zehn Spalten, σ_p [N/mm²]', _schnitt124(0.0, zp=0.3, relax=True)['sp'], 0.03,
+       lambda z: zahl([r.split() for r in pdf_teil(z) if r.split()[:3] == ['1.1', '2,50', '2,50']][0][8]))
+for _s, _M in ((0.0, 0.0), (2.5, 187.5), (5.0, 250.0)):
+    _e124 = _schnitt124(_M, zp=0.5, stahl=_ST124, relax=True)
+    _pr124('t124d_zeit_exzentrisch', f'Spannglied exzentrisch mit Betonstahl, s = {_s:g} m: σ_p [N/mm²] (mit Kopplung gerechnet)', _e124['sp'], 4.0,
+           lambda z, s=_s: sg_tab(z, _K124, s, 8))
+    _pr124('t124d_zeit_exzentrisch', f'Spannglied exzentrisch mit Betonstahl, s = {_s:g} m: Relaxation [N/mm²]', -_e124['sr'], 0.15,
+           lambda z, s=_s: sg_tab(z, _K124, s, 7))
+# e) Umlagerung vom Beton auf den Betonstahl
+_e124 = _schnitt124(0.0, N=-1000.0, stahl=[(2e-3, 0.05), (2e-3, 0.55)])
+_pr124('t124e_betonstahl', 'Stütze mit Betonstahl: σ_s nach Kriechen und Schwinden [N/mm²]', _e124['ss'][0], 0.02,
+       lambda z: zahl(tabelle(ab_ueberschrift(z, _K124), 'Element 1.1  (ideelle')[1][2]))
+_pr124('t124e_betonstahl', 'Stütze mit Betonstahl: σ_c [N/mm²]', _e124['sc_o'], 0.006,
+       lambda z: zahl(tabelle(ab_ueberschrift(z, _K124), 'Element 1.1  (ideelle')[0][2]))
+# f) Zwangmoment über der Mittelstütze, 3 % aus der vernachlässigten Kopplung (schon elastisch)
+_X124 = _zweifeld124(zp=0.5, stahl=_ST124, relax=True)
+_pr124('t124f_zweifeld', 'Zwangmoment nach Kriechen, Schwinden, Relaxation: |B| = 2 X/L [kN] (mit Kopplung gerechnet)', 2 * _X124 / 10, 0.03 * 2 * _X124 / 10,
+       lambda z: abs(wert(z, 'Lagerreaktionen', '2', 2, _K124)))
+# h), i) Th. II. O.: w(L/2) = κ0/α² (1/cos(αL/2) − 1), α² = F/EI_i, M = F w; i) ein Element: kubischer Ansatz
+_al124 = math.sqrt(1500 / _EIa)
+_wh124 = _ka / _al124 ** 2 * (1 / math.cos(_al124 * 5) - 1)
+_pr124('t124h_th2_spann', 'Th. II. O. mit Spannglied: w(L/2) [mm]', _wh124 * 1000, 0.01, lambda z: wert(z, 'Knotenverformungen', '7', 2, _K124))
+_pr124('t124h_th2_spann', 'Th. II. O. mit Spannglied: M(L/2) = F w [kNm]', 1500 * _wh124, 0.02,
+       lambda z: zahl(tabelle(ab_ueberschrift(z, _K124), None, element='1.5')[-1][3]))
+def _zeile124(z, x):
+    return [r for r in tabelle(ab_ueberschrift(z, _K124), None, element='1') if abs(zahl(r[0]) - x) < 1e-6][0]
+_pr124('t124i_th2_spann_ein_teil', 'Th. II. O. mit Spannglied, ein Element: M(L/2) [kNm]', 1500 * _wh124, 0.4, lambda z: zahl(_zeile124(z, 5.0)[3]))
+_pr124('t124i_th2_spann_ein_teil', 'Th. II. O. mit Spannglied, ein Element: M(L/2) − F w(L/2) [kNm]', 0.0, 0.01,
+       lambda z: zahl(_zeile124(z, 5.0)[3]) - 1500 * zahl(_zeile124(z, 5.0)[5]) / 1000)
+# t60f) Th. II. O. ohne äußere Kraft: die Vorspannung im Verbund löst kein Knicken aus, w wie nach Th. I. O.
+_pr124('t60f_ideell_th2', 'Th. II. O. ohne äußere Druckkraft: w(L/2) wie Th. I. O. [mm]', _ka * 100 / 8 * 1000, 0.006,
+       lambda z: zahl(_zeile124(z, 5.0)[5]))
+# j), k) Th. II. O. mit Kriechen
+_wj124 = _th2_kriechen124(500.0, 20.0)
+_pr124('t124j_th2_kriechen', 'Th. II. O. mit Kriechen: w(L/2) [mm]', _wj124 * 1000, 0.02, lambda z: wert(z, 'Knotenverformungen', '7', 2, _K124))
+_pr124('t124j_th2_kriechen', 'Th. II. O. mit Kriechen: M(L/2) = q L²/8 + F w [kNm]', 250 + 500 * _wj124, 0.02,
+       lambda z: zahl(tabelle(ab_ueberschrift(z, _K124), None, element='1.5')[-1][3]))
+_pr124('t124k_th2_kriechen_ein_teil', 'Th. II. O. mit Kriechen, ein Element: M(L/2) [kNm]', 250 + 500 * _wj124, 0.4, lambda z: zahl(_zeile124(z, 5.0)[3]))
+# l) Kette: kurzzeitige Last nach 18250 Tagen wirkt elastisch, die Verluste bleiben stehen
+_pr124('t124l_kette', 'Kette: Zuwachs von σ_p aus q in K2 = n_p M e_p / I_i [N/mm²]', 195 / 33 * 250 * _ie(_PG, 5) / (_EIa / 33000e3) / 1000, 0.02,
+       lambda z: sg_tab(z, '## Kombination 2', 5.0, 8) - sg_tab(z, _K124, 5.0, 8))
+for _i, _t in ((6, 'Δσ_p,c+s'), (7, 'Δσ_p,r')):
+    _pr124('t124l_kette', f'Kette: {_t} in K2 wie in K1 [N/mm²]', 0.0, 0.001,
+           lambda z, i=_i: sg_tab(z, '## Kombination 2', 5.0, i) - sg_tab(z, _K124, 5.0, i))
+# m) E(t): beim Aufbringen gilt E(10 d)
+_Et124 = 33000 * math.exp(0.25 * (1 - math.sqrt(2.8))) ** 0.3
+_sct124 = 1000 / (179.0 + 195000 / _Et124)                                 # Druck im Beton [N/mm²], A_cn = 1790 cm²
+_pr124('t124m_e_t', 'E(t): σ_p nach dem Vorspannen [N/mm²]', 1000 - 195000 / _Et124 * _sct124, 0.15, lambda z: sg_tab(z, _K124, 0.0, 8))
+# b) Näherung EN 1992-1-1, Gl. (5.46): gleiche Größenordnung (Relaxation mit 0,8 Δσ_pr, Alterungsbeiwert 0,8)
+def _gl546():
+    Ac, ncp, phi = 0.18, 195 / 33, _phi124(18260.0, 10.0)
+    sc = (1000.0 - 31.96) * 1e-3 / Ac / 1000 * 1000                  # σ_c,QP [N/mm²]
+    pr = _relax124(968.04, 0.0, 18250.0)
+    return (-(_eps124(18260.0) - _eps124(10.0)) * 195000 + 0.8 * pr + ncp * phi * sc) / (1 + ncp * 1e-3 / Ac * (1 + 0.8 * phi))
+_pr124('t124b_zeit_relaxation', 'Verluste gegen EN 1992-1-1, Gl. (5.46) [N/mm²]', _gl546(), 3.0,
+       lambda z: -sg_tab(z, _K124, 0.0, 6) - sg_tab(z, _K124, 0.0, 7))
 
 
 def main():
