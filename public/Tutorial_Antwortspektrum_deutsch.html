@@ -217,6 +217,7 @@
   @media (max-width: 600px) {
     body { padding: 0.8em 0.8em 3em 0.8em; }
     math[display="block"] { font-size: 0.85em; }
+    code { overflow-wrap: anywhere; }          /* lange Dateipfade umbrechen */
   }
 
   /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
@@ -225,6 +226,11 @@
   thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
   tbody tr { border-bottom: 1px solid #d8d8d8; }
   tbody tr:nth-child(even) { background: #f6f6f6; }
+
+  /* Breite Tabellen rollen einzeln waagerecht, nicht die ganze Seite (das <div> setzt tabelle.lua) */
+  .tabelle { margin: 1em 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; }
+  .tabelle table { margin: 0; }
+  @media print { .tabelle { overflow: visible; } }
   </style>
   <meta name="description" content="Tutorial zu d2beam: Erdbeben nach EC 8 mit dem Antwortspektrum an einer Kragstütze – Massen aus Lasten, Ersatzkraftverfahren, multimodales Verfahren, Verschiebungen, Stockwerksverschiebung und θ, Vergleich von DIN 4149 und DIN EN 1998-1/NA:2023-11 für Darmstadt.">
 </head>
@@ -475,6 +481,7 @@ Lasten</h2>
 2 in 3 m, Knoten 3 oben) und spanne Knoten 1 ein. Die Lasten sind
 Knotenlasten in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-Richtung:</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -499,6 +506,7 @@ Knotenlasten in
 </tr>
 </tbody>
 </table>
+</div>
 <figure>
 <img src="tutorial_antwortspektrum/bilder/app/b1_system.png"
 style="width:70.0%"
@@ -862,6 +870,7 @@ multimodalen Verfahren</figcaption>
 <h2 data-number="3.4" id="schritt-3-vergleich-der-verfahren"><span
 class="header-section-number">3.4</span> Schritt 3: Vergleich der
 Verfahren</h2>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -908,6 +917,7 @@ bei 3 m [kNm]</th>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Die Werte je Eigenform sind
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>j</mi></msub><mo>=</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msubsup><mi>M</mi><mi>j</mi><mo>*</mo></msubsup></mrow><annotation encoding="application/x-tex">V_j = S_d(T_j)\cdot M^*_j</annotation></semantics></math>,
 also
@@ -1234,6 +1244,7 @@ und
 Mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">a_g = 0{,}4</annotation></semantics></math>
 m/s² bekommst du die Spalten „alt“:</p>
+<div class="tabelle">
 <table style="width:100%;">
 <colgroup>
 <col style="width: 42%" />
@@ -1318,6 +1329,7 @@ aus E [kNm]</td>
 </tr>
 </tbody>
 </table>
+</div>
 <figure>
 <img src="tutorial_antwortspektrum/bilder/app/b4_spektren.png"
 alt="Bemessungsspektren nach DIN 4149 und nach DIN EN 1998-1/NA:2023-11 für die beiden Seiten der Verwerfung" />

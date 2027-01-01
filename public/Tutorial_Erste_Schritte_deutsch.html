@@ -218,6 +218,7 @@
   @media (max-width: 600px) {
     body { padding: 0.8em 0.8em 3em 0.8em; }
     math[display="block"] { font-size: 0.85em; }
+    code { overflow-wrap: anywhere; }          /* lange Dateipfade umbrechen */
   }
 
   /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
@@ -226,6 +227,11 @@
   thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
   tbody tr { border-bottom: 1px solid #d8d8d8; }
   tbody tr:nth-child(even) { background: #f6f6f6; }
+
+  /* Breite Tabellen rollen einzeln waagerecht, nicht die ganze Seite (das <div> setzt tabelle.lua) */
+  .tabelle { margin: 1em 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; }
+  .tabelle table { margin: 0; }
+  @media print { .tabelle { overflow: visible; } }
   </style>
   <meta name="description" content="Erste Schritte mit d2beam: einen Einfeldträger mit Gleichlast Schritt für Schritt eingeben, rechnen und mit der Handrechnung vergleichen – Stab, Lager, Last, Auflagerkräfte, Querkraft, Moment und Durchbiegung.">
   <style>img[src*="/knoepfe/"] { height: 2rem; width: auto; vertical-align: middle; } p a { overflow-wrap: anywhere; }</style>
@@ -328,6 +334,7 @@ eingibst</figcaption>
 </figure>
 <h2 data-number="1.1" id="diese-knöpfe-brauchst-du"><span
 class="header-section-number">1.1</span> Diese Knöpfe brauchst du</h2>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 11%" />
@@ -401,6 +408,7 @@ style="height:0.7cm" /></td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Alle stehen im Tab <strong>System</strong>. Fährst du mit der Maus
 über einen Knopf, siehst du, was er macht. Auf dem Tablet hältst du ihn
 dafür länger gedrückt.</p>
@@ -612,6 +620,7 @@ des Stabes</figcaption>
 <p>In der Spalte
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>z</mi><mi>L</mi></mrow></msub><annotation encoding="application/x-tex">w_{zL}</annotation></semantics></math>
 steht die Durchbiegung.</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -644,6 +653,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 </tr>
 </tbody>
 </table>
+</div>
 <p>Den Träger ohne Eintippen gibt es auch als Datei: <a
 href="tutorial_erste_schritte/beispiele/einfeldtraeger.d2beam">einfeldtraeger.d2beam</a>.
 Öffnen und speichern kannst du Dateien im Tab
@@ -725,6 +735,7 @@ class="header-section-number">4.3</span> Selbst ausprobieren</h2>
 <strong>Einspannung</strong> und rechne wieder nur mit der Gleichlast.
 Danach löschst du das rechte Lager, dann hast du einen Kragträger.
 Schätz vorher ab, wie sich das Moment verändert.</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 40%" />
@@ -775,11 +786,13 @@ verschieblich</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Der Kragträger biegt sich am freien Ende um
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><msup><mi>L</mi><mn>4</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>33</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">q L^4/(8\,EI) = 33{,}75</annotation></semantics></math>
 mm durch, fast zehnmal so viel wie der Einfeldträger.</p>
 <h1 data-number="5" id="wenn-etwas-nicht-klappt"><span
 class="header-section-number">5</span> Wenn etwas nicht klappt</h1>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 43%" />
@@ -824,6 +837,7 @@ drücken.</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h1 data-number="6" id="wie-geht-es-weiter"><span
 class="header-section-number">6</span> Wie geht es weiter?</h1>
 <ul>

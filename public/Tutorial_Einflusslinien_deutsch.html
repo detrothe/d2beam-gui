@@ -217,6 +217,7 @@
   @media (max-width: 600px) {
     body { padding: 0.8em 0.8em 3em 0.8em; }
     math[display="block"] { font-size: 0.85em; }
+    code { overflow-wrap: anywhere; }          /* lange Dateipfade umbrechen */
   }
 
   /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
@@ -225,6 +226,11 @@
   thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
   tbody tr { border-bottom: 1px solid #d8d8d8; }
   tbody tr:nth-child(even) { background: #f6f6f6; }
+
+  /* Breite Tabellen rollen einzeln waagerecht, nicht die ganze Seite (das <div> setzt tabelle.lua) */
+  .tabelle { margin: 1em 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; }
+  .tabelle table { margin: 0; }
+  @media print { .tabelle { overflow: visible; } }
   </style>
   <meta name="description" content="Tutorial zu d2beam: Einflusslinien – vier Beispiele mit Einfeldträger, Dreifeldträger, Zweigelenkrahmen und Fachwerkträger, mit Handrechnung, wandernder Last, ungünstigster Laststellung für Gleichlast und Lastzug und dem Satz von Maxwell.">
 </head>
@@ -413,6 +419,7 @@ Beispieldateien, blendet d2beam das Nötige von selbst ein.</p>
 id="zwei-linien-die-leicht-verwechselt-werden"><span
 class="header-section-number">1.1</span> Zwei Linien, die leicht
 verwechselt werden</h2>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 21%" />
@@ -451,6 +458,7 @@ Last 1 <strong>bei</strong>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Die Ordinate der Einflusslinie heißt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 (Eta). Steht eine Last
@@ -624,6 +632,7 @@ Feldmitte</figcaption>
 </figure>
 <p>Es ist die Biegelinie unter einer Last 1 in Feldmitte. Warum, siehst
 du beim Rahmen in Beispiel 3.</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -664,6 +673,7 @@ links / rechts vom Schnitt</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h2 data-number="2.5" id="schritt-4-die-last-wandern-lassen"><span
 class="header-section-number">2.5</span> Schritt 4: Die Last wandern
 lassen</h2>
@@ -729,6 +739,7 @@ für max auf dem blauen, für min auf dem roten Teil. Von Hand:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>&#8289;</mo><mi>V</mi><mo>=</mo><mi>−</mi><mn>10</mn><mo>⋅</mo><mfrac><mrow><mn>0</mn><mo>,</mo><mn>4</mn><mo>⋅</mo><mn>4</mn></mrow><mn>2</mn></mfrac><mo>−</mo><mn>100</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>8</mn><mo>−</mo><mn>60</mn><mo>=</mo><mi>−</mi><mn>68</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \min V = -10\cdot\frac{0{,}4\cdot 4}{2} - 100\cdot(0{,}2 + 0{,}4) = -8 - 60 = -68\ \text{kN} .
 </annotation></semantics></math></p>
+<div class="tabelle">
 <table style="width:100%;">
 <colgroup>
 <col style="width: 31%" />
@@ -795,6 +806,7 @@ für max auf dem blauen, für min auf dem roten Teil. Von Hand:</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Für max
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 steht der Lastzug ganz links, für max
@@ -863,6 +875,7 @@ class="header-section-number">3.3</span> Schritt 2: Die ungünstigsten
 Felder</h2>
 <p>Für eine Gleichlast brauchst du die Flächen. Sie sind für die drei
 Felder</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -898,6 +911,7 @@ style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998
 </tr>
 </tbody>
 </table>
+</div>
 <p>Für das kleinste Stützmoment belastest du nur die Felder mit
 negativer Fläche, also die Felder 1 und 2:</p>
 <figure>
@@ -935,6 +949,7 @@ B</figcaption>
 <p>Das Feldmoment wird am größten, wenn die Felder 1 und 3 belastet sind
 und das Feld 2 leer ist. Für die Auflagerkraft B belastest du die beiden
 Felder neben dem Lager.</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 31%" />
@@ -982,6 +997,7 @@ Felder neben dem Lager.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Daraus kannst du dir eine Regel merken:</p>
 <ul>
 <li><strong>Feldmoment:</strong> das Feld selbst belasten, dann jedes
@@ -1001,6 +1017,7 @@ href="tutorial_einflusslinien/beispiele/einfluss_beispiel_2_statik.d2beam">einfl
 ist derselbe Träger ohne Einflusslinien gerechnet: Jedes Feld hat seinen
 eigenen Lastfall, und drei Kombinationen setzen sie zusammen. Das
 Stützmoment über B ist</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -1027,6 +1044,7 @@ Stützmoment über B ist</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Das sind genau die Werte aus den Flächen. Der Unterschied: Bei der
 gewöhnlichen Rechnung musst du selbst wissen, welche Felder du
 belastest. Die Einflusslinie sagt es dir.</p>
@@ -1154,6 +1172,7 @@ Gleichlast auf dem <strong>ganzen</strong> Riegel ungünstig. Mit
 kN/m sind das von Hand
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mspace width="0.167em"></mspace><msup><mi>l</mi><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>k</mi><mo>+</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">q\,l^2/(4\,(2k + 3)) = 40</annotation></semantics></math>
 kNm.</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -1195,6 +1214,7 @@ kNm.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Die kleinen Unterschiede sind kein Fehler: In der Formelsammlung sind
 die Stäbe <strong>dehnstarr</strong>, d2beam rechnet mit ihrer
 wirklichen Dehnsteifigkeit.</p>
@@ -1415,6 +1435,7 @@ D3</figcaption>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>&#8289;</mo><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><mi>−</mi><mn>17</mn><mo>,</mo><mn>0</mn><mo>−</mo><mn>106</mn><mo>,</mo><mn>1</mn><mo>=</mo><mi>−</mi><mn>123</mn><mo>,</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kN</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \min N_D = -17{,}0 - 106{,}1 = -123{,}0\ \text{kN} .
 </annotation></semantics></math></p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 37%" />
@@ -1473,6 +1494,7 @@ D3</figcaption>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>Die Diagonale bekommt je nach Laststellung Zug oder
 Druck.</strong> Du musst sie auch gegen Knicken nachweisen, obwohl sie
 unter Last auf der ganzen Brücke nur Zug hat. Mit einer einzigen

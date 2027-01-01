@@ -217,6 +217,7 @@
   @media (max-width: 600px) {
     body { padding: 0.8em 0.8em 3em 0.8em; }
     math[display="block"] { font-size: 0.85em; }
+    code { overflow-wrap: anywhere; }          /* lange Dateipfade umbrechen */
   }
 
   /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
@@ -225,6 +226,11 @@
   thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
   tbody tr { border-bottom: 1px solid #d8d8d8; }
   tbody tr:nth-child(even) { background: #f6f6f6; }
+
+  /* Breite Tabellen rollen einzeln waagerecht, nicht die ganze Seite (das <div> setzt tabelle.lua) */
+  .tabelle { margin: 1em 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; }
+  .tabelle table { margin: 0; }
+  @media print { .tabelle { overflow: visible; } }
   </style>
   <meta name="description" content="Tutorial zu d2beam: Kinematische Systeme – vier Beispiele vom Träger ohne waagerechtes Lager über den Rahmen mit vier Gelenken und das Fachwerk ohne Diagonale bis zum Ausnahmefall des Abzählkriteriums, mit animierten Bewegungsfiguren, Handrechnung und Abhilfe.">
 </head>
@@ -563,6 +569,7 @@ alt="Moment und Lagerkräfte des reparierten Trägers" />
 <figcaption aria-hidden="true">Moment und Lagerkräfte des reparierten
 Trägers</figcaption>
 </figure>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -588,6 +595,7 @@ Trägers</figcaption>
 </tr>
 </tbody>
 </table>
+</div>
 <h2 data-number="2.6" id="was-du-daraus-lernst"><span
 class="header-section-number">2.6</span> Was du daraus lernst</h2>
 <ul>
@@ -722,6 +730,7 @@ alt="Normalkräfte und Lagerkräfte mit Diagonale (blau: Zug, rot: Druck)" />
 Diagonale (blau: Zug, rot: Druck)</figcaption>
 </figure>
 <p>Der Vergleich der beiden Lösungen:</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -756,6 +765,7 @@ an der linken Ecke [mm]</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Beide Systeme sind statisch bestimmt und tragen die Last. Mit der
 Diagonale ist der Rahmen fast hundertmal so steif, weil die Last über
 Normalkräfte statt über Biegung abgetragen wird. Dafür steht der Stab im
@@ -900,6 +910,7 @@ Stab. Er muss die <strong>ganze Querkraft</strong> des Feldes aufnehmen,
 unter 45° ist sein Betrag also
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>2</mn></msqrt><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math>-mal
 so groß:</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -942,6 +953,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 </tr>
 </tbody>
 </table>
+</div>
 <p>Jetzt verstehst du auch, warum das Fachwerk ohne Diagonale versagt:
 Im mittleren Feld kann nichts die Querkraft von 5 kN aufnehmen.</p>
 <h2 data-number="4.6"
@@ -1015,6 +1027,7 @@ zugleich.</figcaption>
 <p>Der Riegel wandert nach rechts, links senkt er sich und rechts hebt
 er sich. Das ist eine <strong>Drehung</strong>, aber um welchen Punkt?
 Im Protokoll stehen</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -1048,6 +1061,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 </tr>
 </tbody>
 </table>
+</div>
 <p>Der Drehpunkt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
 liegt über dem Knoten 5, denn der bewegt sich nur waagerecht. Der
@@ -1121,6 +1135,7 @@ href="tutorial_kinematik/beispiele/kinematik_beispiel_4_e010.d2beam">e =
 10 cm</a> und <a
 href="tutorial_kinematik/beispiele/kinematik_beispiel_4_e001.d2beam">e =
 1 cm</a>:</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -1170,6 +1185,7 @@ des Riegels</th>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Aus einer Last von 10 kN werden Kräfte von 3000 kN. Bei jedem Zehntel
 von
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
@@ -1205,6 +1221,7 @@ kinematisches System lässt sich rechnen, aber nicht bauen.</li>
 </ul>
 <h1 data-number="6" id="alle-beispiele-im-vergleich"><span
 class="header-section-number">6</span> Alle Beispiele im Vergleich</h1>
+<div class="tabelle">
 <table style="width:100%;">
 <colgroup>
 <col style="width: 33%" />
@@ -1280,6 +1297,7 @@ style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998
 </tr>
 </tbody>
 </table>
+</div>
 <p>Immer gilt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><msub><mi>n</mi><mi>s</mi></msub><mo>−</mo><msub><mi>n</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">n = n_s - n_k</annotation></semantics></math>.
 Ist

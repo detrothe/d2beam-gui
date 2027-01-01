@@ -217,6 +217,7 @@
   @media (max-width: 600px) {
     body { padding: 0.8em 0.8em 3em 0.8em; }
     math[display="block"] { font-size: 0.85em; }
+    code { overflow-wrap: anywhere; }          /* lange Dateipfade umbrechen */
   }
 
   /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
@@ -225,6 +226,11 @@
   thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
   tbody tr { border-bottom: 1px solid #d8d8d8; }
   tbody tr:nth-child(even) { background: #f6f6f6; }
+
+  /* Breite Tabellen rollen einzeln waagerecht, nicht die ganze Seite (das <div> setzt tabelle.lua) */
+  .tabelle { margin: 1em 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; }
+  .tabelle table { margin: 0; }
+  @media print { .tabelle { overflow: visible; } }
   </style>
   <meta name="description" content="Tutorial zu d2beam: Bauzustände und Bauablauf an vier Beispielen – Fertigteile mit vergossener Fuge, Kragträger mit Sprieße, zweistöckiger Ortbetonrahmen und Kriechen nach EC 2 bis t = ∞.">
 </head>
@@ -702,6 +708,7 @@ kNm.</li>
 <li>Zweifeldträger: Stützmoment −q L²/8 = −45 kNm, Mittelauflager 1,25 q
 L = 75 kN, Endauflager 0,375 q L = 22,5 kN.</li>
 </ul>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 15%" />
@@ -750,6 +757,7 @@ L = 75 kN, Endauflager 0,375 q L = 22,5 kN.</li>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Die Spalte „Ende des Bauablaufs“ ist einfach die Summe der beiden
 Spalten davor (Superposition – das geht hier, weil alles linear ist).
 Das größte Feldmoment ist eine Ausnahme: Es liegt in den beiden Phasen
@@ -829,6 +837,7 @@ Nutzlast</figcaption>
 <p>Nachrechnen: Die Nutzlast allein gibt am Durchlaufträger das
 Stützmoment −q L²/8 = −5 · 6²/8 = −22,5 kNm und das Mittelauflager 1,25
 · 5 · 6 = 37,5 kN. Dazu kommt der Bauablauf aus Schritt 9:</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 27%" />
@@ -859,6 +868,7 @@ kN</strong></td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Zum Vergleich: Am Endsystem mit allen Lasten auf einmal wären es im
 GZT 1,35 · (−90) + 1,5 · (−22,5) = −155,3 kNm über der Stütze.</p>
 <h2 data-number="2.12" id="was-du-daraus-lernst"><span
@@ -1063,6 +1073,7 @@ Feldmoment 9/128 · q L² = 11,3 kNm.</li>
 der Spitze q L⁴ / (8 EI) = 3,10 mm (EI = 33 000 MN/m² · 0,003125 m⁴ =
 103 125 kNm²).</li>
 </ul>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 15%" />
@@ -1111,6 +1122,7 @@ der Spitze q L⁴ / (8 EI) = 3,10 mm (EI = 33 000 MN/m² · 0,003125 m⁴ =
 </tr>
 </tbody>
 </table>
+</div>
 <p>d2beam rechnet in B1 mit einer etwas kleineren Sprießenkraft als die
 Handrechnung (14,4 statt 15 kN): Die Sprieße wird unter der Last um gut
 0,1 mm kürzer und gibt dabei etwas nach. Am Endergebnis ändert das
@@ -1230,6 +1242,7 @@ class="header-section-number">4.3</span> Schritt 1: System eingeben</h2>
 <li>Stäbe in dieser Reihenfolge – die Nummern brauchst du später für die
 Bauphasen:</li>
 </ul>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -1267,6 +1280,7 @@ Feldmitte</td>
 </tr>
 </tbody>
 </table>
+</div>
 <ul>
 <li>An beiden Füßen eingespannte Lager.</li>
 </ul>
@@ -1333,6 +1347,7 @@ class="header-section-number">4.6</span> Schritt 4: Systemänderung
 festlegen</h2>
 <p>Jede Bauphase setzt die vorige fort. Über die Knöpfe B1 … B6 trägst
 du ein:</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -1374,6 +1389,7 @@ du ein:</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Stäbe, die erst in einer späteren Bauphase eingebaut werden, gibt es
 vorher nicht. In B1 stehen also nur die beiden Stiele des
 Erdgeschosses.</p>
@@ -1451,6 +1467,7 @@ Rahmen</figcaption>
 <h2 data-number="4.8" id="schritt-6-vergleich"><span
 class="header-section-number">4.8</span> Schritt 6: Vergleich</h2>
 <p>Momente in kNm:</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 15%" />
@@ -1506,6 +1523,7 @@ class="header-section-number">4.8</span> Schritt 6: Vergleich</h2>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Zur Kontrolle:</p>
 <ul>
 <li>In jedem Riegel ergeben Feldmoment und Eckmoment zusammen q L²/8 =
@@ -1566,6 +1584,7 @@ Schalung. In LF 3 drücken die Stützen des Obergeschosses an drei Stellen
 auf den Erdgeschoss-Riegel</figcaption>
 </figure>
 <p>Momente in kNm (beim Riegel das größte Feldmoment):</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -1607,6 +1626,7 @@ auf den Erdgeschoss-Riegel</figcaption>
 </tr>
 </tbody>
 </table>
+</div>
 <ul>
 <li>Der maßgebende Bauzustand B4 wird um 12 % kleiner. Dabei kommt sogar
 <strong>mehr</strong> Last auf den Erdgeschoss-Riegel (144,6 statt 112,5
@@ -1633,6 +1653,7 @@ einer Stütze: <a
 href="tutorial_bauzustaende/beispiele/bauzustaende_beispiel_3_kriechen_eine_stuetze.d2beam">bauzustaende_beispiel_3_kriechen_eine_stuetze.d2beam</a>.</p>
 </blockquote>
 <p>Der Zeitplan:</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 21%" />
@@ -1687,6 +1708,7 @@ href="tutorial_bauzustaende/beispiele/bauzustaende_beispiel_3_kriechen_eine_stue
 </tr>
 </tbody>
 </table>
+</div>
 <p>Danach kriecht der Rahmen bis <strong>t = ∞</strong>. So gibst du es
 ein:</p>
 <ul>
@@ -1718,6 +1740,7 @@ Häkchen <strong>bis t = ∞</strong>.</li>
 <p>Mit diesen Werten ist die Kriechzahl des Riegels bei Belastung mit 7
 Tagen φ(∞, 7) ≈ 3,1, also groß.</p>
 <p>Momente in kNm (beim Riegel das größte Feldmoment):</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 27%" />
@@ -1774,6 +1797,7 @@ Tagen φ(∞, 7) ≈ 3,1, also groß.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <ul>
 <li><strong>Während des Bauablaufs</strong> ändert das Kriechen wenig.
 Das Feldmoment in B4 und B5 sinkt nur um 1 bis 2 %, denn in ein paar
@@ -2036,6 +2060,7 @@ style="width:100.0%" alt="K2: alles am Endsystem" />
 <h2 data-number="5.7" id="schritt-6-vergleich-und-abschätzung"><span
 class="header-section-number">5.7</span> Schritt 6: Vergleich und
 Abschätzung</h2>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -2062,6 +2087,7 @@ Abschätzung</h2>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Von Hand kannst du das Ergebnis abschätzen. g1 allein gäbe am
 Durchlaufträger das Stützmoment M<sub>g1</sub> = −14,5/8 · 28 = −50,75
 kNm. Durch das Kriechen wird davon der Anteil</p>

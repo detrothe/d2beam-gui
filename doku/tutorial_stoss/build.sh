@@ -19,7 +19,7 @@ cp bilder/app/*.png "$PUB/$DIR/bilder/app/"; cp beispiele/*.d2beam "$PUB/$DIR/be
 # HTML: Pfade auf den Ordner unter public/, Stil eingebettet
 sed "s#](\(bilder\|beispiele\)/#]($DIR/\1/#g" tutorial_stoss.md > ausgabe/_html.md
 { echo "<style>"; cat ../theorie/theorie.css; echo "</style>"; cat html_kopf.html; } > ausgabe/_kopf.html
-"$PANDOC" ausgabe/_html.md -s --mathml --number-sections --toc --toc-depth=2 -M toc-title="Inhalt" \
+"$PANDOC" ausgabe/_html.md -s --mathml --lua-filter ../theorie/tabelle.lua --number-sections --toc --toc-depth=2 -M toc-title="Inhalt" \
   -H ausgabe/_kopf.html -B html_anfang.html -o "$PUB/$NAME.html"
 sed -i "s#</title>#</title>\n  <link rel=\"canonical\" href=\"https://d2beam-gui.statikverstehen.de/$NAME.html\">#" "$PUB/$NAME.html"
 sed -i "s#</title>#</title>\n  <style>@font-face { font-family: \"DejaVu Math TeX Gyre\"; src: local(\"DejaVu Math TeX Gyre\"), url(\"fonts/DejaVuMathTeXGyre.ttf\") format(\"truetype\"); font-display: swap; }\n  math { font-family: \"DejaVu Math TeX Gyre\", math; }</style>#" "$PUB/$NAME.html"

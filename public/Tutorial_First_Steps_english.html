@@ -218,6 +218,7 @@
   @media (max-width: 600px) {
     body { padding: 0.8em 0.8em 3em 0.8em; }
     math[display="block"] { font-size: 0.85em; }
+    code { overflow-wrap: anywhere; }          /* lange Dateipfade umbrechen */
   }
 
   /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
@@ -226,6 +227,11 @@
   thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
   tbody tr { border-bottom: 1px solid #d8d8d8; }
   tbody tr:nth-child(even) { background: #f6f6f6; }
+
+  /* Breite Tabellen rollen einzeln waagerecht, nicht die ganze Seite (das <div> setzt tabelle.lua) */
+  .tabelle { margin: 1em 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; }
+  .tabelle table { margin: 0; }
+  @media print { .tabelle { overflow: visible; } }
   </style>
   <meta name="description" content="First steps with d2beam: enter a simply supported beam with a uniform load step by step, calculate it and compare with the hand calculation – member, supports, load, support reactions, shear force, bending moment and deflection.">
   <style>img[src*="/knoepfe/"] { height: 2rem; width: auto; vertical-align: middle; } p a { overflow-wrap: anywhere; }</style>
@@ -323,6 +329,7 @@ to enter</figcaption>
 </figure>
 <h2 data-number="1.1" id="the-buttons-you-need"><span
 class="header-section-number">1.1</span> The buttons you need</h2>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 11%" />
@@ -396,6 +403,7 @@ style="height:0.7cm" /></td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>You find all of them in the <strong>System</strong> tab. Move the
 mouse over a button to see what it does. On a tablet, press and hold the
 button instead.</p>
@@ -599,6 +607,7 @@ member</figcaption>
 <p>The column
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>z</mi><mi>L</mi></mrow></msub><annotation encoding="application/x-tex">w_{zL}</annotation></semantics></math>
 contains the deflection.</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -631,6 +640,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 </tr>
 </tbody>
 </table>
+</div>
 <p>d2beam shows numbers in the format of your browser language, so you
 may see a comma instead of the decimal point.</p>
 <p>The beam is also available as a file: <a
@@ -710,6 +720,7 @@ class="header-section-number">4.3</span> Try it yourself</h2>
 <strong>Fixed support</strong> and calculate again with the uniform load
 only. Then delete the right support, and you have a cantilever. Estimate
 beforehand how the moment will change.</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 40%" />
@@ -760,11 +771,13 @@ right</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>The free end of the cantilever deflects by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><msup><mi>L</mi><mn>4</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mspace width="0.167em"></mspace><mi>E</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>33.75</mn></mrow><annotation encoding="application/x-tex">q L^4/(8\,EI) = 33.75</annotation></semantics></math>
 mm, almost ten times as much as the simply supported beam.</p>
 <h1 data-number="5" id="if-something-does-not-work"><span
 class="header-section-number">5</span> If something does not work</h1>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 43%" />
@@ -808,6 +821,7 @@ support or the load.</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h1 data-number="6" id="what-next"><span
 class="header-section-number">6</span> What next?</h1>
 <ul>

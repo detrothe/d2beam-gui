@@ -23,7 +23,7 @@ QUELLE=$1; NAME=$2; INHALT=$3; KOPF=$4; ANFANG=$5; SERVER=$6; ANDERE_SPRACHE=$7;
 # HTML: Pfade auf den Ordner unter public/, Stil eingebettet
 sed "s#](\(bilder\|beispiele\|beispiele_en\)/#]($DIR/\1/#g" "$QUELLE" > ausgabe/_html.md
 { echo "<style>"; cat ../theorie/theorie.css; echo "</style>"; cat "$KOPF"; } > ausgabe/_kopf.html
-"$PANDOC" ausgabe/_html.md -s --mathml --number-sections --toc --toc-depth=2 -M toc-title="$INHALT" \
+"$PANDOC" ausgabe/_html.md -s --mathml --lua-filter ../theorie/tabelle.lua --number-sections --toc --toc-depth=2 -M toc-title="$INHALT" \
   -H ausgabe/_kopf.html -B "$ANFANG" -o "$PUB/$NAME.html"
 sed -i "s#</title>#</title>\n  <link rel=\"canonical\" href=\"$SERVER/$NAME.html\">\n  <link rel=\"alternate\" hreflang=\"$ANDERE_SPRACHE\" href=\"$ANDERE\">#" "$PUB/$NAME.html"
 sed -i "s#</title>#</title>\n  <style>@font-face { font-family: \"DejaVu Math TeX Gyre\"; src: local(\"DejaVu Math TeX Gyre\"), url(\"fonts/DejaVuMathTeXGyre.ttf\") format(\"truetype\"); font-display: swap; }\n  math { font-family: \"DejaVu Math TeX Gyre\", math; }</style>#" "$PUB/$NAME.html"

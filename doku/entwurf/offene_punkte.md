@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 1. Januar 2027, V4.20.1 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.20.2 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,9 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (1.1.2027):** V4.20.1 (nur Doku): Theorie-Handbuch (HTML): breite Tabellen rollen am Smartphone einzeln
+- **Stand beim Sichern (1.1.2027):** V4.20.2 (nur Doku): Tutorials mit demselben Filter `tabelle.lua`, zwei lange Formeln im Tutorial
+  Vorspannung umbrechbar. Rechenkern unverändert.
+- **Davor (1.1.2027):** V4.20.1 (nur Doku): Theorie-Handbuch (HTML): breite Tabellen rollen am Smartphone einzeln
   (`tabelle.lua`, `.tabelle` in `theorie.css`), sechs lange Formeln im Text umbrechbar. Rechenkern unverändert.
 - **Davor (1.1.2027):** V4.20.0: Antwortspektrum mit freiem Spektrum **„Vier Äste, eigene Werte“** (`spektren/vier_aeste.ts`, nur
   waagerecht, Tests t54a und t123a, Handbuch 21.3, alle Sprachen), siehe Abschnitt 3a. Rechenkern unverändert, nur die Modelle

@@ -217,6 +217,7 @@
   @media (max-width: 600px) {
     body { padding: 0.8em 0.8em 3em 0.8em; }
     math[display="block"] { font-size: 0.85em; }
+    code { overflow-wrap: anywhere; }          /* lange Dateipfade umbrechen */
   }
 
   /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
@@ -225,6 +226,11 @@
   thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
   tbody tr { border-bottom: 1px solid #d8d8d8; }
   tbody tr:nth-child(even) { background: #f6f6f6; }
+
+  /* Breite Tabellen rollen einzeln waagerecht, nicht die ganze Seite (das <div> setzt tabelle.lua) */
+  .tabelle { margin: 1em 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; }
+  .tabelle table { margin: 0; }
+  @media print { .tabelle { overflow: visible; } }
   </style>
   <meta name="description" content="Tutorial zu d2beam: Vorspannung mit sofortigem Verbund am Fertigteilträger – Spannglied gerade und parabelförmig, Spannkraftverlust, Übertragungslänge, Lastausgleich, Zwangmoment am Zweifeldträger.">
 </head>
@@ -526,7 +532,8 @@ kN/m).</li>
 </ul>
 <p>Die Werte sind so gewählt, dass die Rechnung rund bleibt. Im
 Spannbett darfst du nach EN 1992-1-1, 5.10.2.1, höchstens
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>&#8289;</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>8</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub><mo>;</mo><mspace width="0.222em"></mspace><mn>0</mn><mo>,</mo><mn>9</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>p</mi><mn>0</mn><mo>,</mo><mn>1</mn><mi>k</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>min</mi><mo>&#8289;</mo><mo stretchy="false" form="prefix">(</mo><mn>1488</mn><mo>;</mo><mspace width="0.222em"></mspace><mn>1440</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1440</mn></mrow><annotation encoding="application/x-tex">\min(0{,}8\,f_{pk};\ 0{,}9\,f_{p0,1k}) = \min(1488;\ 1440) = 1440</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>&#8289;</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>8</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>p</mi><mi>k</mi></mrow></msub><mo>;</mo><mspace width="0.222em"></mspace><mn>0</mn><mo>,</mo><mn>9</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>p</mi><mn>0</mn><mo>,</mo><mn>1</mn><mi>k</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(0{,}8\,f_{pk};\ 0{,}9\,f_{p0,1k})</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>min</mi><mo>&#8289;</mo><mo stretchy="false" form="prefix">(</mo><mn>1488</mn><mo>;</mo><mspace width="0.222em"></mspace><mn>1440</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1440</mn></mrow><annotation encoding="application/x-tex">= \min(1488;\ 1440) = 1440</annotation></semantics></math>
 N/mm² aufbringen; in der Praxis nutzt man das weitgehend aus.</p>
 <p>Die Beispieldatei <a
 href="tutorial_vorspannung/beispiele/vorspannung_beispiel_1.d2beam">vorspannung_beispiel_1.d2beam</a>
@@ -537,6 +544,7 @@ und Lasten</h2>
 <p>Gib den Träger als einen Stab von 10 m ein (Art des Stabes
 <strong>Timoshenko, 2 Knoten</strong>, Querschnitt „Träger 30/60“) und
 setze die beiden Lager. Lege zwei Lastfälle an:</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -560,6 +568,7 @@ kN/m</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Dazu kommt die Kombination 1 „Vorspannung + g“ mit den Faktoren 1 und
 1. Den Querschnitt gibst du im Register <strong>Querschnitte</strong>
 mit <strong>neuer Querschnitt</strong> ein (Rechteck,
@@ -893,7 +902,8 @@ m ist die Vorspannung voll, das Moment aus
 aber schon
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mspace width="0.167em"></mspace><mi>x</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>−</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><mo>=</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">g\,x\,(L - x)/2 = 45</annotation></semantics></math>
 kNm. Oben ist dort
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>c</mi></msub><mo>=</mo><mn>5</mn><mo>,</mo><mn>31</mn><mo>−</mo><mn>45</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>0055964</mn><mi>/</mi><mn>1000</mn><mo>=</mo><mn>5</mn><mo>,</mo><mn>31</mn><mo>−</mo><mn>2</mn><mo>,</mo><mn>41</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">\sigma_c = 5{,}31 - 45\cdot 0{,}3/0{,}0055964/1000 = 5{,}31 - 2{,}41 = 2{,}90</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>c</mi></msub><mo>=</mo><mn>5</mn><mo>,</mo><mn>31</mn><mo>−</mo><mn>45</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>0055964</mn><mi>/</mi><mn>1000</mn></mrow><annotation encoding="application/x-tex">\sigma_c = 5{,}31 - 45\cdot 0{,}3/0{,}0055964/1000</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>5</mn><mo>,</mo><mn>31</mn><mo>−</mo><mn>2</mn><mo>,</mo><mn>41</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">= 5{,}31 - 2{,}41 = 2{,}90</annotation></semantics></math>
 N/mm², weniger als
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>c</mi><mi>t</mi><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">f_{ctm}</annotation></semantics></math>:</p>
 <figure>
@@ -1451,6 +1461,7 @@ alt="Ausdruck, Kombination 1: Spannungen in Element 1.1 und 1.2" />
 Element 1.1 und 1.2</figcaption>
 </figure>
 <p>Der Vergleich mit Beispiel 1:</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -1501,6 +1512,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 </tr>
 </tbody>
 </table>
+</div>
 <p>Mit Verbund folgt
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_p</annotation></semantics></math>
 dem Moment: viel in der Mitte, nichts am Auflager. Ohne Verbund verteilt
@@ -1546,6 +1558,7 @@ kN/m (Lastfall 3).</li>
 <p><strong>Die Reihenfolge zählt.</strong> Nichtlinear rechnet d2beam
 nur Kombinationen, und jede kann dort weitermachen, wo eine frühere
 aufhört:</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -1572,6 +1585,7 @@ aufhört:</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>In K1 ist
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\sigma_p = \sigma_{p0}</annotation></semantics></math>.
 Was dort schon wirkt, gibt keinen Zuwachs.</p>
@@ -1592,6 +1606,7 @@ ein. Vorspannung und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
 bleiben aus K1 stehen, du darfst sie nicht noch einmal ansetzen.</p>
 <p>Das Ergebnis:</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -1617,6 +1632,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 </tr>
 </tbody>
 </table>
+</div>
 <figure>
 <img src="tutorial_vorspannung/bilder/app/b4_gerissen_grafik_sp_k2.png"
 alt="Spannglieder σ_p in Kombination 2: auch im gerissenen Träger überall gleich" />

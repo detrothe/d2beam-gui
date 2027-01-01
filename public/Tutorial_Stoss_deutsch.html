@@ -217,6 +217,7 @@
   @media (max-width: 600px) {
     body { padding: 0.8em 0.8em 3em 0.8em; }
     math[display="block"] { font-size: 0.85em; }
+    code { overflow-wrap: anywhere; }          /* lange Dateipfade umbrechen */
   }
 
   /* Tabellen: Linien zwischen den Zeilen, damit sich Text und Zahlen einer Zeile leicht zuordnen lassen */
@@ -225,6 +226,11 @@
   thead th { border-bottom: 1.5px solid #555; vertical-align: bottom; }
   tbody tr { border-bottom: 1px solid #d8d8d8; }
   tbody tr:nth-child(even) { background: #f6f6f6; }
+
+  /* Breite Tabellen rollen einzeln waagerecht, nicht die ganze Seite (das <div> setzt tabelle.lua) */
+  .tabelle { margin: 1em 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #d0d0d0 transparent; }
+  .tabelle table { margin: 0; }
+  @media print { .tabelle { overflow: visible; } }
   </style>
   <meta name="description" content="Tutorial zu d2beam: Stoß mit der Zeitintegration – eine Kugel fällt auf einen Stahlträger und springt zurück, ein Pkw prallt an eine Stahlbetonstütze. Kontaktkennlinie, Zeitschritt, Stoßfaktor und Handrechnung.">
 </head>
@@ -597,6 +603,7 @@ kN.</strong> Die Durchbiegung wird
 mm, das Moment
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mspace width="0.167em"></mspace><mi>L</mi><mi>/</mi><mn>4</mn><mo>=</mo><mn>119</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">F\,L/4 = 119{,}8</annotation></semantics></math>
 kNm.</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -623,6 +630,7 @@ kNm.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Durchbiegung und Moment passen gut. Die <strong>Kontaktkraft</strong>
 ist dagegen viel größer. Zum Durchbiegen hat der Träger in den ersten
 Millisekunden noch keine Zeit; die Kugel muss zuerst seine Masse
@@ -661,6 +669,7 @@ Mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>e</mi></msub><mo>=</mo><mn>80</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">k_e = 80\,000</annotation></semantics></math>
 kN/m ist die Stoßzahl gegen ein starres Hindernis
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><msqrt><mrow><mi>k</mi><mi>/</mi><msub><mi>k</mi><mi>e</mi></msub></mrow></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">e = \sqrt{k/k_e} = 0{,}5</annotation></semantics></math>.</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -716,6 +725,7 @@ plastisch</th>
 </tr>
 </tbody>
 </table>
+</div>
 <ul>
 <li>Ein viermal weicherer Kontakt senkt die
 <strong>Kontaktkraft</strong> um 44 %, das <strong>Moment</strong> aber
@@ -893,6 +903,7 @@ M_A &amp;= \frac{F\,a\,b\,(L + b)}{2\,L^2} = \frac{473\cdot 0{,}5\cdot 3{,}5\cdo
 V_A &amp;= \frac{F\,b\,(3L^2 - b^2)}{2\,L^3} = \frac{473\cdot 3{,}5\cdot 35{,}75}{2\cdot 4^3} = 462\ \text{kN} .
 \end{aligned}
 </annotation></semantics></math></p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -917,6 +928,7 @@ V_A &amp;= \frac{F\,b\,(3L^2 - b^2)}{2\,L^3} = \frac{473\cdot 3{,}5\cdot 35{,}75
 </tr>
 </tbody>
 </table>
+</div>
 <p>Hier darfst du also mit der Kontaktkraft statisch weiterrechnen, ganz
 anders als bei der Kugel. Der Grund ist die Zeit: Der Anprall dauert 109
 ms, die Eigenperiode der Stütze ist 16 ms. Die Kraft steigt so langsam
@@ -929,6 +941,7 @@ href="tutorial_stoss/beispiele/stoss_beispiel_2_30kmh.d2beam">stoss_beispiel_2_3
 enthält denselben Anprall mit 30 km/h
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>8</mn><mo>,</mo><mn>33</mn></mrow><annotation encoding="application/x-tex">= 8{,}33</annotation></semantics></math>
 m/s.</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -965,6 +978,7 @@ m/s.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Bei linearer Kennlinie wäre die Kraft proportional zur
 Geschwindigkeit, also nur 1,67-mal so groß. Hier ist es mehr, weil die
 <strong>Knautschzone</strong> bei 30 km/h ausreicht und bei 50 km/h
@@ -1004,6 +1018,7 @@ m/s. Der Vergleichswert steht schon im Dialog.</p>
 <p><strong>Ersatzlasten.</strong> Für die Bemessung legt der Nationale
 Anhang statisch äquivalente Kräfte fest (Tabelle NA.2–4.1). In
 Fahrtrichtung sind das zum Beispiel:</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -1051,6 +1066,7 @@ Einzel- und Doppelgaragen</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Diese Werte hängen vom <strong>Ort</strong> ab und nicht von einem
 bestimmten Fahrzeug, auf Straßen musst du zum Beispiel auch mit Lkw
 rechnen. Mit unserem einzelnen Pkw, der ungebremst und mittig auftrifft,
@@ -1085,6 +1101,7 @@ Querkraft am Fuß aushält, musst du getrennt nachweisen.</li>
 <h1 data-number="4" id="beispiele-1-und-2-im-vergleich"><span
 class="header-section-number">4</span> Beispiele 1 und 2 im
 Vergleich</h1>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -1133,6 +1150,7 @@ aus der Energie, dann statisch</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Das Verhältnis
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub><mi>/</mi><msub><mi>T</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">t_c/T_1</annotation></semantics></math>
 sagt dir also vorab, welche Handrechnung passt. Liegt es in der Nähe von
@@ -1147,6 +1165,7 @@ getroffene Stelle davon, der Rest des Tragwerks erfährt es durch eine
 <strong>Welle</strong>. In den Beispielen 1 und 2 war das schwer zu
 sehen. Hier sind die Kontakte so steif, dass der Stoß weniger als eine
 Millisekunde dauert. Dann kannst du der Welle zuschauen.</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 20%" />
@@ -1218,6 +1237,7 @@ kN/m, elastisch</td>
 </tr>
 </tbody>
 </table>
+</div>
 <blockquote>
 <p><strong>Lehrbeispiel.</strong> Beide Modelle rechnen linear-elastisch
 und ohne Dämpfung. Der Betonbalken würde bei diesem Stoß reißen.</p>
@@ -1307,6 +1327,7 @@ m lang.</p>
 bewegen, dort verdoppelt sich die Kraft. Am freien Ende muss die
 Normalkraft null sein. Das geht nur, wenn die zurücklaufende Welle das
 umgekehrte Vorzeichen hat.</p>
+<div class="tabelle">
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -1358,6 +1379,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 </tr>
 </tbody>
 </table>
+</div>
 <p>Die 0,20 ms sind der Zeitpunkt der größten Kontaktkraft. Die
 Einspannung bekommt also die <strong>doppelte</strong> Stoßkraft ab, und
 zwar erst, wenn der Hammer schon lange wieder weg ist. Und obwohl er nur
@@ -1407,6 +1429,7 @@ Drehträgheit hier zählt</h2>
 der Querschnitte</strong> auf nein und rechne noch einmal. Das größte
 Moment ändert sich kaum (182,6 statt 182,9 kNm). Schau dir aber an, ab
 wann jedes Lager mehr als 10 kN bekommt:</p>
+<div class="tabelle">
 <table>
 <thead>
 <tr>
@@ -1431,6 +1454,7 @@ Elemente</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Eine Längswelle braucht im Beton mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><msqrt><mrow><mn>33</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup><mi>/</mi><mn>2</mn><mo>,</mo><mn>5</mn></mrow></msqrt><mo>=</mo><mn>3633</mn></mrow><annotation encoding="application/x-tex">c = \sqrt{33\cdot 10^6/2{,}5} = 3633</annotation></semantics></math>
 m/s für die 6 m bis zum Lager 1,65 ms. Ohne Drehträgheit wäre die

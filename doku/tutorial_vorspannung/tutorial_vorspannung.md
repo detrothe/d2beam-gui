@@ -73,7 +73,7 @@ Ein Fertigteilträger aus Beton, 10 m weit gespannt, liegt auf zwei Lagern (link
 - Eigengewicht und Ausbau $g = 10$ kN/m (davon Eigengewicht $25\cdot 0{,}18 = 4{,}5$ kN/m).
 
 Die Werte sind so gewählt, dass die Rechnung rund bleibt. Im Spannbett darfst du nach EN 1992-1-1, 5.10.2.1,
-höchstens $\min(0{,}8\,f_{pk};\ 0{,}9\,f_{p0,1k}) = \min(1488;\ 1440) = 1440$ N/mm² aufbringen; in der Praxis nutzt
+höchstens $\min(0{,}8\,f_{pk};\ 0{,}9\,f_{p0,1k})$ $= \min(1488;\ 1440) = 1440$ N/mm² aufbringen; in der Praxis nutzt
 man das weitgehend aus.
 
 Die Beispieldatei [vorspannung_beispiel_1.d2beam](beispiele/vorspannung_beispiel_1.d2beam) enthält alles, was in
@@ -258,7 +258,7 @@ Die Fläche ist $\sigma_p$, die gestrichelte Linie die eingeprägte Spannung $\s
 siehst du $\sigma_p$ und $P$ an jeder Stelle.
 
 Bei $x = 1$ m ist die Vorspannung voll, das Moment aus $g$ aber schon $g\,x\,(L - x)/2 = 45$ kNm. Oben ist dort
-$\sigma_c = 5{,}31 - 45\cdot 0{,}3/0{,}0055964/1000 = 5{,}31 - 2{,}41 = 2{,}90$ N/mm², weniger als $f_{ctm}$:
+$\sigma_c = 5{,}31 - 45\cdot 0{,}3/0{,}0055964/1000$ $= 5{,}31 - 2{,}41 = 2{,}90$ N/mm², weniger als $f_{ctm}$:
 
 ![Ausdruck, Kombination 1 mit Übertragungslänge: Element 1.1 (0 bis 1 m) und 1.2](bilder/app/b1_ausdruck_spannungen_lpt_k1.png){width=60%}
 
