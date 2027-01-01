@@ -476,10 +476,17 @@ q, β und änderbarem Faktor β₀ (2,5; Italien gibt ihn meines Wissens je Ort 
 - Österreich, ÖNORM B 1998-1:2017: geht mit „EN 1998-1 (empfohlene Werte)“, Typ 1, a_gR je Ort bis 1,34 m/s². Stand 1.1.2027, vom Nutzer
   über Google und ChatGPT gefunden, **am Normtext nicht geprüft**, darum kein Hinweis in App und Handbuch:
   - S, T_B, T_C, T_D für A bis E und die vertikalen Perioden (0,05 / 0,15 / 1,0 s) wie in der EN, mit `en1998_1.ts` verglichen; β = 0,2.
-  - γ_I hängt auch von der Zonengruppe ab (nach einer TU-Wien-Arbeit, hier nicht eingesehen): Kat. I 0,8, Kat. II 1,0 in allen Gruppen;
+  - Typ 1 ist in Österreich allein zulässig (Ausgabe 2017, nach Sonnek 2022, Kap. 5.1).
+  - γ_I hängt auch von der Zonengruppe ab (Anastasov 2019, Tab. 2.2, dort nach der Ausgabe **2006**; ob 2017 unverändert, ist offen.
+    ChatGPT nennt dieselbe Tabelle für 2017, Google nur die EN-Werte 0,8 / 1,0 / 1,2 / 1,4): Kat. I 0,8, Kat. II 1,0 in allen Gruppen;
     Kat. III 1,0 / 1,0 / 1,1 / 1,4 / 1,4 und Kat. IV 1,0 / 1,0 / 1,2 / 1,4 / 1,4 in den Gruppen 0 / 1 / 2 / 3 / 4.
   - d2beam leitet ν aus γ_I ab; bei Kat. III in Gruppe 0 bis 2 und Kat. IV in Gruppe 0 und 1 nimmt es 0,5 statt 0,4, dort ν selbst eingeben.
-  - Offen: a_vg/a_g (d2beam: 0,90 bei Typ 1) und ν in Österreich.
+  - Vertikalkomponente: nach der Ausgabe 2017, Kap. 6.2.8, grundsätzlich nicht relevant, außer wenn tragende Bauteile nicht vom Fundament
+    bis zum Dach durchlaufen (nach Sonnek 2022, Kap. 5.1).
+  - Offen: γ_I-Tabelle in der Ausgabe 2017, a_vg/a_g (d2beam: 0,90 bei Typ 1) und ν in Österreich.
+  - Fundstellen (Diplomarbeiten TU Wien, am 1.1.2027 nachgelesen): R. Anastasov, Erdbebenertüchtigung von Gründerzeitbauwerken, 2019,
+    repositum.tuwien.at/handle/20.500.12708/10468; R. Sonnek, Nachbemessungstafeln für gemauerte gründerzeitliche …, 2022,
+    repositum.tuwien.at/handle/20.500.12708/20055.
 - Ersatzkraftverfahren (λ, Grenze T_1), θ und Stockwerksverschiebung bleiben nach EN 1998-1, für die Schweiz ungeprüft: Hinweis im Dialog.
 - Frei verfügbar: Italien NTC 2018, Frankreich Erlass 22.10.2010, Spanien NCSE-02.
 
