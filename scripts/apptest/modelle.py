@@ -4466,3 +4466,13 @@ a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); kn
 m.d["antwortspektrum"] = as_spektrum("VIER_AESTE", VIER_P)
 m.d["apptest"] = {"lastfall_e": True}
 m.save("t123a_ersatzkraft_vier_aeste.d2beam")
+# b) eigene Norm (Werte im Projekt, Dateiversion 24), Klasse „weich“, a_g = 1,2·1,0, a·S = 1,8, Plateau 1,8·2,4/2 = 2,16:
+# S_d(0) = 1,8, S_d(0,05) = 1,98, S_d(0,6) = 1,08, S_d(2) = 2,16·0,3/4 = 0,162, S_d(4) = Untergrenze 0,1·1,2 = 0,12,
+# S_d(T_1) = 2,16·0,3/0,41888 = 1,546982 m/s², F_b = 15,46982 kN
+NORM123 = {"name": "Testnorm", "quelle": "", "beta0": 2.4, "a0": 1, "beta": 0.1, "klassen": [
+    {"name": "fest", "S": 1, "T_B": 0.1, "T_C": 0.2, "T_D": 1}, {"name": "weich", "S": 1.5, "T_B": 0.1, "T_C": 0.3, "T_D": 1}]}
+m = M("t123b", nlf=1); m.d["version"] = 24; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
+m.d["antwortspektrum"] = as_spektrum("EIGEN:Testnorm", {"klasse": "weich", "agR": "1.0", "gamma_I": "1.2", "q": "2"}); m.d["antwortspektrum"]["norm"] = NORM123
+m.d["apptest"] = {"lastfall_e": True, "spektrum": [{"r": "h", "T": [0, 0.05, 0.2, 0.6, 2, 4]}]}
+m.save("t123b_ersatzkraft_eigene_norm.d2beam")

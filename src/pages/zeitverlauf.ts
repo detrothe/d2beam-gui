@@ -11,6 +11,7 @@
 import { nbau_r } from './kombination_nl';   // importiert selbst nichts aus dem Projekt
 import { zeitintegration, matprop_zv } from './rechnen_optionen';   // ebenso
 import type { TZVPDelta } from './zv_pdelta';
+import { norm_aus_projekt, type TEigeneNorm } from './spektren/eigene_normen';
 import { TStosskoerper, stoss_aus_datei, type TStossLoesung } from './stoss';
 
 export type Normierung = 'masse' | 'max';
@@ -55,6 +56,7 @@ export class TSpektrumBeben {
     // TZeitverlauf.akzelerogramm und wird gespeichert, nicht beim Laden neu erzeugt
     erzeugt = false;                         // akzelerogramm stammt aus diesen Eingaben, nicht aus einer Datei
     spektrum = '';                           // id des Spektrums und Parameter, mit denen das Beben erzeugt wurde
+    norm: TEigeneNorm | undefined = undefined;   // Werte der eigenen Norm, fehlt = eingebautes Spektrum
     werte: Record<string, string> = {};
     startzahl = 1;                           // gleiche Startzahl = gleiches Beben
     t_anstieg = 2.0;                         // Hüllkurve in s
@@ -144,6 +146,7 @@ export function zeitverlauf_aus_datei(d: any) {
         z.kraft_f = Object.assign(new TZeitfunktion(), z.kraft_f ?? {});
         z.akzelerogramm = Object.assign(new TAkzelerogramm(), z.akzelerogramm ?? {});
         z.beben = Object.assign(new TSpektrumBeben(), z.beben ?? {});
+        z.beben.norm = norm_aus_projekt(z.beben.norm, z.beben.spektrum) ?? undefined;
         if (!Array.isArray(z.rayleigh_f)) z.rayleigh_f = [1.0, 10.0];
         if (!Array.isArray(z.rayleigh_xi)) z.rayleigh_xi = [5.0, 5.0];
         z.stoss = stoss_aus_datei(d.stoss);

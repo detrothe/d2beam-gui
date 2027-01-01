@@ -9515,6 +9515,230 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Für S_1 und S_2 gibt die Norm keine Werte an, dafür ist eine besondere Untersuchung nötig (3.1.2(4)). Ihre Werte kannst du unter „Vier Äste, eigene Werte“ eingeben.</source>
   <target>La norma non fornisce valori per S_1 e S_2; serve uno studio specifico (3.1.2(4)). Puoi inserire i suoi valori in «Quattro rami, valori propri».</target>
 </trans-unit>
+<trans-unit id="sd312103507246a8b">
+  <source>nur in diesem Projekt</source>
+  <target>solo in questo progetto</target>
+</trans-unit>
+<trans-unit id="s39aaf589435b72f7">
+  <source>Diese Norm steht im Projekt, aber nicht in deiner Liste eigener Normen.</source>
+  <target>Questa norma è nel progetto, ma non nel tuo elenco di norme personali.</target>
+</trans-unit>
+<trans-unit id="s0b8f5f7e156063b3">
+  <source>In meine Liste übernehmen</source>
+  <target>Aggiungi al mio elenco</target>
+</trans-unit>
+<trans-unit id="s30c99fc8ce621da6">
+  <source>In deiner Liste hat diese Norm andere Werte. Das Projekt rechnet mit den Werten, die es selbst gespeichert hat.</source>
+  <target>Nel tuo elenco questa norma ha altri valori. Il progetto calcola con i valori salvati nel progetto stesso.</target>
+</trans-unit>
+<trans-unit id="s0cb2848d89a3bfce">
+  <source>Werte aus meiner Liste übernehmen</source>
+  <target>Usa i valori del mio elenco</target>
+</trans-unit>
+<trans-unit id="s276b92e0ddfc7227">
+  <source>Die Norm ist noch nicht gespeichert. Änderungen verwerfen?</source>
+  <target>La norma non è ancora salvata. Scartare le modifiche?</target>
+</trans-unit>
+<trans-unit id="sfea93738adedf12c">
+  <source>Kopie: Gib ihr einen Namen und speichere sie.</source>
+  <target>Copia: dalle un nome e salvala.</target>
+</trans-unit>
+<trans-unit id="s4afb1e8e2e44a137">
+  <source>Der Browser konnte die Liste nicht speichern.</source>
+  <target>Il browser non ha potuto salvare l’elenco.</target>
+</trans-unit>
+<trans-unit id="s79a3e189bc6971d1">
+  <source>Die Norm „<x id="0" equiv-text="${norm.name}"/>“ gibt es schon. Ersetzen?</source>
+  <target>La norma «<x id="0" equiv-text="${norm.name}"/>» esiste già. Sostituirla?</target>
+</trans-unit>
+<trans-unit id="s84859b9a48d67576">
+  <source>„<x id="0" equiv-text="${norm.name}"/>“ ist gespeichert und steht jetzt in der Auswahlliste „Norm“.</source>
+  <target>«<x id="0" equiv-text="${norm.name}"/>» è salvata e ora compare nell’elenco «Norma».</target>
+</trans-unit>
+<trans-unit id="s25254a9594d92f8d">
+  <source>Norm „<x id="0" equiv-text="${name}"/>“ aus deiner Liste löschen? Projekte, die sie verwenden, behalten ihre Werte.</source>
+  <target>Eliminare la norma «<x id="0" equiv-text="${name}"/>» dal tuo elenco? I progetti che la usano mantengono i loro valori.</target>
+</trans-unit>
+<trans-unit id="sa9e06d29f0a1f769">
+  <source>„<x id="0" equiv-text="${name}"/>“ ist gelöscht.</source>
+  <target>«<x id="0" equiv-text="${name}"/>» è stata eliminata.</target>
+</trans-unit>
+<trans-unit id="sf94b53715eb7157c">
+  <source>Die Norm ist noch nicht gespeichert. Speichere sie zuerst, dann kannst du die Datei sichern.</source>
+  <target>La norma non è ancora salvata. Salvala prima, poi puoi esportare il file.</target>
+</trans-unit>
+<trans-unit id="s9bf5712b4993f2f6">
+  <source>Die Datei wurde nicht eingelesen:</source>
+  <target>Il file non è stato importato:</target>
+</trans-unit>
+<trans-unit id="s7154a58592ed2250">
+  <source>Die Norm „<x id="0" equiv-text="${norm.name}"/>“ gibt es schon mit anderen Angaben. Ersetzen?</source>
+  <target>La norma «<x id="0" equiv-text="${norm.name}"/>» esiste già con altri dati. Sostituirla?</target>
+</trans-unit>
+<trans-unit id="s2fe449c562756a77">
+  <source>Es wurde keine Norm übernommen.</source>
+  <target>Nessuna norma è stata importata.</target>
+</trans-unit>
+<trans-unit id="s4758d74da39efe68">
+  <source>Eingelesen:</source>
+  <target>Importate:</target>
+</trans-unit>
+<trans-unit id="s4e42a73c69c914df">
+  <source>Eigene Normen</source>
+  <target>Norme personali</target>
+</trans-unit>
+<trans-unit id="s773bfc53e800af7d">
+  <source>Gib die Werte deiner Norm einmal ein. Danach wählst du sie in jedem Projekt unter „Norm“ aus und gibst nur noch Baugrundklasse, Bodenbeschleunigung, Bedeutungsbeiwert und Verhaltensbeiwert ein. Die Form des Spektrums ist die von EN 1998-1, 3.2.2.5, nur waagerecht.</source>
+  <target>Inserisci una volta i valori della tua norma. Poi la scegli in ogni progetto sotto «Norma» e indichi solo la categoria di sottosuolo, l’accelerazione del suolo, il coefficiente di importanza e il fattore di comportamento. La forma dello spettro è quella della EN 1998-1, 3.2.2.5, solo orizzontale.</target>
+</trans-unit>
+<trans-unit id="s52ac4b15b63a6220">
+  <source>neue Norm</source>
+  <target>nuova norma</target>
+</trans-unit>
+<trans-unit id="s3741f319c32ac02b">
+  <source>Neu</source>
+  <target>Nuova</target>
+</trans-unit>
+<trans-unit id="s356d3842f7ffed8c">
+  <source>Kopieren</source>
+  <target>Copia</target>
+</trans-unit>
+<trans-unit id="se1ea7fad8bcede60">
+  <source>Löschen</source>
+  <target>Elimina</target>
+</trans-unit>
+<trans-unit id="sdcec02d7720287a5">
+  <source>Werte der Norm</source>
+  <target>Valori della norma</target>
+</trans-unit>
+<trans-unit id="s662023592f0a0465">
+  <source>Vorausgefüllt sind die empfohlenen Werte der EN 1998-1, Typ 1. Ersetze sie durch die Werte deiner Norm.</source>
+  <target>I campi contengono i valori raccomandati della EN 1998-1, tipo 1. Sostituiscili con i valori della tua norma.</target>
+</trans-unit>
+<trans-unit id="s1f02b8f0759ab98b">
+  <source>z. B. SIA 261</source>
+  <target>ad es. SIA 261</target>
+</trans-unit>
+<trans-unit id="s6848c9451b7b4353">
+  <source>Quelle, Bemerkung</source>
+  <target>Fonte, nota</target>
+</trans-unit>
+<trans-unit id="sc9397fbadefc986d">
+  <source>z. B. Ausgabe und Tabelle</source>
+  <target>ad es. edizione e tabella</target>
+</trans-unit>
+<trans-unit id="s3c5c9ffc57ad3926">
+  <source>Klasse</source>
+  <target>Classe</target>
+</trans-unit>
+<trans-unit id="sfe3783ad479e8ecb">
+  <source>Baugrundklasse löschen</source>
+  <target>Elimina categoria di sottosuolo</target>
+</trans-unit>
+<trans-unit id="se62081cc7e70fbf2">
+  <source>Baugrundklasse hinzufügen</source>
+  <target>Aggiungi categoria di sottosuolo</target>
+</trans-unit>
+<trans-unit id="sd3e61db293d3af87">
+  <source>Beginn des ersten Astes</source>
+  <target>Inizio del primo ramo</target>
+</trans-unit>
+<trans-unit id="s5b5e221eb187c321">
+  <source>Faktor für a_g · S bei T = 0; EN 1998-1: 2/3 (0,6667), DIN 4149: 1</source>
+  <target>Fattore di a_g · S per T = 0; EN 1998-1: 2/3 (0,6667), DIN 4149: 1</target>
+</trans-unit>
+<trans-unit id="s2c6925463081748a">
+  <source>Speichern</source>
+  <target>Salva</target>
+</trans-unit>
+<trans-unit id="s64aa90704cd1f909">
+  <source>Die Normen stehen nur in diesem Browser. Sichere sie als JSON-Datei, zum Weitergeben oder für ein anderes Gerät. Die Datei kannst du auch im Texteditor ergänzen, zum Beispiel um weitere Normen, und wieder einlesen.</source>
+  <target>Le norme si trovano solo in questo browser. Esportale come file JSON per condividerle o usarle su un altro dispositivo. Puoi anche ampliare il file in un editor di testo, ad esempio con altre norme, e importarlo di nuovo.</target>
+</trans-unit>
+<trans-unit id="s27b710913f350ceb">
+  <source>Diese Norm sichern</source>
+  <target>Esporta questa norma</target>
+</trans-unit>
+<trans-unit id="s3a1536872a4eaf96">
+  <source>Alle Normen sichern</source>
+  <target>Esporta tutte le norme</target>
+</trans-unit>
+<trans-unit id="sb766afe9c403a432">
+  <source>Aus Datei einlesen</source>
+  <target>Importa da file</target>
+</trans-unit>
+<trans-unit id="s3e416c5170a530b3">
+  <source>Dabei werden auch deine eigenen Normen gelöscht: <x id="0" equiv-text="${liste}"/>. Im Dialog „Eigene Normen“ (Tab Dynamik, Antwortspektrum bearbeiten) kannst du sie vorher als Datei sichern. Trotzdem alles löschen?</source>
+  <target>Così vengono eliminate anche le tue norme personali: <x id="0" equiv-text="${liste}"/>. Prima puoi esportarle in un file nella finestra «Norme personali» (scheda Dinamica, Modifica spettro di risposta). Eliminare tutto comunque?</target>
+</trans-unit>
+<trans-unit id="s9633b6c1215f1e76">
+  <source>Baugrundklasse <x id="0" equiv-text="${name}"/></source>
+  <target>Categoria di sottosuolo <x id="0" equiv-text="${name}"/></target>
+</trans-unit>
+<trans-unit id="sf1bf5b82734d0512">
+  <source>Zeile <x id="0" equiv-text="${nr}"/></source>
+  <target>Riga <x id="0" equiv-text="${nr}"/></target>
+</trans-unit>
+<trans-unit id="sc2246db70094829c">
+  <source>Der Name der Baugrundklasse fehlt.</source>
+  <target>Manca il nome della categoria di sottosuolo.</target>
+</trans-unit>
+<trans-unit id="s4dbe97dde705a0df">
+  <source>Diese Baugrundklasse gibt es schon.</source>
+  <target>Questa categoria di sottosuolo esiste già.</target>
+</trans-unit>
+<trans-unit id="s358aaf107239a030">
+  <source>Der Name darf höchstens <x id="0" equiv-text="${KLASSE_MAX}"/> Zeichen haben.</source>
+  <target>Il nome può avere al massimo <x id="0" equiv-text="${KLASSE_MAX}"/> caratteri.</target>
+</trans-unit>
+<trans-unit id="sdbd886efd2d79206">
+  <source>Der Name darf die Zeichen &lt; und &gt; nicht enthalten.</source>
+  <target>Il nome non può contenere i caratteri &lt; e &gt;.</target>
+</trans-unit>
+<trans-unit id="s036ac4f9c5c9be29">
+  <source>Das ist keine Norm.</source>
+  <target>Questa non è una norma.</target>
+</trans-unit>
+<trans-unit id="s7bfa51df622d5e71">
+  <source>Der Name der Norm fehlt.</source>
+  <target>Manca il nome della norma.</target>
+</trans-unit>
+<trans-unit id="sdc1b96b22b3b1260">
+  <source>Der Beginn des ersten Astes muss eine Zahl ≥ 0 sein.</source>
+  <target>L’inizio del primo ramo deve essere un numero ≥ 0.</target>
+</trans-unit>
+<trans-unit id="scb7832e3271d0684">
+  <source>Das ist keine Baugrundklasse.</source>
+  <target>Questa non è una categoria di sottosuolo.</target>
+</trans-unit>
+<trans-unit id="s085d6d1240e5c708">
+  <source>Die Norm braucht mindestens eine Baugrundklasse.</source>
+  <target>La norma deve avere almeno una categoria di sottosuolo.</target>
+</trans-unit>
+<trans-unit id="s681870a619499d00">
+  <source>Die Datei ist kein gültiges JSON:</source>
+  <target>Il file non è un JSON valido:</target>
+</trans-unit>
+<trans-unit id="s38f17c31f12ebc10">
+  <source>Die Datei enthält keine Normen.</source>
+  <target>Il file non contiene norme.</target>
+</trans-unit>
+<trans-unit id="s9f1c821d3041ddb9">
+  <source>Norm <x id="0" equiv-text="${i + 1}"/></source>
+  <target>Norma <x id="0" equiv-text="${i + 1}"/></target>
+</trans-unit>
+<trans-unit id="s68264266599bf015">
+  <source>Dieser Name kommt in der Datei mehrmals vor.</source>
+  <target>Questo nome compare più volte nel file.</target>
+</trans-unit>
+<trans-unit id="s0ff96cbd46976303">
+  <source>Die Baugrundklasse „<x id="0" equiv-text="${p.klasse}"/>“ gibt es in dieser Norm nicht.</source>
+  <target>La categoria di sottosuolo «<x id="0" equiv-text="${p.klasse}"/>» non esiste in questa norma.</target>
+</trans-unit>
+<trans-unit id="sa09aaa7fdb66a3e7">
+  <source>Eigene Norm: Die Form des Spektrums, das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
+  <target>Norma personale: la forma dello spettro, il metodo delle forze laterali con il suo limite per T_1, il coefficiente θ e lo spostamento di interpiano seguono la EN 1998-1. Verifica tu stesso se la tua norma se ne discosta. Qui non c’è uno spettro verticale.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

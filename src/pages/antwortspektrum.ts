@@ -3,12 +3,14 @@
 // Schritt 2: Einstellungen des Ersatzkraftverfahrens (Rechnung in ersatzkraft.ts).
 // Schritt 3: Einstellungen des multimodalen Verfahrens (Rechnung in multimodal.ts und rechnen.ts).
 
+import { norm_aus_projekt, norm_fuer_projekt, type TEigeneNorm } from './spektren/eigene_normen';
 import { SPEKTREN, spektrum_zu } from './spektren/liste';
 import { mit_vorgaben, type TRichtung, type TSpektrum, type TWerte } from './spektren/spektrum';
 
 export class TAntwortspektrum {
     id = SPEKTREN[0].id;                  // gewähltes Spektrum
     werte: Record<string, TWerte> = {};   // Parameter je Spektrum (beim Umschalten bleibt die Eingabe erhalten)
+    norm: TEigeneNorm | null = null;      // Werte der gewählten eigenen Norm, null = eingebautes Spektrum
     quelle_text = '';                     // z. B. „GFZ Erdbebenzonenabfrage, Darmstadt“
     quelle_datum = '';                    // Datum der Abfrage
     // Ersatzkraftverfahren (vereinfachtes Antwortspektrumverfahren), Richtung x
@@ -48,7 +50,7 @@ export let antwortspektrum = new TAntwortspektrum();
 
 /** gewähltes Spektrum; unbekannte id (neuere Datei): undefined */
 export function spektrum_gewaehlt(): TSpektrum | undefined {
-    return spektrum_zu(antwortspektrum.id);
+    return spektrum_zu(antwortspektrum.id, antwortspektrum.norm);
 }
 
 /** Parameterwerte des Spektrums s (mit Vorgaben ergänzt) */
@@ -73,8 +75,10 @@ export function antwortspektrum_fuer_datei(): any | undefined {
     const s = spektrum_gewaehlt();
     const p = a.werte[a.id];
     if (!p && a.quelle_text === '' && a.quelle_datum === '' && !a.ersatz_aktiv && a.ersatz_lf === 0 && !a.modal_aktiv) return undefined;
+    let norm: TEigeneNorm | undefined = undefined;
+    if (a.norm) norm = norm_fuer_projekt(a.norm);
     return {
-        id: a.id, p: s ? spektrum_werte(s) : { ...(p ?? {}) }, quelle_text: a.quelle_text, quelle_datum: a.quelle_datum,
+        id: a.id, norm: norm, p: s ? spektrum_werte(s) : { ...(p ?? {}) }, quelle_text: a.quelle_text, quelle_datum: a.quelle_datum,
         ersatzkraft: { aktiv: a.ersatz_aktiv, verteilung: a.ersatz_verteilung, lambda: a.ersatz_lambda, T1_art: a.ersatz_T1_art, T1: a.ersatz_T1,
             verfahren: a.ersatz_verfahren, torsion: a.ersatz_torsion, lf: a.ersatz_lf,
             vertikal: a.ersatz_vertikal, Tv_art: a.ersatz_Tv_art, Tv: a.ersatz_Tv, lf_z: a.ersatz_lf_z },
@@ -91,6 +95,7 @@ export function antwortspektrum_aus_datei(d: any) {
     const a = new TAntwortspektrum();
     if (d && typeof d === 'object') {
         if (typeof d.id === 'string' && d.id !== '') a.id = d.id;
+        a.norm = norm_aus_projekt(d.norm, a.id);
         if (d.p && typeof d.p === 'object') {
             const p: TWerte = {};
             for (const [k, v] of Object.entries(d.p)) p[k] = String(v);

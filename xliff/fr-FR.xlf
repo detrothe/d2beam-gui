@@ -9515,6 +9515,230 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Für S_1 und S_2 gibt die Norm keine Werte an, dafür ist eine besondere Untersuchung nötig (3.1.2(4)). Ihre Werte kannst du unter „Vier Äste, eigene Werte“ eingeben.</source>
   <target>La norme ne donne pas de valeurs pour S_1 et S_2 ; une étude particulière est nécessaire (3.1.2(4)). Tu peux saisir ses valeurs sous « Quatre branches, valeurs libres ».</target>
 </trans-unit>
+<trans-unit id="sd312103507246a8b">
+  <source>nur in diesem Projekt</source>
+  <target>seulement dans ce projet</target>
+</trans-unit>
+<trans-unit id="s39aaf589435b72f7">
+  <source>Diese Norm steht im Projekt, aber nicht in deiner Liste eigener Normen.</source>
+  <target>Cette norme figure dans le projet, mais pas dans ta liste de normes personnelles.</target>
+</trans-unit>
+<trans-unit id="s0b8f5f7e156063b3">
+  <source>In meine Liste übernehmen</source>
+  <target>Ajouter à ma liste</target>
+</trans-unit>
+<trans-unit id="s30c99fc8ce621da6">
+  <source>In deiner Liste hat diese Norm andere Werte. Das Projekt rechnet mit den Werten, die es selbst gespeichert hat.</source>
+  <target>Dans ta liste, cette norme a d’autres valeurs. Le projet calcule avec les valeurs qu’il a lui-même enregistrées.</target>
+</trans-unit>
+<trans-unit id="s0cb2848d89a3bfce">
+  <source>Werte aus meiner Liste übernehmen</source>
+  <target>Reprendre les valeurs de ma liste</target>
+</trans-unit>
+<trans-unit id="s276b92e0ddfc7227">
+  <source>Die Norm ist noch nicht gespeichert. Änderungen verwerfen?</source>
+  <target>La norme n’est pas encore enregistrée. Abandonner les modifications ?</target>
+</trans-unit>
+<trans-unit id="sfea93738adedf12c">
+  <source>Kopie: Gib ihr einen Namen und speichere sie.</source>
+  <target>Copie : donne-lui un nom et enregistre-la.</target>
+</trans-unit>
+<trans-unit id="s4afb1e8e2e44a137">
+  <source>Der Browser konnte die Liste nicht speichern.</source>
+  <target>Le navigateur n’a pas pu enregistrer la liste.</target>
+</trans-unit>
+<trans-unit id="s79a3e189bc6971d1">
+  <source>Die Norm „<x id="0" equiv-text="${norm.name}"/>“ gibt es schon. Ersetzen?</source>
+  <target>La norme « <x id="0" equiv-text="${norm.name}"/> » existe déjà. La remplacer ?</target>
+</trans-unit>
+<trans-unit id="s84859b9a48d67576">
+  <source>„<x id="0" equiv-text="${norm.name}"/>“ ist gespeichert und steht jetzt in der Auswahlliste „Norm“.</source>
+  <target>« <x id="0" equiv-text="${norm.name}"/> » est enregistrée et figure maintenant dans la liste « Norme ».</target>
+</trans-unit>
+<trans-unit id="s25254a9594d92f8d">
+  <source>Norm „<x id="0" equiv-text="${name}"/>“ aus deiner Liste löschen? Projekte, die sie verwenden, behalten ihre Werte.</source>
+  <target>Supprimer la norme « <x id="0" equiv-text="${name}"/> » de ta liste ? Les projets qui l’utilisent gardent leurs valeurs.</target>
+</trans-unit>
+<trans-unit id="sa9e06d29f0a1f769">
+  <source>„<x id="0" equiv-text="${name}"/>“ ist gelöscht.</source>
+  <target>« <x id="0" equiv-text="${name}"/> » est supprimée.</target>
+</trans-unit>
+<trans-unit id="sf94b53715eb7157c">
+  <source>Die Norm ist noch nicht gespeichert. Speichere sie zuerst, dann kannst du die Datei sichern.</source>
+  <target>La norme n’est pas encore enregistrée. Enregistre-la d’abord, puis tu pourras exporter le fichier.</target>
+</trans-unit>
+<trans-unit id="s9bf5712b4993f2f6">
+  <source>Die Datei wurde nicht eingelesen:</source>
+  <target>Le fichier n’a pas été importé :</target>
+</trans-unit>
+<trans-unit id="s7154a58592ed2250">
+  <source>Die Norm „<x id="0" equiv-text="${norm.name}"/>“ gibt es schon mit anderen Angaben. Ersetzen?</source>
+  <target>La norme « <x id="0" equiv-text="${norm.name}"/> » existe déjà avec d’autres données. La remplacer ?</target>
+</trans-unit>
+<trans-unit id="s2fe449c562756a77">
+  <source>Es wurde keine Norm übernommen.</source>
+  <target>Aucune norme n’a été importée.</target>
+</trans-unit>
+<trans-unit id="s4758d74da39efe68">
+  <source>Eingelesen:</source>
+  <target>Importées :</target>
+</trans-unit>
+<trans-unit id="s4e42a73c69c914df">
+  <source>Eigene Normen</source>
+  <target>Normes personnelles</target>
+</trans-unit>
+<trans-unit id="s773bfc53e800af7d">
+  <source>Gib die Werte deiner Norm einmal ein. Danach wählst du sie in jedem Projekt unter „Norm“ aus und gibst nur noch Baugrundklasse, Bodenbeschleunigung, Bedeutungsbeiwert und Verhaltensbeiwert ein. Die Form des Spektrums ist die von EN 1998-1, 3.2.2.5, nur waagerecht.</source>
+  <target>Saisis une fois les valeurs de ta norme. Ensuite, tu la choisis dans chaque projet sous « Norme » et tu n’indiques plus que la classe de sol, l’accélération du sol, le coefficient d’importance et le coefficient de comportement. La forme du spectre est celle de l’EN 1998-1, 3.2.2.5, horizontal seulement.</target>
+</trans-unit>
+<trans-unit id="s52ac4b15b63a6220">
+  <source>neue Norm</source>
+  <target>nouvelle norme</target>
+</trans-unit>
+<trans-unit id="s3741f319c32ac02b">
+  <source>Neu</source>
+  <target>Nouvelle</target>
+</trans-unit>
+<trans-unit id="s356d3842f7ffed8c">
+  <source>Kopieren</source>
+  <target>Copier</target>
+</trans-unit>
+<trans-unit id="se1ea7fad8bcede60">
+  <source>Löschen</source>
+  <target>Supprimer</target>
+</trans-unit>
+<trans-unit id="sdcec02d7720287a5">
+  <source>Werte der Norm</source>
+  <target>Valeurs de la norme</target>
+</trans-unit>
+<trans-unit id="s662023592f0a0465">
+  <source>Vorausgefüllt sind die empfohlenen Werte der EN 1998-1, Typ 1. Ersetze sie durch die Werte deiner Norm.</source>
+  <target>Les champs sont préremplis avec les valeurs recommandées de l’EN 1998-1, type 1. Remplace-les par les valeurs de ta norme.</target>
+</trans-unit>
+<trans-unit id="s1f02b8f0759ab98b">
+  <source>z. B. SIA 261</source>
+  <target>p. ex. SIA 261</target>
+</trans-unit>
+<trans-unit id="s6848c9451b7b4353">
+  <source>Quelle, Bemerkung</source>
+  <target>Source, remarque</target>
+</trans-unit>
+<trans-unit id="sc9397fbadefc986d">
+  <source>z. B. Ausgabe und Tabelle</source>
+  <target>p. ex. édition et tableau</target>
+</trans-unit>
+<trans-unit id="s3c5c9ffc57ad3926">
+  <source>Klasse</source>
+  <target>Classe</target>
+</trans-unit>
+<trans-unit id="sfe3783ad479e8ecb">
+  <source>Baugrundklasse löschen</source>
+  <target>Supprimer la classe de sol</target>
+</trans-unit>
+<trans-unit id="se62081cc7e70fbf2">
+  <source>Baugrundklasse hinzufügen</source>
+  <target>Ajouter une classe de sol</target>
+</trans-unit>
+<trans-unit id="sd3e61db293d3af87">
+  <source>Beginn des ersten Astes</source>
+  <target>Début de la première branche</target>
+</trans-unit>
+<trans-unit id="s5b5e221eb187c321">
+  <source>Faktor für a_g · S bei T = 0; EN 1998-1: 2/3 (0,6667), DIN 4149: 1</source>
+  <target>Facteur de a_g · S pour T = 0 ; EN 1998-1 : 2/3 (0,6667), DIN 4149 : 1</target>
+</trans-unit>
+<trans-unit id="s2c6925463081748a">
+  <source>Speichern</source>
+  <target>Enregistrer</target>
+</trans-unit>
+<trans-unit id="s64aa90704cd1f909">
+  <source>Die Normen stehen nur in diesem Browser. Sichere sie als JSON-Datei, zum Weitergeben oder für ein anderes Gerät. Die Datei kannst du auch im Texteditor ergänzen, zum Beispiel um weitere Normen, und wieder einlesen.</source>
+  <target>Les normes ne se trouvent que dans ce navigateur. Exporte-les dans un fichier JSON pour les partager ou les utiliser sur un autre appareil. Tu peux aussi compléter le fichier dans un éditeur de texte, par exemple avec d’autres normes, puis le réimporter.</target>
+</trans-unit>
+<trans-unit id="s27b710913f350ceb">
+  <source>Diese Norm sichern</source>
+  <target>Exporter cette norme</target>
+</trans-unit>
+<trans-unit id="s3a1536872a4eaf96">
+  <source>Alle Normen sichern</source>
+  <target>Exporter toutes les normes</target>
+</trans-unit>
+<trans-unit id="sb766afe9c403a432">
+  <source>Aus Datei einlesen</source>
+  <target>Importer un fichier</target>
+</trans-unit>
+<trans-unit id="s3e416c5170a530b3">
+  <source>Dabei werden auch deine eigenen Normen gelöscht: <x id="0" equiv-text="${liste}"/>. Im Dialog „Eigene Normen“ (Tab Dynamik, Antwortspektrum bearbeiten) kannst du sie vorher als Datei sichern. Trotzdem alles löschen?</source>
+  <target>Cela supprime aussi tes normes personnelles : <x id="0" equiv-text="${liste}"/>. Tu peux d’abord les exporter dans un fichier depuis la fenêtre « Normes personnelles » (onglet Dynamique, Modifier le spectre de réponse). Tout supprimer quand même ?</target>
+</trans-unit>
+<trans-unit id="s9633b6c1215f1e76">
+  <source>Baugrundklasse <x id="0" equiv-text="${name}"/></source>
+  <target>Classe de sol <x id="0" equiv-text="${name}"/></target>
+</trans-unit>
+<trans-unit id="sf1bf5b82734d0512">
+  <source>Zeile <x id="0" equiv-text="${nr}"/></source>
+  <target>Ligne <x id="0" equiv-text="${nr}"/></target>
+</trans-unit>
+<trans-unit id="sc2246db70094829c">
+  <source>Der Name der Baugrundklasse fehlt.</source>
+  <target>Le nom de la classe de sol manque.</target>
+</trans-unit>
+<trans-unit id="s4dbe97dde705a0df">
+  <source>Diese Baugrundklasse gibt es schon.</source>
+  <target>Cette classe de sol existe déjà.</target>
+</trans-unit>
+<trans-unit id="s358aaf107239a030">
+  <source>Der Name darf höchstens <x id="0" equiv-text="${KLASSE_MAX}"/> Zeichen haben.</source>
+  <target>Le nom peut comporter au plus <x id="0" equiv-text="${KLASSE_MAX}"/> caractères.</target>
+</trans-unit>
+<trans-unit id="sdbd886efd2d79206">
+  <source>Der Name darf die Zeichen &lt; und &gt; nicht enthalten.</source>
+  <target>Le nom ne doit pas contenir les caractères &lt; et &gt;.</target>
+</trans-unit>
+<trans-unit id="s036ac4f9c5c9be29">
+  <source>Das ist keine Norm.</source>
+  <target>Ce n’est pas une norme.</target>
+</trans-unit>
+<trans-unit id="s7bfa51df622d5e71">
+  <source>Der Name der Norm fehlt.</source>
+  <target>Le nom de la norme manque.</target>
+</trans-unit>
+<trans-unit id="sdc1b96b22b3b1260">
+  <source>Der Beginn des ersten Astes muss eine Zahl ≥ 0 sein.</source>
+  <target>Le début de la première branche doit être un nombre ≥ 0.</target>
+</trans-unit>
+<trans-unit id="scb7832e3271d0684">
+  <source>Das ist keine Baugrundklasse.</source>
+  <target>Ce n’est pas une classe de sol.</target>
+</trans-unit>
+<trans-unit id="s085d6d1240e5c708">
+  <source>Die Norm braucht mindestens eine Baugrundklasse.</source>
+  <target>La norme doit comporter au moins une classe de sol.</target>
+</trans-unit>
+<trans-unit id="s681870a619499d00">
+  <source>Die Datei ist kein gültiges JSON:</source>
+  <target>Le fichier n’est pas un JSON valide :</target>
+</trans-unit>
+<trans-unit id="s38f17c31f12ebc10">
+  <source>Die Datei enthält keine Normen.</source>
+  <target>Le fichier ne contient aucune norme.</target>
+</trans-unit>
+<trans-unit id="s9f1c821d3041ddb9">
+  <source>Norm <x id="0" equiv-text="${i + 1}"/></source>
+  <target>Norme <x id="0" equiv-text="${i + 1}"/></target>
+</trans-unit>
+<trans-unit id="s68264266599bf015">
+  <source>Dieser Name kommt in der Datei mehrmals vor.</source>
+  <target>Ce nom apparaît plusieurs fois dans le fichier.</target>
+</trans-unit>
+<trans-unit id="s0ff96cbd46976303">
+  <source>Die Baugrundklasse „<x id="0" equiv-text="${p.klasse}"/>“ gibt es in dieser Norm nicht.</source>
+  <target>La classe de sol « <x id="0" equiv-text="${p.klasse}"/> » n’existe pas dans cette norme.</target>
+</trans-unit>
+<trans-unit id="sa09aaa7fdb66a3e7">
+  <source>Eigene Norm: Die Form des Spektrums, das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
+  <target>Norme personnelle : la forme du spectre, la méthode des forces latérales avec sa limite pour T_1, le coefficient θ et le déplacement entre étages suivent l’EN 1998-1. Vérifie toi-même si ta norme s’en écarte. Il n’y a pas de spectre vertical ici.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

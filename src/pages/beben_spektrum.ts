@@ -3,10 +3,11 @@
 
 import { msg, str } from '@lit/localize';
 
-import { spektrum_gewaehlt, spektrum_werte } from './antwortspektrum';
+import { antwortspektrum, spektrum_gewaehlt, spektrum_werte } from './antwortspektrum';
 import {
     BEBEN_DT, beben_verlauf_erzeugen, beben_verlauf_pruefen, type TBebenPruefung, type TBebenVorgabe, type TZielspektrum,
 } from './beben_generator';
+import { eigenes_spektrum, gleiche_werte, normen_auswahl, type TEigeneNorm } from './spektren/eigene_normen';
 import { SPEKTREN, spektrum_zu } from './spektren/liste';
 import { mit_vorgaben, type TRichtung, type TSpektrum, type TWerte } from './spektren/spektrum';
 import { myFormat } from './utility';
@@ -15,13 +16,14 @@ import { TAkzelerogramm, TSpektrumBeben } from './zeitverlauf';
 const DAUER_MAX = 100.0;                 // s
 
 //------------------------------------------------------------------------------------------------
-export function beben_spektren(): TSpektrum[] {
+export function beben_spektren(projekt: TEigeneNorm | null | undefined): TSpektrum[] {
     //--------------------------------------------------------------------------------------------
-    // Spektren, deren elastische Form bekannt ist (die Tabellen haben kein S_e)
+    // Spektren, deren elastische Form bekannt ist (die Tabellen haben kein S_e), und die eigenen Normen
     const liste: TSpektrum[] = [];
     for (const s of SPEKTREN) {
         if (s.se) liste.push(s);
     }
+    for (const n of normen_auswahl(projekt)) liste.push(eigenes_spektrum(n));
     return liste;
 }
 
@@ -38,11 +40,11 @@ export function werte_ohne_q(s: TSpektrum, werte: TWerte | undefined): TWerte {
 export function beben_kennung(b: TSpektrumBeben): string {
     //--------------------------------------------------------------------------------------------
     // alle Eingaben, von denen das Beben abhängt; damit erkennt der Dialog, ob ein Beben noch zu den Eingaben passt
-    const s = spektrum_zu(b.spektrum);
+    const s = spektrum_zu(b.spektrum, b.norm);
     let werte: TWerte = b.werte;
     if (s) werte = werte_ohne_q(s, b.werte);
     return JSON.stringify([b.spektrum, werte, b.startzahl, b.t_anstieg, b.t_stark, b.dauer, b.T_min, b.T_max, b.richtung, b.T1, b.anheben,
-        b.umkehren]);
+        b.umkehren, b.norm ?? null]);
 }
 
 //------------------------------------------------------------------------------------------------
@@ -53,13 +55,14 @@ export function beben_passt_zum_antwortspektrum(b: TSpektrumBeben): boolean {
     const s = spektrum_gewaehlt();
     if (!s || !s.se) return true;
     if (s.id !== b.spektrum) return false;
+    if (!gleiche_werte(antwortspektrum.norm, b.norm)) return false;
     return JSON.stringify(werte_ohne_q(s, spektrum_werte(s))) === JSON.stringify(werte_ohne_q(s, b.werte));
 }
 
 //------------------------------------------------------------------------------------------------
 function zielspektrum(b: TSpektrumBeben, richtung: TRichtung): TZielspektrum {
     //--------------------------------------------------------------------------------------------
-    const s = spektrum_zu(b.spektrum)!;
+    const s = spektrum_zu(b.spektrum, b.norm)!;
     const p = werte_ohne_q(s, b.werte);
     return (T: number) => s.se!(T, p, richtung);
 }
@@ -76,7 +79,7 @@ function pruefbereich(b: TSpektrumBeben, richtung: TRichtung): [number, number] 
 export function beben_fehler(b: TSpektrumBeben): string {
     //--------------------------------------------------------------------------------------------
     // Fehlertext zu den Eingaben, '' = in Ordnung
-    const s = spektrum_zu(b.spektrum);
+    const s = spektrum_zu(b.spektrum, b.norm);
     if (!s || !s.se) return msg('Bitte eine Norm für das Antwortspektrum wählen.');
     const p = werte_ohne_q(s, b.werte);
     const fehler = s.pruefen(p);
@@ -158,7 +161,7 @@ export function beben_befund(b: TSpektrumBeben, akz: TAkzelerogramm): TBebenBefu
     //--------------------------------------------------------------------------------------------
     // Prüfung des gespeicherten Bebens je Richtung, für Dialog und Ausdruck
     const liste: TBebenBefund[] = [];
-    const s = spektrum_zu(b.spektrum);
+    const s = spektrum_zu(b.spektrum, b.norm);
     if (!s || !s.se) return liste;
     for (const richtung of ['x', 'z'] as const) {
         let a = akz.ax, r: TRichtung = 'h', faktor = b.faktor_x;
@@ -198,7 +201,7 @@ export function beben_befund_text(e: TBebenBefund): string {
 export function beben_spektrum_text(b: TSpektrumBeben): string {
     //--------------------------------------------------------------------------------------------
     // Norm und Parameter (ohne q) für den Ausdruck
-    const s = spektrum_zu(b.spektrum);
+    const s = spektrum_zu(b.spektrum, b.norm);
     if (!s) return b.spektrum;
     const p = werte_ohne_q(s, b.werte);
     const teile = [s.name()];
@@ -212,6 +215,15 @@ export function beben_spektrum_text(b: TSpektrumBeben): string {
         let einheit = '';
         if (par.einheit) einheit = ' ' + par.einheit;
         teile.push(par.text() + ': ' + wert + einheit);
+    }
+    if (b.norm) {
+        // die Werte der Baugrundklasse stehen in keiner gedruckten Norm-Auswahl, darum mit ausgeben
+        for (const k of s.kennwerte(p, 'h')) {
+            if (!['S', 'T_B', 'T_C', 'T_D', 'β_0'].includes(k.name)) continue;
+            let einheit = '';
+            if (k.einheit !== '') einheit = ' ' + k.einheit;
+            teile.push(k.name + ' = ' + myFormat(k.wert, 0, 4) + einheit);
+        }
     }
     return teile.join(', ');
 }

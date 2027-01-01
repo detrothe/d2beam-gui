@@ -33,7 +33,7 @@ export function parameter_feld(par: TParameter, wert: string, setzen: (wert: str
       <label for=${id}>${mit_index(par.text())}</label>
       <div class="feld">${par.art === 'auswahl'
          ? html`<select id=${id} @change=${(ev: Event) => setzen((ev.target as HTMLSelectElement).value)}>
-               ${par.auswahl!.map((a) => html`<option value=${a.wert} ?selected=${a.wert === wert}>${ohne_index(a.text())}</option>`)}
+               ${par.auswahl!.map((a) => html`<option value=${a.wert} .selected=${a.wert === wert}>${ohne_index(a.text())}</option>`)}
             </select>`
          : html`<input type="number" step="any" id=${id} .value=${String(wert)}
                @change=${(ev: Event) => setzen((ev.target as HTMLInputElement).value.replace(/,/g, '.').trim())} />`}

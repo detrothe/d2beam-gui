@@ -6544,6 +6544,43 @@ $\beta_0 = 2{,}4$, $q = 2$ geben das Plateau $1{,}2\cdot 1{,}2\cdot 2{,}4/2 = 1{
 Eintrag nicht. Die Anwendungsgrenze des Ersatzkraftverfahrens, $\theta$ und die Stockwerksverschiebung rechnet d2beam
 auch hier nach EN 1998-1; ob deine Norm davon abweicht, musst du selbst prüfen.
 
+**Eigene Normen.** Brauchst du die Werte deiner Norm in mehreren Projekten, gibst du sie einmal im Dialog „Eigene Normen“ ein
+(Knopf unter der Auswahl der Norm): einen Namen, eine Tabelle der Baugrundklassen mit $S$, $T_B$, $T_C$, $T_D$, dazu $\beta_0$,
+den Beginn des ersten Astes $a_0$ und $\beta$. Danach steht die Norm in der Auswahlliste, und du wählst im Projekt nur noch die
+Baugrundklasse und gibst $a_{gR}$, $\gamma_I$ und $q$ ein; gerechnet wird mit $a_g = \gamma_I\cdot a_{gR}$. Form und
+Einschränkungen sind dieselben wie bei „Vier Äste, eigene Werte“, nur $a_0$ ist frei. Du kannst mehrere Normen anlegen.
+
+Beispiel (App-Test `t123b`): $a_{gR} = 1{,}0$ m/s², $\gamma_I = 1{,}2$, $S = 1{,}5$, $T_B / T_C / T_D = 0{,}1 / 0{,}3 / 1{,}0$ s, $\beta_0 = 2{,}4$,
+$a_0 = 1$, $\beta = 0{,}1$, $q = 2$. Der erste Ast beginnt bei $a_0\cdot a_g\cdot S = 1{,}8$ m/s², das Plateau ist
+$1{,}2\cdot 1{,}5\cdot 2{,}4/2 = 2{,}16$ m/s², die Untergrenze $0{,}1\cdot 1{,}2 = 0{,}12$ m/s².
+
+Die Normen stehen im Speicher deines Browsers und lassen sich als JSON-Datei sichern und wieder einlesen. Die Datei kannst du im
+Texteditor ergänzen, auch um weitere Normen:
+
+```
+{
+  "format": "d2beam-eigene-normen",
+  "version": 1,
+  "normen": [
+    {
+      "name": "Testnorm",
+      "quelle": "Beispiel im Handbuch",
+      "beta0": 2.4,
+      "a0": 1,
+      "beta": 0.1,
+      "klassen": [
+        { "name": "fest", "S": 1, "T_B": 0.1, "T_C": 0.2, "T_D": 1 },
+        { "name": "weich", "S": 1.5, "T_B": 0.1, "T_C": 0.3, "T_D": 1 }
+      ]
+    }
+  ]
+}
+```
+
+Fehlen `beta0`, `a0` oder `beta`, gelten 2,5, 0,6667 und 0,2; 0,6667 rechnet d2beam als 2/3. Jedes Projekt speichert die Werte
+seiner Norm selbst. Änderst du die Norm später in deiner Liste, rechnet ein altes Projekt deshalb unverändert weiter; der Dialog
+weist auf den Unterschied hin und bietet an, die neuen Werte zu übernehmen.
+
 **Wertetabelle.** Ein Spektrum als Tabelle $(T, S_d)$, eingefügt aus der Zwischenablage (Tabulator, Semikolon oder
 Leerzeichen; Komma oder Punkt). Zwischen den Stützstellen wird linear interpoliert, außerhalb gilt der erste bzw.
 letzte Wert. Die Werte dürfen in m/s² oder in $g$ angegeben werden; ein Faktor rechnet ein elastisches Spektrum um,

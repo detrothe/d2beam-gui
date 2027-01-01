@@ -13,6 +13,7 @@ import {
 } from '../pages/beben_spektrum';
 import { BEBEN_ANTEIL, BEBEN_DT, perioden_log, spektralwert } from '../pages/beben_generator';
 import { dyn_omega } from '../pages/rechnen_ergebnisse';
+import { norm_zu_id, werte_mit_klasse, type TEigeneNorm } from '../pages/spektren/eigene_normen';
 import { spektrum_zu } from '../pages/spektren/liste';
 import type { TKennwert, TWerte } from '../pages/spektren/spektrum';
 import { alertdialog } from '../pages/confirm_dialog';
@@ -35,6 +36,8 @@ interface TKurve {
 @customElement('dr-spektrum-beben')
 export class drSpektrumBeben extends LitElement {
    @state() private id_norm = '';
+   @state() private norm: TEigeneNorm | null = null;           // Werte, wenn id_norm eine eigene Norm ist
+   private norm_projekt: TEigeneNorm | null = null;            // eigene Norm des Projekts beim Öffnen
    @state() private werte: Record<string, TWerte> = {};       // Parameter je Spektrum
    @state() private beben = new TSpektrumBeben();              // Eingaben, erst mit ok im Dialog Zeitverlauf übernommen
    @state() private akz: TAkzelerogramm | null = null;         // erzeugtes Beben ...
@@ -77,14 +80,17 @@ export class drSpektrumBeben extends LitElement {
       this.gemeinsam = gewaehlt !== undefined && gewaehlt.se !== undefined;
       if (this.gemeinsam) {
          this.id_norm = gewaehlt!.id;
+         this.norm_projekt = antwortspektrum.norm;
       } else {
          // Tabelle im Dialog Antwortspektrum: das Beben hat eigene Werte
-         this.id_norm = beben_spektren()[0].id;
-         if (beben.spektrum !== '') {
+         this.norm_projekt = beben.norm ?? null;
+         this.id_norm = beben_spektren(null)[0].id;
+         if (spektrum_zu(beben.spektrum, beben.norm)) {
             this.id_norm = beben.spektrum;
             this.werte[beben.spektrum] = { ...beben.werte };
          }
       }
+      this.norm = norm_zu_id(this.id_norm, this.norm_projekt);
       this.akz = null;
       this.kennung = '';
       this.kurven = [];
@@ -113,11 +119,12 @@ export class drSpektrumBeben extends LitElement {
       z.beben = b;
       z.akzelerogramm = this.akz!;
       if (this.gemeinsam) {
-         const s = spektrum_zu(b.spektrum)!;
+         const s = spektrum_zu(b.spektrum, b.norm)!;
          let q = '1.0';
          const bisher = antwortspektrum.werte[s.id];
          if (bisher && bisher.q !== undefined) q = bisher.q;       // q gehört nicht zum Beben, unverändert lassen
          antwortspektrum.id = s.id;
+         antwortspektrum.norm = b.norm ?? null;
          antwortspektrum.werte = { ...antwortspektrum.werte, [s.id]: { ...b.werte, q: q } };
          antwortspektrum_anzeige_aktualisieren();
       }
@@ -134,8 +141,17 @@ export class drSpektrumBeben extends LitElement {
    }
 
    private _eingaben(): TSpektrumBeben {
-      const s = spektrum_zu(this.id_norm)!;
-      return Object.assign(new TSpektrumBeben(), this.beben, { spektrum: s.id, werte: werte_ohne_q(s, this.werte[s.id]) });
+      const s = spektrum_zu(this.id_norm, this.norm)!;
+      return Object.assign(new TSpektrumBeben(), this.beben, { spektrum: s.id, norm: this.norm ?? undefined, werte: werte_ohne_q(s, this.werte[s.id]) });
+   }
+
+   private _norm_geaendert(id: string) {
+      this.id_norm = id;
+      this.norm = norm_zu_id(id, this.norm_projekt);
+      if (this.norm) {
+         const angepasst = werte_mit_klasse(this.norm, this.werte[id]);
+         if (angepasst) this.werte = { ...this.werte, [id]: angepasst };
+      }
    }
 
    private _aktuell(): boolean {
@@ -193,7 +209,7 @@ export class drSpektrumBeben extends LitElement {
    //---------------------------------------------------------------------------------------------
    render() {
       if (this.id_norm === '') return html``;
-      const s = spektrum_zu(this.id_norm)!;
+      const s = spektrum_zu(this.id_norm, this.norm)!;
       const p = werte_ohne_q(s, this.werte[s.id]);
       const b = this.beben;
       const setzen = (id: string, wert: string) => { this.werte = { ...this.werte, [s.id]: { ...p, ...this.werte[s.id], [id]: wert } }; };
@@ -206,8 +222,8 @@ export class drSpektrumBeben extends LitElement {
          <p class="hinweis">${msg('d2beam überlagert Sinusschwingungen mit zufälligen Phasen und passt ihre Amplituden an das elastische Antwortspektrum der Norm mit 5 % Dämpfung an. Der Verhaltensbeiwert q geht nicht ein: Bei einer linearen Rechnung sind die Schnittgrößen elastisch (q = 1), bei einer nichtlinearen verzehren die Federn die Energie selbst.')}</p>
          <div class="zeile">
             <label for="id_b_norm">${msg('Norm')}</label>
-            <div class="feld"><select id="id_b_norm" @change=${(ev: Event) => { this.id_norm = (ev.target as HTMLSelectElement).value; }}>
-               ${beben_spektren().map((x) => html`<option value=${x.id} ?selected=${x.id === s.id}>${x.name()}</option>`)}
+            <div class="feld"><select id="id_b_norm" @change=${(ev: Event) => this._norm_geaendert((ev.target as HTMLSelectElement).value)}>
+               ${beben_spektren(this.norm_projekt).map((x) => html`<option value=${x.id} .selected=${x.id === s.id}>${x.name()}</option>`)}
             </select><span></span></div>
          </div>
          ${s.parameter.filter((par) => par.id !== 'q').map((par) => parameter_feld(par, p[par.id], (wert) => setzen(par.id, wert)))}

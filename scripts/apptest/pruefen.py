@@ -5908,6 +5908,17 @@ for _text, _soll, _tol, _f in (
         ('Lastfall E: Knotenlast am Kopf Px [kN]', 16.50118, 0.005, lambda z: lfe(z, 'LFE1K', '1', '2')),
         ('Name des Spektrums in der Ausgabe', 1.0, 0.0, lambda z: float(any('Vier Äste, eigene Werte' in r for r in ek_abschnitt(z))))):
     PRUEFUNGEN.append(('t123a_ersatzkraft_vier_aeste', 'Vier Äste: ' + _text, _soll, _tol, _f))
+def norm123(z):
+    d = json.loads(next(r for r in z if r.startswith('SPKD')).split('\t', 1)[1])
+    return float(d['id'] == 'EIGEN:Testnorm' and d['norm']['a0'] == 1 and d['norm']['klassen'][1] == {'name': 'weich', 'S': 1.5, 'T_B': 0.1, 'T_C': 0.3, 'T_D': 1})
+for _T, _soll in ((0, 1.8), (0.05, 1.98), (0.2, 2.16), (0.6, 1.08), (2, 0.162), (4, 0.12)):
+    PRUEFUNGEN.append(('t123b_ersatzkraft_eigene_norm', f'eigene Norm: S_d({_T}) [m/s²]', _soll, 1e-5, lambda z, T=_T: spk(z, 'datei', 'h', T)))
+for _text, _soll, _tol, _f in (
+        ('S_d(T_1) im dritten Ast [m/s²]', 1.546982, 0.0005, lambda z: ek_wert(z, 'Sd')),
+        ('F_b [kN]', 15.46982, 0.005, lambda z: ek_wert(z, 'Fb')),
+        ('Name der Norm in der Ausgabe', 1.0, 0.0, lambda z: float(any('Testnorm' in r for r in ek_abschnitt(z)))),
+        ('Datei: Werte der Norm wieder ausgegeben', 1.0, 0.0, norm123)):
+    PRUEFUNGEN.append(('t123b_ersatzkraft_eigene_norm', 'eigene Norm: ' + _text, _soll, _tol, _f))
 
 
 def main():

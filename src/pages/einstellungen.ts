@@ -2,7 +2,10 @@
 console.log("enter einstellungen")
 
 
+import { confirmdialog } from './confirm_dialog';
+import { gespeicherte_normen } from './spektren/eigene_normen';
 import { umfang_neu_beginnen } from './umfang_zustand';
+import { msg, str } from '@lit/localize';
 import { touch_support_table, set_touch_support_table } from './globals';
 import SlCheckbox from "@shoelace-style/shoelace/dist/components/checkbox/checkbox.js";
 import { drDialogEinstellungen } from "../components/dr-dialog_einstellungen.js";
@@ -288,8 +291,16 @@ export function readLocalStorage() {
 
 
 //----------------------------------------------------------------------------------------------
-function deleteLocalStorage() {
+async function deleteLocalStorage() {
     //------------------------------------------------------------------------------------------
+    // löscht absichtlich alles; eigene Normen sind Handarbeit, darum vorher fragen
+    const namen: string[] = [];
+    for (const n of gespeicherte_normen()) namen.push(n.name);
+    if (namen.length > 0) {
+        const liste = namen.join(', ');
+        const ja = await confirmdialog(msg('ja'), msg('nein'), msg(str`Dabei werden auch deine eigenen Normen gelöscht: ${liste}. Im Dialog „Eigene Normen“ (Tab Dynamik, Antwortspektrum bearbeiten) kannst du sie vorher als Datei sichern. Trotzdem alles löschen?`));
+        if (ja !== true) return;
+    }
     window.localStorage.clear()
     umfang_neu_beginnen();
 }

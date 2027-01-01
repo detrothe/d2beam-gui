@@ -143,7 +143,7 @@ export class drZeitverlauf extends LitElement {
 
    private _beben_text(z: TZeitverlauf): string {
       let norm = z.beben.spektrum;
-      const s = spektrum_zu(norm);
+      const s = spektrum_zu(norm, z.beben.norm);
       if (s) norm = s.name();
       let text = msg('künstliches Beben') + ' (' + norm + ', ' + msg('Startzahl') + ' ' + z.beben.startzahl;
       if (z.beben.umkehren) text += ', ' + msg('Richtung umgekehrt');

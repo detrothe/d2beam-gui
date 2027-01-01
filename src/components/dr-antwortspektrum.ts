@@ -7,11 +7,16 @@ import { customElement, state } from 'lit/decorators.js';
 import { msg, localized } from '@lit/localize';
 
 import { antwortspektrum, spektrum_gewaehlt, spektrum_werte, TAntwortspektrum } from '../pages/antwortspektrum';
+import {
+   gespeicherte_norm, gespeicherte_normen, gleiche_werte, norm_fuer_projekt, norm_id, norm_zu_id, normen_auswahl, normen_speichern, werte_mit_klasse,
+   type TEigeneNorm,
+} from '../pages/spektren/eigene_normen';
 import { SPEKTREN, spektrum_zu } from '../pages/spektren/liste';
 import { gfz_lesen, gfz_quelle } from '../pages/spektren/gfz';
 import { mit_vorgaben, type TKennwert, type TRichtung, type TSpektrum, type TWerte } from '../pages/spektren/spektrum';
 import { dyn_omega, ersatz_erg, mm_erg } from '../pages/rechnen_ergebnisse';
 import { berechnungErforderlich } from '../pages/globals';
+import { alertdialog } from '../pages/confirm_dialog';
 import { lastfall_E_zeile } from '../pages/ersatzkraft_lastfall';
 import { myFormat } from '../pages/utility';
 import { nu_norm } from '../pages/stockwerk';
@@ -19,12 +24,14 @@ import { global_css } from '../styles/global-css';
 import { filter_datum, filter_zahlenliste } from './eingabe_filter';
 import { haken_css } from '../styles/dialog-css';
 import { mit_index, ohne_index, parameter_feld, zeilen_css } from './spektrum_eingabe';
+import './dr-eigene-normen';
+import type { drEigeneNormen } from './dr-eigene-normen';
 import '@shoelace-style/shoelace/dist/components/checkbox/checkbox.js';
 
 /** ν nach Norm für den Entwurf im Dialog (nu_norm liest das gespeicherte Antwortspektrum) */
 function nu_norm_fuer(e: TAntwortspektrum) {
-   const alt = { id: antwortspektrum.id, werte: antwortspektrum.werte };
-   Object.assign(antwortspektrum, { id: e.id, werte: e.werte });
+   const alt = { id: antwortspektrum.id, norm: antwortspektrum.norm, werte: antwortspektrum.werte };
+   Object.assign(antwortspektrum, { id: e.id, norm: e.norm, werte: e.werte });
    try { return nu_norm(); } finally { Object.assign(antwortspektrum, alt); }
 }
 
@@ -33,6 +40,7 @@ function nu_norm_fuer(e: TAntwortspektrum) {
 export class drAntwortspektrum extends LitElement {
    @state() private version = 0;
    @state() private entwurf: TAntwortspektrum = new TAntwortspektrum();   // Kopie, erst mit ok übernommen
+   private norm_projekt: TEigeneNorm | null = null;                        // eigene Norm des Projekts beim Öffnen
    @state() private grafik_offen = true;
 
    static get styles() {
@@ -112,7 +120,7 @@ export class drAntwortspektrum extends LitElement {
 
    private dialog() {
       const e = this.entwurf;
-      const s = spektrum_zu(e.id) ?? SPEKTREN[0];
+      const s = spektrum_zu(e.id, e.norm) ?? SPEKTREN[0];
       const p = mit_vorgaben(s, e.werte[s.id]);
       const fehler = s.pruefen(p);
       return html`
@@ -123,9 +131,12 @@ export class drAntwortspektrum extends LitElement {
                   <div class="zeile">
                      <label for="id_norm">${msg('Norm')}</label>
                      <select id="id_norm" @change=${this._norm_geaendert}>
-                        ${SPEKTREN.map((x) => html`<option value=${x.id} ?selected=${x.id === s.id}>${x.name()}</option>`)}
+                        ${SPEKTREN.map((x) => html`<option value=${x.id} .selected=${x.id === s.id}>${x.name()}</option>`)}
+                        ${this.eigene_normen().map((n) => html`<option value=${norm_id(n)} .selected=${norm_id(n) === s.id}>${this.norm_text(n)}</option>`)}
                      </select>
+                     <div><sl-button size="small" id="id_eigene_normen" @click=${() => this._el<drEigeneNormen>('id_dialog_eigene_normen').oeffnen(e.norm?.name ?? '')}>${msg('Eigene Normen')}</sl-button></div>
                   </div>
+                  ${this.norm_abgleich()}
                   ${s.quelle ? html`<div>
                      <a class="gfz" href=${s.quelle.url} target="_blank" rel="noopener">${s.quelle.text()} ↗</a>
                      <span class="grau">${msg('öffnet ein eigenes Fenster; Werte dann hier eintragen')}</span>
@@ -159,6 +170,7 @@ export class drAntwortspektrum extends LitElement {
                <sl-button @click=${() => this._el<HTMLDialogElement>('dialog_as').close()}>${msg('Abbrechen')}</sl-button>
             </form>
          </dialog>
+         <dr-eigene-normen id="id_dialog_eigene_normen" @normen_geaendert=${() => { this.version++; }}></dr-eigene-normen>
       `;
    }
 
@@ -438,7 +450,7 @@ export class drAntwortspektrum extends LitElement {
    private verschiebung_eingabe() {
       const e = this.entwurf;
       if (!e.ersatz_aktiv && !e.modal_aktiv) return '';
-      const s = spektrum_zu(e.id);
+      const s = spektrum_zu(e.id, e.norm);
       const q = s && s.parameter.some((p) => p.id === 'q') ? mit_vorgaben(s, e.werte[s.id]).q : '';
       const nu = nu_norm_fuer(e);
       return html`
@@ -496,12 +508,62 @@ export class drAntwortspektrum extends LitElement {
 
    private _norm_geaendert() {
       const id = this._el<HTMLSelectElement>('id_norm').value;
-      this.entwurf = Object.assign(new TAntwortspektrum(), this.entwurf, { id });
+      let norm = norm_zu_id(id, this.norm_projekt);
+      if (!norm && this.entwurf.norm && norm_id(this.entwurf.norm) === id) norm = this.entwurf.norm;
+      this._norm_setzen(id, norm);
+   }
+
+   private _norm_setzen(id: string, norm: TEigeneNorm | null) {
+      const werte = { ...this.entwurf.werte };
+      if (norm) {
+         const angepasst = werte_mit_klasse(norm, werte[id]);
+         if (angepasst) werte[id] = angepasst;
+      }
+      this._setze({ id: id, norm: norm, werte: werte });
+   }
+
+   /** eigene Normen für die Auswahlliste, auch wenn sie nur im Projekt oder (nach dem Löschen aus der Liste) nur im Entwurf stehen */
+   private eigene_normen(): TEigeneNorm[] {
+      const liste = normen_auswahl(this.norm_projekt);
+      const gewaehlt = this.entwurf.norm;
+      if (gewaehlt && !liste.some((n) => n.name === gewaehlt.name)) liste.push(gewaehlt);
+      return liste;
+   }
+
+   private norm_text(norm: TEigeneNorm): string {
+      if (gespeicherte_norm(norm.name)) return norm.name;
+      return norm.name + ' (' + msg('nur in diesem Projekt') + ')';
+   }
+
+   /** die eigene Norm des Projekts fehlt in der Liste des Browsers oder hat dort andere Werte */
+   private norm_abgleich() {
+      const norm = this.entwurf.norm;
+      if (!norm) return '';
+      const gespeichert = gespeicherte_norm(norm.name);
+      if (!gespeichert) {
+         return html`<div class="hinweis" id="id_norm_abgleich">${msg('Diese Norm steht im Projekt, aber nicht in deiner Liste eigener Normen.')}
+            <p><sl-button size="small" id="id_norm_in_liste" @click=${() => this._norm_in_liste(norm)}>${msg('In meine Liste übernehmen')}</sl-button></p></div>`;
+      }
+      if (gleiche_werte(gespeichert, norm)) return '';
+      return html`<div class="hinweis" id="id_norm_abgleich">${msg('In deiner Liste hat diese Norm andere Werte. Das Projekt rechnet mit den Werten, die es selbst gespeichert hat.')}
+         <p><sl-button size="small" id="id_norm_aus_liste" @click=${() => this._norm_aus_liste(gespeichert)}>${msg('Werte aus meiner Liste übernehmen')}</sl-button></p></div>`;
+   }
+
+   private _norm_in_liste(norm: TEigeneNorm) {
+      if (!normen_speichern([...gespeicherte_normen(), norm])) alertdialog('ok', msg('Der Browser konnte die Liste nicht speichern.'));
+      this.version++;
+   }
+
+   private _norm_aus_liste(gespeichert: TEigeneNorm) {
+      const norm = norm_fuer_projekt(gespeichert);
+      if (this.norm_projekt && this.norm_projekt.name === norm.name) this.norm_projekt = norm;
+      this._norm_setzen(norm_id(norm), norm);
    }
 
    private async _oeffnen() {
       this.entwurf = JSON.parse(JSON.stringify(antwortspektrum));
       this.entwurf = Object.assign(new TAntwortspektrum(), this.entwurf);
+      this.norm_projekt = this.entwurf.norm;
       this.grafik_offen = window.matchMedia('(min-width: 40rem)').matches;
       await this.updateComplete;
       this._el<HTMLDialogElement>('dialog_as').showModal();
