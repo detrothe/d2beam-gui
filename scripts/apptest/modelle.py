@@ -1792,6 +1792,7 @@ GFZ_CSV = ("location,Darmstadt, Wissenschaftsstadt\nlon,8.65\nlat,49.87\nreturnp
 GFZ_JSON = json.dumps({"location": "Darmstadt, Wissenschaftsstadt", "lon": 8.65, "lat": 49.87, "returnperiod": "10% in 50a: RP=475a",
                        "xvalues": {"spectralperiod": GFZ_X}, "yvalues": {"fractile84": GFZ_84, "mean": GFZ_MEAN, "median": GFZ_MED},
                        "unit": {"xvalues": "s", "yvalues": "m/s/s"}})
+VIER_P = {"ag": "1.2", "S": "1.2", "TB": "0.1", "TC": "0.4", "TD": "2.0", "beta0": "2.4", "q": "2", "beta": "0.2"}
 m = M("t54a", nlf=1); m.d["version"] = 12
 a = m.knoten(0, 0); b = m.knoten(4, 0); st = m.stab(a, b); m.lager(a, (1, 1, 1)); m.knotenlast(b, 1, 0.0, 10.0)
 m.d["antwortspektrum"] = {"id": "DIN4149", "p": {"zone": "3", "untergrund": "C-S", "gamma_I": "1.0", "q": "1.0"},
@@ -1801,6 +1802,10 @@ m.d["apptest"] = {"spektrum": [
     {"id": "DIN4149", "p": {"zone": "2", "untergrund": "B-T", "gamma_I": "1.2", "q": "1.5"}, "r": "h", "T": [0, 0.2, 0.6]},
     {"id": "EN1998_1", "p": {"typ": "1", "baugrund": "C", "agR": "1.0", "gamma_I": "1.0", "q": "1.5", "beta": "0.2"},
      "r": "h", "T": [0, 0.4, 1, 2, 4]},
+    # Vier Äste, eigene Werte (V4.20.0): a_g = 1,2, S = 1,2, a_g S = 1,44, q = 2, β0 = 2,4: S_d(0) = 2/3·1,44 = 0,96,
+    # S_d(0,05) = 1,44·(2/3 + 0,5·(1,2 − 2/3)) = 1,344, Plateau 1,44·1,2 = 1,728, S_d(1) = 1,728·0,4 = 0,6912,
+    # S_d(2,2) = 1,728·0,4·2/2,2² = 0,285620, S_d(2,5) = 0,221184 < β a_g = 0,24
+    {"id": "VIER_AESTE", "p": VIER_P, "r": "h", "T": [0, 0.05, 0.3, 1, 2.2, 2.5]},
     {"id": "GFZ_TABELLE", "p": {"tabelle": "T\tS\n0\t0,1\n0,2\t0,25\n1;0.1", "einheit": "g", "faktor": "0.5"},
      "r": "h", "T": [0, 0.6, 2]},
     # GFZ-Daten Darmstadt (D-EQHAZ16, 475 a) als Text/CSV (mit Zeilenumbruch in der Zahlenreihe) bzw. JSON:
@@ -4450,3 +4455,12 @@ def offset122(name, offset, P=0.0, q=0.0, fest=False):
     m.save(f"{name}.d2beam")
 offset122("t122f_druck_schichtenstab", 0, P=4000.0)
 offset122("t122g_lager_fest_schichtenstab", 40, q=100.0, fest=True)
+
+# t123: freies Spektrum „Vier Äste, eigene Werte“: Kragstütze wie t54b (T_1 = 0,41888 s), Werte wie in t54a:
+# S_d(T_1) = 1,728·0,4/0,41888 = 1,650118 m/s², F_b = 10·S_d = 16,50118 kN. Verschiebungen: d_e = F_b/2250 = 7,33386 mm,
+# q_d = q = 2, T_1 ≥ T_C: elastisch S_e/S_d = 2, d_s = 14,6677 mm.
+m = M("t123a", nlf=1); m.d["version"] = 12; m.d["stadyn"] = "2"; m.d["dyn_neigv"] = 2; m.d["eig_solver"] = "0"
+a = m.knoten(0, 0); b = m.knoten(0, -4); m.stab(a, b); m.lager(a, (1, 1, 1)); knotenmasse(m, b, 10.0, 1.0e-6)
+m.d["antwortspektrum"] = as_spektrum("VIER_AESTE", VIER_P)
+m.d["apptest"] = {"lastfall_e": True}
+m.save("t123a_ersatzkraft_vier_aeste.d2beam")

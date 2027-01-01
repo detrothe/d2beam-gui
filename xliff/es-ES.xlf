@@ -9444,6 +9444,70 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Mit der genauen Lage des Bauwerks abfragen, nicht nur mit dem Namen der Stadt: Der Wert kann sich auch innerhalb einer Stadt ändern.</source>
   <target>Haz la consulta con la ubicación exacta de la construcción, no solo con el nombre de la ciudad: el valor puede cambiar incluso dentro de una misma ciudad.</target>
 </trans-unit>
+<trans-unit id="sdbcc81e1e7b99968">
+  <source>Dieses Spektrum gilt nur waagerecht. Bitte für das künstliche Beben die Richtung x wählen.</source>
+  <target>Este espectro solo es horizontal. Elige la dirección x para el sismo artificial.</target>
+</trans-unit>
+<trans-unit id="sa9b49af768db76b9">
+  <source>Vier Äste, eigene Werte</source>
+  <target>Cuatro ramas, valores propios</target>
+</trans-unit>
+<trans-unit id="s2e803af5b95be683">
+  <source>Bodenbeschleunigung a_g</source>
+  <target>Aceleración del suelo a_g</target>
+</trans-unit>
+<trans-unit id="s45f77bbfa832da48">
+  <source>Bemessungswert mit Bedeutungsbeiwert: a_g = γ_I · a_gR</source>
+  <target>Valor de cálculo con el coeficiente de importancia: a_g = γ_I · a_gR</target>
+</trans-unit>
+<trans-unit id="see41a91e3f811a61">
+  <source>Bodenparameter S</source>
+  <target>Coeficiente de suelo S</target>
+</trans-unit>
+<trans-unit id="s21d8b8a0c01b49cf">
+  <source>Kontrollperiode T_B</source>
+  <target>Periodo límite T_B</target>
+</trans-unit>
+<trans-unit id="s21d8b7a0c01b481c">
+  <source>Kontrollperiode T_C</source>
+  <target>Periodo límite T_C</target>
+</trans-unit>
+<trans-unit id="s21d8b6a0c01b4669">
+  <source>Kontrollperiode T_D</source>
+  <target>Periodo límite T_D</target>
+</trans-unit>
+<trans-unit id="sa8a7631585d745ff">
+  <source>Faktor β_0</source>
+  <target>Factor β_0</target>
+</trans-unit>
+<trans-unit id="sad854065271537b3">
+  <source>Plateau des elastischen Spektrums: β_0 · a_g · S; nach EN 1998-1 ist β_0 = 2,5</source>
+  <target>Meseta del espectro elástico: β_0 · a_g · S; según EN 1998-1, β_0 = 2,5</target>
+</trans-unit>
+<trans-unit id="s33499bbad5852611">
+  <source>S_d ≥ β · a_g für T &gt; T_C; 0 = keine Untergrenze</source>
+  <target>S_d ≥ β · a_g para T &gt; T_C; 0 = sin límite inferior</target>
+</trans-unit>
+<trans-unit id="sa63b84db51c76b72">
+  <source>a_g muss eine Zahl ≥ 0 sein.</source>
+  <target>a_g debe ser un número ≥ 0.</target>
+</trans-unit>
+<trans-unit id="sd38580013d4fffa7">
+  <source>Der Bodenparameter S muss größer als null sein.</source>
+  <target>El coeficiente de suelo S debe ser mayor que cero.</target>
+</trans-unit>
+<trans-unit id="sd1d07d14edf5c499">
+  <source>Die Kontrollperioden müssen der Größe nach geordnet sein: 0 ≤ T_B ≤ T_C ≤ T_D, T_C &gt; 0.</source>
+  <target>Los periodos límite deben estar en orden creciente: 0 ≤ T_B ≤ T_C ≤ T_D, T_C &gt; 0.</target>
+</trans-unit>
+<trans-unit id="s9533a5986c781752">
+  <source>Der Faktor β_0 muss mindestens 1 sein.</source>
+  <target>El factor β_0 debe ser al menos 1.</target>
+</trans-unit>
+<trans-unit id="saf608ba84784de29">
+  <source>Die Form des Spektrums ist die von EN 1998-1, 3.2.2.5, der erste Ast beginnt bei 2/3 · a_g · S. Auch das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
+  <target>La forma del espectro es la de EN 1998-1, 3.2.2.5; la primera rama empieza en 2/3 · a_g · S. También el método de fuerzas laterales con su límite para T_1, el coeficiente θ y el desplazamiento relativo entre plantas siguen la EN 1998-1. Comprueba por tu cuenta si tu norma difiere. Aquí no hay espectro vertical.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -9443,6 +9443,70 @@ The file is saved in the default download folder</target>
   <source>Mit der genauen Lage des Bauwerks abfragen, nicht nur mit dem Namen der Stadt: Der Wert kann sich auch innerhalb einer Stadt ändern.</source>
   <target>Query with the exact location of the structure, not just the name of the city: the value can change even within a city.</target>
 </trans-unit>
+<trans-unit id="sdbcc81e1e7b99968">
+  <source>Dieses Spektrum gilt nur waagerecht. Bitte für das künstliche Beben die Richtung x wählen.</source>
+  <target>This spectrum is horizontal only. Please choose direction x for the artificial earthquake.</target>
+</trans-unit>
+<trans-unit id="sa9b49af768db76b9">
+  <source>Vier Äste, eigene Werte</source>
+  <target>Four branches, own values</target>
+</trans-unit>
+<trans-unit id="s2e803af5b95be683">
+  <source>Bodenbeschleunigung a_g</source>
+  <target>Ground acceleration a_g</target>
+</trans-unit>
+<trans-unit id="s45f77bbfa832da48">
+  <source>Bemessungswert mit Bedeutungsbeiwert: a_g = γ_I · a_gR</source>
+  <target>Design value including the importance factor: a_g = γ_I · a_gR</target>
+</trans-unit>
+<trans-unit id="see41a91e3f811a61">
+  <source>Bodenparameter S</source>
+  <target>Soil factor S</target>
+</trans-unit>
+<trans-unit id="s21d8b8a0c01b49cf">
+  <source>Kontrollperiode T_B</source>
+  <target>Corner period T_B</target>
+</trans-unit>
+<trans-unit id="s21d8b7a0c01b481c">
+  <source>Kontrollperiode T_C</source>
+  <target>Corner period T_C</target>
+</trans-unit>
+<trans-unit id="s21d8b6a0c01b4669">
+  <source>Kontrollperiode T_D</source>
+  <target>Corner period T_D</target>
+</trans-unit>
+<trans-unit id="sa8a7631585d745ff">
+  <source>Faktor β_0</source>
+  <target>Factor β_0</target>
+</trans-unit>
+<trans-unit id="sad854065271537b3">
+  <source>Plateau des elastischen Spektrums: β_0 · a_g · S; nach EN 1998-1 ist β_0 = 2,5</source>
+  <target>Plateau of the elastic spectrum: β_0 · a_g · S; according to EN 1998-1, β_0 = 2.5</target>
+</trans-unit>
+<trans-unit id="s33499bbad5852611">
+  <source>S_d ≥ β · a_g für T &gt; T_C; 0 = keine Untergrenze</source>
+  <target>S_d ≥ β · a_g for T &gt; T_C; 0 = no lower bound</target>
+</trans-unit>
+<trans-unit id="sa63b84db51c76b72">
+  <source>a_g muss eine Zahl ≥ 0 sein.</source>
+  <target>a_g must be a number ≥ 0.</target>
+</trans-unit>
+<trans-unit id="sd38580013d4fffa7">
+  <source>Der Bodenparameter S muss größer als null sein.</source>
+  <target>The soil factor S must be greater than zero.</target>
+</trans-unit>
+<trans-unit id="sd1d07d14edf5c499">
+  <source>Die Kontrollperioden müssen der Größe nach geordnet sein: 0 ≤ T_B ≤ T_C ≤ T_D, T_C &gt; 0.</source>
+  <target>The corner periods must be in ascending order: 0 ≤ T_B ≤ T_C ≤ T_D, T_C &gt; 0.</target>
+</trans-unit>
+<trans-unit id="s9533a5986c781752">
+  <source>Der Faktor β_0 muss mindestens 1 sein.</source>
+  <target>The factor β_0 must be at least 1.</target>
+</trans-unit>
+<trans-unit id="saf608ba84784de29">
+  <source>Die Form des Spektrums ist die von EN 1998-1, 3.2.2.5, der erste Ast beginnt bei 2/3 · a_g · S. Auch das Ersatzkraftverfahren mit seiner Grenze für T_1, der Beiwert θ und die Stockwerksverschiebung folgen EN 1998-1. Prüfe selbst, ob deine Norm davon abweicht. Ein vertikales Spektrum gibt es hier nicht.</source>
+  <target>The shape of the spectrum is that of EN 1998-1, 3.2.2.5; the first branch starts at 2/3 · a_g · S. The lateral force method with its limit for T_1, the coefficient θ and the interstorey drift also follow EN 1998-1. Check for yourself whether your code differs. There is no vertical spectrum here.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

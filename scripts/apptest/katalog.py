@@ -133,6 +133,7 @@ THEMEN = [
     ]),
     ("Dynamik: Antwortspektrum", [
         ("t54", "Antwortspektrum: Spektren, Ersatzkraftverfahren, multimodal"),
+        ("t123", "Antwortspektrum: freies Spektrum mit vier Ästen"),
         ("t55", "Erdbeben mit Bauablauf und Umhüllender"),
         ("t56", "Verschiebungen d\\_s, Stockwerksverschiebung und θ"),
         ("t57", "Vertikalkomponente multimodal, Kombination der Richtungen"),

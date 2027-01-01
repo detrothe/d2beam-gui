@@ -141,7 +141,7 @@ export class drAntwortspektrum extends LitElement {
                      <input type="text" id="id_datum" maxlength="10" autocomplete="off" @input=${filter_datum} .value=${e.quelle_datum} placeholder=${msg('Datum')}
                         @change=${(ev: Event) => { this.entwurf = Object.assign(new TAntwortspektrum(), e, { quelle_datum: (ev.target as HTMLInputElement).value.trim() }); }} />
                   </div>
-                  ${fehler.map((f) => html`<div class="fehler">${f}</div>`)}
+                  ${fehler.map((f) => html`<div class="fehler">${mit_index(f)}</div>`)}
                   ${fehler.length === 0 && s.hinweise ? s.hinweise(p).map((h) => html`<div class="hinweis">${mit_index(h)}</div>`) : ''}
                   ${this.ersatz_eingabe()}
                   ${this.modal_eingabe()}

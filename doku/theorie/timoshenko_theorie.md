@@ -2,7 +2,7 @@
 title: "d2beam – Theorie-Handbuch"
 subtitle: "Der Timoshenko-Balken im Weggrößenverfahren"
 author: "Prof. Dr.-Ing. Detlef Rothe"
-date: "Stand 31.12.2026"
+date: "Stand 1.1.2027"
 lang: de
 ---
 
@@ -6529,6 +6529,14 @@ weichen Tabellennummern und Formelzeichen zum Teil ab.
 $a_{gR}$ als Zahl, $a_0 = 2/3$ und Untergrenze $\beta\cdot a_g$. Für Länder, deren Nationaler Anhang die empfohlenen
 Werte übernimmt.
 
+**Vier Äste, eigene Werte.** Steht die Norm deines Landes nicht in der Liste, gibst du $a_g$, $S$, $T_B$, $T_C$, $T_D$,
+$\beta_0$, $q$ und $\beta$ selbst ein. Die Form ist die der EN 1998-1 mit $a_0 = 2/3$ und der Untergrenze $\beta\cdot a_g$;
+in den Gleichungen steht $\beta_0$ anstelle von 2,5. $a_g$ ist der Bemessungswert, der Bedeutungsbeiwert $\gamma_I$ ist
+also schon enthalten. Beispiel (App-Tests `t54a` und `t123a`): $a_g = 1{,}2$ m/s², $S = 1{,}2$, $T_B / T_C / T_D = 0{,}1 / 0{,}4 / 2{,}0$ s,
+$\beta_0 = 2{,}4$, $q = 2$ geben das Plateau $1{,}2\cdot 1{,}2\cdot 2{,}4/2 = 1{,}728$ m/s². Ein vertikales Spektrum hat dieser
+Eintrag nicht. Die Anwendungsgrenze des Ersatzkraftverfahrens, $\theta$ und die Stockwerksverschiebung rechnet d2beam
+auch hier nach EN 1998-1; ob deine Norm davon abweicht, musst du selbst prüfen.
+
 **Wertetabelle.** Ein Spektrum als Tabelle $(T, S_d)$, eingefügt aus der Zwischenablage (Tabulator, Semikolon oder
 Leerzeichen; Komma oder Punkt). Zwischen den Stützstellen wird linear interpoliert, außerhalb gilt der erste bzw.
 letzte Wert. Die Werte dürfen in m/s² oder in $g$ angegeben werden; ein Faktor rechnet ein elastisches Spektrum um,
@@ -6907,7 +6915,8 @@ im Dialog leer, nimmt d2beam den Wert nach der Norm des Spektrums:
   und ihre Befestigungen den Einwirkungen standhalten. d2beam nimmt die Empfehlung der EN (nach $\gamma_I$).
 - **DIN 4149:2005:** keine Begrenzung der Stockwerksverschiebung, nur $d_s = q\cdot d_e$ (6.3) und die Forderung an
   nichttragende Bauteile (6.4(2)); Tabelle zur Information, $\nu$ nach der Empfehlung der EN.
-- **EN 1998-1 und Wertetabellen:** Empfehlung der EN, Kategorie aus $\gamma_I$ ($\ge 1{,}2$: $0{,}4$, sonst $0{,}5$).
+- **EN 1998-1, eigene Werte und Wertetabellen:** Empfehlung der EN, Kategorie aus $\gamma_I$ ($\ge 1{,}2$: $0{,}4$, sonst $0{,}5$;
+  ohne $\gamma_I$ immer $0{,}5$).
 
 **Geschossebenen.** Ein ebenes Stabwerk kennt keine Decken. d2beam nimmt deshalb als Ebenen entweder die $z$-Werte, die
 du im Dialog angibst, oder automatisch alle Höhen der Knoten des Systems (ohne die Zwischenknoten, die nur die Rechnung

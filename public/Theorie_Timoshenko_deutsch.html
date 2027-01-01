@@ -152,7 +152,7 @@ tbody tr:nth-child(even) { background: #f6f6f6; }
 <h1 class="title">d2beam – Theorie-Handbuch</h1>
 <p class="subtitle">Der Timoshenko-Balken im Weggrößenverfahren</p>
 <p class="author">Prof. Dr.-Ing. Detlef Rothe</p>
-<p class="date">Stand 31.12.2026</p>
+<p class="date">Stand 1.1.2027</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Inhalt</h2>
@@ -14652,6 +14652,43 @@ als Zahl,
 und Untergrenze
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>⋅</mo><msub><mi>a</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\beta\cdot a_g</annotation></semantics></math>.
 Für Länder, deren Nationaler Anhang die empfohlenen Werte übernimmt.</p>
+<p><strong>Vier Äste, eigene Werte.</strong> Steht die Norm deines
+Landes nicht in der Liste, gibst du
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>g</mi></msub><annotation encoding="application/x-tex">a_g</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>C</mi></msub><annotation encoding="application/x-tex">T_C</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>D</mi></msub><annotation encoding="application/x-tex">T_D</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\beta_0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
+selbst ein. Die Form ist die der EN 1998-1 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">a_0 = 2/3</annotation></semantics></math>
+und der Untergrenze
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>⋅</mo><msub><mi>a</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\beta\cdot a_g</annotation></semantics></math>;
+in den Gleichungen steht
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\beta_0</annotation></semantics></math>
+anstelle von 2,5.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>g</mi></msub><annotation encoding="application/x-tex">a_g</annotation></semantics></math>
+ist der Bemessungswert, der Bedeutungsbeiwert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>I</mi></msub><annotation encoding="application/x-tex">\gamma_I</annotation></semantics></math>
+ist also schon enthalten. Beispiel (App-Tests <code>t54a</code> und
+<code>t123a</code>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>g</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">a_g = 1{,}2</annotation></semantics></math>
+m/s²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">S = 1{,}2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mi>/</mi><msub><mi>T</mi><mi>C</mi></msub><mi>/</mi><msub><mi>T</mi><mi>D</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>4</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T_B / T_C / T_D = 0{,}1 / 0{,}4 / 2{,}0</annotation></semantics></math>
+s,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\beta_0 = 2{,}4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q = 2</annotation></semantics></math>
+geben das Plateau
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>⋅</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>⋅</mo><mn>2</mn><mo>,</mo><mn>4</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>728</mn></mrow><annotation encoding="application/x-tex">1{,}2\cdot 1{,}2\cdot 2{,}4/2 = 1{,}728</annotation></semantics></math>
+m/s². Ein vertikales Spektrum hat dieser Eintrag nicht. Die
+Anwendungsgrenze des Ersatzkraftverfahrens,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+und die Stockwerksverschiebung rechnet d2beam auch hier nach EN 1998-1;
+ob deine Norm davon abweicht, musst du selbst prüfen.</p>
 <p><strong>Wertetabelle.</strong> Ein Spektrum als Tabelle
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>,</mo><msub><mi>S</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(T, S_d)</annotation></semantics></math>,
 eingefügt aus der Zwischenablage (Tabulator, Semikolon oder Leerzeichen;
@@ -15521,12 +15558,16 @@ Stockwerksverschiebung, nur
 Information,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
 nach der Empfehlung der EN.</li>
-<li><strong>EN 1998-1 und Wertetabellen:</strong> Empfehlung der EN,
-Kategorie aus
+<li><strong>EN 1998-1, eigene Werte und Wertetabellen:</strong>
+Empfehlung der EN, Kategorie aus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>I</mi></msub><annotation encoding="application/x-tex">\gamma_I</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\ge 1{,}2</annotation></semantics></math>:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">0{,}4</annotation></semantics></math>,
 sonst
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">0{,}5</annotation></semantics></math>;
+ohne
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>I</mi></msub><annotation encoding="application/x-tex">\gamma_I</annotation></semantics></math>
+immer
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">0{,}5</annotation></semantics></math>).</li>
 </ul>
 <p><strong>Geschossebenen.</strong> Ein ebenes Stabwerk kennt keine

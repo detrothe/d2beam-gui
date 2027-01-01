@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 31. Dezember 2026, V4.19.12 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
+Stand 1. Januar 2027, V4.20.0 (Branch `federgelenke`; main steht auf V4.19.5). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,9 +8,11 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Nächster Schritt (Vorschlag, noch nicht beauftragt):** freies Spektrum „Vier Äste, eigene Werte“, siehe Abschnitt 3a. Danach kleiner Punkt:
-  breite Tabellen im Theorie-Handbuch (HTML) am Smartphone einzeln rollbar machen, die Seite ist bei 390 px 785 px breit.
-- **Stand beim Sichern (31.12.2026):** V4.19.12 (nur Doku): Handbuch 21.3 mit Seitenzahlen aus dem NA:2023-11 und dem 0,1°-Raster.
+- **Nächster Schritt (Vorschlag, noch nicht beauftragt):** kleiner Punkt: breite Tabellen im Theorie-Handbuch (HTML) am Smartphone einzeln rollbar machen, die Seite ist bei 390 px 785 px breit.
+- **Stand beim Sichern (1.1.2027):** V4.20.0: Antwortspektrum mit freiem Spektrum **„Vier Äste, eigene Werte“** (`spektren/vier_aeste.ts`, nur
+  waagerecht, Tests t54a und t123a, Handbuch 21.3, alle Sprachen), siehe Abschnitt 3a. Rechenkern unverändert, nur die Modelle
+  t54–t57, t93, t94, t96, t97, t123 gerechnet; die volle Regression hat jetzt 4934 Zeilen und 960 Dateien (ausgezählt).
+- **Davor (31.12.2026):** V4.19.12 (nur Doku): Handbuch 21.3 mit Seitenzahlen aus dem NA:2023-11 und dem 0,1°-Raster.
 - **Davor (31.12.2026):** V4.19.11: GFZ-Hinweis im Dialog Antwortspektrum: mit der genauen Lage des Bauwerks abfragen (alle Sprachen).
 - **Davor (31.12.2026):** V4.19.10 (nur Doku): Beispiel Darmstadt: S_aP,R gilt nur für die abgefragte Stelle. **Offen:** wenn das
   GFZ wieder läuft, S_aP,R an mehreren Stellen in Darmstadt abfragen (West und Ost), der Nutzer sieht es sich selbst an.
@@ -459,10 +461,11 @@ Entscheidung: d2beam hält sich aus der Normung heraus, in Tutorial und Handbuch
 - Nutzlast: Kategorie A wie in Beispiel 1, eine wirkliche Schule hätte Kategorie C (ψ₂ = 0,6).
 - Danach anpassen: `gen_beispiele.py`, `gen_spektren.py`, `screenshots.sh 4`, Text, Handbuch 21.3.
 
-**Idee: freies Spektrum „Vier Äste, eigene Werte“ (31.12.2026, vorgeschlagen, noch nicht beauftragt).** Der Nutzer fand den Erdbebenteil sehr
-deutschlandlastig und fragte nach Österreich und der Schweiz. Statt weiterer Ländernormen ein Eintrag mit a_g, S, T_B, T_C, T_D, q, β und
-änderbarem Faktor β₀ (2,5; Italien gibt ihn meines Wissens je Ort als F₀ an). `sd_vier_aeste` in `spektrum.ts` kann das schon; nötig sind eine
-neue Datei in `src/pages/spektren/`, Eintrag in `liste.ts`, Texte in fünf Sprachen, Test, Satz in der Kurzdoku.
+**Erledigt in V4.20.0 (1.1.2027): freies Spektrum „Vier Äste, eigene Werte“.** a_g ist der Bemessungswert (γ_I enthalten), der erste Ast
+beginnt fest bei 2/3·a_g·S, kein vertikales Spektrum (auch das künstliche Beben damit nur in x). Die Länderwerte unten sind weiter
+ungeprüft und stehen deshalb weder in der App noch in der Doku. Der Nutzer fand den Erdbebenteil sehr
+deutschlandlastig und fragte nach Österreich und der Schweiz. Statt weiterer Ländernormen gibt es diesen Eintrag mit a_g, S, T_B, T_C, T_D,
+q, β und änderbarem Faktor β₀ (2,5; Italien gibt ihn meines Wissens je Ort als F₀ an).
 - Schweiz, SIA 261:2020 (aus Sekundärquellen, Normtext lag nicht vor): a_gd 0,6/0,8/1,0/1,3/1,6 m/s² (Z1a, Z1b, Z2, Z3a, Z3b), γ_f 1,0/1,2/1,5,
   S = 1,00/1,20/1,45/1,70/1,70 (A bis E), 1. Ast mit 0,67, Untergrenze 0,1·γ_f·a_gd, vertikal Faktor 0,7 (ESTI-Richtlinie 248, InfoGraph).
 - Österreich, ÖNORM B 1998-1:2017: Spektrum Typ 1 der EN, a_gR je Ort bis 1,34 m/s²; β und γ_I nicht gefunden. Geht wohl schon mit „EN 1998-1“.

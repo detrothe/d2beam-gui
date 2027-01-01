@@ -82,6 +82,9 @@ export function beben_fehler(b: TSpektrumBeben): string {
     const fehler = s.pruefen(p);
     if (fehler.length > 0) return fehler[0];
     if (!(s.se(0.0, p, 'h') > 0.0)) return msg('Das Antwortspektrum ist null, daraus lässt sich kein Beben erzeugen.');
+    if (b.richtung === 'xz' && !s.richtungen.includes('v')) {
+        return msg('Dieses Spektrum gilt nur waagerecht. Bitte für das künstliche Beben die Richtung x wählen.');
+    }
     if (!Number.isInteger(b.startzahl) || b.startzahl < 1 || b.startzahl > 999999) return msg('Die Startzahl ist eine ganze Zahl von 1 bis 999 999.');
     if (!(b.t_anstieg >= 0.1)) return msg('Der Anstieg muss mindestens 0,1 s dauern.');
     if (!(b.t_stark > 0.0)) return msg('Die Starkbebenphase muss länger als null sein.');

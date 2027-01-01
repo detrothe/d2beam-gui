@@ -506,4 +506,5 @@ mehr zulässig, für einen Nachweis nimmst du das multimodale Verfahren aus Beis
 - **Bauablauf:** Mit Bauzuständen rechnen Eigenwerte und Antwortspektrum am System am Ende des Bauablaufs; der
   Grundzustand kann das Ende einer Bauphase sein (Tutorial Bauzustände, Theorie-Handbuch Kapitel 17 und 21).
 - **Andere Normen:** Im Dialog gibt es außer den hier benutzten auch die
-  empfohlenen Werte der EN 1998-1 und eine freie Wertetabelle.
+  empfohlenen Werte der EN 1998-1, ein Spektrum mit vier Ästen und eigenen Werten ($a_g$, $S$, $T_B$, $T_C$, $T_D$,
+  $\beta_0$, $q$, $\beta$) und eine freie Wertetabelle.

@@ -2180,6 +2180,8 @@ for _id, _r, _T, _soll in (('datei', 'h', 0, 0.6), ('datei', 'h', 0.05, 1.05), (
                            ('datei', 'v', 1, 0.21), ('DIN4149', 'h', 0, 0.72), ('DIN4149', 'h', 0.2, 1.2), ('DIN4149', 'h', 0.6, 0.6),
                            ('EN1998_1', 'h', 0, 0.766667), ('EN1998_1', 'h', 0.4, 1.916667), ('EN1998_1', 'h', 1, 1.15),
                            ('EN1998_1', 'h', 2, 0.575), ('EN1998_1', 'h', 4, 0.2),
+                           ('VIER_AESTE', 'h', 0, 0.96), ('VIER_AESTE', 'h', 0.05, 1.344), ('VIER_AESTE', 'h', 0.3, 1.728),
+                           ('VIER_AESTE', 'h', 1, 0.6912), ('VIER_AESTE', 'h', 2.2, 0.285620), ('VIER_AESTE', 'h', 2.5, 0.24),
                            ('GFZ_TABELLE', 'h', 0, 0.4905), ('GFZ_TABELLE', 'h', 0.6, 0.858375), ('GFZ_TABELLE', 'h', 2, 0.4905)):
     PRUEFUNGEN.append(('t54a_antwortspektrum', f'{_id} {_r}: S_d({_T}) [m/s²]', _soll, 1e-5,
                        lambda z, i=_id, r=_r, T=_T: spk(z, i, r, T)))
@@ -5899,6 +5901,13 @@ for _m, _text, _soll, _tol, _f in (
         ('t122g_lager_fest_schichtenstab', 'H ohne das Moment T e φ am Hebelarm [kN]', 1163.16, 0.0101, lambda z: wert(z, 'Lagerreaktionen', '2', 1))):
     PRUEFUNGEN.append((_m, 'Th. II. O.: ' + _text, _soll, _tol, _f))
 
+# t123: freies Spektrum „Vier Äste, eigene Werte“, Handrechnung in modelle.py
+for _text, _soll, _tol, _f in (
+        ('S_d(T_1) im dritten Ast [m/s²]', 1.650118, 0.0005, lambda z: ek_wert(z, 'Sd')),
+        ('F_b [kN]', 16.50118, 0.005, lambda z: ek_wert(z, 'Fb')),
+        ('Lastfall E: Knotenlast am Kopf Px [kN]', 16.50118, 0.005, lambda z: lfe(z, 'LFE1K', '1', '2')),
+        ('Name des Spektrums in der Ausgabe', 1.0, 0.0, lambda z: float(any('Vier Äste, eigene Werte' in r for r in ek_abschnitt(z))))):
+    PRUEFUNGEN.append(('t123a_ersatzkraft_vier_aeste', 'Vier Äste: ' + _text, _soll, _tol, _f))
 
 
 def main():
