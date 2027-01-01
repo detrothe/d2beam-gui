@@ -104,7 +104,8 @@ Im Register **Querschnitte** klickst du unter **Bewehrungssätze** auf **neuer B
 
 Im Dialog stellst du die **Art** auf **Spannstahl (für ein Spannglied)**, wählst die Stahlsorte St 1660/1860 Litze
 und trägst in der Tabelle $A_s = 10$ cm² ein. $\bar z$ und Bezug spielen beim Spannstahl keine Rolle; die Höhe
-kommt aus dem Verlauf des Spannglieds.
+kommt aus dem Verlauf des Spannglieds. Die Klasse der Relaxation (Vorgabe 2) hat hier keine Wirkung, weil die Kombinationen
+keine Dauer haben.
 
 ![Dialog Bewehrungssatz: Spannstahl St 1660/1860, E_p = 195 000 MN/m², A_p = 10 cm²](bilder/app/b1_dialog_bewehrungssatz.png){width=60%}
 
