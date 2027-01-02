@@ -4992,10 +4992,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stahl</source>
         <target>Acier</target>
 </trans-unit>
-<trans-unit id="sf09402d53e849e41">
-  <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.</source>
-  <target>Barre multicouche : contraintes principales dans le béton (traction en bleu, compression en rouge) et fissures (noir) perpendiculaires à σ1 là où σ1 ≥ f_ctm. Sans « état II » linéaire, donc non fissuré ; avec « état II » fissures de flexion perpendiculaires à l'axe de la barre là où le béton est fissuré. τ à partir de l'équilibre d'un tronçon de barre. Valeurs avec la souris.</target>
-</trans-unit>
 <trans-unit id="sa75279dfe674c302">
   <source>Hauptspannungen, Risse</source>
   <target>contraintes principales, fissures</target>
@@ -9854,6 +9850,14 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s0d53c920dc96f960">
   <source>Hinweis: Lastfall <x id="0" equiv-text="${j + 1}"/> enthält die Vorspannung eines Spannglieds und wird mit dem Faktor <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> auf den Bauablauf vergrößert. Nimm für die Vorspannung einen eigenen Lastfall mit der Kategorie P, dann bleibt der Faktor 1.</source>
   <target>Remarque : le cas de charge <x id="0" equiv-text="${j + 1}"/> contient la précontrainte d’un câble et est augmenté du coefficient <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> sur le phasage. Prends pour la précontrainte un cas de charge séparé de catégorie P, le coefficient reste alors 1.</target>
+</trans-unit>
+<trans-unit id="s385635d2534b7c43">
+  <source>Mit der Maus: Verlauf der Normalspannung σ über die Querschnittshöhe an der Stelle des Cursors (Zug blau, Druck rot), beim Schichtenstab mit den Spannungen von Betonstahl σs und Spannglied σp. Wähle dafür einen einzelnen Lastfall, eine Kombination oder eine Bauphase.</source>
+  <target>Avec la souris : répartition de la contrainte normale σ sur la hauteur de la section à la position du curseur (traction en bleu, compression en rouge), pour la barre multicouche avec les contraintes de l’armature σs et du câble de précontrainte σp. Choisis pour cela un seul cas de charge, une combinaison ou une phase de construction.</target>
+</trans-unit>
+<trans-unit id="sc89d7be203064678">
+  <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Nichtlinear gerechnet sind die Risse immer dabei. Mit der Maus Werte anzeigen.</source>
+  <target>Barre multicouche : contraintes principales dans le béton (traction en bleu, compression en rouge) et fissures (noir) perpendiculaires à σ1 là où σ1 ≥ f_ctm. Sans « état II » linéaire, donc non fissuré ; avec « état II » fissures de flexion perpendiculaires à l'axe de la barre là où le béton est fissuré. τ à partir de l'équilibre d'un tronçon de barre. En calcul non linéaire, les fissures sont toujours prises en compte. Valeurs avec la souris.</target>
 </trans-unit>
 </body>
 </file>

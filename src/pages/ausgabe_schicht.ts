@@ -5,14 +5,14 @@
 import { msg, str } from '@lit/localize';
 import { el } from './rechnen_system';
 import { bau_stab_status } from './rechnen_ergebnisse';
-import { nelem, nlastfaelle } from './rechnen_zustand';
+import { nelem, nkombinationen, nlastfaelle } from './rechnen_zustand';
 import { el_name } from './elementnamen';
 import { myFormat } from './utility';
 import { sg_zeilen, type TZeile } from './extremwerte';
 import type { THauptspannung, TSchichtSpannungen } from './schicht_rechnen';
 import type { TIdeellSpannung } from './ideell';
 import { schicht_optionen } from './schichtenstab';
-import { matprop_flag } from './rechnen_optionen';
+import { THIIO_flag, matprop_flag } from './rechnen_optionen';
 import { spannglied_ohne_verbund, spannglieder } from './spannglied';
 import { bewehrungssaetze } from './schichtquerschnitt';
 import { spann_grenzen_satz, spann_nachweise, type TSpannNachweis, type TSpannZustand } from './spann_grenzen';
@@ -80,6 +80,21 @@ export function hat_ideell_staebe(): boolean {
 const ist_schicht = (ielem: number) => typeof (el[ielem] as any)?.spannungen_bei === 'function' && el[ielem].isActive
 // Bauzustände: in der Kombination lf noch nicht oder nicht mehr im System
 const fehlt_im_bauzustand = (ielem: number, lf: number, theorie2: boolean) => theorie2 && bau_stab_status(ielem, lf) !== 0
+// Häkchen „Zustand II (gerissen)“ im Bedienfeld: wirkt nur, wenn ein Schichtenstab in einem Lastfall oder einer Kombination
+// ungerissen gerechnet ist und dort nicht kriecht
+export function zustand2_wirkt(): boolean {
+    const theorie2 = THIIO_flag !== 0 || matprop_flag !== 0
+    for (let ielem = 0; ielem < nelem; ielem++) {
+        if (!ist_schicht(ielem)) continue
+        const e = el[ielem] as any
+        if (!theorie2) return true                          // Lastfälle und Kombinationen, linear
+        for (let lf = 0; lf < nkombinationen; lf++) {
+            if (fehlt_im_bauzustand(ielem, lf, theorie2)) continue
+            if (e.zustand2_waehlbar(lf)) return true
+        }
+    }
+    return false
+}
 // Element mit Spannglied (Schichtenstab oder Biegestab mit ideellen Querschnittswerten)
 export function hat_spannglieder(): boolean {
     for (let ielem = 0; ielem < nelem; ielem++) {

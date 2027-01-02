@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 2. Januar 2027, V4.29.0 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
+Stand 2. Januar 2027, V4.29.1 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (2.1.2027):** V4.29.0: Stufe K4, zweiter Teil: Spannglied im Verbund mit Bauphasen beim Timoshenko- und Schichtenstab, Faktor auf den
+- **Stand beim Sichern (2.1.2027):** V4.29.1, nur Oberfläche: „Zustand II (gerissen)“ erscheint im Bedienfeld nur, wenn es etwas bewirkt
+  (`zustand2_wirkt`), Hinweis bei „Spannungen σ“ auf den Verlauf über die Höhe, im Spannungsschnitt σp für Spannglieder und
+  Beschriftungen ohne Überdeckung.
+- **Davor (2.1.2027):** V4.29.0: Stufe K4, zweiter Teil: Spannglied im Verbund mit Bauphasen beim Timoshenko- und Schichtenstab, Faktor auf den
   Bauablauf ohne Lastfälle der Kategorie P, siehe `schicht_kriechen_entwurf.md`, Handbuch Kap. 17 „Spannglieder in Bauphasen“, Tests t133.
   Volle Regression: 5421 Zeilen und 1184 Dateien. Als Nächstes: Spannglied ohne Verbund mit Bauphasen und Kriechen.
 - **Davor (2.1.2027):** V4.28.0: Stufe K4, erster Teil: Spannglied im Verbund beim Schichtenstab mit Kriechen, Schwinden und Relaxation,

@@ -1836,6 +1836,32 @@ function draw_spannungen_huelle(two: Two, lfs: number[], th2: boolean) {
     }
 }
 
+// Beschriftung einer Stahlspannung im Spannungsschnitt: x = Textanfang (nach_rechts) bzw. Textende, z = Textmitte [Pixel]
+type TSchild = { x: number, z: number, breite: number, nach_rechts: boolean, inhalt: string, farbe: string }
+const SCHILD_HOEHE = 13                                     // Zeilenabstand bei Schriftgröße 11
+
+// Beschriftungen, die sich überdecken, in der Höhe auseinanderrücken, jede um die Hälfte; die Reihenfolge bleibt
+function schilder_verteilen(schilder: TSchild[]) {
+    const sortiert = [...schilder].sort((a, b) => a.z - b.z)
+    for (let runde = 0; runde < 50; runde++) {
+        let verschoben = false
+        for (let i = 0; i < sortiert.length; i++) {
+            for (let j = i + 1; j < sortiert.length; j++) {
+                const a = sortiert[i], b = sortiert[j]
+                const a_links = a.nach_rechts ? a.x : a.x - a.breite
+                const b_links = b.nach_rechts ? b.x : b.x - b.breite
+                if (a_links >= b_links + b.breite || b_links >= a_links + a.breite) continue
+                const fehlt = SCHILD_HOEHE - (b.z - a.z)
+                if (fehlt <= 0.01) continue
+                a.z -= fehlt / 2
+                b.z += fehlt / 2
+                verschoben = true
+            }
+        }
+        if (!verschoben) break
+    }
+}
+
 // Spannungsverteilung über die Querschnittshöhe an der Stelle des Cursors (Pixel x0, z0)
 function draw_spannungsschnitt(x0: number, z0: number) {
     if (cursorSchnitt) { two.remove(cursorSchnitt); cursorSchnitt = null }
@@ -1868,7 +1894,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     // Schichtenstab: Querschnitt, Bezugsachse und Spannungen der Bewehrungslagen an der Stelle (N, M interpoliert)
     const schicht = element[best] as any
     let ao: number, au: number
-    let stahl: { z: number, s: number, As: number, fliesst?: boolean, riss?: boolean, w?: number }[] = []
+    let stahl: { z: number, s: number, As: number, fliesst?: boolean, riss?: boolean, w?: number, spann?: string }[] = []
     let umriss: { z: number, b: number }[] = []
     let hohlraum: { z: number, b: number }[] = []           // Rohr: innerer Rand
     let schichtgrenzen = true                               // Rohr und Vollkreis: keine waagerechten Linien im Umriss
@@ -2043,14 +2069,15 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         achse.fill = '#ffffff'; achse.stroke = '#000000'; achse.linewidth = 1.5 / dpr
         group.add(achse)
     }
-    // Lagen mit gleicher Höhe (mehrere Sätze) zusammenfassen
-    const lagen: { z: number, s: number, As: number, riss?: boolean, w?: number }[] = []
+    // Lagen mit gleicher Höhe (mehrere Sätze) zusammenfassen, Spannglieder einzeln
+    const lagen: { z: number, s: number, As: number, riss?: boolean, w?: number, spann?: string }[] = []
     for (const l of stahl) {
-        const g = lagen.find((m) => Math.abs(m.z - l.z) < 1e-6)
+        const g = lagen.find((m) => Math.abs(m.z - l.z) < 1e-6 && m.spann === l.spann)
         if (g) { g.As += l.As } else lagen.push({ ...l })
     }
     // Stahlspannungen sind oft ein Vielfaches der Betonspannungen: Pfeile höchstens 90 Pixel lang (Wert steht dabei)
     const s_max_pix = 90 / dpr
+    const schilder: TSchild[] = []
     for (const l of lagen) {
         const lp = tr.Pix0(Math.abs(l.s) * sf)
         const s_bild = lp > s_max_pix ? l.s * s_max_pix / lp : l.s
@@ -2062,9 +2089,37 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         const [tx, tz] = P(l.z, s_bild)
         // Zuggurt (Zustand II, Beton an der Lage gerissen): Spannung im Riss (Rissbreite steht nicht mehr dabei)
         if (!mit_sigma) continue
-        const st_text = (l.riss ? 'σsr = ' : 'σs = ') + spannung_text(l.s)
-        const txt = new Two.Text(st_text, tx + (l.s >= 0 ? 6 : -6) / dpr, tz, { ...style_txt_werte, size: 11, fill: l.s >= 0.0 ? FARBE_ZUG : FARBE_DRUCK })
-        txt.alignment = l.s >= 0 ? 'left' : 'right'
+        let zeichen = 'σs = '
+        if (l.spann) zeichen = 'σp = '
+        else if (l.riss) zeichen = 'σsr = '
+        const inhalt = zeichen + spannung_text(l.s)
+        // Text auf der Seite der Pfeilspitze (Stab von rechts nach links: Zug zeigt nach links), beim stehenden Stab Zug rechts
+        let nach_rechts = l.s >= 0.0
+        if (Math.abs(co) > 0.1 && l.s !== 0.0) nach_rechts = l.s * co > 0.0
+        const x_text = tx + (nach_rechts ? 6 : -6) / dpr
+        schilder.push({ x: x_text, z: tz, breite: 6.2 * inhalt.length, nach_rechts, inhalt, farbe: l.s >= 0.0 ? FARBE_ZUG : FARBE_DRUCK })
+    }
+    // Beschriftungen auseinanderrücken: untereinander und von „σ oben“ und „σ unten“ (liegender Stab, mittig am Querschnitt) weg
+    schilder_verteilen(schilder)
+    let schild_versatz = 0.0                                    // größte Verschiebung zur Seite, für die Lage von τ
+    if (Math.abs(si) < 0.5) {
+        for (const [a, sg] of [[ao, so], [au, su]]) {
+            const [bx, bz] = P(a, 0)
+            const text_z = bz + Math.sign(a) * co * 12 / dpr
+            const halbe_breite = 0.5 * 6.8 * ((a === ao ? msg('σ oben') : msg('σ unten')) + ' = ' + spannung_text(sg)).length
+            for (const schild of schilder) {
+                if (Math.abs(schild.z - text_z) >= SCHILD_HOEHE) continue
+                const abstand = schild.nach_rechts ? schild.x - bx : bx - schild.x
+                const fehlt = halbe_breite + 4 - abstand
+                if (fehlt <= 0.0) continue
+                schild.x += schild.nach_rechts ? fehlt : -fehlt
+                schild_versatz = Math.max(schild_versatz, fehlt)
+            }
+        }
+    }
+    for (const schild of schilder) {
+        const txt = new Two.Text(schild.inhalt, schild.x, schild.z, { ...style_txt_werte, size: 11, fill: schild.farbe })
+        txt.alignment = schild.nach_rechts ? 'left' : 'right'
         txt.baseline = 'middle'
         group.add(txt)
     }
@@ -2078,7 +2133,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         for (const l of lagen) if (l.s > 0) {
             const lp = Math.min(tr.Pix0(l.s * sf), s_max_pix)
             const n_zeichen = 13
-            rechts = Math.max(rechts, lp + 6 / dpr + 6.2 * n_zeichen)     // Text in Größe 11 nicht skaliert
+            rechts = Math.max(rechts, lp + 6 / dpr + schild_versatz + 6.2 * n_zeichen)     // Text in Größe 11 nicht skaliert
         }
         const d0 = mit_sigma ? rechts + 30 / dpr : 0.0              // Grundlinie von τ in Pixeln (ohne σ: Schnittlinie)
         const tau_max = Math.max(...schub.map((p) => Math.abs(p.tau)))

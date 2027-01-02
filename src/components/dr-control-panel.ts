@@ -6,7 +6,7 @@ import { SlCheckbox, SlRange } from '@shoelace-style/shoelace';
 import { stadyn, THIIO_flag, matprop_flag, einflusslinien } from '../pages/rechnen_optionen';
 import { nelem_Balken_Bettung } from '../pages/rechnen_zustand';
 import { System } from '../pages/globals';
-import { hat_schichtstaebe, hat_spannglieder } from '../pages/ausgabe_schicht';
+import { hat_schichtstaebe, hat_spannglieder, zustand2_wirkt } from '../pages/ausgabe_schicht';
 import { schicht_optionen } from '../pages/schichtenstab';
 
 
@@ -306,7 +306,7 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_moment" @sl-change="${this._checkbox_moment}"></sl-checkbox>
             </div>
 
-            <div class="item1 zeile zeile_S">${msg('Spannungen σ')}</div>
+            <div class="item1 zeile zeile_S" title="${msg('Mit der Maus: Verlauf der Normalspannung σ über die Querschnittshöhe an der Stelle des Cursors (Zug blau, Druck rot), beim Schichtenstab mit den Spannungen von Betonstahl σs und Spannglied σp. Wähle dafür einen einzelnen Lastfall, eine Kombination oder eine Bauphase.')}">${msg('Spannungen σ')}</div>
             <div class="zeile zeile_S">
                <sl-checkbox id="id_spannungen" @sl-change="${this._checkbox_spannungen}"></sl-checkbox>
             </div>
@@ -321,13 +321,13 @@ export class drControlPanel extends LitElement {
                <sl-checkbox id="id_bodenpressung" @sl-change="${this._checkbox_bodenpressung}"></sl-checkbox>
             </div>
 
-            <div class="item1 zeile zeile_HS" title="${msg('Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.')}">${msg('Hauptspannungen, Risse')}</div>
+            <div class="item1 zeile zeile_HS" title="${msg('Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Nichtlinear gerechnet sind die Risse immer dabei. Mit der Maus Werte anzeigen.')}">${msg('Hauptspannungen, Risse')}</div>
             <div class="zeile zeile_HS">
                <sl-checkbox id="id_hauptspannungen" @sl-change="${this._checkbox_hauptspannungen}"></sl-checkbox>
             </div>
 
-            <div class="item1 zeile zeile_HS" title="${msg('Schichtenstab: Spannungen, Spannungsschnitt und Hauptspannungen im gerissenen Zustand (Nachlauf): Beton mit Riss bei f_ctm und Parabel nach EC 2 auf Druck, Betonstahl bilinear, je Querschnitt iteriert. Die Schnittgrößen kommen noch aus der linearen Rechnung. Ohne Betonklasse: Beton ohne Zugfestigkeit, auf Druck linear.')}">${msg('Zustand II (gerissen)')}</div>
-            <div class="zeile zeile_HS">
+            <div class="item1 zeile zeile_Z2" title="${msg('Schichtenstab: Spannungen, Spannungsschnitt und Hauptspannungen im gerissenen Zustand (Nachlauf): Beton mit Riss bei f_ctm und Parabel nach EC 2 auf Druck, Betonstahl bilinear, je Querschnitt iteriert. Die Schnittgrößen kommen noch aus der linearen Rechnung. Ohne Betonklasse: Beton ohne Zugfestigkeit, auf Druck linear.')}">${msg('Zustand II (gerissen)')}</div>
+            <div class="zeile zeile_Z2">
                <sl-checkbox id="id_zustand2" @sl-change="${this._checkbox_zustand2}"></sl-checkbox>
             </div>
 
@@ -486,6 +486,7 @@ export class drControlPanel extends LitElement {
             }
             this.showController(!this.show_main && (THIIO_flag !== 0 || matprop_flag > 0 || stadyn === 1), 'kurve');
             this.showController(!this.show_main && stadyn !== 1 && hat_schichtstaebe(), 'HS');
+            this.showController(!this.show_main && stadyn !== 1 && zustand2_wirkt(), 'Z2');
             this.showController(!this.show_main && stadyn !== 1 && hat_spannglieder(), 'SP');
             this.showController(!this.show_main && stadyn !== 1 && hat_bettung(), 'bettung');
             this.kurve_label();
@@ -521,7 +522,7 @@ export class drControlPanel extends LitElement {
 
     // Einflusslinien: keine Schnittgrößen, Lasten und Lagerkräfte des Hilfszustands
     nur_einflusslinien() {
-        for (const name of ['N', 'V', 'M', 'S', 'kurve', 'HS', 'SP', 'bettung']) this.showController(false, name);
+        for (const name of ['N', 'V', 'M', 'S', 'kurve', 'HS', 'Z2', 'SP', 'bettung']) this.showController(false, name);
         for (const id of ['id_lasten', 'id_lager', 'id_bau_zuwachs']) {
             const zeile = this.shadowRoot?.getElementById(id)?.parentElement as HTMLElement | null;
             if (!zeile) continue;
@@ -670,6 +671,17 @@ export class drControlPanel extends LitElement {
         const el = this.shadowRoot?.getElementById('id_zustand2') as SlCheckbox;
         schicht_optionen.gerissen = el.checked;
         window.dispatchEvent(new Event("draw_hauptspannungen_grafik"));
+    }
+
+    // nach der Rechnung: „Zustand II (gerissen)“ ausblenden und abwählen, wenn das Häkchen nichts bewirkt
+    zustand2_pruefen() {
+        if (zustand2_wirkt()) return;
+        this.showController(false, 'Z2');
+        const el = this.shadowRoot?.getElementById('id_zustand2') as SlCheckbox | null;
+        if (el && el.checked) {
+            el.checked = false;
+            this._checkbox_zustand2();
+        }
     }
 
     _checkbox_schub() {
@@ -1093,6 +1105,7 @@ export function show_controller_results(wert: boolean) {
             else (shad).showController_thiio(true);
             (shad).showController(wert && (THIIO_flag !== 0 || matprop_flag > 0 || stadyn === 1), 'kurve');
             (shad).showController(wert && stadyn !== 1 && hat_schichtstaebe(), 'HS');
+            (shad).showController(wert && stadyn !== 1 && zustand2_wirkt(), 'Z2');
             (shad).showController(wert && stadyn !== 1 && hat_spannglieder(), 'SP');
             (shad).kurve_label();
             if (einflusslinien && wert) (shad).nur_einflusslinien();
@@ -1100,6 +1113,16 @@ export function show_controller_results(wert: boolean) {
         }
     }
 
+}
+
+
+//--------------------------------------------------------------------------------------------------------
+export function zustand2_zeile_pruefen() {
+    //----------------------------------------------------------------------------------------------------
+
+    const shadow = document.getElementById('id_haupt')?.shadowRoot;
+    const panel = shadow?.getElementById('id_control_panel') as drControlPanel | null | undefined;
+    if (panel) panel.zustand2_pruefen();
 }
 
 

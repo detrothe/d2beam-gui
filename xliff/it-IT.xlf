@@ -4992,10 +4992,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stahl</source>
         <target>Acciaio</target>
 </trans-unit>
-<trans-unit id="sf09402d53e849e41">
-  <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.</source>
-  <target>Asta a strati: tensioni principali nel calcestruzzo (trazione blu, compressione rosso) e fessure (nero) perpendicolari a σ1 dove σ1 ≥ f_ctm. Senza „stato II“ lineare, cioè non fessurato; con „stato II“ fessure di flessione perpendicolari all'asse dell'asta dove il calcestruzzo è fessurato. τ dall'equilibrio di un tratto d'asta. Valori con il mouse.</target>
-</trans-unit>
 <trans-unit id="sa75279dfe674c302">
   <source>Hauptspannungen, Risse</source>
   <target>tensioni principali, fessure</target>
@@ -9854,6 +9850,14 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s0d53c920dc96f960">
   <source>Hinweis: Lastfall <x id="0" equiv-text="${j + 1}"/> enthält die Vorspannung eines Spannglieds und wird mit dem Faktor <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> auf den Bauablauf vergrößert. Nimm für die Vorspannung einen eigenen Lastfall mit der Kategorie P, dann bleibt der Faktor 1.</source>
   <target>Nota: il caso di carico <x id="0" equiv-text="${j + 1}"/> contiene la precompressione di un cavo e viene aumentato del coefficiente <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> sulla sequenza costruttiva. Usa per la precompressione un caso di carico separato della categoria P, così il coefficiente resta 1.</target>
+</trans-unit>
+<trans-unit id="s385635d2534b7c43">
+  <source>Mit der Maus: Verlauf der Normalspannung σ über die Querschnittshöhe an der Stelle des Cursors (Zug blau, Druck rot), beim Schichtenstab mit den Spannungen von Betonstahl σs und Spannglied σp. Wähle dafür einen einzelnen Lastfall, eine Kombination oder eine Bauphase.</source>
+  <target>Con il mouse: andamento della tensione normale σ sull’altezza della sezione nella posizione del cursore (trazione blu, compressione rosso), per l’asta a strati con le tensioni dell’armatura σs e del cavo di precompressione σp. Scegli per questo un singolo caso di carico, una combinazione o una fase costruttiva.</target>
+</trans-unit>
+<trans-unit id="sc89d7be203064678">
+  <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Nichtlinear gerechnet sind die Risse immer dabei. Mit der Maus Werte anzeigen.</source>
+  <target>Asta a strati: tensioni principali nel calcestruzzo (trazione blu, compressione rosso) e fessure (nero) perpendicolari a σ1 dove σ1 ≥ f_ctm. Senza „stato II“ lineare, cioè non fessurato; con „stato II“ fessure di flessione perpendicolari all'asse dell'asta dove il calcestruzzo è fessurato. τ dall'equilibrio di un tratto d'asta. Nel calcolo non lineare le fessure sono sempre incluse. Valori con il mouse.</target>
 </trans-unit>
 </body>
 </file>

@@ -5684,7 +5684,12 @@ Querschnitt genau diese Schnittgrößen liefert (Newton am Querschnitt). Bei lin
 $2 \times 2$-Gleichung, bei nichtlinearem Material eine Iteration. Daraus folgen die Spannungen im Beton an jeder
 Polygonzeile und in jeder Lage. Im Bedienfeld **Zustand II (gerissen)** kannst du die Spannungen der linearen
 Rechnung zusätzlich mit den nichtlinearen Kennlinien aus Abschnitt 20.10 anzeigen lassen: gleiche Schnittgrößen,
-aber gerissener Querschnitt.
+aber gerissener Querschnitt. Rechnest du mit nichtlinearem Material, stecken die Risse schon in der Rechnung. Das Häkchen
+bewirkt dann nichts und fehlt im Bedienfeld.
+
+Den Verlauf über die Querschnittshöhe siehst du in der Grafik: Schalte **Spannungen σ** ein, wähle einen einzelnen Lastfall,
+eine Kombination oder eine Bauphase und fahre mit der Maus auf den Stab. An der Stelle des Cursors erscheint der Querschnitt mit der
+Betonspannung, der Spannung im Betonstahl ($\sigma_s$, im Riss $\sigma_{sr}$) und der Spannung im Spannglied ($\sigma_p$).
 
 **Hauptspannungen und Risse.** Die Schubspannung folgt aus dem Gleichgewicht eines Stabstücks $dx$. Ist $F(x,z)$
 die Längskraft aller Fasern oberhalb der Höhe $z$, dann ist

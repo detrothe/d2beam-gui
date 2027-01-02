@@ -258,7 +258,7 @@ import { CTruss } from "./truss"
 import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
 import { init_grafik, drawsystem, init_two, init_panel, set_unit_grafik, reset_dyn_eigenformen, ergebnisse_grafik_loeschen } from "./grafik";
-import { show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss } from "../components/dr-control-panel"
+import { show_controller_bettung, show_controller_pruefen, show_controller_results, show_controller_truss, zustand2_zeile_pruefen } from "../components/dr-control-panel"
 import { ausgabe, ausgabe_kombinationen_Th_I_O, dyn_ausgabe, dyn_N_text, keine_masse_text, zu_viele_eigenformen_text, kontroll_text, kurve_laststeigerung } from "./ausgabe"
 import { verlauf, verlauf_start, verlauf_kombination, verlauf_schritt, verlauf_iteration, verlauf_punkt, verlauf_pause, verlauf_ende, abbruch_grund } from "./nl_verlauf"
 import { stufen_loeschen, stufe_merken, stufen_ende } from "./nl_stufen"
@@ -687,6 +687,7 @@ export function rechnen(flag = 1): Promise<RechenStatus> {
                 status = status.finally(() => {
                     const el_ausdruck = shadow!.getElementById('id_newDiv');   // Tab Ausdruck
                     if (el_ausdruck !== null) tabellen_koepfe_formatieren(el_ausdruck);
+                    zustand2_zeile_pruefen();                                   // Kriechen ist erst jetzt bekannt
                     (globalThis as any).__d2beam_rechnet = false
                 })
                 if (stadyn === 0) reset_dyn_eigenformen();

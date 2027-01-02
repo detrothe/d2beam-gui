@@ -240,6 +240,12 @@ export class CSchichtStab extends CBernoulliStab {
         return ctx?.kr_schicht ?? null
     }
 
+    // Spannungsanzeige der Kombination lf wahlweise ungerissen oder gerissen (Bedienfeld „Zustand II“)
+    zustand2_waehlbar(lf: number): boolean {
+        if (this.nl) return false                          // die Risse stecken schon in der Rechnung
+        return this.kr_stand(lf) === null
+    }
+
     sg_kontext(ielem: number, iLastf: number): any {
         const ctx = super.sg_kontext(ielem, iLastf)
         ctx.kr_schicht = null

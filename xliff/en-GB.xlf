@@ -4992,10 +4992,6 @@ The file is saved in the default download folder</target>
   <source>Stahl</source>
         <target>Steel</target>
 </trans-unit>
-<trans-unit id="sf09402d53e849e41">
-  <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.</source>
-  <target>Layered beam: principal stresses in the concrete (tension blue, compression red) and cracks (black) perpendicular to σ1 where σ1 ≥ f_ctm. Without „state II“ linear, i.e. uncracked; with „state II“ flexural cracks perpendicular to the member axis where the concrete is cracked. τ from equilibrium of a beam segment. Hover with the mouse to show values.</target>
-</trans-unit>
 <trans-unit id="sa75279dfe674c302">
   <source>Hauptspannungen, Risse</source>
   <target>principal stresses, cracks</target>
@@ -9854,6 +9850,14 @@ The file is saved in the default download folder</target>
 <trans-unit id="s0d53c920dc96f960">
   <source>Hinweis: Lastfall <x id="0" equiv-text="${j + 1}"/> enthält die Vorspannung eines Spannglieds und wird mit dem Faktor <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> auf den Bauablauf vergrößert. Nimm für die Vorspannung einen eigenen Lastfall mit der Kategorie P, dann bleibt der Faktor 1.</source>
   <target>Note: Load case <x id="0" equiv-text="${j + 1}"/> contains the prestressing of a tendon and is increased by the factor <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> on the construction sequence. Use a separate load case of category P for the prestressing, then the factor stays 1.</target>
+</trans-unit>
+<trans-unit id="s385635d2534b7c43">
+  <source>Mit der Maus: Verlauf der Normalspannung σ über die Querschnittshöhe an der Stelle des Cursors (Zug blau, Druck rot), beim Schichtenstab mit den Spannungen von Betonstahl σs und Spannglied σp. Wähle dafür einen einzelnen Lastfall, eine Kombination oder eine Bauphase.</source>
+  <target>With the mouse: distribution of the normal stress σ over the depth of the cross-section at the cursor position (tension blue, compression red), for the layered beam with the stresses in the reinforcing steel σs and the tendon σp. To see it, select a single load case, a combination or a construction stage.</target>
+</trans-unit>
+<trans-unit id="sc89d7be203064678">
+  <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Nichtlinear gerechnet sind die Risse immer dabei. Mit der Maus Werte anzeigen.</source>
+  <target>Layered beam: principal stresses in the concrete (tension blue, compression red) and cracks (black) perpendicular to σ1 where σ1 ≥ f_ctm. Without „state II“ linear, i.e. uncracked; with „state II“ flexural cracks perpendicular to the member axis where the concrete is cracked. τ from equilibrium of a beam segment. In a nonlinear analysis the cracks are always included. Hover with the mouse to show values.</target>
 </trans-unit>
 </body>
 </file>

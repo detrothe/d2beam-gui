@@ -4993,10 +4993,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stahl</source>
         <target>Acero</target>
 </trans-unit>
-<trans-unit id="sf09402d53e849e41">
-  <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Mit der Maus Werte anzeigen.</source>
-  <target>Barra por capas: tensiones principales en el hormigón (tracción azul, compresión rojo) y fisuras (negro) perpendiculares a σ1 donde σ1 ≥ f_ctm. Sin „estado II“ lineal, es decir, sin fisurar; con „estado II“ fisuras de flexión perpendiculares al eje de la barra donde el hormigón está fisurado. τ a partir del equilibrio de un tramo de barra. Valores con el ratón.</target>
-</trans-unit>
 <trans-unit id="sa75279dfe674c302">
   <source>Hauptspannungen, Risse</source>
   <target>tensiones principales, fisuras</target>
@@ -9855,6 +9851,14 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s0d53c920dc96f960">
   <source>Hinweis: Lastfall <x id="0" equiv-text="${j + 1}"/> enthält die Vorspannung eines Spannglieds und wird mit dem Faktor <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> auf den Bauablauf vergrößert. Nimm für die Vorspannung einen eigenen Lastfall mit der Kategorie P, dann bleibt der Faktor 1.</source>
   <target>Nota: la hipótesis <x id="0" equiv-text="${j + 1}"/> contiene el pretensado de un tendón y se aumenta con el coeficiente <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> sobre el proceso constructivo. Usa para el pretensado una hipótesis propia de la categoría P, entonces el coeficiente sigue siendo 1.</target>
+</trans-unit>
+<trans-unit id="s385635d2534b7c43">
+  <source>Mit der Maus: Verlauf der Normalspannung σ über die Querschnittshöhe an der Stelle des Cursors (Zug blau, Druck rot), beim Schichtenstab mit den Spannungen von Betonstahl σs und Spannglied σp. Wähle dafür einen einzelnen Lastfall, eine Kombination oder eine Bauphase.</source>
+  <target>Con el ratón: distribución de la tensión normal σ en el canto de la sección en la posición del cursor (tracción azul, compresión rojo), en la barra por capas con las tensiones de la armadura σs y del tendón σp. Elige para ello un solo caso de carga, una combinación o una fase de construcción.</target>
+</trans-unit>
+<trans-unit id="sc89d7be203064678">
+  <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Nichtlinear gerechnet sind die Risse immer dabei. Mit der Maus Werte anzeigen.</source>
+  <target>Barra por capas: tensiones principales en el hormigón (tracción azul, compresión rojo) y fisuras (negro) perpendiculares a σ1 donde σ1 ≥ f_ctm. Sin „estado II“ lineal, es decir, sin fisurar; con „estado II“ fisuras de flexión perpendiculares al eje de la barra donde el hormigón está fisurado. τ a partir del equilibrio de un tramo de barra. En el cálculo no lineal las fisuras siempre están incluidas. Valores con el ratón.</target>
 </trans-unit>
 </body>
 </file>
