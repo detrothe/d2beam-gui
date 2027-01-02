@@ -4741,3 +4741,76 @@ for _f, _xc, _zc, _v in (("a", 6, -4, 50.0), ("b", 0, -8, 300.0)):
             if _a != "t": _stabtyp127(m.d, _a)
             if _a == "n": m.d["matprop_flag"] = "1"
             m.save(f"t128{_f}{_i}_einbau_th2_{_a}.d2beam")
+
+# t129: Kriechen und Schwinden beim Schichtenstab mit linearem Material (Stufe K2 aus doku/entwurf/schicht_kriechen_entwurf.md)
+#   a) Zwillinge der Modelle t31, t32c, t124n/o, t125 (schubstarrer Timoshenko-Stab): Stäbe mit Kriechen als Schichtenstab 2, gleiche Werte
+#   b) Querschnitt aus Beton und Stahl wie t124 (30/60, ohne Spannglied), Timoshenko (_t) und Schichtenstab (_s)
+T129Z = ("t31a_kriechen_einfeldtraeger", "t31a2_kriechen_einfeldtraeger_gleichlast", "t31a3_kriechen_e_t", "t31b_kriechen_schwinden_stuetze",
+         "t31c_kriechen_rueckkriechen", "t31c2_kriechen_relaxation", "t31d3_kriechen_h0_polygon", "t31e2_kriechen_zweifeldrahmen_e_t",
+         "t31g_kriechen_bis_unendlich", "t31g2_kriechen_bauablauf_bis_unendlich", "t31h_kriechen_rahmen_drei_stuetzen", "t32c_zv_kriechen",
+         "t125a_sigma_c_ueber", "t125f_sigma_c_bauphasen", "t124n_th2_kriechen_ohne_stahl", "t124o_th2_kriechen_ohne_stahl_10")
+def _schicht129(d, grad=2):
+    """Stäbe, deren Querschnitt kriecht, als Schichtenstab: Rechteck mit gleichem A und I bzw. Polygon, Bewehrung bleibt"""
+    d["version"] = 27; d.setdefault("bewehrungssaetze", []); d["schichtquerschnitte"] = []
+    namen = set()
+    for w in d["qswerte"]:
+        if len(w) < 20 or not w[19]: continue
+        namen.add(w[0])
+        h = (12.0 * w[3] / w[4]) ** 0.5; b = w[4] / h
+        zeilen = [{"b": b, "z": 0}, {"b": b, "z": h}]
+        if len(w) > 20 and w[20]: zeilen = w[20]
+        d["schichtquerschnitte"].append({"name": "s_" + w[0], "zeilen": zeilen, "Ecm": w[2], "wichte": 0, "klasse": "", "offset": None,
+                                         "dz_max": 5, "beton": w[19]})
+    for e in d["elements"]:
+        if e["className"] == "TCAD_Stab" and e["stabTyp"] == 0 and e["name_querschnitt"] in namen:
+            e.update({"stabTyp": 3 + grad, "name_querschnitt": "s_" + e["name_querschnitt"], "int_art": 1, "n_int": grad + 2, "qs_umgekehrt": False})
+            e.setdefault("bewehrung", [])
+for _q in T129Z:
+    d = json.load(open(_q + ".d2beam")); _schicht129(d)
+    json.dump(d, open("t129a_" + _q.split("_")[0] + ".d2beam", "w"), indent=1)
+
+def paar129(name, aendern=None, bet=None, grad=2, **kw):
+    """dasselbe Modell mit Timoshenko-Stab (_t) und mit Schichtenstab (_s)"""
+    m = zeit124(name + "_t", _Z30, bet or _B124, spann=False, **kw)
+    m.d["version"] = 27; m.d["epsForce_tol"] = "1e-9"
+    if aendern: aendern(m)
+    m.save(name + "_t.d2beam")
+    _schicht129(m.d, grad); m.save(name + "_s.d2beam")
+    return m
+#   b1: Einfeldträger 10 m, 10 cm² unten, q = 20 kN/m, ein Element; b2: F = -1000 kN Druck und q, Stahl oben und unten; b3: Schichtenstab 1
+#   b4: zwei Felder 2 × 10 m; b5: Th. II. O., F = 1500 kN, q = 20 kN/m; b6: E(t); b7: bis t = ∞; b8: Schwinden vor dem Einbau
+paar129("t129b1_stahl_unten", nTeil=1)
+m = json.load(open("t129b1_stahl_unten_s.d2beam")); m["apptest"] = {"pdf": True}; json.dump(m, open("t129b1_stahl_unten_s.d2beam", "w"), indent=1)
+paar129("t129b2_druck_biegung", nTeil=1, stahl="symmetrisch", F=1000.0)
+paar129("t129b3_schichtenstab_1", grad=1, nTeil=10)
+paar129("t129b4_zweifeld", staebe=2, nTeil=2)
+paar129("t129b5_th2", th2=True, nTeil=4, F=1500.0)
+paar129("t129b6_e_t", bet=dict(_B124, e_t=True), nTeil=1)
+paar129("t129b7_unendlich", unendlich=True, nTeil=1)
+paar129("t129b8_schwinden_vorher", bet=dict(_B124, schwinden_vor_einbau=True), nTeil=1)
+#   b9: beidseitig eingespannt, T_o = 0, T_u = 20 K und q; b10: zwei Felder, Stützensenkung 2 cm: der Zwang wird durch das Kriechen kleiner
+#   b11: Kette q = 20 (18 Tage), dazu 10 mehr (18250 Tage)
+def _temperatur129(m):
+    for e in m.d["elements"]:
+        if e["className"] == "TCAD_Stab": temperaturlast(m, e, 1, 0.0, 20.0)
+        elif e["className"] == "TCAD_Lager": e["node"]["L_org"] = [1, 1, 1]
+def _senkung129(m): m.knotenverformung(1, 1, uz="20")
+def _kette129(m):
+    m.d["combination"] = [["K1", "0", "1"], ["K2", "0", "0.5"]]; m.d["ncombinations"] = 2
+    k1, k2 = knl(), knl(ausgang=1); k1.update({"dauer": 18, "dphi": 0.02}); k2.update({"dauer": 18250, "dphi": 0.02})
+    m.d["kombination_nl"] = [k1, k2]
+paar129("t129b9_temperatur", _temperatur129, nTeil=1)
+paar129("t129b10_senkung", _senkung129, staebe=2, nTeil=1)
+paar129("t129b11_kette", _kette129, nTeil=1)
+#   c1) Voute wie t35i (Kragarm 3 m, h = 60 -> 30 cm, P = 50 kN) ohne Stahl, h0 = 300 mm: K1 elastisch, K2 18250 Tage: w = w_el · (1 + φ/1,05)
+m = json.load(open("t35i_schicht_voute.d2beam")); m["version"] = 27
+for q in m["schichtquerschnitte"]: q["beton"] = beton(fck=30, h0=300)
+m["combination"] = [["K1", "1"], ["K2", "1"]]; m["ncombinations"] = 2
+k2 = knl(); k2.update({"dauer": 18250, "dphi": 0.02}); m["kombination_nl"] = [knl(), k2]
+json.dump(m, open("t129c1_voute.d2beam", "w"), indent=1)
+#   m) Meldung: nichtlineares Material (t127m1, jetzt mit Kriechwerten am Querschnitt), Spannglied
+d = json.load(open("t59a_spann_gerade.d2beam")); d["version"] = 27
+d["combination"] = [["K1"] + ["1"] * d["nloadcases"]]; d["ncombinations"] = 1
+for q in d["schichtquerschnitte"]: q["beton"] = beton(fck=30)
+k1 = knl(); k1.update({"dauer": 100}); d["kombination_nl"] = [k1]
+json.dump(d, open("t129m1_meldung_spannglied.d2beam", "w"), indent=1)

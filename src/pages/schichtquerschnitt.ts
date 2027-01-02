@@ -6,6 +6,7 @@
 
 import type { TRelaxation } from './spannstahl_relaxation';
 import type { TBetonKlasse, TStahlSorte } from './normen';
+import { beton_aktiv, beton_aus_datei, TBeton } from './kriechen_ec2';
 import { msg } from '@lit/localize';
 
 export interface TPolygonZeile { b: number; z: number }            // [cm]
@@ -26,6 +27,7 @@ export interface TSchichtQuerschnitt {
     alpha_T?: number;       // Wärmedehnzahl Beton [1/K], fehlt = ALPHA_T_BETON
     lambda_sr?: number;     // Zuggurtmodell: Rissabstand s_r = λ s_r0 (0,5 … 1), fehlt = 2/3
     eps_e?: number;         // Ende des abfallenden Astes auf Zug [‰], nur ohne Ø in allen Lagen; fehlt = EPS_E_AST (1 ‰)
+    beton?: TBeton | null;  // Kriechen und Schwinden nach EC 2, fehlt = ohne; fck gilt nur ohne Festigkeitsklasse
 }
 
 export const EIGENE_WERTE = '*';     // klasse bzw. sorte mit frei eingegebenen Werten für die nichtlineare Rechnung
@@ -66,6 +68,26 @@ export function polygon_bei(q: TSchichtQuerschnitt, xi: number): TPolygonZeile[]
         const e = q.zeilen_e![i];
         return { b: a.b + (e.b - a.b) * xi, z: a.z + (e.z - a.z) * xi };
     });
+}
+
+//------------------------------------------------------------------------------------------------
+export function schicht_fck(q: TSchichtQuerschnitt): number | null {
+    //------------------------------------------------------------------------------------------------
+    // f_ck [N/mm²] der Festigkeitsklasse, null bei „frei“ und „eigene Werte“ (dann eigene Eingabe)
+    if (q.klasse === '' || q.klasse === EIGENE_WERTE || !q.beton_nl) return null;
+    return q.beton_nl.fck;
+}
+
+//------------------------------------------------------------------------------------------------
+export function schicht_beton(q: TSchichtQuerschnitt): TBeton | null {
+    //------------------------------------------------------------------------------------------------
+    // Werte für Kriechen und Schwinden mit f_ck aus der Festigkeitsklasse, null = weder Kriechen noch Schwinden.
+    // Das nichtlineare Kriechen (Gl. (3.7)) gibt es beim Schichtenstab noch nicht
+    if (!beton_aktiv(q.beton)) return null;
+    const b = Object.assign(new TBeton(), q.beton);
+    b.fck = schicht_fck(q) ?? b.fck;
+    b.nichtlinear = false;
+    return b;
 }
 
 //------------------------------------------------------------------------------------------------
@@ -144,7 +166,10 @@ export const schichtquerschnitte: TSchichtQuerschnitt[] = [];
 
 export function schichtquerschnitte_aus_datei(daten: any) {
     schichtquerschnitte.length = 0;
-    if (Array.isArray(daten)) for (const q of daten) if (q && Array.isArray(q.zeilen)) schichtquerschnitte.push(q);
+    if (Array.isArray(daten)) for (const q of daten) if (q && Array.isArray(q.zeilen)) {
+        if (q.beton) q.beton = beton_aus_datei(q.beton);
+        schichtquerschnitte.push(q);
+    }
 }
 
 //------------------------------------------------------------------------------------------------

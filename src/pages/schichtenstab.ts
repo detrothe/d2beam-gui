@@ -17,6 +17,10 @@
 //   weg (Weg (a), wie s3d): ε0 = u', κ = −w'' aus den Ansätzen (nl_weg)
 // Temperatur über die mechanische Dehnung im Querschnitt.
 //
+// Kriechen und Schwinden (Stufe K2, nur lineares Material): freie Dehnungen des Betons je Integrationspunkt und Höhe
+// (schicht_kriechen.ts), Ablauf in rechnen.ts wie beim Timoshenko-Stab (kr_anfang, kr_merken, kr_schritt, kr_bestaetigen).
+// Im laufenden Schritt hat der Beton den effektiven Modul E/(1 + c), der Stahl den vollen.
+//
 // Dynamik (Stufe 3b): Massen aus dem Bruttoquerschnitt Beton (Wichte des Schichtenquerschnitts).
 
 import type { TNormalkraftKopplung } from './element';
@@ -31,6 +35,10 @@ import {
 } from './schicht_rechnen';
 import { material_nichtlinear, neues_gedaechtnis, zuggurte, type TRissGedaechtnis } from './schicht_material';
 import { querschnitt_antwort, type TFaserZustaende, type TSchichtLage, type TZwang } from './schicht_rechnen';
+import { beton_steifigkeit, freie_dehnung_bei, type TFreieDehnung } from './schicht_rechnen';
+import { kriech_freie_dehnung, kriech_schnittgroessen, kriech_stelle, kriech_uebernehmen, lagrange_gewichte, type TKriechStand, type TKriechStelle } from './schicht_kriechen';
+import { e_faktor, kriechspannung_pruefen, kriechzahl, schwindmass } from './kriechen_ec2';
+import { ist_weglast } from './rechnen_typen';
 import { msg } from '@lit/localize';
 
 // Anzeige der Spannungen im Schichtenstab: gerissen = Nachlauf mit den nichtlinearen Kennlinien (Stufe 4, Beton mit
@@ -98,6 +106,14 @@ export class CSchichtStab extends CBernoulliStab {
     // Stabvorverformung, w-Anteile 1, 2, 4, 5 wie in berechneElementlasten_Vorverformung)
     private d0_imp: number[] = new Array(6).fill(0.0)
 
+    // Kriechen und Schwinden: Stellen entlang des Stabes, c des laufenden Schritts (φ_h und Zusatz aus E(t)), Schwindmaß seit dem
+    // Einbau; K0 mit vollem Modul und der Anteil des Betons daran (für K0 mit dem effektiven Modul)
+    private kr_stelle: TKriechStelle[] = []
+    private kr_c = 0.0
+    private kr_schwind = 0.0
+    private K0_voll: number[][] = []
+    private K0_beton: number[][] | null = null
+
     // Art B: ε0 = u' + w0' w' + ½ w'², Gleichgewicht am verformten Element in den festen lokalen Achsen (kleine Drehungen)
     karman(): boolean { return this.nl && THIIO_flag !== 0 }
 
@@ -135,7 +151,18 @@ export class CSchichtStab extends CBernoulliStab {
     // Kombination lf (Index wie in der Grafik: Lastfälle, dann Kombinationen) (Grafik, Umhüllende)
     spannungen_bei(x: number, N: number, M: number, lf: number): TSchichtSpannungen {
         const [To, Tu] = this.temperatur(lf)
-        return schichtspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, To, Tu, this.material(), this.zwang(lf))
+        const xx = this.sd.xa + Math.min(Math.max(x, 0), this.sl)
+        const stand = this.kr_stand(lf)
+        if (!stand) return schichtspannungen(this.sd, xx, N, M, To, Tu, this.material(), this.zwang(lf))
+        // mit Kriechen und Schwinden: immer ungerissen, die freien Dehnungen gehören zum ungerissenen Querschnitt
+        const frei = kriech_freie_dehnung(this.sd, stand, xx)
+        const sp = schichtspannungen(this.sd, xx, N, M, To, Tu, this.material_ungerissen(), { ...this.zwang(lf), frei })
+        sp.Ecm = this.sd.q.Ecm
+        sp.dehnungen = sp.zeilen.map((zeile) => {
+            const gesamt = freie_dehnung_bei(frei, zeile.zbar)
+            return { zbar: zeile.zbar, sigma: zeile.s / this.sd.q.Ecm, kriechen: gesamt - stand.schwind, schwinden: stand.schwind }
+        })
+        return sp
     }
 
     // Materialgesetz der Spannungsanzeige (linear oder gerissen, schicht_optionen)
@@ -143,6 +170,9 @@ export class CSchichtStab extends CBernoulliStab {
     private mat_nl: TSchichtMaterial | null = null
     material(): TSchichtMaterial {
         if (schicht_optionen.gerissen || this.nl) return this.mat_nl ??= material_nichtlinear(this.sd)
+        return this.material_ungerissen()
+    }
+    private material_ungerissen(): TSchichtMaterial {
         return this.mat_lin ??= material_linear(this.sd)
     }
 
@@ -150,7 +180,34 @@ export class CSchichtStab extends CBernoulliStab {
     // dN/dx und V = dM/dx (Grafik, Ausgabe)
     hauptspannungen_bei(x: number, N: number, M: number, dN: number, V: number, zs: number[], lf: number): THauptspannung[] {
         const [To, Tu] = this.temperatur(lf)
-        return hauptspannungen(this.sd, this.sd.xa + Math.min(Math.max(x, 0), this.sl), N, M, dN, V, zs, To, Tu, this.material(), this.zwang(lf))
+        const xx = this.sd.xa + Math.min(Math.max(x, 0), this.sl)
+        const stand = this.kr_stand(lf)
+        if (!stand) return hauptspannungen(this.sd, xx, N, M, dN, V, zs, To, Tu, this.material(), this.zwang(lf))
+        const frei_bei = (xf: number): TFreieDehnung => kriech_freie_dehnung(this.sd, stand, xf)
+        return hauptspannungen(this.sd, xx, N, M, dN, V, zs, To, Tu, this.material_ungerissen(), this.zwang(lf), frei_bei)
+    }
+
+    // Stand aus Kriechen und Schwinden in der Kombination lf (Index ab 0), null = keine Zeitschritte gerechnet
+    private kr_stand(lf: number): TKriechStand | null {
+        if (THIIO_flag === 0 && matprop_flag === 0) return null
+        const ctx = this.sg_kontext_komb[lf] as any
+        return ctx?.kr_schicht ?? null
+    }
+
+    sg_kontext(ielem: number, iLastf: number): any {
+        const ctx = super.sg_kontext(ielem, iLastf)
+        ctx.kr_schicht = null
+        if (THIIO_flag === 0 && matprop_flag === 0) return ctx
+        if (!this.kr_aktiv()) return ctx
+        if (this.kr_stelle.every((st) => st.eps.every((v) => v === 0.0))) return ctx
+        const stand: TKriechStand = { xi: [], zbar: [], eps: [], schwind: this.kr_schwind }
+        for (const st of this.kr_stelle) {
+            stand.xi.push(st.xi)
+            stand.zbar.push(st.zbar)
+            stand.eps.push(st.eps.slice())
+        }
+        ctx.kr_schicht = stand
+        return ctx
     }
 
     // Abstand der Bezugsachse (Systemlinie) von Ober- und Unterkante [m] an der Stelle x im elastischen Teil
@@ -659,6 +716,7 @@ export class CSchichtStab extends CBernoulliStab {
         if (!this.nl || nur_steifigkeit) {
             super.kraft_aus_verformung(iLastf, nur_steifigkeit)
             if (!nur_steifigkeit && THIIO_flag !== 0) this.spann_zuwachs_kraft(iLastf - 1)
+            if (!nur_steifigkeit) this.kr_kraft(iLastf - 1)
             return
         }
         this.nl_auswerten(this.lokal(), iLastf - 1)
@@ -808,5 +866,199 @@ export class CSchichtStab extends CBernoulliStab {
         for (let j = 0; j < this.neqeG; j++) Fe[j] = 0.0
         this.Fe[2] = Fe[2] = M0[0]
         this.Fe[5] = Fe[5] = M0[1]
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Kriechen und Schwinden nach EC 2 mit linearem Material. Spannungsgeschichte kr_hist wie beim Timoshenko-Stab, s hier die
+    // Zuwächse der elastischen Betondehnung je Stelle und Höhe
+    kr_aktiv(): boolean {
+        return !this.nl && !!this.kr_beton && (this.kr_beton.kriechen || this.kr_beton.schwinden)
+    }
+
+    berechneLokaleElementsteifigkeitmatrix() {
+        super.berechneLokaleElementsteifigkeitmatrix()
+        this.K0_voll = this.K0
+        this.K0_beton = null
+        if (!this.kr_beton) return
+        const n = this.nfg, L = this.sl
+        const K = Array.from(Array(n), () => new Array(n).fill(0.0))
+        const ip = this.stuetzstellen()
+        for (let g = 0; g < ip.xi.length; g++) {
+            const xi = ip.xi[g], wg = ip.w[g] * L
+            const D = beton_steifigkeit(this.sd, this.sd.xa + xi * (this.sd.xe - this.sd.xa))
+            const { Be, Bk } = this.b_matrix(xi)
+            for (let a = 0; a < n; a++) {
+                const sa = D.EA * Be[a] + D.ES * Bk[a], ma = D.ES * Be[a] + D.EI * Bk[a]
+                for (let b = 0; b < n; b++) K[a][b] += wg * (sa * Be[b] + ma * Bk[b])
+            }
+        }
+        this.K0_beton = K
+    }
+
+    // Ansätze für ε0 = u' und κ = −w'' an der Stelle ξ
+    private b_matrix(xi: number): { Be: number[]; Bk: number[] } {
+        const L = this.sl
+        const Be: number[] = [], Bk: number[] = []
+        for (const f of this.ansatz) {
+            if (f.u) {
+                Be.push(p_wert(f.d1, xi) / L)
+                Bk.push(0.0)
+            } else {
+                Be.push(0.0)
+                Bk.push(-p_wert(f.d2, xi) / (L * L))
+            }
+        }
+        return { Be, Bk }
+    }
+
+    // c des laufenden Schritts: Steifigkeit mit dem effektiven Modul E/(1 + c) des Betons, Stahl und Bettung bleiben
+    private kr_c_setzen(c: number) {
+        this.kr_c = c
+        if (!this.K0_beton) return
+        this.K0 = this.K0_voll
+        if (c !== 0.0) {
+            const weniger = c / (1.0 + c)
+            this.K0 = this.K0_voll.map((zeile, a) => zeile.map((wert, b) => wert - weniger * this.K0_beton![a][b]))
+        }
+        this.K = this.K0
+        this.N_K = NaN                                     // K mit N G in der nächsten Iteration neu
+    }
+
+    // innere Kräfte aus den freien Dehnungen und der Spannung am Schrittanfang (Kombination lf ab 0)
+    private kr_kraft(lf: number) {
+        if (!this.kr_aktiv() || (THIIO_flag === 0 && matprop_flag === 0)) return
+        const [To, Tu] = this.temperatur(lf)
+        const ef = this.zwang(lf).ef ?? 0.0
+        const E = this.sd.q.Ecm * 1000.0
+        const alpha = alpha_beton(this.sd.q)
+        const f = new Array(this.nfg).fill(0.0)
+        const ip = this.stuetzstellen()
+        for (let g = 0; g < this.kr_stelle.length; g++) {
+            const { N, M } = kriech_schnittgroessen(this.kr_stelle[g], E, this.kr_c, alpha, To, Tu, ef)
+            const { Be, Bk } = this.b_matrix(ip.xi[g])
+            const wg = ip.w[g] * this.sl
+            for (let a = 0; a < this.nfg; a++) f[a] += wg * (Be[a] * N + Bk[a] * M)
+        }
+        const F_kr = new Array(this.neqeG).fill(0.0)
+        this.vektor_auf_element(f, F_kr)
+        for (let j = 0; j < this.neqeG; j++) this.F[j] += F_kr[j]
+    }
+
+    kr_anfang(T_ein: number) {
+        super.kr_anfang(T_ein)
+        this.kr_stelle = []
+        this.kr_schwind = 0.0
+        if (this.kr_beton) {
+            for (const xi of this.stuetzstellen().xi) this.kr_stelle.push(kriech_stelle(this.sd, xi))
+        }
+        this.kr_c_setzen(0.0)
+    }
+
+    // Ende der Belastung bzw. des Zeitschritts: elastische Dehnungen übernehmen, Zuwachs im Alter tau in die Spannungsgeschichte,
+    // danach gilt wieder der volle Modul
+    private kr_uebernehmen(lf: number, tau: number, last: boolean) {
+        const [To, Tu] = this.temperatur(lf)
+        const ef = this.zwang(lf).ef ?? 0.0
+        const alpha = alpha_beton(this.sd.q)
+        const d = this.lokal()
+        for (let ie = 0; ie < neloads; ie++) {             // vorgegebene Knotenverformungen stecken nicht in u
+            const l = eload[ie]
+            if (l.element !== this.ielem || !ist_weglast(l.art)) continue
+            const faktor = this.lastfaktor(lf, l.lf)
+            for (let i = 0; i < 6; i++) {
+                if (faktor !== 0.0) d[i] += faktor * l.dispL0[i]
+            }
+        }
+        const zuwachs: number[][] = []
+        let geaendert = false
+        for (const st of this.kr_stelle) {
+            const { Be, Bk } = this.b_matrix(st.xi)
+            let eps0 = 0.0, kappa = 0.0
+            for (let a = 0; a < this.nfg; a++) {
+                eps0 += Be[a] * d[a]
+                kappa += Bk[a] * d[a]
+            }
+            const de = kriech_uebernehmen(st, this.kr_c, eps0, kappa, alpha, To, Tu, ef)
+            if (de.some((v) => v !== 0.0)) geaendert = true
+            zuwachs.push(de)
+        }
+        if (this.kr_beton!.kriechen && geaendert) this.kr_hist.push({ tau, s: zuwachs, last })
+        if (this.kr_c === 0.0) return
+        this.kr_c_setzen(0.0)
+        // Steifigkeit und Lasten aus vorgegebenen Verformungen passend zum vollen Modul, falls die inneren Kräfte vor der nächsten
+        // Iteration gebraucht werden (Systemänderung einer Bauphase)
+        this.berechneElementsteifigkeitsmatrix(THIIO_flag)
+        for (let ie = 0; ie < neloads; ie++) {
+            if (eload[ie].element === this.ielem && ist_weglast(eload[ie].art)) this.berechneElementlasten(ie)
+        }
+    }
+
+    // E(t): Belastung mit dem Modul E(t) statt E_cm, c = E_cm/E(t) − 1. Rückgabe 1, wenn das Gleichgewicht neu zu rechnen ist
+    kr_et_korrektur(T: number, _ikomb: number): number {
+        if (!this.kr_aktiv() || !this.kr_beton!.e_t) return 0.0
+        const c = 1.0 / e_faktor(this.kr_alter(T), this.kr_beton!) - 1.0
+        if (Math.abs(c - this.kr_c) < 1.0e-12) return 0.0
+        this.kr_c_setzen(c)
+        return 1.0
+    }
+
+    kr_merken(T: number, ikomb: number) {
+        if (!this.kr_aktiv()) return
+        this.kr_uebernehmen(ikomb, this.kr_alter(T), true)
+    }
+
+    // Zeitschritt T0 -> T1: Kriechen der bisherigen Spannungen und Schwinden als freie Dehnung, der Zuwachs kriecht über c
+    kr_schritt(T0: number, T1: number, _ikomb = 0) {
+        if (!this.kr_aktiv()) return
+        const b = this.kr_beton!
+        const a0 = this.kr_alter(T0), a1 = this.kr_alter(T1)
+        this.kr_tau_mitte = Math.sqrt(a0 * a1)
+        let c = 0.0
+        if (b.kriechen) {
+            for (const h of this.kr_hist) {
+                const f = (kriechzahl(a1, h.tau, b, this.kr_h0) - kriechzahl(a0, h.tau, b, this.kr_h0)) / 1.05
+                if (f === 0.0) continue
+                for (let g = 0; g < this.kr_stelle.length; g++) {
+                    const eps = this.kr_stelle[g].eps
+                    for (let i = 0; i < eps.length; i++) eps[i] += f * h.s[g][i]
+                }
+            }
+            c = kriechzahl(a1, this.kr_tau_mitte, b, this.kr_h0) / 1.05
+        }
+        if (b.e_t) c += 1.0 / e_faktor(this.kr_tau_mitte, b) - 1.0
+        if (b.schwinden) {
+            let de = schwindmass(a1, b, this.kr_h0)
+            if (!this.kr_schwind_vor) de -= schwindmass(a0, b, this.kr_h0)
+            this.kr_schwind_vor = false
+            this.kr_schwind += de
+            for (const st of this.kr_stelle) {
+                for (let i = 0; i < st.eps.length; i++) st.eps[i] += de
+            }
+        }
+        this.kr_c_setzen(c)
+    }
+
+    kr_bestaetigen(ikomb = 0) {
+        if (!this.kr_aktiv()) return
+        this.kr_uebernehmen(ikomb, this.kr_tau_mitte, false)
+    }
+
+    // größte Betondruckspannung zu Beginn eines Zeitabschnitts mit 0,45 f_ck(t0) vergleichen (Enden, Mitte und Integrationspunkte)
+    kr_druckspannung_pruefen(T: number) {
+        if (!this.kr_aktiv() || !this.kr_beton!.kriechen) return
+        const xi = this.kr_stelle.map((st) => st.xi)
+        let e_min = 0.0
+        for (const t of [0.0, 0.5, 1.0, ...xi]) {
+            const g = lagrange_gewichte(xi, t)
+            for (const rand of ['oben', 'unten']) {
+                let e = 0.0
+                for (let s = 0; s < g.length; s++) {
+                    const e_n = this.kr_stelle[s].e_n
+                    e += g[s] * (rand === 'oben' ? e_n[0] : e_n[e_n.length - 1])
+                }
+                e_min = Math.min(e_min, e)
+            }
+        }
+        this.kr_ueber = kriechspannung_pruefen(-e_min * this.sd.q.Ecm, this.kr_alter(T), this.kr_beton!, this.kr_ueber)
     }
 }

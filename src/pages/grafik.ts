@@ -31,6 +31,7 @@ import { element as stab } from "./rechnen_zustand"
 import { querschnittset } from "./querschnitte"
 import { ist_biegestab } from "./stabtypen"
 import { hauptspannungen_zuwachs, spannungen_zuwachs, type THauptspannung, type TSchichtSpannungen } from "./schicht_rechnen"
+import { schicht_optionen } from './schichtenstab'
 import { maxValue_eigv, maxValue_u0, lagerkraefte, lagerkraefte_kombi, maxValue_w0 } from "./rechnen_ergebnisse";
 import { maxValue_lf, maxValue_komb } from "./rechnen_system";
 import { THIIO_flag, einflusslinien } from "./rechnen_optionen";
@@ -1866,6 +1867,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
     let schichtgrenzen = true                               // Rohr und Vollkreis: keine waagerechten Linien im Umriss
     let verlauf: { z: number, s: number }[] = []
     let zustand: TSchichtSpannungen['zustand'] = undefined
+    let dehnungen: TSchichtSpannungen['dehnungen'] = undefined
     let schub: { z: number, zbar: number, tau: number }[] = []
     let schub_hinweis = ''
     let neigung = 0.0                                       // Voute: steilster Rand gegen die Stabachse [°]
@@ -1874,7 +1876,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         const N = zl[i - 1].N + t * (zl[i].N - zl[i - 1].N), M = zl[i - 1].M + t * (zl[i].M - zl[i - 1].M)
         const sp = schicht_spannungen(best, x, lf_index, bau_a)
         ao = sp.zo; au = sp.zu; so = sp.so; su = sp.su; stahl = sp.stahl; umriss = sp.zeilen
-        verlauf = sp.verlauf; zustand = sp.zustand
+        verlauf = sp.verlauf; zustand = sp.zustand; dehnungen = sp.dehnungen
         const l_stab = element[best].sl
         const [oben_a, unten_a] = schicht.oben_unten_bei(0.0)
         const [oben_e, unten_e] = schicht.oben_unten_bei(l_stab)
@@ -2147,6 +2149,17 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         else text_bei(ao, 12, schub_hinweis, '#c00000', 11)
     }
     text_bei(au, 12, (liegend ? '' : '  ') + msg('Element') + ' ' + el_name(best) + ', x = ' + myFormat(stab[best].aL + x, 2, 2) + ' m', '#333333', 11, zeile_unten)
+    if (dehnungen && mit_sigma) {
+        // Kriechen und Schwinden: Anteile der Betondehnung an Ober- und Unterkante
+        const oben = dehnungen[0], unten = dehnungen[dehnungen.length - 1]
+        const promille = (v: number) => myFormat(Math.abs(v) < 0.5e-6 ? 0.0 : v * 1000.0, 3, 3)
+        const einzug = liegend ? '' : '  '
+        const text_k = msg('Kriechen') + ': ' + msg('oben') + ' ' + promille(oben.kriechen) + ' ‰, ' + msg('unten') + ' ' + promille(unten.kriechen) + ' ‰'
+        const text_s = msg('Schwinden') + ': ' + promille(unten.schwinden) + ' ‰'
+        text_bei(au, 12, einzug + text_k, '#333333', 11, 2 * zeile_unten)
+        text_bei(au, 12, einzug + text_s, '#333333', 11, 3 * zeile_unten)
+        if (schicht_optionen.gerissen) text_bei(au, 12, einzug + msg('mit Kriechen und Schwinden nur ungerissen (Zustand I)'), '#c00000', 11, 4 * zeile_unten)
+    }
     if (zustand) {
         // Zustand II: Nulllinie (gestrichelt), Rissbereich, Fließen; ohne Gleichgewicht ein Hinweis
         if (zustand.nulllinie !== null) {

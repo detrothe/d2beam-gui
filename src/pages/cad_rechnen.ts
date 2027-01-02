@@ -26,7 +26,7 @@ import { TCAD_Bemassung } from "./cad_bemassung";
 import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_lastfaelle";
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Versetzung, TCAD_Knotenmasse, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
-import { einflusslinien, matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
+import { bauphasen_erzwungen, einflusslinien, matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
 import {
     element,
     eload,
@@ -428,7 +428,7 @@ export function cad_rechnen(nur_pruefen = false) {
             } else if (ist_bernoulli) {
                 if ((obj.bewehrung ?? []).length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Bewehrung. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
                 if (sg.length > 0) fehler(msg(str`Stab ${obj.ID}: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.`))
-                if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.`))
+                if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab oder den Bernoulli-Stab mit Schichtenquerschnitt.`))
             } else if (ist_schicht) {
                 hat_schicht = true
                 if (sg.length > 0) schicht_vorsp = true
@@ -483,7 +483,10 @@ export function cad_rechnen(nur_pruefen = false) {
         }
         if (hat_schicht) {
             // nichtlineares Material (Stufe 4b), nach Th. II. O. mit Art B (von Kármán, Stufe 4c)
-            if (hat_zeiteffekte(nkombinationen)) fehler(msg('Schichtenstab: Kriechen und Schwinden kommen in einer späteren Ausbaustufe'))
+            if (hat_zeiteffekte(nkombinationen)) {
+                if (matprop_flag === 1 && !bauphasen_erzwungen) fehler(msg('Schichtenstab: Kriechen und Schwinden gehen vorerst nur mit linearen Materialeigenschaften (ungerissen)'))
+                if (schicht_vorsp) fehler(msg('Schichtenstab mit Spannglied: Kriechen und Schwinden kommen in einer späteren Ausbaustufe'))
+            }
             if (schicht_vorsp && hat_bauphasen(nkombinationen)) fehler(msg('Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe'))
             // Entlastung und Wiederbelastung des Materials sind nicht zyklisch beschrieben (Entwurf Zeitintegration, Stufe 6)
             if (zeitintegration && matprop_zv > 0) fehler(msg('Schichtenstab: bei der Zeitintegration nur mit linearen Materialeigenschaften, es fehlen Materialgesetze für wechselnde Belastung'))

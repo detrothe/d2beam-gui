@@ -7,13 +7,15 @@ import { LitElement, PropertyValues, css, html, svg } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg, localized, str } from '@lit/localize';
 import {
-   ALPHA_T_BETON, TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_pruefen, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
+   ALPHA_T_BETON, TSchichtQuerschnitt, TPolygonZeile, TVorlage, VORLAGE_STANDARD, brutto_werte, polygon_bei, polygon_pruefen, schicht_fck, schicht_pruefen, vorlage_ende, vorlage_pruefen, vorlage_zeilen,
 } from '../pages/schichtquerschnitt';
 import { aktive_norm, type TBetonKlasse } from '../pages/normen';
 import { EIGENE_WERTE } from '../pages/schichtquerschnitt';
 import { LAMBDA_SR, EPS_E_AST } from '../pages/schicht_material';
 import { draw_querschnitt, grafik_zeilen } from '../pages/querschnitt_grafik';
-import { schmal_css } from '../styles/dialog-css';
+import { haken_css, schmal_css } from '../styles/dialog-css';
+import { TBeton, beton_aktiv, h0_zeilen, type Zementklasse } from '../pages/kriechen_ec2';
+import { bau_modus } from '../pages/kombination_nl';
 
 function schichtquerschnitt_standard(name: string): TSchichtQuerschnitt {
    const n = aktive_norm(), k = n.beton.find((k) => k.name === n.beton_default)!;
@@ -97,7 +99,11 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       @media (max-width: 600px) {
          .grafik { max-width: 100%; box-sizing: border-box; }
       }
-   `, schmal_css];
+      details.kriechen > summary { cursor: pointer; }
+      details.kriechen table { width: 100%; }
+      details.kriechen td { padding: 0.2rem 0.25rem; }
+      details.kriechen select { padding: 0.2rem; min-width: 5rem; }
+   `, haken_css, schmal_css];
 
    private get tabelle(): any { return this.shadowRoot?.getElementById('id_sq_tabelle'); }
 
@@ -110,6 +116,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       this.name_fehler = '';
       this.q = vorhanden ? structuredClone(vorhanden) : schichtquerschnitt_standard(name_neu);
       this.offset_fehler = false;
+      this.kriechen_offen = beton_aktiv(this.q.beton);
       this.generator_offen = !vorhanden;     // neuer Querschnitt: gleich mit dem Generator beginnen
       this.tabelle_schreiben(this.q.zeilen, this.q.veraenderlich ? (this.q.zeilen_e ?? this.q.zeilen) : null, false);
       this.tabelle?.clear_undo?.();
@@ -122,6 +129,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
       if (ok && schicht_pruefen(this.q) !== '') return;
       if (ok && !this.name_pruefen(this.q.name)) { this.name_fehler = msg('Name leer oder schon vergeben'); return; }
       (this.shadowRoot?.getElementById('dialog') as HTMLDialogElement).close();
+      if (ok && !beton_aktiv(this.q.beton)) this.setze({ beton: undefined });      // weder Kriechen noch Schwinden
       this.fertig?.(ok ? structuredClone(this.q) : null);
       this.fertig = null;
    }
@@ -288,6 +296,56 @@ export class drDialogSchichtQuerschnitt extends LitElement {
    }
 
    //----------------------------------------------------------------------------------------------
+   // Kriechen und Schwinden (EC 2, Anhang B), Werte wie im Rechteckdialog; f_ck kommt aus der Festigkeitsklasse
+   @state() private kriechen_offen = false;
+
+   private setze_beton(feld: Partial<TBeton>) {
+      this.setze({ beton: Object.assign(new TBeton(), this.q.beton ?? {}, feld) });
+   }
+
+   private kriechen_eingabe() {
+      if (bau_modus !== 2) return '';              // nur bei Bauzuständen mit Kriechen und Schwinden (Tab Haupt)
+      const b = this.q.beton ?? new TBeton();
+      const fck_klasse = schicht_fck(this.q);
+      let h0_text = '';
+      if (schicht_pruefen(this.q) === '') {
+         const h0 = h0_zeilen(polygon_bei(this.q, 0.5));
+         h0_text = '(' + msg('aus A und Umfang') + ': ' + h0.toFixed(1) + ' mm)';
+      }
+      // Zahlenfeld, unbrauchbare Eingaben werden verworfen
+      const feld = (id: string, key: 'fck' | 'RH' | 'h0' | 'alter_einbau' | 'ts', min: number, max: number) => html`<input id=${id} type="number" step="any"
+         .value=${String(b[key])} @change=${(e: Event) => {
+            const text = (e.target as HTMLInputElement).value.trim();
+            const v = this.zahl(e);
+            if (text !== '' && v >= min && v <= max) this.setze_beton({ [key]: v });
+            else (e.target as HTMLInputElement).value = String(b[key]);
+         }} />`;
+      const haken = (id: string, key: 'kriechen' | 'schwinden' | 'schwinden_vor_einbau' | 'e_t', text: string) => html`<sl-checkbox id=${id} .checked=${b[key]}
+         @sl-change=${(e: Event) => this.setze_beton({ [key]: (e.target as HTMLInputElement).checked })}>${text}</sl-checkbox>`;
+      let fck_zeile = html`<td>f<sub>ck</sub></td><td>${feld('id_sq_fck', 'fck', 1, 200)} N/mm²</td>`;
+      if (fck_klasse !== null) fck_zeile = html`<td>f<sub>ck</sub></td><td>${fck_klasse} N/mm² (${this.q.klasse})</td>`;
+      return html`<details class="kasten kriechen" id="id_sq_kriechen" ?open=${this.kriechen_offen}
+            @toggle=${(e: Event) => (this.kriechen_offen = (e.target as HTMLDetailsElement).open)}>
+         <summary>${msg('Kriechen und Schwinden (EC 2, Anhang B)')}</summary>
+         <table>
+            <tr><td>${haken('id_sq_kr', 'kriechen', msg('Kriechen'))}</td><td>${haken('id_sq_cs', 'schwinden', msg('Schwinden'))}</td></tr>
+            <tr>${fck_zeile}</tr>
+            <tr><td>${msg('Zementklasse')}</td>
+               <td><select id="id_sq_zement" @change=${(e: Event) => this.setze_beton({ zement: (e.target as HTMLSelectElement).value as Zementklasse })}>
+                  ${['S', 'N', 'R'].map((k) => html`<option value=${k} ?selected=${b.zement === k}>${k}</option>`)}
+               </select></td></tr>
+            <tr><td>${msg('relative Luftfeuchte RH')}</td><td>${feld('id_sq_rh', 'RH', 0, 100)} %</td></tr>
+            <tr><td>${msg('wirksame Dicke h0 = 2A/u')}</td><td>${feld('id_sq_h0', 'h0', 0, 1e6)} mm ${h0_text}</td></tr>
+            <tr><td>${msg('Betonalter beim Einbau')}</td><td>${feld('id_sq_alter', 'alter_einbau', 0.5, 1e6)} ${msg('Tage')}</td></tr>
+            <tr><td>${msg('Ende der Nachbehandlung ts')}</td><td>${feld('id_sq_ts', 'ts', 0, 1e6)} ${msg('Tage')}</td></tr>
+            <tr><td colspan="2">${haken('id_sq_vor', 'schwinden_vor_einbau', msg('Schwinden vor dem Einbau beim Einbau ansetzen'))}</td></tr>
+            <tr><td colspan="2">${haken('id_sq_et', 'e_t', msg('E-Modul abhängig vom Betonalter E(t) (EC 2, 3.1.2)'))}</td></tr>
+         </table>
+         <p class="hinweis">${msg('Wirkt nur bei Kombinationen mit einer Dauer und nur mit linearen Materialeigenschaften, also ungerissen und ohne Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.')}</p>
+      </details>`;
+   }
+
+   //----------------------------------------------------------------------------------------------
    updated(_p: PropertyValues) {
       // Grafiken nach jedem Rendern neu zeichnen (two.js, nicht von Lit verwaltet)
       const gen = this.shadowRoot?.getElementById('id_gen_grafik');
@@ -333,6 +391,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
          <p class="hinweis">${msg('Zeilen von oben nach unten, z̄ ab Oberkante. Zwischen zwei Zeilen ändert sich die Breite linear, ein Sprung sind zwei Zeilen mit gleichem z̄. Die Zeilen sind zugleich die Schichtgrenzen.')}</p>
 
          ${this.beton_auswahl()}
+         ${this.kriechen_eingabe()}
          <table class="werte">
             <tr><td>${msg('Wichte')}:</td>
                <td><input type="number" step="any" .value=${String(this.q.wichte)} @change=${(e: Event) => this.setze({ wichte: this.zahl(e) })} /></td>

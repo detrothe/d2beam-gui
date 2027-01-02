@@ -8008,10 +8008,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: barra de Bernoulli con sección normal solo sin tendón. Usa una sección por capas o la barra de Timoshenko.</target>
 </trans-unit>
-<trans-unit id="s414f48281087f8c5">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.</source>
-  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la fluencia y la retracción no son posibles con la barra de Bernoulli. Usa la barra de Timoshenko.</target>
-</trans-unit>
 <trans-unit id="s34775a7376d97b32">
   <source>Ein Spannglied ist nur in Timoshenko-Stäben und in Bernoulli-Stäben mit Schichtenquerschnitt möglich.</source>
   <target>Un tendón solo es posible en barras de Timoshenko y en barras de Bernoulli con sección por capas.</target>
@@ -9792,10 +9788,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>vertikal verschieblich</source>
   <target>Apoyo móvil vertical</target>
 </trans-unit>
-<trans-unit id="s58564142d4395827">
-  <source>Schichtenstab: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
-  <target>Barra por capas: la fluencia y la retracción llegarán en una etapa de ampliación posterior</target>
-</trans-unit>
 <trans-unit id="s777a9ba8383e61d6">
   <source>Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe</source>
   <target>Barra por capas con tendón: las fases constructivas llegarán en una etapa de ampliación posterior</target>
@@ -9807,6 +9799,38 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s5eb0e110af4a0dbd">
   <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Beton entlastet, der vorher auf Druck versagt hat. d2beam rechnet danach wieder mit dem unbeschädigten Beton. Das Ergebnis ist dort nicht brauchbar.</source>
   <target>Nota: Barra <x id="0" equiv-text="${namen}"/>: aquí se descarga hormigón que antes había fallado a compresión. Después, d2beam vuelve a calcular con el hormigón sin dañar. El resultado no es utilizable en ese lugar.</target>
+</trans-unit>
+<trans-unit id="s65143939cb711d53">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer und nur mit linearen Materialeigenschaften, also ungerissen und ohne Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>Solo actúa en combinaciones con una duración y solo con propiedades lineales del material, es decir, sin fisurar y sin tendón. El hormigón fluye y se retrae, el acero no, por eso la carga se redistribuye hacia el acero. El E_cm de arriba vale a los 28 días. h0 = 0: d2beam calcula 2A/u a partir de la sección, secándose todo el perímetro.</target>
+</trans-unit>
+<trans-unit id="s2633938c80186e31">
+  <source>aus σ</source>
+  <target>de σ</target>
+</trans-unit>
+<trans-unit id="s53157c43c51bf2e2">
+  <source>Dehnungen des Betons [‰] aus Spannung, Kriechen und Schwinden</source>
+  <target>Deformaciones del hormigón [‰] por tensión, fluencia y retracción</target>
+</trans-unit>
+<trans-unit id="s10cc21c5a5a8baaf">
+  <source>Der Stahl macht nur die Summe der drei Anteile mit, darum lagert sich die Last vom Beton auf den Stahl um. Mit E(t) enthält der Anteil aus dem Kriechen auch die größere Verformung des jungen Betons.</source>
+  <target>El acero solo sigue la suma de las tres partes, por eso la carga se redistribuye del hormigón al acero. Con E(t), la parte de fluencia contiene también la mayor deformación del hormigón joven.</target>
+</trans-unit>
+<trans-unit id="s3d6b1e888c570687">
+  <source>Schichtenstab: Kriechen und Schwinden gehen vorerst nur mit linearen Materialeigenschaften (ungerissen)</source>
+  <target>Barra por capas: la fluencia y la retracción de momento solo funcionan con propiedades lineales del material (sin fisurar)</target>
+</trans-unit>
+<trans-unit id="sf6270f9fc1183f6a">
+  <source>Schichtenstab mit Spannglied: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
+  <target>Barra por capas con tendón: la fluencia y la retracción llegarán en una etapa de ampliación posterior</target>
+</trans-unit>
+<trans-unit id="s4b778f9b3e0bf591">
+  <source>mit Kriechen und Schwinden nur ungerissen (Zustand I)</source>
+  <target>con fluencia y retracción solo sin fisurar (estado I)</target>
+</trans-unit>
+<trans-unit id="s4ef8e5883b61808e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab oder den Bernoulli-Stab mit Schichtenquerschnitt.</source>
+  <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la fluencia y la retracción no funcionan con la barra de Bernoulli. Usa la barra de Timoshenko o la barra de Bernoulli con sección por capas.</target>
 </trans-unit>
 </body>
 </file>

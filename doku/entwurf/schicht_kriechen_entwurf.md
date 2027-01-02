@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Kriechen, Schwinden und Bauphasen beim Schichtenstab"
-subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2) und K1 (V4.25.0) umgesetzt"
+subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2), K1 (V4.25.0) und K2 (V4.26.0) umgesetzt"
 lang: de
 ---
 
@@ -19,7 +19,7 @@ Verbund mit Reibung (P2) bleibt zurückgestellt.
 | | Timoshenko-Stab | Schichtenstab |
 |---|---|---|
 | Bauphasen | ja | seit K1 (V4.25.0), ohne Spannglied |
-| Kriechen und Schwinden | ja, je Querschnitt | abgewiesen |
+| Kriechen und Schwinden | ja, je Querschnitt | seit K2 (V4.26.0), linear und ohne Spannglied |
 | Kriechen über 0,45 $f_{ck}(t_0)$ | ja, ein Faktor je Querschnitt | – |
 | Relaxation des Spannstahls | ja, im Verbund | – |
 | Riss, Zugversteifung, Druckversagen | nein | ja |
@@ -238,6 +238,20 @@ Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt al
 - **Grenze:** Art B (von Kármán, nichtlineares Material) enthält die Verkürzung der Achse aus der Biegung, deshalb weicht die waagerechte
   Verschiebung nach Theorie II. Ordnung vom Timoshenko-Stab ab. Die Spannungsanzeige rechnet aus $N$ und $M$ ohne Rissgedächtnis: Nach
   Entlastung unter das Rissmoment zeigt sie den Querschnitt ungerissen (wie schon bisher bei Ketten von Kombinationen).
+
+# Umsetzung K2 (V4.26.0, 2. Januar 2027)
+
+- **Je Integrationspunkt und Höhe** gespeichert: freie Dehnung und Spannungszuwächse (`schicht_kriechen.ts`), an den
+  festen Höhen aus K0.
+- **Zeitschritt** mit dem effektiven Modul des Betons allein, ohne äußere Wiederholung. $E(t)$ läuft über denselben Weg.
+- **Eingabe** als aufklappbare Gruppe im Dialog des Schichtenquerschnitts, Dateiversion 27 (`schichtquerschnitte[].beton`). Ältere Dateien bleiben lesbar.
+- **Ausgabe:** Tabelle „Dehnungen des Betons“ (auch im PDF), Kriechen und Schwinden im Spannungsschnitt, Hinweis über $0{,}45\,f_{ck}(t_0)$.
+- **Abgewiesen** mit Meldung: nichtlineares Material (K3), Spannglied (K4).
+- **Tests t129:** Zwillinge von t31, t32c, t124 und t125 gleich dem schubstarren Timoshenko-Stab (höchstens 0,01), Beton mit Stahl, Dehnungsanteile und Zwang gegen
+  unabhängige Querschnittsrechnung, Voute.
+- **Dabei gefunden:** Der Timoshenko-Stab mit Bewehrung setzt die mittlere Temperatur $(T_o + T_u)/2$ in der ideellen statt in der geometrischen Schwerachse an und
+  nimmt für den Stahl $\alpha_T$ des Betons. Bei ungleichmäßiger Temperatur und behinderter Längsdehnung weicht $N$ deshalb etwas ab (im Beispiel t129b9 elastisch
+  610,7 statt 632,0 kN). Der Schichtenstab rechnet hier richtig. Steht in `offene_punkte.md`.
 
 # Was nicht dazugehört
 

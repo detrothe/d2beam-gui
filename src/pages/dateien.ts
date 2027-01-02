@@ -90,7 +90,7 @@ import { spaltenbreiten_lesen, spaltenbreiten_setzen } from '../components/dr-ta
 import type { drDialogWillkommen } from '../components/dr-dialog_willkommen';
 
 // Version des Dateiformats der Eingabedateien (Änderungen siehe Kommentar bei polyData.version)
-const DATEI_VERSION = 26;
+const DATEI_VERSION = 27;
 
 let lastFileHandle = 'documents';
 
@@ -1137,6 +1137,7 @@ export function str_inputToJSON() {
                                     //     fehlt = eingebautes Spektrum)
                                     // 25: bewehrungssaetze[].relaxation (TRelaxation: klasse 1 bis 3, rho1000 in %, fehlt = keine Relaxation)
                                     // 26: qswerte[][19].nichtlinear (TBeton: nichtlineares Kriechen über 0,45 f_ck(t0), fehlt = linear)
+                                    // 27: schichtquerschnitte[].beton (TBeton: Kriechen und Schwinden im Schichtenstab, fehlt = ohne)
 
             system: system,
             dateiname: currentFilename,

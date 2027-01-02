@@ -63,7 +63,9 @@ function stellen(zeilen: TZeile[]): { xs: number[]; zm: TZeile } {
 interface TSchichtTabelle {
     ielem: number; titel: string; xs: number[]; x_max_M: number | null;
     zeilen: { zbar: number; text: string; werte: number[]; stahl: boolean }[];
+    dehnungen: TDehnungsZeile[];           // mit Kriechen und Schwinden: Dehnungen des Betons [‰], sonst leer
 }
+interface TDehnungsZeile { zbar: number; text: string; werte: number[]; erste: boolean }
 
 export function hat_schichtstaebe(): boolean {
     for (let ielem = 0; ielem < nelem; ielem++) if (ist_schicht(ielem)) return true
@@ -106,6 +108,7 @@ function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean
         const t: TSchichtTabelle = {
             ielem, titel: 'Element ' + el_name(ielem) + (e.sd?.q?.veraenderlich ? '  (' + msg('Voute: z̄ an der ersten Stelle') + ')' : ''),
             xs, x_max_M: Math.abs(zm.M) > 0 ? xs.find((x) => Math.abs(x - zm.x) <= 1e-6) ?? null : null, zeilen: [],
+            dehnungen: dehnungs_zeilen(sp),
         }
         // Beton: jede Schichtgrenze einmal (Sprünge der Breite haben zwei Zeilen mit gleichem z̄)
         const n = sp[0].zeilen.length
@@ -138,6 +141,7 @@ function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean
         const t: TSchichtTabelle = {
             ielem, titel: 'Element ' + el_name(ielem) + '  (' + msg('ideelle Querschnittswerte') + ')',
             xs, x_max_M: Math.abs(zm.M) > 0 ? xs.find((x) => Math.abs(x - zm.x) <= 1e-6) ?? null : null, zeilen: [],
+            dehnungen: [],
         }
         sp[0].forEach((z, k) => {
             const text = z.spann ? msg('Spannglied') + ' ' + z.spann + ' (' + z.satz + ', ' + myFormat(z.As ?? 0, 2, 2) + ' cm²)'
@@ -150,6 +154,23 @@ function schicht_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean
     return erg
 }
 
+// Dehnungen des Betons aus Spannung, Kriechen und Schwinden [‰], je Höhe drei Zeilen; leer ohne Zeitschritte
+function dehnungs_zeilen(sp: TSchichtSpannungen[]): TDehnungsZeile[] {
+    const erg: TDehnungsZeile[] = []
+    if (!sp.every((s) => s.dehnungen)) return erg
+    const promille = (v: number) => Math.abs(v) < 0.5e-6 ? 0 : v * 1000.0
+    const n = sp[0].dehnungen!.length
+    for (let k = 0; k < n; k++) {
+        if (k > 0 && sp.every((s) => Math.abs(s.dehnungen![k].zbar - s.dehnungen![k - 1].zbar) < 1e-9)) continue
+        const zbar = sp[0].dehnungen![k].zbar
+        erg.push({ zbar, text: msg('aus σ') + ' (σ/E_cm)', werte: sp.map((s) => promille(s.dehnungen![k].sigma)), erste: true })
+        erg.push({ zbar, text: msg('Kriechen'), werte: sp.map((s) => promille(s.dehnungen![k].kriechen)), erste: false })
+        erg.push({ zbar, text: msg('Schwinden'), werte: sp.map((s) => promille(s.dehnungen![k].schwinden)), erste: false })
+    }
+    return erg
+}
+
+export const DEHNUNG_TITEL = () => msg('Dehnungen des Betons [‰] aus Spannung, Kriechen und Schwinden')
 export const SCHICHT_TITEL = () => msg('Schichtspannungen σ [N/mm²]')
 
 //------------------------------------------------------------------------------------------------
@@ -445,9 +466,42 @@ export function ausgabe_schichtspannungen(newDiv: HTMLDivElement, lf: number, gl
                 if (z.stahl) c.style.fontWeight = 'bold'
             })
         }
+        if (t.dehnungen.length > 0) ausgabe_dehnungen(newDiv, t)
     }
     ausgabe_spannglieder(newDiv, lf, gleichgewicht, theorie2)
     ausgabe_hauptspannungen(newDiv, lf, gleichgewicht, theorie2)
+}
+
+function ausgabe_dehnungen(newDiv: HTMLDivElement, t: TSchichtTabelle) {
+    const tag = document.createElement('p')
+    tag.textContent = DEHNUNG_TITEL()
+    tag.title = msg('Der Stahl macht nur die Summe der drei Anteile mit, darum lagert sich die Last vom Beton auf den Stahl um. Mit E(t) enthält der Anteil aus dem Kriechen auch die größere Verformung des jungen Betons.')
+    newDiv.appendChild(tag)
+    const table = document.createElement('table')
+    table.setAttribute('class', 'output_table')
+    table.style.border = 'none'
+    newDiv.appendChild(table)
+    const row = table.createTHead().insertRow()
+    for (const kopf of ['z̄\u00a0[cm]', '', ...t.xs.map((x) => 'x = ' + myFormat(x, 2, 2) + '\u00a0[m]')]) {
+        const c = document.createElement('th')
+        c.textContent = kopf
+        c.setAttribute('class', 'table_cell_center')
+        row.appendChild(c)
+    }
+    for (const z of t.dehnungen) {
+        const r = table.insertRow(-1)
+        const c0 = r.insertCell(0)
+        if (z.erste) c0.textContent = myFormat(z.zbar, 1, 1)
+        c0.setAttribute('class', 'table_cell_right')
+        const c1 = r.insertCell(1)
+        c1.textContent = z.text
+        c1.setAttribute('class', 'table_cell_center')
+        z.werte.forEach((v, k) => {
+            const c = r.insertCell(k + 2)
+            c.textContent = myFormat(v, 4, 4)
+            c.setAttribute('class', 'table_cell_right')
+        })
+    }
 }
 
 //------------------------------------------------------------------------------------------------

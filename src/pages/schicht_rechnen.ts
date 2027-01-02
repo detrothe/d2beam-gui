@@ -132,6 +132,9 @@ export interface TSchichtSpannungen {
     zeilen: { z: number; zbar: number; b: number; s: number }[];   // Polygonzeilen: z [m], z̄ [cm], b [m], σ Beton
     // nur nichtlinear: Betonspannung über die Höhe (Ränder und Mitte jedes Stücks, am Riss beide Seiten) und Zustand
     verlauf: { z: number; s: number }[];
+    // mit Kriechen und Schwinden gerechnet: Dehnungen des Betons an den Polygonzeilen, σ/E_cm, Kriechen, Schwinden [-]
+    Ecm?: number;                    // dazu der E-Modul des Betons [N/mm²]
+    dehnungen?: { zbar: number; sigma: number; kriechen: number; schwinden: number }[];
     zustand?: {
         konvergiert: boolean;
         nulllinie: number | null;      // Höhe mit mechanischer Dehnung 0 [m ab Bezugsachse], null = nicht im Querschnitt
@@ -250,7 +253,7 @@ function temp_bei(q: TQuerschnittZustand, z: number): number {
 }
 
 // freie Dehnung des Betons auf der Höhe z̄ [cm], außerhalb der festen Höhen der Randwert
-function freie_dehnung_bei(f: TFreieDehnung, zbar: number): number {
+export function freie_dehnung_bei(f: TFreieDehnung, zbar: number): number {
     const n = f.zbar.length
     if (n === 0) return 0
     if (zbar <= f.zbar[0]) return f.eps[0]
@@ -333,7 +336,7 @@ export function feste_hoehen(sd: TSchichtElement, x: number): TFesteHoehen {
 }
 
 // Lage einer Bewehrung [m ab Bezugsachse]
-const lage_zbar = (l: TSchichtLage, Z: TPolygonZeile[], x: number) => l.z_bei ? l.z_bei(x, Z) : lage_z(l.lage, Z)
+export const lage_zbar = (l: TSchichtLage, Z: TPolygonZeile[], x: number) => l.z_bei ? l.z_bei(x, Z) : lage_z(l.lage, Z)
 const lage_z_m = (q: TQuerschnittZustand, l: TSchichtLage) => (lage_zbar(l, q.Z, q.x) - q.zr) / 100
 
 // Integration über den Querschnitt bis zur Höhe z_bis [m] (Infinity = ganzer Querschnitt): Beton mit Simpson je
@@ -525,6 +528,24 @@ export function breite_bei(q: TQuerschnittZustand, z: number): number {
     return 0
 }
 
+// Breiten [m] an den Rändern einer Teilschicht zwischen den Höhen z1 < z2 [cm], die in einem Abschnitt der Zeilen Z liegt
+export function breite_bei_zeilen(Z: TPolygonZeile[], z1: number, z2: number): [number, number] {
+    const zm = (z1 + z2) / 2
+    for (let i = 0; i + 1 < Z.length; i++) {
+        const za = Z[i].z, ze = Z[i + 1].z
+        if (!(ze > za) || zm < za || zm > ze) continue
+        const b = (z: number) => (Z[i].b + (Z[i + 1].b - Z[i].b) * (z - za) / (ze - za)) / 100
+        return [b(z1), b(z2)]
+    }
+    return [0, 0]
+}
+
+// Steifigkeit des Betons allein (an den Lagen abgezogen) an der Stelle x [kN, kNm, kNm²], wie querschnitt_steifigkeit
+export function beton_steifigkeit(sd: TSchichtElement, x: number): { EA: number; ES: number; EI: number } {
+    const nur_beton: TSchichtMaterial = { beton: material_linear(sd).beton, stahl: () => ({ s: 0, Et: 0 }) }
+    return querschnitt_steifigkeit(sd, x, nur_beton)
+}
+
 // Kraft [MN] im Querschnittsteil oberhalb der Höhe z [m]: Beton über die Fasern mit σ aus dem Materialgesetz,
 // Bewehrung oberhalb mit σs − σc
 function kraft_oberhalb(q: TQuerschnittZustand, z: number, mat: TSchichtMaterial): number {
@@ -550,13 +571,19 @@ function hauptspannung(sx: number, tau: number): { s1: number; s2: number; theta
 // dF/dx als Differenzenquotient. Die Dehnungen kommen damit aus dem Gleichgewicht, nicht aus dem
 // Verschiebungsansatz des Elements.
 export function hauptspannungen(sd: TSchichtElement, x: number, N: number, M: number, dN: number, V: number,
-    zs: number[], To = 0, Tu = 0, mat: TSchichtMaterial = material_linear(sd), zw: TZwang = {}): THauptspannung[] {
+    zs: number[], To = 0, Tu = 0, mat: TSchichtMaterial = material_linear(sd), zw: TZwang = {},
+    frei_bei: ((x: number) => TFreieDehnung) | null = null): THauptspannung[] {
+    // frei_bei: freie Dehnung aus Kriechen und Schwinden, sie ändert sich entlang des Stabes und gehört deshalb mit zu dF/dx
+    const zwang_bei = (xx: number): TZwang => {
+        if (!frei_bei) return zw
+        return { ...zw, frei: frei_bei(xx) }
+    }
     const d = 1e-4 * Math.max(sd.L, 1)
     let xa = x - d, xb = x + d
     if (xa < 0) { xa = x; xb = x + 2 * d } else if (xb > sd.L) { xa = x - 2 * d; xb = x }
-    const q = querschnitt_loesen(sd, x, N, M, To, Tu, mat, zw)
-    const qa = querschnitt_loesen(sd, xa, N + (xa - x) * dN, M + (xa - x) * V, To, Tu, mat, zw)
-    const qb = querschnitt_loesen(sd, xb, N + (xb - x) * dN, M + (xb - x) * V, To, Tu, mat, zw)
+    const q = querschnitt_loesen(sd, x, N, M, To, Tu, mat, zwang_bei(x))
+    const qa = querschnitt_loesen(sd, xa, N + (xa - x) * dN, M + (xa - x) * V, To, Tu, mat, zwang_bei(xa))
+    const qb = querschnitt_loesen(sd, xb, N + (xb - x) * dN, M + (xb - x) * V, To, Tu, mat, zwang_bei(xb))
     return zs.map((z) => {
         const b = breite_bei(q, z)
         const dF = (kraft_oberhalb(qb, z, mat) - kraft_oberhalb(qa, z, mat)) / (xb - xa)
@@ -573,6 +600,12 @@ export function spannungen_zuwachs(jetzt: TSchichtSpannungen, vor: TSchichtSpann
     const erg: TSchichtSpannungen = { ...jetzt, so: jetzt.so - vor.so, su: jetzt.su - vor.su, zustand: undefined, verlauf: [] }
     erg.stahl = jetzt.stahl.map((l, j) => ({ ...l, s: l.s - (vor.stahl[j]?.s ?? 0.0), fliesst: undefined, riss: undefined, w: undefined }))
     erg.zeilen = jetzt.zeilen.map((r, k) => ({ ...r, s: r.s - (vor.zeilen[k]?.s ?? 0.0) }))
+    if (jetzt.dehnungen) {
+        erg.dehnungen = jetzt.dehnungen.map((d, k) => {
+            const a = vor.dehnungen?.[k] ?? { sigma: (vor.zeilen[k]?.s ?? 0.0) / (jetzt.Ecm ?? 1.0), kriechen: 0.0, schwinden: 0.0 }
+            return { zbar: d.zbar, sigma: d.sigma - a.sigma, kriechen: d.kriechen - a.kriechen, schwinden: d.schwinden - a.schwinden }
+        })
+    }
     if (jetzt.verlauf.length > 1 && vor.verlauf.length > 1) {
         // alle Höhen beider Verläufe, an jeder inneren Höhe knapp darüber und darunter (Sprung am Riss)
         const eps = 1e-6 * (jetzt.zu - jetzt.zo)

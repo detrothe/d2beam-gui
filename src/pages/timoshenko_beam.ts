@@ -730,7 +730,7 @@ export class CTimoshenko_beam extends CElement {
         if (this.ideell_bs) return this.kr_frei
         return this.kr_eps
     }
-    private kr_alter(T: number): number {
+    protected kr_alter(T: number): number {
         return this.kr_beton!.alter_einbau + T - this.kr_T_ein
     }
     // Stellen x (3 je Abschnitt), am Abschnittsende links der Einzellast

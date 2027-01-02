@@ -8007,10 +8007,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.</source>
   <target>Asta <x id="0" equiv-text="${obj.ID}"/>: asta di Bernoulli con sezione normale solo senza cavo. Usa una sezione a strati o l’asta di Timoshenko.</target>
 </trans-unit>
-<trans-unit id="s414f48281087f8c5">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.</source>
-  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: viscosità e ritiro non sono possibili con l’asta di Bernoulli. Usa l’asta di Timoshenko.</target>
-</trans-unit>
 <trans-unit id="s34775a7376d97b32">
   <source>Ein Spannglied ist nur in Timoshenko-Stäben und in Bernoulli-Stäben mit Schichtenquerschnitt möglich.</source>
   <target>Un cavo è possibile solo nelle aste di Timoshenko e nelle aste di Bernoulli con sezione a strati.</target>
@@ -9791,10 +9787,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>vertikal verschieblich</source>
   <target>Carrello verticale</target>
 </trans-unit>
-<trans-unit id="s58564142d4395827">
-  <source>Schichtenstab: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
-  <target>Asta a strati: viscosità e ritiro arriveranno in una fase di ampliamento successiva</target>
-</trans-unit>
 <trans-unit id="s777a9ba8383e61d6">
   <source>Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe</source>
   <target>Asta a strati con cavo: le fasi costruttive arriveranno in una fase di ampliamento successiva</target>
@@ -9806,6 +9798,38 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s5eb0e110af4a0dbd">
   <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Beton entlastet, der vorher auf Druck versagt hat. d2beam rechnet danach wieder mit dem unbeschädigten Beton. Das Ergebnis ist dort nicht brauchbar.</source>
   <target>Nota: Asta <x id="0" equiv-text="${namen}"/>: qui viene scaricato calcestruzzo che prima aveva ceduto a compressione. d2beam calcola poi di nuovo con il calcestruzzo integro. Il risultato lì non è utilizzabile.</target>
+</trans-unit>
+<trans-unit id="s65143939cb711d53">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer und nur mit linearen Materialeigenschaften, also ungerissen und ohne Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>Agisce solo per combinazioni con una durata e solo con proprietà lineari del materiale, cioè non fessurato e senza cavo. Il calcestruzzo è soggetto a viscosità e ritiro, l'acciaio no, perciò il carico si ridistribuisce sull'acciaio. E_cm sopra vale a 28 giorni. h0 = 0: d2beam calcola 2A/u dalla sezione, con tutto il perimetro esposto all'essiccamento.</target>
+</trans-unit>
+<trans-unit id="s2633938c80186e31">
+  <source>aus σ</source>
+  <target>da σ</target>
+</trans-unit>
+<trans-unit id="s53157c43c51bf2e2">
+  <source>Dehnungen des Betons [‰] aus Spannung, Kriechen und Schwinden</source>
+  <target>Deformazioni del calcestruzzo [‰] da tensione, viscosità e ritiro</target>
+</trans-unit>
+<trans-unit id="s10cc21c5a5a8baaf">
+  <source>Der Stahl macht nur die Summe der drei Anteile mit, darum lagert sich die Last vom Beton auf den Stahl um. Mit E(t) enthält der Anteil aus dem Kriechen auch die größere Verformung des jungen Betons.</source>
+  <target>L'acciaio segue solo la somma delle tre parti, perciò il carico si ridistribuisce dal calcestruzzo all'acciaio. Con E(t) la parte dovuta alla viscosità contiene anche la maggiore deformazione del calcestruzzo giovane.</target>
+</trans-unit>
+<trans-unit id="s3d6b1e888c570687">
+  <source>Schichtenstab: Kriechen und Schwinden gehen vorerst nur mit linearen Materialeigenschaften (ungerissen)</source>
+  <target>Asta a strati: viscosità e ritiro per ora solo con proprietà lineari del materiale (non fessurato)</target>
+</trans-unit>
+<trans-unit id="sf6270f9fc1183f6a">
+  <source>Schichtenstab mit Spannglied: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
+  <target>Asta a strati con cavo: viscosità e ritiro arriveranno in una fase di ampliamento successiva</target>
+</trans-unit>
+<trans-unit id="s4b778f9b3e0bf591">
+  <source>mit Kriechen und Schwinden nur ungerissen (Zustand I)</source>
+  <target>con viscosità e ritiro solo non fessurato (stadio I)</target>
+</trans-unit>
+<trans-unit id="s4ef8e5883b61808e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab oder den Bernoulli-Stab mit Schichtenquerschnitt.</source>
+  <target>Asta <x id="0" equiv-text="${obj.ID}"/>: viscosità e ritiro non funzionano con l'asta di Bernoulli. Usa l'asta di Timoshenko o l'asta di Bernoulli con sezione a strati.</target>
 </trans-unit>
 </body>
 </file>

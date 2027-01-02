@@ -8007,10 +8007,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Bernoulli-Stab mit normalem Querschnitt nur ohne Spannglied. Nimm einen Schichtenquerschnitt oder den Timoshenko-Stab.</source>
   <target>Barre <x id="0" equiv-text="${obj.ID}"/> : barre de Bernoulli à section normale uniquement sans câble. Utilise une section multicouche ou la barre de Timoshenko.</target>
 </trans-unit>
-<trans-unit id="s414f48281087f8c5">
-  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab.</source>
-  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : le fluage et le retrait ne sont pas possibles avec la barre de Bernoulli. Utilise la barre de Timoshenko.</target>
-</trans-unit>
 <trans-unit id="s34775a7376d97b32">
   <source>Ein Spannglied ist nur in Timoshenko-Stäben und in Bernoulli-Stäben mit Schichtenquerschnitt möglich.</source>
   <target>Un câble n’est possible que dans les barres de Timoshenko et dans les barres de Bernoulli à section multicouche.</target>
@@ -9791,10 +9787,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>vertikal verschieblich</source>
   <target>Appui mobile vertical</target>
 </trans-unit>
-<trans-unit id="s58564142d4395827">
-  <source>Schichtenstab: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
-  <target>Barre multicouche : le fluage et le retrait viendront dans une étape d’extension ultérieure</target>
-</trans-unit>
 <trans-unit id="s777a9ba8383e61d6">
   <source>Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe</source>
   <target>Barre multicouche avec câble : les phases de construction viendront dans une étape d’extension ultérieure</target>
@@ -9806,6 +9798,38 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s5eb0e110af4a0dbd">
   <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Beton entlastet, der vorher auf Druck versagt hat. d2beam rechnet danach wieder mit dem unbeschädigten Beton. Das Ergebnis ist dort nicht brauchbar.</source>
   <target>Remarque : Barre <x id="0" equiv-text="${namen}"/> : du béton qui a déjà rompu en compression est déchargé ici. d2beam calcule ensuite de nouveau avec le béton intact. Le résultat n’y est pas utilisable.</target>
+</trans-unit>
+<trans-unit id="s65143939cb711d53">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer und nur mit linearen Materialeigenschaften, also ungerissen und ohne Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>N'agit que pour les combinaisons ayant une durée et seulement avec des propriétés de matériau linéaires, donc non fissuré et sans câble. Le béton flue et se rétracte, l'acier non, c'est pourquoi la charge se reporte sur l'acier. E_cm ci-dessus vaut à 28 jours. h0 = 0 : d2beam calcule 2A/u à partir de la section, tout le périmètre étant exposé à la dessiccation.</target>
+</trans-unit>
+<trans-unit id="s2633938c80186e31">
+  <source>aus σ</source>
+  <target>de σ</target>
+</trans-unit>
+<trans-unit id="s53157c43c51bf2e2">
+  <source>Dehnungen des Betons [‰] aus Spannung, Kriechen und Schwinden</source>
+  <target>Déformations du béton [‰] dues à la contrainte, au fluage et au retrait</target>
+</trans-unit>
+<trans-unit id="s10cc21c5a5a8baaf">
+  <source>Der Stahl macht nur die Summe der drei Anteile mit, darum lagert sich die Last vom Beton auf den Stahl um. Mit E(t) enthält der Anteil aus dem Kriechen auch die größere Verformung des jungen Betons.</source>
+  <target>L'acier ne suit que la somme des trois parts, c'est pourquoi la charge se reporte du béton sur l'acier. Avec E(t), la part due au fluage contient aussi la déformation plus grande du béton jeune.</target>
+</trans-unit>
+<trans-unit id="s3d6b1e888c570687">
+  <source>Schichtenstab: Kriechen und Schwinden gehen vorerst nur mit linearen Materialeigenschaften (ungerissen)</source>
+  <target>Barre multicouche : fluage et retrait pour l’instant seulement avec des propriétés de matériau linéaires (non fissuré)</target>
+</trans-unit>
+<trans-unit id="sf6270f9fc1183f6a">
+  <source>Schichtenstab mit Spannglied: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
+  <target>Barre multicouche avec câble : le fluage et le retrait viendront dans une étape d’extension ultérieure</target>
+</trans-unit>
+<trans-unit id="s4b778f9b3e0bf591">
+  <source>mit Kriechen und Schwinden nur ungerissen (Zustand I)</source>
+  <target>avec fluage et retrait seulement non fissuré (état I)</target>
+</trans-unit>
+<trans-unit id="s4ef8e5883b61808e">
+  <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab oder den Bernoulli-Stab mit Schichtenquerschnitt.</source>
+  <target>Barre <x id="0" equiv-text="${obj.ID}"/> : le fluage et le retrait ne fonctionnent pas avec la barre de Bernoulli. Utilise la barre de Timoshenko ou la barre de Bernoulli à section multicouche.</target>
 </trans-unit>
 </body>
 </file>

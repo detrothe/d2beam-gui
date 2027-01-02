@@ -428,7 +428,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 | nichtlineares Material | – | – | – | ja | ja ^7^ |
 | nichtlineare Federgelenke, Fließgelenke | ja | ja | ja | ja | – |
 | Bauzustände | ja | – | ja | ja ^13^ | ja |
-| Kriechen und Schwinden | ja ^8^ | – | – | – | ja ^8^ |
+| Kriechen und Schwinden | ja ^8^ | – | – | ja ^14^ | ja ^8^ |
 | **Dynamik** | | | | | |
 | Eigenfrequenzen, Eigenformen | ja | ja | ja | ja | ja |
 | Zeitverlauf (modal, Zeitintegration) | ja | – | ja | ja ^9^ | ja |
@@ -443,12 +443,13 @@ Anmerkungen:
 5. fast genau ab Bernoulli 2; Bernoulli 1 musst du teilen wie den Timoshenko-Stab
 6. nur mit nichtlinearem Material
 7. als „nur Zug“ oder „nur Druck“
-8. nicht mit Bewehrung oder Spanngliedern; beim Fachwerkstab nur für „Zug + Druck“
+8. nicht mit Spanngliedern ohne Verbund; beim Fachwerkstab nur für „Zug + Druck“
 9. Zeitintegration nur mit linearem Material
 10. nur in der Statik, $\Delta w$ nur nach Theorie I. Ordnung; nicht mit Bauzuständen, Kriechen und Spanngliedern ohne Verbund
 11. nur Theorie I. Ordnung, linear, am Endsystem; nicht mit Spanngliedern ohne Verbund (Kapitel 23)
 12. nur für „Zug + Druck“; die Last steht in den Knoten
-13. nicht mit Spanngliedern; ohne Kriechen und Schwinden, auch nichtlinear mit gerissenem Beton (Kapitel 17)
+13. nicht mit Spanngliedern; auch nichtlinear mit gerissenem Beton (Kapitel 17)
+14. nur mit linearem Material (ungerissen), nicht mit Spanngliedern (Kapitel 20)
 
 Verschiedene Stabarten darfst du in einem System mischen. Bei der Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
 schließt den Zeitverlauf und das Antwortspektrum aus.
@@ -4735,7 +4736,8 @@ beim Schichtenstab deshalb die Differenz der Zustände am Ende dieser und der vo
 
 **Grenzen.** Ein Gedächtnis gibt es nur für Risse. Wird Stahl entlastet, der vorher geflossen ist, oder Beton, der vorher auf Druck
 versagt hat, fehlt die bleibende Dehnung, und das Ergebnis ist dort nicht brauchbar. d2beam schreibt dann einen Hinweis mit den
-betroffenen Stäben ins Protokoll. Noch nicht möglich sind Bauphasen mit Spanngliedern sowie Kriechen und Schwinden.
+betroffenen Stäben ins Protokoll. Noch nicht möglich sind Bauphasen mit Spanngliedern. Kriechen und Schwinden gehen beim Schichtenstab nur mit
+linearem Material (Kapitel 20).
 
 ## Lage beim Einbau
 
@@ -5053,7 +5055,7 @@ Bewehrung und Spannglied; ohne Teilung waren es $275{,}0$ kNm.
 
 Fachwerkstäbe kriechen ebenso, nur mit der Normalkraft und einer gleichmäßigen Vordehnung. Liegen Betonstahl oder ein Spannglied im
 Timoshenko-Stab, kriecht nur der Beton; wie sich die Spannungen dann umlagern, steht in Kapitel 20 („Kriechen, Schwinden und Relaxation beim
-Timoshenko-Stab mit Bewehrung und Spannglied“).
+Timoshenko-Stab mit Bewehrung und Spannglied“). Beim Schichtenstab kriecht der Beton in jeder Höhe für sich, auch das steht in Kapitel 20.
 
 ## Der laufende Zeitschritt
 
@@ -5301,7 +5303,9 @@ Abschnitt dieses Kapitels, „Bernoulli-Stab mit normalem Querschnitt“. Kurz z
   sofortigem Verbund und Spannschloss“ unten, dazu Spannglieder ohne Verbund, auch mit
   nichtlinearem Material und nach Th. II. O. (Abschnitte „Spannglied ohne Verbund“).
 - Bauphasen gibt es ohne Spannglieder, auch mit gerissenem Beton (Kapitel 17, „Bauphasen beim Schichtenstab“).
-- Noch nicht möglich sind Vorspannung mit nachträglichem Verbund sowie Kriechen und Schwinden.
+- Kriechen und Schwinden gibt es mit linearem Material, also ungerissen und ohne Spannglieder (Abschnitt „Kriechen und Schwinden beim
+  Schichtenstab“).
+- Noch nicht möglich ist Vorspannung mit nachträglichem Verbund.
 
 ## Querschnitt aus Schichten
 
@@ -6165,8 +6169,73 @@ eines Zweifeldträgers wird 3 % zu groß (Test t124f). Der Beton ist immer unger
 Theorie I. Ordnung. Im Beispiel mit dem zentrischen Spannglied, $q = 20$ kN/m und $F = 500$ kN wächst $w(L/2)$ nach 50 Jahren auf
 $59{,}54$ mm und $M(L/2)$ auf $250 + 500\cdot 0{,}05954 = 279{,}8$ kNm (Test t124j).
 
-**Grenzen.** Nicht möglich sind Bauphasen zusammen mit einem Spannglied, Spannglieder ohne Verbund mit Kriechen sowie Kriechen beim Schichten-,
-Bernoulli- und Rubin-Stab.
+**Grenzen.** Nicht möglich sind Bauphasen zusammen mit einem Spannglied, Spannglieder ohne Verbund mit Kriechen sowie Kriechen beim Rubin-Stab und
+beim Bernoulli-Stab mit normalem Querschnitt. Den Schichtenstab behandelt der nächste Abschnitt.
+
+## Kriechen und Schwinden beim Schichtenstab
+
+Beim Schichtenstab verfolgt d2beam den Beton in jeder Höhe für sich. Das geht vorerst mit linearem Material, also ungerissen, nach Theorie I. und
+II. Ordnung und in Bauphasen.
+
+**Was du eingibst.** Im Tab Haupt stellst du die Bauzustände auf „ja, mit Kriechen und Schwinden“. Dann hat der Dialog des
+Schichtenquerschnitts die aufklappbare Gruppe „Kriechen und Schwinden (EC 2, Anhang B)“ mit denselben Werten wie beim Rechteck. $f_{ck}$ kommt aus
+der Festigkeitsklasse. Die Kombination oder Bauphase braucht eine Dauer, sonst bleibt alles elastisch.
+
+**Dehnung einer Faser.** Die Querschnitte bleiben eben, die Gesamtdehnung ist weiter $\varepsilon = \varepsilon_{ref} + z\,\kappa$. Der Beton teilt sie auf,
+der Stahl macht sie ganz mit:
+
+$$
+\varepsilon = \frac{\sigma_c}{E} + \varepsilon_{cc} + \varepsilon_{cs} + \alpha_T\,T, \qquad
+\sigma_s = E_s\,(\varepsilon - \alpha_{T,s}\,T) .
+$$
+
+Die Kriechdehnung $\varepsilon_{cc}$ folgt wie in Kapitel 18 aus der Spannungsgeschichte, hier aus den Zuwächsen von $\sigma_c$ in dieser Faser:
+
+$$
+\varepsilon_{cc}(t) = \sum_i \frac{\Delta\sigma_{c,i}}{1{,}05\,E}\,\varphi(t,\tau_i) .
+$$
+
+Gespeichert werden die Zuwächse in jedem Integrationspunkt des Elements an festen Höhen.
+
+**Zeitschritt.** Der Zuwachs im laufenden Schritt kriecht ab der Schrittmitte mit $\varphi_h$ (Abschnitt 18.4). Ist $\sigma_n$ die Spannung am Anfang des
+Schritts und $\varepsilon_n$ die Kriechdehnung aus allen früheren Zuwächsen, gilt am Ende
+
+$$
+\sigma_c = \frac{E}{1+\varphi_h}\left(\varepsilon - \alpha_T\,T - \varepsilon_{cs} - \varepsilon_n + \varphi_h\,\frac{\sigma_n}{E}\right) .
+$$
+
+Der Beton hat im Schritt also den effektiven Modul $E/(1+\varphi_h)$, der Stahl behält $E_s$. Mit diesen Steifigkeiten wird die
+Elementmatrix gebildet. Die übrigen Glieder der Klammer sind bekannt und kommen als Vordehnung in die Knotenkräfte. Weil das in jeder
+Höhe geschieht, ist die Kopplung von Normalkraft und Biegung enthalten, auch bei unsymmetrischer Bewehrung und bei Vouten.
+
+**Ausgabe.** Unter den Schichtspannungen steht die Tabelle „Dehnungen des Betons“ mit den drei Anteilen aus $\sigma$, Kriechen und Schwinden am
+oberen und unteren Rand und an den Zeilen dazwischen. Der Spannungsschnitt in der Grafik nennt Kriechen und Schwinden oben und unten.
+
+**Beispiel (Test t129b1).** Einfeldträger mit $L = 10$ m, Rechteck $30/60$ cm, $E = 33\,000$ N/mm², $f_{ck} = 30$ N/mm², $RH = 50$ %, unten $A_s = 10$ cm² bei
+$\bar z = 55$ cm, $q = 20$ kN/m ab einem Alter von 10 Tagen. In Feldmitte ist $M = 250$ kNm. Der Beton würde dabei reißen, die Rechnung zeigt nur das Kriechen.
+
+| in Feldmitte | 10 Tage | nach 50 Jahren |
+|:------------------------------|------:|------:|
+| $\sigma_c$ oben [N/mm²] | −13,44 | −12,85 |
+| $\sigma_c$ unten [N/mm²] | 12,84 | 11,46 |
+| $\sigma_s$ [N/mm²] | 64,6 | 134,6 |
+| Krümmung $\kappa$ [1/km] | 1,33 | 4,62 |
+| Durchbiegung $w$ [mm] | 13,8 | 48,6 |
+
+Die Spannung im Stahl verdoppelt sich, die im Beton wird etwas kleiner. Oben setzt sich die Dehnung des Betons nach 50 Jahren aus $-0{,}389$ ‰ aus der Spannung,
+$-1{,}067$ ‰ Kriechen und $-0{,}410$ ‰ Schwinden zusammen. Eine unabhängige Querschnittsrechnung mit der Trapezregel gibt dieselben Werte.
+Auch ohne Last verkrümmt sich der Querschnitt: Der Beton schwindet, der Stahl unten hält dagegen.
+
+**Zwang wird kleiner.** Ist derselbe Stab an beiden Enden eingespannt und unten um 20 K wärmer als oben, entsteht ein Zwangmoment. Es geht mit der Zeit durch das
+Kriechen zurück, während die Zugkraft aus dem behinderten Schwinden wächst (Test t129b9). Auch das Moment aus einer Stützensenkung baut sich so ab (t129b10).
+
+**Vergleich mit dem Timoshenko-Stab.** Mit Schubfaktor 0 (schubstarr) geben beide Stäbe dieselben Verformungen und Schnittgrößen (Tests t129a und
+t129b). Nach Theorie II. Ordnung ist der Schichtenstab ohne Teilung genauer: In dem Beispiel aus Abschnitt 18.3 trifft er die Enddrehung mit einem
+Element auf 0,01 mrad genau.
+
+**Grenzen.** Rechnest du mit nichtlinearen Materialeigenschaften oder legst ein Spannglied in den Schichtenstab, lehnt d2beam Kriechen und Schwinden ab. Ist die
+Betondruckspannung größer als $0{,}45\,f_{ck}(t_0)$, steht wie beim Timoshenko-Stab ein Hinweis im Protokoll. Das nichtlineare Kriechen nach Gl. (3.7) gibt es
+beim Schichtenstab noch nicht.
 
 ## Tabelle Spannglieder
 
@@ -6512,7 +6581,7 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 **Was es noch nicht gibt.**
 
 - Vorspannung mit nachträglichem Verbund,
-- Kriechen und Schwinden sowie Bauphasen mit Spanngliedern,
+- Kriechen und Schwinden mit gerissenem Beton oder mit Spanngliedern, Bauphasen mit Spanngliedern,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.
 

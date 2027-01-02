@@ -435,19 +435,21 @@ Verbund und Spannschloss</a></li>
 und Spannglied (ideelle Querschnittswerte)</a></li>
 <li><a href="#kriechen-schwinden-und-relaxation-beim-timoshenko-stab-mit-bewehrung-und-spannglied" id="toc-kriechen-schwinden-und-relaxation-beim-timoshenko-stab-mit-bewehrung-und-spannglied"><span class="toc-section-number">20.13</span> Kriechen, Schwinden und
 Relaxation beim Timoshenko-Stab mit Bewehrung und Spannglied</a></li>
-<li><a href="#tabelle-spannglieder" id="toc-tabelle-spannglieder"><span class="toc-section-number">20.14</span> Tabelle Spannglieder</a></li>
-<li><a href="#grenzen-für-die-spannstahlspannung" id="toc-grenzen-für-die-spannstahlspannung"><span class="toc-section-number">20.15</span> Grenzen für die
+<li><a href="#kriechen-und-schwinden-beim-schichtenstab" id="toc-kriechen-und-schwinden-beim-schichtenstab"><span class="toc-section-number">20.14</span> Kriechen und Schwinden beim
+Schichtenstab</a></li>
+<li><a href="#tabelle-spannglieder" id="toc-tabelle-spannglieder"><span class="toc-section-number">20.15</span> Tabelle Spannglieder</a></li>
+<li><a href="#grenzen-für-die-spannstahlspannung" id="toc-grenzen-für-die-spannstahlspannung"><span class="toc-section-number">20.16</span> Grenzen für die
 Spannstahlspannung</a></li>
-<li><a href="#mehrere-spannglieder-und-lastfälle" id="toc-mehrere-spannglieder-und-lastfälle"><span class="toc-section-number">20.16</span> Mehrere Spannglieder und
+<li><a href="#mehrere-spannglieder-und-lastfälle" id="toc-mehrere-spannglieder-und-lastfälle"><span class="toc-section-number">20.17</span> Mehrere Spannglieder und
 Lastfälle</a></li>
-<li><a href="#spannglied-ohne-verbund" id="toc-spannglied-ohne-verbund"><span class="toc-section-number">20.17</span> Spannglied ohne Verbund</a></li>
-<li><a href="#spannglied-ohne-verbund-bei-nichtlinearem-material" id="toc-spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="toc-section-number">20.18</span> Spannglied ohne Verbund bei
+<li><a href="#spannglied-ohne-verbund" id="toc-spannglied-ohne-verbund"><span class="toc-section-number">20.18</span> Spannglied ohne Verbund</a></li>
+<li><a href="#spannglied-ohne-verbund-bei-nichtlinearem-material" id="toc-spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="toc-section-number">20.19</span> Spannglied ohne Verbund bei
 nichtlinearem Material</a></li>
-<li><a href="#spannglied-ohne-verbund-nach-theorie-ii.-ordnung" id="toc-spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="toc-section-number">20.19</span> Spannglied ohne Verbund nach
+<li><a href="#spannglied-ohne-verbund-nach-theorie-ii.-ordnung" id="toc-spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="toc-section-number">20.20</span> Spannglied ohne Verbund nach
 Theorie II. Ordnung</a></li>
-<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.20</span> Bettung, Kriechen und
+<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.21</span> Bettung, Kriechen und
 Grenzen</a></li>
-<li><a href="#bernoulli-stab-mit-normalem-querschnitt" id="toc-bernoulli-stab-mit-normalem-querschnitt"><span class="toc-section-number">20.21</span> Bernoulli-Stab mit normalem
+<li><a href="#bernoulli-stab-mit-normalem-querschnitt" id="toc-bernoulli-stab-mit-normalem-querschnitt"><span class="toc-section-number">20.22</span> Bernoulli-Stab mit normalem
 Querschnitt</a></li>
 </ul></li>
 <li><a href="#dynamik-antwortspektrum" id="toc-dynamik-antwortspektrum"><span class="toc-section-number">21</span> Dynamik: Antwortspektrum</a>
@@ -2595,7 +2597,7 @@ Fließgelenke</td>
 <td style="text-align: center;">ja <sup>8</sup></td>
 <td style="text-align: center;">–</td>
 <td style="text-align: center;">–</td>
-<td style="text-align: center;">–</td>
+<td style="text-align: center;">ja <sup>14</sup></td>
 <td style="text-align: center;">ja <sup>8</sup></td>
 </tr>
 <tr>
@@ -2645,8 +2647,8 @@ Material</li>
 Timoshenko-Stab</li>
 <li>nur mit nichtlinearem Material</li>
 <li>als „nur Zug“ oder „nur Druck“</li>
-<li>nicht mit Bewehrung oder Spanngliedern; beim Fachwerkstab nur für
-„Zug + Druck“</li>
+<li>nicht mit Spanngliedern ohne Verbund; beim Fachwerkstab nur für „Zug
++ Druck“</li>
 <li>Zeitintegration nur mit linearem Material</li>
 <li>nur in der Statik,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\Delta w</annotation></semantics></math>
@@ -2655,8 +2657,10 @@ Spanngliedern ohne Verbund</li>
 <li>nur Theorie I. Ordnung, linear, am Endsystem; nicht mit
 Spanngliedern ohne Verbund (Kapitel 23)</li>
 <li>nur für „Zug + Druck“; die Last steht in den Knoten</li>
-<li>nicht mit Spanngliedern; ohne Kriechen und Schwinden, auch
-nichtlinear mit gerissenem Beton (Kapitel 17)</li>
+<li>nicht mit Spanngliedern; auch nichtlinear mit gerissenem Beton
+(Kapitel 17)</li>
+<li>nur mit linearem Material (ungerissen), nicht mit Spanngliedern
+(Kapitel 20)</li>
 </ol>
 <p>Verschiedene Stabarten darfst du in einem System mischen. Bei der
 Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
@@ -10996,7 +11000,8 @@ Stahl entlastet, der vorher geflossen ist, oder Beton, der vorher auf
 Druck versagt hat, fehlt die bleibende Dehnung, und das Ergebnis ist
 dort nicht brauchbar. d2beam schreibt dann einen Hinweis mit den
 betroffenen Stäben ins Protokoll. Noch nicht möglich sind Bauphasen mit
-Spanngliedern sowie Kriechen und Schwinden.</p>
+Spanngliedern. Kriechen und Schwinden gehen beim Schichtenstab nur mit
+linearem Material (Kapitel 20).</p>
 <h2 data-number="17.4" id="lage-beim-einbau"><span class="header-section-number">17.4</span> Lage beim Einbau</h2>
 <p>Ein neuer Stab wird zwischen den <strong>verschobenen</strong> Lagen
 seiner Knoten eingebaut, Sollkoordinate
@@ -11631,7 +11636,9 @@ kNm.</p>
 gleichmäßigen Vordehnung. Liegen Betonstahl oder ein Spannglied im
 Timoshenko-Stab, kriecht nur der Beton; wie sich die Spannungen dann
 umlagern, steht in Kapitel 20 („Kriechen, Schwinden und Relaxation beim
-Timoshenko-Stab mit Bewehrung und Spannglied“).</p>
+Timoshenko-Stab mit Bewehrung und Spannglied“). Beim Schichtenstab
+kriecht der Beton in jeder Höhe für sich, auch das steht in Kapitel
+20.</p>
 <h2 data-number="18.4" id="der-laufende-zeitschritt"><span class="header-section-number">18.4</span> Der laufende Zeitschritt</h2>
 <p>Auch der Zuwachs der Schnittgrößen <strong>im</strong> laufenden
 Schritt kriecht schon, sonst hinge das Ergebnis stark von der
@@ -12169,8 +12176,10 @@ nichtlinearem Material und nach Th. II. O. (Abschnitte „Spannglied ohne
 Verbund“).</li>
 <li>Bauphasen gibt es ohne Spannglieder, auch mit gerissenem Beton
 (Kapitel 17, „Bauphasen beim Schichtenstab“).</li>
-<li>Noch nicht möglich sind Vorspannung mit nachträglichem Verbund sowie
-Kriechen und Schwinden.</li>
+<li>Kriechen und Schwinden gibt es mit linearem Material, also
+ungerissen und ohne Spannglieder (Abschnitt „Kriechen und Schwinden beim
+Schichtenstab“).</li>
+<li>Noch nicht möglich ist Vorspannung mit nachträglichem Verbund.</li>
 </ul>
 <h2 data-number="20.2" id="querschnitt-aus-schichten"><span class="header-section-number">20.2</span> Querschnitt aus Schichten</h2>
 <p><strong>Polygonzeilen.</strong> Der Querschnitt ist symmetrisch zur
@@ -13890,8 +13899,159 @@ auf
 kNm (Test t124j).</p>
 <p><strong>Grenzen.</strong> Nicht möglich sind Bauphasen zusammen mit
 einem Spannglied, Spannglieder ohne Verbund mit Kriechen sowie Kriechen
-beim Schichten-, Bernoulli- und Rubin-Stab.</p>
-<h2 data-number="20.14" id="tabelle-spannglieder"><span class="header-section-number">20.14</span> Tabelle Spannglieder</h2>
+beim Rubin-Stab und beim Bernoulli-Stab mit normalem Querschnitt. Den
+Schichtenstab behandelt der nächste Abschnitt.</p>
+<h2 data-number="20.14" id="kriechen-und-schwinden-beim-schichtenstab"><span class="header-section-number">20.14</span> Kriechen und Schwinden beim
+Schichtenstab</h2>
+<p>Beim Schichtenstab verfolgt d2beam den Beton in jeder Höhe für sich.
+Das geht vorerst mit linearem Material, also ungerissen, nach Theorie I.
+und II. Ordnung und in Bauphasen.</p>
+<p><strong>Was du eingibst.</strong> Im Tab Haupt stellst du die
+Bauzustände auf „ja, mit Kriechen und Schwinden“. Dann hat der Dialog
+des Schichtenquerschnitts die aufklappbare Gruppe „Kriechen und
+Schwinden (EC 2, Anhang B)“ mit denselben Werten wie beim Rechteck.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">f_{ck}</annotation></semantics></math>
+kommt aus der Festigkeitsklasse. Die Kombination oder Bauphase braucht
+eine Dauer, sonst bleibt alles elastisch.</p>
+<p><strong>Dehnung einer Faser.</strong> Die Querschnitte bleiben eben,
+die Gesamtdehnung ist weiter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><msub><mi>ε</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mo>+</mo><mi>z</mi><mspace width="0.167em"></mspace><mi>κ</mi></mrow><annotation encoding="application/x-tex">\varepsilon = \varepsilon_{ref} + z\,\kappa</annotation></semantics></math>.
+Der Beton teilt sie auf, der Stahl macht sie ganz mit:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mfrac><msub><mi>σ</mi><mi>c</mi></msub><mi>E</mi></mfrac><mo>+</mo><msub><mi>ε</mi><mrow><mi>c</mi><mi>c</mi></mrow></msub><mo>+</mo><msub><mi>ε</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub><mo>+</mo><msub><mi>α</mi><mi>T</mi></msub><mspace width="0.167em"></mspace><mi>T</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>s</mi></msub><mo>=</mo><msub><mi>E</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>ε</mi><mo>−</mo><msub><mi>α</mi><mrow><mi>T</mi><mo>,</mo><mi>s</mi></mrow></msub><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\varepsilon = \frac{\sigma_c}{E} + \varepsilon_{cc} + \varepsilon_{cs} + \alpha_T\,T, \qquad
+\sigma_s = E_s\,(\varepsilon - \alpha_{T,s}\,T) .
+</annotation></semantics></math></p>
+<p>Die Kriechdehnung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mrow><mi>c</mi><mi>c</mi></mrow></msub><annotation encoding="application/x-tex">\varepsilon_{cc}</annotation></semantics></math>
+folgt wie in Kapitel 18 aus der Spannungsgeschichte, hier aus den
+Zuwächsen von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>c</mi></msub><annotation encoding="application/x-tex">\sigma_c</annotation></semantics></math>
+in dieser Faser:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi>c</mi><mi>c</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>c</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>,</mo><mn>05</mn><mspace width="0.167em"></mspace><mi>E</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\varepsilon_{cc}(t) = \sum_i \frac{\Delta\sigma_{c,i}}{1{,}05\,E}\,\varphi(t,\tau_i) .
+</annotation></semantics></math></p>
+<p>Gespeichert werden die Zuwächse in jedem Integrationspunkt des
+Elements an festen Höhen.</p>
+<p><strong>Zeitschritt.</strong> Der Zuwachs im laufenden Schritt
+kriecht ab der Schrittmitte mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>h</mi></msub><annotation encoding="application/x-tex">\varphi_h</annotation></semantics></math>
+(Abschnitt 18.4). Ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>n</mi></msub><annotation encoding="application/x-tex">\sigma_n</annotation></semantics></math>
+die Spannung am Anfang des Schritts und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>n</mi></msub><annotation encoding="application/x-tex">\varepsilon_n</annotation></semantics></math>
+die Kriechdehnung aus allen früheren Zuwächsen, gilt am Ende</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>c</mi></msub><mo>=</mo><mfrac><mi>E</mi><mrow><mn>1</mn><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mi>ε</mi><mo>−</mo><msub><mi>α</mi><mi>T</mi></msub><mspace width="0.167em"></mspace><mi>T</mi><mo>−</mo><msub><mi>ε</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub><mo>−</mo><msub><mi>ε</mi><mi>n</mi></msub><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mfrac><msub><mi>σ</mi><mi>n</mi></msub><mi>E</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sigma_c = \frac{E}{1+\varphi_h}\left(\varepsilon - \alpha_T\,T - \varepsilon_{cs} - \varepsilon_n + \varphi_h\,\frac{\sigma_n}{E}\right) .
+</annotation></semantics></math></p>
+<p>Der Beton hat im Schritt also den effektiven Modul
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>φ</mi><mi>h</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E/(1+\varphi_h)</annotation></semantics></math>,
+der Stahl behält
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>s</mi></msub><annotation encoding="application/x-tex">E_s</annotation></semantics></math>.
+Mit diesen Steifigkeiten wird die Elementmatrix gebildet. Die übrigen
+Glieder der Klammer sind bekannt und kommen als Vordehnung in die
+Knotenkräfte. Weil das in jeder Höhe geschieht, ist die Kopplung von
+Normalkraft und Biegung enthalten, auch bei unsymmetrischer Bewehrung
+und bei Vouten.</p>
+<p><strong>Ausgabe.</strong> Unter den Schichtspannungen steht die
+Tabelle „Dehnungen des Betons“ mit den drei Anteilen aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>,
+Kriechen und Schwinden am oberen und unteren Rand und an den Zeilen
+dazwischen. Der Spannungsschnitt in der Grafik nennt Kriechen und
+Schwinden oben und unten.</p>
+<p><strong>Beispiel (Test t129b1).</strong> Einfeldträger mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m, Rechteck
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>33</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 33\,000</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">f_{ck} = 30</annotation></semantics></math>
+N/mm²,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>H</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">RH = 50</annotation></semantics></math>
+%, unten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_s = 10</annotation></semantics></math>
+cm² bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>55</mn></mrow><annotation encoding="application/x-tex">\bar z = 55</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">q = 20</annotation></semantics></math>
+kN/m ab einem Alter von 10 Tagen. In Feldmitte ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>250</mn></mrow><annotation encoding="application/x-tex">M = 250</annotation></semantics></math>
+kNm. Der Beton würde dabei reißen, die Rechnung zeigt nur das
+Kriechen.</p>
+<div class="tabelle">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">in Feldmitte</th>
+<th style="text-align: right;">10 Tage</th>
+<th style="text-align: right;">nach 50 Jahren</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>c</mi></msub><annotation encoding="application/x-tex">\sigma_c</annotation></semantics></math>
+oben [N/mm²]</td>
+<td style="text-align: right;">−13,44</td>
+<td style="text-align: right;">−12,85</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>c</mi></msub><annotation encoding="application/x-tex">\sigma_c</annotation></semantics></math>
+unten [N/mm²]</td>
+<td style="text-align: right;">12,84</td>
+<td style="text-align: right;">11,46</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\sigma_s</annotation></semantics></math>
+[N/mm²]</td>
+<td style="text-align: right;">64,6</td>
+<td style="text-align: right;">134,6</td>
+</tr>
+<tr>
+<td style="text-align: left;">Krümmung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+[1/km]</td>
+<td style="text-align: right;">1,33</td>
+<td style="text-align: right;">4,62</td>
+</tr>
+<tr>
+<td style="text-align: left;">Durchbiegung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+[mm]</td>
+<td style="text-align: right;">13,8</td>
+<td style="text-align: right;">48,6</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Die Spannung im Stahl verdoppelt sich, die im Beton wird etwas
+kleiner. Oben setzt sich die Dehnung des Betons nach 50 Jahren aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>389</mn></mrow><annotation encoding="application/x-tex">-0{,}389</annotation></semantics></math>
+‰ aus der Spannung,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mo>,</mo><mn>067</mn></mrow><annotation encoding="application/x-tex">-1{,}067</annotation></semantics></math>
+‰ Kriechen und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>410</mn></mrow><annotation encoding="application/x-tex">-0{,}410</annotation></semantics></math>
+‰ Schwinden zusammen. Eine unabhängige Querschnittsrechnung mit der
+Trapezregel gibt dieselben Werte. Auch ohne Last verkrümmt sich der
+Querschnitt: Der Beton schwindet, der Stahl unten hält dagegen.</p>
+<p><strong>Zwang wird kleiner.</strong> Ist derselbe Stab an beiden
+Enden eingespannt und unten um 20 K wärmer als oben, entsteht ein
+Zwangmoment. Es geht mit der Zeit durch das Kriechen zurück, während die
+Zugkraft aus dem behinderten Schwinden wächst (Test t129b9). Auch das
+Moment aus einer Stützensenkung baut sich so ab (t129b10).</p>
+<p><strong>Vergleich mit dem Timoshenko-Stab.</strong> Mit Schubfaktor 0
+(schubstarr) geben beide Stäbe dieselben Verformungen und Schnittgrößen
+(Tests t129a und t129b). Nach Theorie II. Ordnung ist der Schichtenstab
+ohne Teilung genauer: In dem Beispiel aus Abschnitt 18.3 trifft er die
+Enddrehung mit einem Element auf 0,01 mrad genau.</p>
+<p><strong>Grenzen.</strong> Rechnest du mit nichtlinearen
+Materialeigenschaften oder legst ein Spannglied in den Schichtenstab,
+lehnt d2beam Kriechen und Schwinden ab. Ist die Betondruckspannung
+größer als
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>45</mn><mspace width="0.167em"></mspace><msub><mi>f</mi><mrow><mi>c</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">0{,}45\,f_{ck}(t_0)</annotation></semantics></math>,
+steht wie beim Timoshenko-Stab ein Hinweis im Protokoll. Das
+nichtlineare Kriechen nach Gl. (3.7) gibt es beim Schichtenstab noch
+nicht.</p>
+<h2 data-number="20.15" id="tabelle-spannglieder"><span class="header-section-number">20.15</span> Tabelle Spannglieder</h2>
 <p>Für jeden Lastfall und jede Kombination zeigt die Ausgabe (und das
 PDF) nach den Schichtspannungen je Spannglied eine Tabelle entlang des
 Spannglieds, beim Schichtenstab wie beim Timoshenko-Stab. Die Zeilen
@@ -14022,7 +14182,7 @@ N/mm²,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>465</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">P = 465{,}7</annotation></semantics></math>
 kN. Für „alle Kombinationen“ (Umhüllende) zeichnet die Grafik
 nichts.</p>
-<h2 data-number="20.15" id="grenzen-für-die-spannstahlspannung"><span class="header-section-number">20.15</span> Grenzen für die
+<h2 data-number="20.16" id="grenzen-für-die-spannstahlspannung"><span class="header-section-number">20.16</span> Grenzen für die
 Spannstahlspannung</h2>
 <p>Unter den Tabellen der Spannglieder vergleicht d2beam das größte
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
@@ -14150,7 +14310,7 @@ N/mm², mehr als
 N/mm². Mit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1440</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1440</annotation></semantics></math>
 N/mm² sind alle drei Grenzen eingehalten (Tests t65a und t65b).</p>
-<h2 data-number="20.16" id="mehrere-spannglieder-und-lastfälle"><span class="header-section-number">20.16</span> Mehrere Spannglieder und
+<h2 data-number="20.17" id="mehrere-spannglieder-und-lastfälle"><span class="header-section-number">20.17</span> Mehrere Spannglieder und
 Lastfälle</h2>
 <p>Ein Spannglied mit sofortigem Verbund ist <strong>immer im
 Querschnitt vorhanden</strong>, in jedem Lastfall und in jeder
@@ -14233,7 +14393,7 @@ mit, ausgegeben wird nur SG 1; in Lastfall 2 nur SG 2. Eine Kombination
 mit beiden Lastfällen zeigt beide. Soll ein Spannglied erst später zum
 Querschnitt gehören (eingebaut in einer späteren Bauphase), geht das
 noch nicht.</p>
-<h2 data-number="20.17" id="spannglied-ohne-verbund"><span class="header-section-number">20.17</span> Spannglied ohne Verbund</h2>
+<h2 data-number="20.18" id="spannglied-ohne-verbund"><span class="header-section-number">20.18</span> Spannglied ohne Verbund</h2>
 <p>Ein Spannglied ohne Verbund (Monolitze) liegt im Hüllrohr und ist nur
 an seinen beiden Enden verankert. Dazwischen kann es gleiten. Du wählst
 es im Dialog Spannglied mit <strong>Verbund: ohne Verbund</strong>, beim
@@ -14363,7 +14523,7 @@ Beim Schichtenstab geht es auch mit nichtlinearem Material und nach
 Theorie II. Ordnung (nächste Abschnitte). Externe Spannglieder, die
 zwischen Umlenkstellen frei liegen, gibst du als Fachwerkstäbe mit
 Vorspannung ein.</p>
-<h2 data-number="20.18" id="spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="header-section-number">20.18</span> Spannglied ohne Verbund bei
+<h2 data-number="20.19" id="spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="header-section-number">20.19</span> Spannglied ohne Verbund bei
 nichtlinearem Material</h2>
 <p>Stellst du die Materialeigenschaften auf „nichtlinear“, darf der
 Beton reißen. Lastfälle lassen sich dann nicht mehr überlagern, und
@@ -14486,7 +14646,7 @@ N/mm² ist überall im Spannglied gleich. Eine unabhängige Rechnung, die
 den Querschnitt an vielen Stellen löst und die Dehnung in Höhe des
 Spannglieds über die Länge integriert, liefert dieselben Werte (Test
 t63b).</p>
-<h2 data-number="20.19" id="spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="header-section-number">20.19</span> Spannglied ohne Verbund nach
+<h2 data-number="20.20" id="spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="header-section-number">20.20</span> Spannglied ohne Verbund nach
 Theorie II. Ordnung</h2>
 <p>Auch nach Theorie II. Ordnung geht das Spannglied ohne Verbund nur in
 <strong>Schichtenstäben</strong>, mit linearem und mit nichtlinearem
@@ -14617,7 +14777,7 @@ N/mm² und
 mm. Eine unabhängige Rechnung, die Querschnitt und Gleichgewicht am
 verformten Stab an vielen Stellen löst, liefert dieselben Werte (Tests
 t64e und t64f), auch hinter dem Höchstwert der Last (Test t64g).</p>
-<h2 data-number="20.20" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.20</span> Bettung, Kriechen und
+<h2 data-number="20.21" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.21</span> Bettung, Kriechen und
 Grenzen</h2>
 <p><strong>Bettung und Schubbettung.</strong> Die Matrix der elastischen
 Bettung und der Schubbettung (Kapitel 10) läuft beim Schichtenstab über
@@ -14632,13 +14792,14 @@ Stabes.</p>
 <p><strong>Was es noch nicht gibt.</strong></p>
 <ul>
 <li>Vorspannung mit nachträglichem Verbund,</li>
-<li>Kriechen und Schwinden sowie Bauphasen mit Spanngliedern,</li>
+<li>Kriechen und Schwinden mit gerissenem Beton oder mit Spanngliedern,
+Bauphasen mit Spanngliedern,</li>
 <li>Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die
 Hauptspannungen sind nur eine Anzeige,</li>
 <li>Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab
 ihrem Anfang sofort mit voller Fläche.</li>
 </ul>
-<h2 data-number="20.21" id="bernoulli-stab-mit-normalem-querschnitt"><span class="header-section-number">20.21</span> Bernoulli-Stab mit normalem
+<h2 data-number="20.22" id="bernoulli-stab-mit-normalem-querschnitt"><span class="header-section-number">20.22</span> Bernoulli-Stab mit normalem
 Querschnitt</h2>
 <p>Die Bernoulli-Stäbe 1 bis 4 rechnen auch mit den normalen,
 linear-elastischen Querschnitten, die der Timoshenko-Stab benutzt.

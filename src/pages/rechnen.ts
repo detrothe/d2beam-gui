@@ -246,14 +246,14 @@ import { CRubinStab } from "./rubinstab"
 import { rubin_knicklasten } from "./rubin_knicken"
 import { ist_bernoullistab, ist_rubinstab, schicht_grad } from "./stabtypen"
 import { ideelle_werte } from "./ideell"
-import { bewehrungssaetze } from "./schichtquerschnitt"
+import { bewehrungssaetze, schicht_beton } from "./schichtquerschnitt"
 import {
     ohne_verbund_glied, ohne_verbund_kette, ohne_verbund_lastvektor, ohne_verbund_linear_beginn, ohne_verbund_protokoll, ohne_verbund_spannungen, ohne_verbund_tangente,
     ohne_verbund_vorbereiten, ohne_verbund_vorhanden, ohne_verbund_zustaende
 } from "./spann_ohne_verbund"
 import { spannglied_laenge, spannglied_lage, spannglied_ohne_verbund, spannglieder } from "./spannglied"
-import { set_wahre_tangente } from "./schicht_rechnen"
-import { beton_aktiv, K_SIGMA_MAX, TBeton } from "./kriechen_ec2"
+import { set_wahre_tangente, zeilen_bei } from "./schicht_rechnen"
+import { beton_aktiv, h0_zeilen, K_SIGMA_MAX, TBeton } from "./kriechen_ec2"
 import { CTruss } from "./truss"
 import { CSpring } from "./feder"
 import { CKoppelfeder } from "./koppelfeder"
@@ -1296,7 +1296,12 @@ async function calculate() {
             if (System === STABWERK && element[ielem].schicht) {      // Schichtenstab: Querschnitt aus Schichten
                 const st = new CSchichtStab()
                 el.push(st)
-                st.setSchichtDaten(element[ielem].schicht!)
+                const sd = element[ielem].schicht!
+                st.setSchichtDaten(sd)
+                if (bau_modus === 2) {                                   // Kriechen und Schwinden; h0 = 0: 2 A / u in der Elementmitte
+                    st.kr_beton = schicht_beton(sd.q)
+                    st.kr_h0 = sd.q.beton && sd.q.beton.h0 > 0.0 ? sd.q.beton.h0 : h0_zeilen(zeilen_bei(sd, (sd.xa + sd.xe) / 2.0))
+                }
                 st.initialisiereElementdaten(ielem)
                 continue
             }

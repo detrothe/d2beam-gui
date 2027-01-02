@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 2. Januar 2027, V4.25.1 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
+Stand 2. Januar 2027, V4.26.0 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (2.1.2027):** V4.25.1: Bauzustände nach Th. II. O.: Stäbe, die an einen verschobenen Knoten eingebaut werden, bekommen
+- **Stand beim Sichern (2.1.2027):** V4.26.0: Stufe K2, Kriechen und Schwinden beim Schichtenstab mit linearem Material, ohne Spannglied
+  (`schicht_kriechen.ts`, Dateiversion 27), siehe `schicht_kriechen_entwurf.md`, Handbuch Kap. 20 „Kriechen und Schwinden beim Schichtenstab“,
+  Tests t129. Volle Regression: 5210 Zeilen und 1107 Dateien. Als Nächstes K3 (mit Rissen).
+- **Davor (2.1.2027):** V4.25.1: Bauzustände nach Th. II. O.: Stäbe, die an einen verschobenen Knoten eingebaut werden, bekommen
   keinen Versatz mehr (ΔN·u beim Einbau zählte doppelt, t30a nach Th. II. O.: 722,06 statt 724,44 kNm). Th. I. O. unverändert. Tests t128,
   Nachrechnung `t128_nachrechnung.py`. Volle Regression: 5170 Zeilen und 1067 Dateien.
 - **Davor (2.1.2027):** V4.25.0: Stufe K1, Bauphasen für Schichtenstab (linear und gerissen) und Bernoulli-Stäbe, Th. I. und II. O.,
@@ -251,7 +254,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
      `zeitintegration_entwurf.md`.
   3. Zurückgestellt: künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben, `spektrum_beben_entwurf.md`), d2beam soll ein
      Lehrprogramm bleiben (Nutzer 27.12.2026). Die Anforderungen der Norm stehen im Handbuch 16.6.
-  4. Vorspannung: P4 und Th. II. O. beim Timoshenko-Stab sind fertig (V4.22.0), offen Kriechen beim Schichtenstab; P2 (nachträglicher
+  4. Vorspannung: P4 und Th. II. O. beim Timoshenko-Stab sind fertig (V4.22.0), offen Kriechen beim Schichtenstab mit Rissen oder Spannglied; P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
   5. Tutorials, Kap. 20–23 und Kurzdoku übersetzen (en/es/fr/it).
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
@@ -348,10 +351,13 @@ Entwurf: `schichtenstab_entwurf.md`.
   Verluste beim Schichtenstab, Bauphasen mit Spannglied. Beim Timoshenko-Stab seit V4.22.0 fertig (auch Th. II. O.).
 - Kriechen über 0,45 f_ck(t_0): Hinweis seit V4.23.0, auf Wunsch nichtlinear nach Gl. (3.7) seit V4.24.0 (`TBeton.nichtlinear`, Timoshenko- und
   Fachwerkstab). Ein Faktor je Querschnitt aus der Randspannung; nicht gerechnet wird die Verteilung über die Höhe.
+- **Temperatur beim Timoshenko-Stab mit Bewehrung** (gefunden mit V4.26.0, Test t129b9): (T_o + T_u)/2 wird in der ideellen statt in der geometrischen
+  Schwerachse angesetzt, und der Stahl bekommt α_T des Betons (im Bewehrungssatz gilt sonst 1,2·10⁻⁵). Rechteck 30/60 mit 10 cm² unten, ΔT = 0/20 K, beide Enden fest:
+  N = 610,7 statt 632,0 kN, M (ohne q) = 62,8 statt 64,6 kNm. Der Schichtenstab rechnet richtig.
 - Spannungsanzeige des nichtlinearen Schichtenstabs ohne Rissgedächtnis: nach Entlastung unter das Rissmoment erscheint der Querschnitt ungerissen.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis, seit V4.25.0 Hinweis im Protokoll).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: nicht aus Fortran übernehmen. **Entwurf vom 1.1.2027:**
-  `schicht_kriechen_entwurf.md` (Stufen K0–K5, alle Fragen wie empfohlen entschieden). K0 (V4.24.2) und K1 (Bauphasen ohne Zeit, V4.25.0) fertig, als Nächstes K2 (Kriechen und Schwinden), Probe
+  `schicht_kriechen_entwurf.md` (Stufen K0–K5, alle Fragen wie empfohlen entschieden). K0 (V4.24.2), K1 (Bauphasen ohne Zeit, V4.25.0) und K2 (Kriechen und Schwinden, linear, V4.26.0) fertig, als Nächstes K3 (mit Rissen), Probe
   `nachrechnung/schicht_kriechen_probe.py`.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
 - Verbund/Schlupf V2 (Schlupf am Stabende als Federgelenk).

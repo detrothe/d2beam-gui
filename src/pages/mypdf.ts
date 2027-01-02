@@ -6,7 +6,7 @@ import { huelle_bericht, type THuelleTabelle, type THuelleZelle } from './umhuel
 import { achs_marken, bau_zustand_text, dyn_N_text, keine_masse_text, knotenfeder_zeilen, kontroll_text, kurve_laststeigerung, kurve_neigung_zu_gross, kurve_zeit, zeit_achse, zeit_kurve_zeigen, laststeigerung_ergebnistext, modal_bericht, zeitverlauf_bericht, zeitverlauf_diagramme, zeitverlauf_hoehe, zeitverlauf_hysterese, zeitverlauf_eingabe_text, zeitverlauf_lasten_noetig } from "./ausgabe";
 import { ausfall_text, knotenfeder_eingabe_zeilen } from "./prot_eingabe";
 import { zv_erg } from "./zeitverlauf";
-import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
+import { hat_schichtstaebe, hat_ideell_staebe, schicht_tabellen, SCHICHT_TITEL, DEHNUNG_TITEL, haupt_tabellen, haupt_werte, haupt_text, HAUPT_TITEL, HAUPT_HINWEIS,
   spann_tabellen, SPANN_TITEL, SPANN_HINWEIS, SPANN_HINWEIS_OHNE, SPANN_HINWEIS_ZEIT, SPANN_KOPF, spann_spalte_sp, spann_untertitel, spann_zeile_text,
   spann_grenz_tabelle, GRENZ_TITEL, GRENZ_KOPF, grenz_zeile_text } from "./ausgabe_schicht";
 import { sg_zeilen, marken_text, TZeile } from "./extremwerte";
@@ -2232,6 +2232,18 @@ function pdf_schichtspannungen(lf_index: number, theorie2: boolean, yy: number, 
       doc.text("* " + msg('Stelle des betragsgrößten Moments'), links, yy);
       doc.setFontSize(fs);
       yy = neueZeile(yy, fs, 1);
+    }
+    if (t.dehnungen.length > 0) {
+      // Dehnungen des Betons aus Spannung, Kriechen und Schwinden, Spalten wie oben
+      yy = testSeite(yy, fs, 1, 6);
+      doc.text(DEHNUNG_TITEL(), links, yy);
+      yy = neueZeile(yy, fs, 1);
+      for (const z of t.dehnungen) {
+        if (z.erste) tab.htmlText(myFormat(z.zbar, 1, 1), 0, "right", yy, 5);
+        tab.htmlText(z.text, 1, "left", yy, 2);
+        z.werte.forEach((v, k) => tab.htmlText(myFormat(v, 4, 4), k + 2, "right", yy, 5));
+        yy = neueZeile(yy, fs, 1);
+      }
     }
   }
   yy = pdf_spannglieder(lf_index, theorie2, yy, links, fs)

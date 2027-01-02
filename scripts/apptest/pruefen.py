@@ -6367,7 +6367,7 @@ for _a in 'sn':
                        lambda z: float(zaehle(z[z.index('## Kombination 2'):], '## Element 2') > 0)))
 for _m, _soll in (('t127b7_fliessen_entlasten', 1.0), ('t127b8_fliessen_ohne_entlasten', 0.0), ('t127b4_riss_zwei_kombinationen', 0.0)):
     PRUEFUNGEN.append((_m, 'Hinweis „Entlastung nach dem Fließen“', _soll, 0.0, lambda z: float(zaehle(z, 'der vorher geflossen ist') > 0)))
-for _m, _text in (('t127m1_meldung_kriechen', 'Schichtenstab: Kriechen und Schwinden kommen'), ('t127m2_meldung_spannglied', 'Schichtenstab mit Spannglied: Bauphasen kommen')):
+for _m, _text in (('t127m1_meldung_kriechen', 'Schichtenstab: Kriechen und Schwinden gehen vorerst nur mit linearen'), ('t127m2_meldung_spannglied', 'Schichtenstab mit Spannglied: Bauphasen kommen')):
     PRUEFUNGEN.append((_m, f'Meldung „{_text} …“', 1.0, 0.0, lambda z, t=_text: float(zaehle(z, t) > 0)))
 
 # t128: Th. II. O., Stab an einen schon verschobenen Knoten einbauen, Sollwerte aus nachrechnung/t128_nachrechnung.py
@@ -6382,6 +6382,65 @@ for _m, _ma, _mb, _ub1, _ub2 in (('t128a1', 722.062, 297.717, 45.663, 97.381), (
 for _a in 'tbsn':
     PRUEFUNGEN.append((f't127a_t30a_2{_a}', f'Th. II. O.: {_ART127[_a]}: B2: M_A wie t128a1 [kNm]', -722.062, 0.03,
                        lambda z: tabellenwert(z, 2, 'Lagerreaktionen', '1', 3)))
+
+
+# t129: Kriechen und Schwinden beim Schichtenstab mit linearem Material (V4.26.0), Kommentare in modelle.py
+for _q in ('t31a_kriechen_einfeldtraeger', 't31a2_kriechen_einfeldtraeger_gleichlast', 't31a3_kriechen_e_t', 't31b_kriechen_schwinden_stuetze',
+           't31c_kriechen_rueckkriechen', 't31c2_kriechen_relaxation', 't31d3_kriechen_h0_polygon', 't31e2_kriechen_zweifeldrahmen_e_t',
+           't31g_kriechen_bis_unendlich', 't31g2_kriechen_bauablauf_bis_unendlich', 't31h_kriechen_rahmen_drei_stuetzen',
+           't125a_sigma_c_ueber', 't125f_sigma_c_bauphasen', 't124o_th2_kriechen_ohne_stahl_10'):
+    PRUEFUNGEN.append(('t129a_' + _q.split('_')[0], 'Schichtenstab 2 mit Kriechen wie Timoshenko: größte Abweichung', 0.0, 0.0101,
+                       lambda z, q=_q: _abstand127(zwilling(q), z)))
+PRUEFUNGEN.append(('t129a_t32c', 'Zeitverlauf nach dem Kriechen: Schichtenstab 2 wie Timoshenko, abweichende Werte', 0.0, 0.0,
+                   lambda z: _t94_abweichungen(z, 't32c_zv_kriechen', '## Zeitverlauf')))
+for _q in ('t129b1_stahl_unten', 't129b2_druck_biegung', 't129b3_schichtenstab_1', 't129b4_zweifeld', 't129b5_th2', 't129b6_e_t', 't129b7_unendlich',
+           't129b8_schwinden_vorher', 't129b10_senkung', 't129b11_kette'):
+    PRUEFUNGEN.append((_q + '_s', 'Beton und Stahl: Schichtenstab wie Timoshenko: größte Abweichung', 0.0, 0.0301 if 'th2' in _q else 0.0101,
+                       lambda z, q=_q: _abstand127(zwilling(q + '_t'), z)))
+# ein Element nach Th. II. O.: der Schichtenstab trifft die Lösung mit zehn Elementen genauer als der Timoshenko-Stab
+PRUEFUNGEN.append(('t129a_t124n', 'Th. II. O., ein Element: Enddrehung wie mit zehn Elementen (t124o) [mrad]', 0.0, 0.0101,
+                   lambda z: tabellenwert(z, 1, 'Knotenverformungen', '1', 3) - tabellenwert(zwilling('t124o_th2_kriechen_ohne_stahl_10'), 1, 'Knotenverformungen', '1', 3)))
+# unabhängige Querschnittsrechnung: Anteile der Betondehnung in Feldmitte [‰]
+def _dehnung129(z, hoehe, i):
+    """i = 0 aus σ, 1 Kriechen, 2 Schwinden, in Feldmitte"""
+    t = z[[n for n, r in enumerate(z) if r.startswith('## Dehnungen des Betons')][0]:]
+    k = [n for n, r in enumerate(t) if r.split('\t')[0] == hoehe][0]
+    return zahl(t[k + i].split('\t')[3])
+for _m, _kw129, _N129 in (('t129b1_stahl_unten_s', {'stahl': [(1e-3, 0.55)]}, 0.0), ('t129b2_druck_biegung_s', {'stahl': [(2e-3, 0.05), (2e-3, 0.55)]}, -1000.0)):
+    _r129 = _schnitt124(250.0, N=_N129, **_kw129)
+    for _h129, _zz129 in (('0,0', -0.3), ('60,0', 0.3)):
+        _ges129 = _r129['eps'] + _zz129 * _r129['kap']
+        _cs129 = _eps124(18260.0) - _eps124(10.0)
+        PRUEFUNGEN.append((_m, f'Schwinden bei z = {_h129} cm [‰]', _cs129 * 1000, 0.0002, lambda z, h=_h129: _dehnung129(z, h, 2)))
+        PRUEFUNGEN.append((_m, f'Summe der drei Anteile bei z = {_h129} cm, Querschnittsrechnung [‰]', _ges129 * 1000, 0.002, lambda z, h=_h129: sum(_dehnung129(z, h, i) for i in range(3))))
+    PRUEFUNGEN.append((_m, 'Anteil aus σ oben, Querschnittsrechnung [‰]', _r129['sc_o'] / 33, 0.001, lambda z: _dehnung129(z, '0,0', 0)))
+# beidseitig eingespannt, ΔT = 0/20 K, q, Kriechen und Schwinden: unabhängige Rechnung (voll festgehaltener mittlerer Querschnitt)
+def _zwang129():
+    """N und Einspannmoment um die ideelle Achse; Stahl mit α_T = 1,2e-5"""
+    def spannung(frei, schwinden):     # σ/E bei festgehaltener Gesamtdehnung, Trapezregel
+        s, ta = -frei, 10.0
+        hist = [(10.0, 10.0, s)]
+        for t in _zeiten124(n=200):
+            f = sum((_phi124(t, x) + _phi124(t, y)) / 2 * d for x, y, d in hist)
+            ph = _phi124(t, ta) / 2
+            cs = _eps124(t) - _eps124(10.0) if schwinden else 0.0
+            s1 = (ph * s - f - frei - cs) / (1 + ph)
+            hist.append((ta, t, s1 - s))
+            s, ta = s1, t
+        return s
+    E, Es, As, e = 33000e3, 200000e3, 1e-3, 0.25
+    s0, s1 = spannung(1e-4, True), spannung(2e-4 / 0.6, False)
+    st = -1.2 * (1e-4 + 2e-4 / 0.6 * e)
+    N = E * ((0.18 - As) * s0 - As * e * s1) + Es * As * st
+    M = E * (-As * e * s0 + (0.0054 - As * e * e) * s1) + Es * As * st * e
+    nAs = (Es / E - 1) * As
+    return N, M - N * nAs * e / (0.18 + nAs) - 20 * 100 / 12
+_N129, _M129 = _zwang129()
+PRUEFUNGEN.append(('t129b9_temperatur_s', 'Zwang aus Temperatur und Schwinden mit Kriechen: N [kN]', _N129, 1.0, lambda z: tabellenwert(z, 1, 'Stabendkräfte', '1', 1)))
+PRUEFUNGEN.append(('t129b9_temperatur_s', 'Zwang aus Temperatur und Schwinden mit Kriechen: M_A [kNm]', _M129, 0.1, lambda z: tabellenwert(z, 1, 'Stabendkräfte', '1', 3)))
+PRUEFUNGEN.append(('t129c1_voute', 'Voute: w = w_el (1 + φ/1,05) [mm]', 0.0, 0.03,
+                   lambda z: tabellenwert(z, 2, 'Knotenverformungen', '2', 2) - tabellenwert(z, 1, 'Knotenverformungen', '2', 2) * (1 + _phi124(18260.0, 10.0, h0=300.0))))
+PRUEFUNGEN.append(('t129m1_meldung_spannglied', 'Meldung „Schichtenstab mit Spannglied: Kriechen …“', 1.0, 0.0, lambda z: float(zaehle(z, 'Schichtenstab mit Spannglied: Kriechen und Schwinden kommen') > 0)))
 
 
 def main():

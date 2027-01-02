@@ -156,6 +156,7 @@ mit einer Meldung ab.
 | t126 | Nichtlineares Kriechen nach EN 1992-1-1, Gl. (3.7) (V4.24.0): Biegung, Druck, zwei Lasten, Fachwerkstab, Betonstahl, Relaxation, Zweifeldträger |
 | t127 | Bauphasen beim Bernoulli- und Schichtenstab (V4.25.0): a) Modelle aus t30, t32 und t55 mit anderem Stabtyp wie der Timoshenko-Stab, auch nach Th. II. O., b) gerissen: eine Phase = direkte Rechnung, Hilfsstütze ausbauen, zwei Kombinationen ab derselben Phase, Kette, Hinweis bei Entlastung nach dem Fließen, m) Meldungen |
 | t128 | Th. II. O.: Stab an einen schon verschobenen Knoten einbauen (V4.25.1), a) Riegel, b) zweiter Stiel, je vier Stabvarianten, gegen `nachrechnung/t128_nachrechnung.py` |
+| t129 | Kriechen und Schwinden beim Schichtenstab mit linearem Material (V4.26.0): a) Modelle aus t31, t32, t124, t125 wie der Timoshenko-Stab, b) Beton mit Betonstahl, auch gegen eine unabhängige Querschnittsrechnung, Temperatur, Stützensenkung, Kette, c) Voute, m) Meldung |
 
 Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in `feste_modelle/` und werden von
 `modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den
