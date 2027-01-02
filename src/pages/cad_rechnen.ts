@@ -390,7 +390,7 @@ export function cad_rechnen(nur_pruefen = false) {
             if (lasten_text !== '') fehler(lasten_text)
             if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
         }
-        let hat_schicht = false, hat_rubin = false, ideell_vorsp = false, schicht_vorsp = false
+        let hat_schicht = false, hat_rubin = false
         for (let i = 0; i < list.size; i++) {
             const obj = list.getNext(i) as TCAD_Stab;
             if (obj.elTyp !== CAD_STAB) continue
@@ -431,14 +431,12 @@ export function cad_rechnen(nur_pruefen = false) {
                 if (hat_zeiteffekte(nkombinationen) && beton_aktiv(ql_name?.beton)) fehler(msg(str`Stab ${obj.ID}: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab oder den Bernoulli-Stab mit Schichtenquerschnitt.`))
             } else if (ist_schicht) {
                 hat_schicht = true
-                if (sg.length > 0) schicht_vorsp = true
                 const q = schichtquerschnitt_von(obj.name_querschnitt)
                 if (!q) fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${obj.name_querschnitt} gibt es nicht`))
                 else if (schicht_pruefen(q) !== '') fehler(msg(str`Stab ${obj.ID}: Schichtenquerschnitt ${q.name} ist fehlerhaft (${schicht_pruefen(q)})`))
             } else if (sg.length > 0 || (obj.bewehrung ?? []).length > 0) {
                 // Biegestab mit Bewehrung bzw. Spannglied: ideelle Querschnittswerte (ideell.ts)
                 bewehrung_querschnitt_pruefen(obj, ql_name)
-                if (sg.length > 0 && lasten_von(obj).some((l) => l.typ === 3)) ideell_vorsp = true
             }
             for (const s of sg) if (s.richtung !== 1)
                 fehler(msg(str`Stab ${obj.ID}: läuft gegen die Richtung des Spannglieds ${s.g.name} (Stab umdrehen)`))
@@ -483,7 +481,6 @@ export function cad_rechnen(nur_pruefen = false) {
         }
         if (hat_schicht) {
             // nichtlineares Material (Stufe 4b), nach Th. II. O. mit Art B (von Kármán, Stufe 4c)
-            if (schicht_vorsp && hat_bauphasen(nkombinationen)) fehler(msg('Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe'))
             // Entlastung und Wiederbelastung des Materials sind nicht zyklisch beschrieben (Entwurf Zeitintegration, Stufe 6)
             if (zeitintegration && matprop_zv > 0) fehler(msg('Schichtenstab: bei der Zeitintegration nur mit linearen Materialeigenschaften, es fehlen Materialgesetze für wechselnde Belastung'))
         }
@@ -494,9 +491,6 @@ export function cad_rechnen(nur_pruefen = false) {
             const text = msg('Rubin-Stab: In der Dynamik nur Eigenfrequenzen und Eigenformen, kein Zeitverlauf und kein Antwortspektrum. Nimm dafür den Timoshenko- oder einen Bernoulli-Stab.')
             if (art !== '0' && (art !== '1' || zeitverlauf_rechnen())) fehler(text)
             if (hat_bauphasen(nkombinationen)) fehler(msg('Rubin-Stab: nicht mit Bauphasen. Nimm den Timoshenko-Stab.'))
-        }
-        if (ideell_vorsp) {
-            if (hat_bauphasen(nkombinationen)) fehler(msg('Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe'))
         }
         if (fehler_schicht > 0) { anzahl_fehler_cad += fehler_schicht; return true }
     }

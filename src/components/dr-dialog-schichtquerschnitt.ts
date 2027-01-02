@@ -342,7 +342,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
             <tr><td colspan="2">${haken('id_sq_et', 'e_t', msg('E-Modul und Festigkeit abhängig vom Betonalter (EC 2, 3.1.2)'))}</td></tr>
             <tr><td colspan="2">${haken('id_sq_nl', 'nichtlinear', msg('Nichtlinear kriechen, wenn σ_c > 0,45 f_ck(t₀) (EC 2, Gl. (3.7))'))}</td></tr>
          </table>
-         <p class="hinweis">${msg('Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es im Verbund und ohne Bauphasen, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.')}</p>
+         <p class="hinweis">${msg('Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es nur im Verbund, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.')}</p>
       </details>`;
    }
 

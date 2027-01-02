@@ -5858,6 +5858,55 @@ function entlastung_hinweis() {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function spaet_gespannt_hinweise(kombi: number[][], nbau: number) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Bauzustände: Ein Spannglied im Verbund gehört zum Querschnitt, sobald der Stab eingebaut ist. Wird es erst in einer späteren
+    // Phase gespannt, liegt es bis dahin als nicht gespannter Stahl im Verbund (nachträglicher Verbund fehlt noch)
+    for (const g of spannglieder) {
+        if (spannglied_ohne_verbund(g)) continue
+        // je Element die erste Phase, in der es eine Vorspannung bekommt
+        const gespannt = new Map<number, number>()
+        for (const last of eload) {
+            if (last.art !== 9 || (last.spannglied !== '' && last.spannglied !== g.name)) continue
+            if (!element_hat_spannglied(last.element, g.name)) continue
+            for (let k = 0; k < nbau; k++) {
+                if ((kombi[k]?.[last.lf - 1] ?? 0.0) === 0.0) continue
+                const bisher = gespannt.get(last.element)
+                if (bisher === undefined || k < bisher) gespannt.set(last.element, k)
+                break
+            }
+        }
+        let spaet = -1, seit = -1                       // Phase des Spannens, erste Phase des Stabes davor
+        for (const [ielem, phase] of gespannt) {
+            const eingebaut = Math.max(bau_ein_el[ielem] ?? -1, 0)
+            if (phase > eingebaut && spaet < 0) {
+                spaet = phase
+                seit = eingebaut
+            }
+        }
+        if (spaet < 0) continue
+        write_hinweis(msg(str`Hinweis: Das Spannglied ${g.name} wird erst in ${komb_titel(spaet)} gespannt, der Stab trägt schon ab ${komb_titel(seit)}. d2beam rechnet es bis dahin als nicht gespannten Stahl im Verbund. Ein Verbund, der erst nach dem Spannen entsteht, ist noch nicht möglich.`))
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
+function bau_vorspannung_faktor_hinweise(fb: number[], glieder: number[], kombi: number[][]) {
+    //-----------------------------------------------------------------------------------------------------------
+    // Der Faktor auf den Bauablauf (γ_G) vergrößert auch eine Vorspannung, deren Lastfall nicht die Kategorie P hat
+    for (let j = 0; j < nlastfaelle; j++) {
+        if (fb[j] === 1.0) continue
+        let im_bauablauf = false
+        for (const k of glieder) {
+            if (k < nbau_r && kombi[k][j] !== 0.0) im_bauablauf = true
+        }
+        if (!im_bauablauf) continue
+        const mit_spannglied = eload.some((l) => l.art === 9 && l.lf === j + 1 && element_hat_spannglied(l.element, ''))
+        if (!mit_spannglied) continue
+        write_hinweis(msg(str`Hinweis: Lastfall ${j + 1} enthält die Vorspannung eines Spannglieds und wird mit dem Faktor ${myFormat(fb[j], 2, 3)} auf den Bauablauf vergrößert. Nimm für die Vorspannung einen eigenen Lastfall mit der Kategorie P, dann bleibt der Faktor 1.`))
+    }
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function cholesky_solve_equation(stiff: number[][], R: number[]) {
     //---------------------------------------------------------------------------------------------------------------
     {
@@ -8008,6 +8057,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     }
 
     nl_ausgang_text = ''
+    if (bau && nur_komb === 0) spaet_gespannt_hinweise(kombi_eingabe, nbau_r)
     if (bauphasen_erzwungen && nur_komb === 0) {
         write_hinweis(msg('Hinweis: Bauphasen werden immer über die nichtlineare Rechnung der Kombinationen gerechnet (wie „Materialeigenschaften nichtlinear“), nichtlineare Federkennlinien wirken dabei nichtlinear.'))
     }
@@ -8047,11 +8097,17 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         const setze = (f: number[]) => { for (let j = 0; j < nlastfaelle; j++) zeile[j] = f[j] }
         // Faktor auf den Bauablauf (Stufe 6c): trägt die erste Kombination der Kette nach den Bauphasen
         const k_nach_bau = glieder.find((k) => k >= nbau_r)
-        // Stufe 7: mit faktor_bau_q getrennt für veränderliche Lastfälle (Kategorie) und alle übrigen
+        // Stufe 7: mit faktor_bau_q getrennt für veränderliche Lastfälle (Kategorie) und alle übrigen, Vorspannung (Kategorie P) mit γ_P = 1
         const k_bau = glieder[0] < nbau_r && k_nach_bau !== undefined ? get_komb_r(k_nach_bau) : undefined
         const faktor_bau = k_bau ? k_bau.faktor_bau : 1.0
         const faktor_bau_q = k_bau && k_bau.faktor_bau_q !== null ? k_bau.faktor_bau_q : faktor_bau
-        const fb = Array.from({ length: nlastfaelle }, (_, j) => kategorie_art(lastfall_kategorie[j] ?? '') === 'Q' ? faktor_bau_q : faktor_bau)
+        const fb: number[] = []
+        for (let j = 0; j < nlastfaelle; j++) {
+            const art = kategorie_art(lastfall_kategorie[j] ?? '')
+            if (art === 'Q') fb.push(faktor_bau_q)
+            else if (art === 'P') fb.push(1.0)
+            else fb.push(faktor_bau)
+        }
         const faktor_bau_schluessel = faktor_bau_q === faktor_bau ? faktor_bau : faktor_bau + '/' + faktor_bau_q
         const ke = fb.every((f) => f === 1.0) ? kombi_eingabe : kombi_eingabe.map((z, k) => k < nbau_r ? z.map((v, j) => v * fb[j]) : z)
         const f_ges = new Array(nlastfaelle).fill(0.0)
@@ -8154,6 +8210,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
             if (ls?.n_ohne_konvergenz) write_hinweis(msg(str`davon ${ls.n_ohne_konvergenz} Schritte ohne Konvergenz übernommen (siehe Ereignisse)`))
             if (faktor_bau_q !== faktor_bau) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3) + ', ' + msg('veränderliche Lastfälle mit Faktor') + ' ' + myFormat(faktor_bau_q, 2, 3))
             else if (faktor_bau !== 1.0) write(msg('Lasten des Bauablaufs mit Faktor') + ' ' + myFormat(faktor_bau, 2, 3))
+            if (glieder[0] < nbau_r && !still) bau_vorspannung_faktor_hinweise(fb, glieder, ke)
             if (ls && (ls.linear_aus ?? -1) >= 0) write(msg(str`Linear überlagert: Zustand am Ende von ${komb_titel(ls.linear_aus!)} und lineare Rechnung der eigenen Lasten am System dieser Bauphase (eine Laststufe)`))
             if (abbruch_text.startsWith('++++')) {
                 write_fehler(abbruch_text)

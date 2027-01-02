@@ -5424,10 +5424,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Haken bei „beteiligt“. Gehören mehrere Lastfälle zu einer Einwirkung, z. B. die feldweise Nutzlast, kreuze bei der Leiteinwirkung alle an: Sie bekommen denselben Faktor, ψ0 gilt nur für andere Einwirkungen. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.</source>
   <target>I casi di carico permanenti (G, P) sono sempre inclusi, quelli variabili solo se spuntati in «incluso». Se più casi appartengono a una stessa azione, ad es. il carico d’esercizio campata per campata, spuntali tutti come azione principale: ricevono lo stesso coefficiente, ψ0 vale solo per altre azioni. I casi senza categoria restano invariati. I valori γ sono quelli dell’AN tedesca e quelli raccomandati; verificali per altri paesi.</target>
 </trans-unit>
-<trans-unit id="s27c015e8ac91b15e">
-  <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1.</source>
-  <target>La combinazione parte dalla sequenza costruttiva: i casi di carico già presenti nelle fasi fino a quel punto non vengono aggiunti di nuovo. Il coefficiente sulla sequenza costruttiva è posto a γ_G (casi variabili: γ_Q) in 6.10, altrimenti a 1.</target>
-</trans-unit>
 <trans-unit id="s9642f5b463753fa6">
   <source>Achtung: die Kombination geht vom Ende einer anderen Kombination aus, deren Lasten bleiben stehen. Die Faktoren hier kommen dazu.</source>
   <target>Attenzione: la combinazione parte dalla fine di un’altra combinazione, i cui carichi restano applicati. I coefficienti qui si sommano.</target>
@@ -8083,10 +8079,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
   <target>Cavo senza aderenza: con la teoria del secondo ordine solo in aste di Bernoulli con sezione a strati, non in aste di Timoshenko</target>
 </trans-unit>
-<trans-unit id="se3e1b353e3f14950">
-  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
-  <target>Precompressione tramite cavo nelle aste di Timoshenko: le fasi costruttive verranno in una fase successiva</target>
-</trans-unit>
 <trans-unit id="sf94ec70e3900413c">
   <source>bitte eingeben</source>
   <target>da inserire</target>
@@ -9779,10 +9771,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>vertikal verschieblich</source>
   <target>Carrello verticale</target>
 </trans-unit>
-<trans-unit id="s777a9ba8383e61d6">
-  <source>Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe</source>
-  <target>Asta a strati con cavo: le fasi costruttive arriveranno in una fase di ampliamento successiva</target>
-</trans-unit>
 <trans-unit id="s9bb0178613d56a1f">
   <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Betonstahl entlastet, der vorher geflossen ist. d2beam rechnet die Entlastung auf derselben Kennlinie, die bleibende Dehnung fehlt. Das Ergebnis ist dort nicht brauchbar.</source>
   <target>Nota: Asta <x id="0" equiv-text="${namen}"/>: qui viene scaricato acciaio d’armatura che prima si era snervato. d2beam calcola lo scarico sulla stessa curva, manca la deformazione permanente. Il risultato lì non è utilizzabile.</target>
@@ -9843,13 +9831,29 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Wirkt nur beim Spannglied im Verbund (Timoshenko-Stab und Schichtenstab), wenn die Kombination eine Dauer hat.</source>
   <target>Agisce solo per cavi aderenti (asta di Timoshenko e asta a strati), se la combinazione ha una durata.</target>
 </trans-unit>
-<trans-unit id="sdb65c1a17d7c63ca">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es im Verbund und ohne Bauphasen, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
-  <target>Agisce solo per combinazioni con una durata. Con un cavo funziona se è aderente e senza fasi costruttive; il rilassamento dell'acciaio da precompressione si imposta nel set di acciaio da precompressione. Il calcestruzzo è soggetto a viscosità e ritiro, l'acciaio no, perciò il carico si ridistribuisce sull'acciaio. Con proprietà lineari del materiale il calcestruzzo resta non fessurato; con proprietà non lineari può fessurarsi, anche più tardi per effetto del ritiro; il calcestruzzo fessurato non ha viscosità. La resistenza in funzione dell'età conta solo con proprietà non lineari del materiale. E_cm sopra vale a 28 giorni. h0 = 0: d2beam calcola 2A/u dalla sezione, con tutto il perimetro esposto all'essiccamento.</target>
-</trans-unit>
 <trans-unit id="s0007257d4151b796">
   <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
   <target>Viscosità, ritiro e rilassamento non sono inclusi qui. Dai una durata alla combinazione (cavo aderente) oppure tienine conto con il fattore della precompressione.</target>
+</trans-unit>
+<trans-unit id="s2184178298b9b688">
+  <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1. Lastfälle der Kategorie P im Bauablauf behalten den Faktor 1.</source>
+  <target>La combinazione parte dalla sequenza costruttiva: i casi di carico già presenti nelle fasi fino a quel punto non vengono aggiunti di nuovo. Il coefficiente sulla sequenza costruttiva è posto a γ_G (casi variabili: γ_Q) in 6.10, altrimenti a 1. I casi di carico della categoria P nella sequenza costruttiva mantengono il coefficiente 1.</target>
+</trans-unit>
+<trans-unit id="s3f07dac606607cd3">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es nur im Verbund, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>Agisce solo per combinazioni con una durata. Con un cavo funziona solo se è aderente; il rilassamento dell'acciaio da precompressione si imposta nel set di acciaio da precompressione. Il calcestruzzo è soggetto a viscosità e ritiro, l'acciaio no, perciò il carico si ridistribuisce sull'acciaio. Con proprietà lineari del materiale il calcestruzzo resta non fessurato; con proprietà non lineari può fessurarsi, anche più tardi per effetto del ritiro; il calcestruzzo fessurato non ha viscosità. La resistenza in funzione dell'età conta solo con proprietà non lineari del materiale. E_cm sopra vale a 28 giorni. h0 = 0: d2beam calcola 2A/u dalla sezione, con tutto il perimetro esposto all'essiccamento.</target>
+</trans-unit>
+<trans-unit id="s415e46d8149d88b0">
+  <source>Lastfälle der Kategorie P (Vorspannung) behalten den Faktor 1</source>
+  <target>I casi di carico della categoria P (precompressione) mantengono il coefficiente 1</target>
+</trans-unit>
+<trans-unit id="s4b62f28adab75570">
+  <source>Hinweis: Das Spannglied <x id="0" equiv-text="${g.name}"/> wird erst in <x id="1" equiv-text="${komb_titel(spaet)}"/> gespannt, der Stab trägt schon ab <x id="2" equiv-text="${komb_titel(seit)}"/>. d2beam rechnet es bis dahin als nicht gespannten Stahl im Verbund. Ein Verbund, der erst nach dem Spannen entsteht, ist noch nicht möglich.</source>
+  <target>Nota: il cavo <x id="0" equiv-text="${g.name}"/> viene teso solo in <x id="1" equiv-text="${komb_titel(spaet)}"/>, ma l’asta è già portante da <x id="2" equiv-text="${komb_titel(seit)}"/>. Fino ad allora d2beam lo considera come acciaio non teso aderente al calcestruzzo. Un’aderenza che si forma solo dopo la tesatura non è ancora possibile.</target>
+</trans-unit>
+<trans-unit id="s0d53c920dc96f960">
+  <source>Hinweis: Lastfall <x id="0" equiv-text="${j + 1}"/> enthält die Vorspannung eines Spannglieds und wird mit dem Faktor <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> auf den Bauablauf vergrößert. Nimm für die Vorspannung einen eigenen Lastfall mit der Kategorie P, dann bleibt der Faktor 1.</source>
+  <target>Nota: il caso di carico <x id="0" equiv-text="${j + 1}"/> contiene la precompressione di un cavo e viene aumentato del coefficiente <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> sulla sequenza costruttiva. Usa per la precompressione un caso di carico separato della categoria P, così il coefficiente resta 1.</target>
 </trans-unit>
 </body>
 </file>

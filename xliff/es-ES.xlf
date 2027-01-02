@@ -5425,10 +5425,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Haken bei „beteiligt“. Gehören mehrere Lastfälle zu einer Einwirkung, z. B. die feldweise Nutzlast, kreuze bei der Leiteinwirkung alle an: Sie bekommen denselben Faktor, ψ0 gilt nur für andere Einwirkungen. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.</source>
   <target>Las hipótesis permanentes (G, P) participan siempre, las variables solo si están marcadas en «participa». Si varias hipótesis pertenecen a una acción, p. ej. la sobrecarga de uso por vanos, marca todas como acción determinante: reciben el mismo coeficiente, ψ0 solo se aplica a otras acciones. Las hipótesis sin categoría no se modifican. Los valores γ son los del NA alemán y los recomendados; compruébalos para otros países.</target>
 </trans-unit>
-<trans-unit id="s27c015e8ac91b15e">
-  <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1.</source>
-  <target>La combinación parte del proceso constructivo: las hipótesis que ya figuran en las fases hasta ese punto no se vuelven a añadir. El coeficiente sobre el proceso constructivo se fija en γ_G (hipótesis variables: γ_Q) en 6.10, en otro caso en 1.</target>
-</trans-unit>
 <trans-unit id="s9642f5b463753fa6">
   <source>Achtung: die Kombination geht vom Ende einer anderen Kombination aus, deren Lasten bleiben stehen. Die Faktoren hier kommen dazu.</source>
   <target>Atención: la combinación parte del final de otra combinación, cuyas cargas permanecen aplicadas. Los coeficientes de aquí se suman.</target>
@@ -8084,10 +8080,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
   <target>Tendón sin adherencia: con teoría de segundo orden solo en barras de Bernoulli con sección por capas, no en barras de Timoshenko</target>
 </trans-unit>
-<trans-unit id="se3e1b353e3f14950">
-  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
-  <target>Pretensado mediante tendón en barras de Timoshenko: las fases constructivas vendrán en una etapa posterior</target>
-</trans-unit>
 <trans-unit id="sf94ec70e3900413c">
   <source>bitte eingeben</source>
   <target>introdúcelo</target>
@@ -9780,10 +9772,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>vertikal verschieblich</source>
   <target>Apoyo móvil vertical</target>
 </trans-unit>
-<trans-unit id="s777a9ba8383e61d6">
-  <source>Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe</source>
-  <target>Barra por capas con tendón: las fases constructivas llegarán en una etapa de ampliación posterior</target>
-</trans-unit>
 <trans-unit id="s9bb0178613d56a1f">
   <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Betonstahl entlastet, der vorher geflossen ist. d2beam rechnet die Entlastung auf derselben Kennlinie, die bleibende Dehnung fehlt. Das Ergebnis ist dort nicht brauchbar.</source>
   <target>Nota: Barra <x id="0" equiv-text="${namen}"/>: aquí se descarga acero de armadura que antes había plastificado. d2beam calcula la descarga sobre la misma curva, falta la deformación permanente. El resultado no es utilizable en ese lugar.</target>
@@ -9844,13 +9832,29 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Wirkt nur beim Spannglied im Verbund (Timoshenko-Stab und Schichtenstab), wenn die Kombination eine Dauer hat.</source>
   <target>Solo actúa con tendones adherentes (barra de Timoshenko y barra por capas), si la combinación tiene una duración.</target>
 </trans-unit>
-<trans-unit id="sdb65c1a17d7c63ca">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es im Verbund und ohne Bauphasen, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
-  <target>Solo actúa en combinaciones con una duración. Con un tendón funciona si es adherente y sin fases constructivas; la relajación del acero de pretensado se define en el conjunto de acero de pretensado. El hormigón fluye y se retrae, el acero no, por eso la carga se redistribuye hacia el acero. Con propiedades lineales del material el hormigón permanece sin fisurar; con propiedades no lineales puede fisurarse, también más tarde por la retracción; el hormigón fisurado no fluye. La resistencia según la edad del hormigón solo cuenta con propiedades no lineales del material. El E_cm de arriba vale a los 28 días. h0 = 0: d2beam calcula 2A/u a partir de la sección, secándose todo el perímetro.</target>
-</trans-unit>
 <trans-unit id="s0007257d4151b796">
   <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
   <target>La fluencia, la retracción y la relajación no están incluidas aquí. Da una duración a la combinación (tendón adherente) o tenlas en cuenta con el factor del pretensado.</target>
+</trans-unit>
+<trans-unit id="s2184178298b9b688">
+  <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1. Lastfälle der Kategorie P im Bauablauf behalten den Faktor 1.</source>
+  <target>La combinación parte del proceso constructivo: las hipótesis que ya figuran en las fases hasta ese punto no se vuelven a añadir. El coeficiente sobre el proceso constructivo se fija en γ_G (hipótesis variables: γ_Q) en 6.10, en otro caso en 1. Las hipótesis de la categoría P en el proceso constructivo mantienen el coeficiente 1.</target>
+</trans-unit>
+<trans-unit id="s3f07dac606607cd3">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es nur im Verbund, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>Solo actúa en combinaciones con una duración. Con un tendón funciona solo si es adherente; la relajación del acero de pretensado se define en el conjunto de acero de pretensado. El hormigón fluye y se retrae, el acero no, por eso la carga se redistribuye hacia el acero. Con propiedades lineales del material el hormigón permanece sin fisurar; con propiedades no lineales puede fisurarse, también más tarde por la retracción; el hormigón fisurado no fluye. La resistencia según la edad del hormigón solo cuenta con propiedades no lineales del material. El E_cm de arriba vale a los 28 días. h0 = 0: d2beam calcula 2A/u a partir de la sección, secándose todo el perímetro.</target>
+</trans-unit>
+<trans-unit id="s415e46d8149d88b0">
+  <source>Lastfälle der Kategorie P (Vorspannung) behalten den Faktor 1</source>
+  <target>Las hipótesis de la categoría P (pretensado) mantienen el coeficiente 1</target>
+</trans-unit>
+<trans-unit id="s4b62f28adab75570">
+  <source>Hinweis: Das Spannglied <x id="0" equiv-text="${g.name}"/> wird erst in <x id="1" equiv-text="${komb_titel(spaet)}"/> gespannt, der Stab trägt schon ab <x id="2" equiv-text="${komb_titel(seit)}"/>. d2beam rechnet es bis dahin als nicht gespannten Stahl im Verbund. Ein Verbund, der erst nach dem Spannen entsteht, ist noch nicht möglich.</source>
+  <target>Nota: el tendón <x id="0" equiv-text="${g.name}"/> no se tesa hasta <x id="1" equiv-text="${komb_titel(spaet)}"/>, pero la barra ya trabaja desde <x id="2" equiv-text="${komb_titel(seit)}"/>. Hasta entonces d2beam lo calcula como acero sin tesar adherido al hormigón. Una adherencia que solo se forma después del tesado todavía no es posible.</target>
+</trans-unit>
+<trans-unit id="s0d53c920dc96f960">
+  <source>Hinweis: Lastfall <x id="0" equiv-text="${j + 1}"/> enthält die Vorspannung eines Spannglieds und wird mit dem Faktor <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> auf den Bauablauf vergrößert. Nimm für die Vorspannung einen eigenen Lastfall mit der Kategorie P, dann bleibt der Faktor 1.</source>
+  <target>Nota: la hipótesis <x id="0" equiv-text="${j + 1}"/> contiene el pretensado de un tendón y se aumenta con el coeficiente <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> sobre el proceso constructivo. Usa para el pretensado una hipótesis propia de la categoría P, entonces el coeficiente sigue siendo 1.</target>
 </trans-unit>
 </body>
 </file>

@@ -427,7 +427,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 | Zugkraft versteift den Stab (Theorie II. Ordnung) | – | ja | – | ja ^6^ | – |
 | nichtlineares Material | – | – | – | ja | ja ^7^ |
 | nichtlineare Federgelenke, Fließgelenke | ja | ja | ja | ja | – |
-| Bauzustände | ja | – | ja | ja ^13^ | ja |
+| Bauzustände | ja ^13^ | – | ja | ja ^13^ | ja |
 | Kriechen und Schwinden | ja ^8^ | – | – | ja ^14^ | ja ^8^ |
 | **Dynamik** | | | | | |
 | Eigenfrequenzen, Eigenformen | ja | ja | ja | ja | ja |
@@ -448,8 +448,8 @@ Anmerkungen:
 10. nur in der Statik, $\Delta w$ nur nach Theorie I. Ordnung; nicht mit Bauzuständen, Kriechen und Spanngliedern ohne Verbund
 11. nur Theorie I. Ordnung, linear, am Endsystem; nicht mit Spanngliedern ohne Verbund (Kapitel 23)
 12. nur für „Zug + Druck“; die Last steht in den Knoten
-13. nicht mit Spanngliedern; auch nichtlinear mit gerissenem Beton (Kapitel 17)
-14. mit Spanngliedern im Verbund, aber ohne Bauphasen; mit nichtlinearem Material auch mit gerissenem Beton (Kapitel 20)
+13. nicht mit Spanngliedern ohne Verbund; beim Schichtenstab auch nichtlinear mit gerissenem Beton (Kapitel 17)
+14. nicht mit Spanngliedern ohne Verbund; mit nichtlinearem Material auch mit gerissenem Beton (Kapitel 20)
 
 Verschiedene Stabarten darfst du in einem System mischen. Bei der Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
 schließt den Zeitverlauf und das Antwortspektrum aus.
@@ -4738,8 +4738,40 @@ beim Schichtenstab deshalb die Differenz der Zustände am Ende dieser und der vo
 
 **Grenzen.** Ein Gedächtnis gibt es nur für Risse. Wird Stahl entlastet, der vorher geflossen ist, oder Beton, der vorher auf Druck
 versagt hat, fehlt die bleibende Dehnung, und das Ergebnis ist dort nicht brauchbar. d2beam schreibt dann einen Hinweis mit den
-betroffenen Stäben ins Protokoll. Noch nicht möglich sind Bauphasen mit Spanngliedern. Kriechen und Schwinden gehen auch mit gerissenem
-Beton (Kapitel 20).
+betroffenen Stäben ins Protokoll. Kriechen und Schwinden gehen auch mit gerissenem Beton (Kapitel 20).
+
+## Spannglieder in Bauphasen {#spannglieder-bauphasen}
+
+Spannglieder im Verbund kannst du beim Timoshenko-Stab und beim Schichtenstab mit Bauphasen rechnen, linear, mit Rissen und mit Kriechen, Schwinden
+und Relaxation (Kapitel 20). Gespannt wird in der Phase, in der du dem Lastfall mit der Vorspannung einen Faktor gibst. Am besten bekommt die
+Vorspannung jeder Phase einen eigenen Lastfall.
+
+**Sofortiger Verbund.** Das Spannglied gehört zum Querschnitt, sobald der Stab eingebaut ist. Spannst du es erst in einer späteren Phase, rechnet
+d2beam es bis dahin als nicht gespannten Stahl im Verbund, der die Lasten der früheren Phasen mitträgt. Ein Hinweis im Protokoll sagt dir das. Bei
+einem Fertigteil aus dem Spannbett spannst du deshalb in der Phase, in der der Stab eingebaut wird. Einen Verbund, der erst nach dem Spannen entsteht
+(Hüllrohr später verpresst), gibt es noch nicht, ebenso Bauphasen mit Spanngliedern ohne Verbund.
+
+Die Relaxation beginnt mit dem Spannen, das Kriechen mit dem Einbau des Stabes.
+
+**Beispiel (Test t133d).** Zwei Einfeldträger mit je $L = 10$ m (30/60, C30/37, $A_p = 10$ cm² bei $\bar z_p = 50$ cm, $\sigma_{p0} = 1000$ N/mm²,
+10 cm² Betonstahl unten) werden im Alter von 10 Tagen vorgespannt und mit $q = 20$ kN/m belastet. Nach 28 Tagen werden sie über der Mittelstütze
+biegesteif verbunden, eine neue Last kommt nicht dazu. Im Augenblick des Verbindens ist das Stützmoment null. Danach will der Beton weiter
+kriechen, an der Stütze können sich die beiden Enden aber nicht mehr gegeneinander verdrehen. Dadurch entsteht ein Zwangmoment. Nach 50 Jahren ist
+die Auflagerkraft in der Mitte $213{,}19$ kN statt $q\cdot L = 200$ kN, das Stützmoment also
+
+$$
+M_B = -\frac{(213{,}19 - 200)\cdot 10}{2} = -65{,}95\ \text{kNm} .
+$$
+
+Eine unabhängige Rechnung mit dem Kraftgrößenverfahren in jedem Zeitschritt gibt $213{,}20$ kN. Der Timoshenko-Stab kommt auf $212{,}79$ kN, bei ihm
+fehlt die Kopplung von Normalkraft und Biegung bei einem Spannglied mit Ausmitte.
+
+**Faktor auf den Bauablauf.** Der Faktor $\gamma_G$ gilt für Lasten, nicht für die Vorspannung. Lastfälle der Kategorie P behalten deshalb im
+Bauablauf den Faktor 1 ($\gamma_P = 1$). Steht die Vorspannung in einem Lastfall ohne diese Kategorie, wird sie mit vergrößert, und im Protokoll
+steht ein Hinweis.
+
+**Zuwachs der Bauphase.** Die Grafik „Spannglieder σ_p“ zeigt mit diesem Häkchen nur die Änderung $\Delta\sigma_p$ in der gewählten Phase, also
+neue Lasten, Umlagerung und Verluste zusammen. Verluste liegen auf der Oberseite des Stabes.
 
 ## Lage beim Einbau
 
@@ -4874,6 +4906,8 @@ einmal mit diesem Faktor gerechnet und gesichert, alle Kombinationen mit demselb
 Beispiel (App-Test t30h, Zweifeldträger wie oben, Nutzlast $5$ kN/m am fertigen Träger):
 $M_B = 1{,}35 \cdot (-45) + 1{,}5 \cdot (-22{,}5)$ $= -94{,}5$ kNm. Das gilt streng nur, solange alles linear ist; mit
 Kriechen oder Fließen läuft der vergrößerte Bauablauf tatsächlich mit den vergrößerten Lasten durch.
+
+Lastfälle der Kategorie P (Vorspannung) behalten den Faktor 1, siehe Abschnitt „Spannglieder in Bauphasen“.
 
 Haben die Lastfälle eine Kategorie (Lastfalltabelle, Abschnitt 19.5), kann im selben Dialog ein zweiter Faktor für
 die **veränderlichen** Lastfälle des Bauablaufs angegeben werden, z. B. $\gamma_G = 1{,}35$ für das Eigengewicht und
@@ -5304,7 +5338,8 @@ Abschnitt dieses Kapitels, „Bernoulli-Stab mit normalem Querschnitt“. Kurz z
 - Vorspannung mit sofortigem Verbund (Spannglieder) und Spannschloss gibt es, siehe Abschnitt „Vorspannung mit
   sofortigem Verbund und Spannschloss“ unten, dazu Spannglieder ohne Verbund, auch mit
   nichtlinearem Material und nach Th. II. O. (Abschnitte „Spannglied ohne Verbund“).
-- Bauphasen gibt es ohne Spannglieder, auch mit gerissenem Beton (Kapitel 17, „Bauphasen beim Schichtenstab“).
+- Bauphasen gibt es auch mit gerissenem Beton und mit Spanngliedern im Verbund (Kapitel 17, „Bauphasen beim Schichtenstab“ und
+  „Spannglieder in Bauphasen“).
 - Kriechen und Schwinden gibt es auch mit gerissenem Beton und mit Spanngliedern im Verbund, dort mit der Relaxation des
   Spannstahls (Abschnitte „Kriechen und Schwinden beim Schichtenstab“, „Kriechen und Schwinden mit Rissen“ und „Spannglied im
   Verbund mit Kriechen, Schwinden und Relaxation“).
@@ -6201,7 +6236,7 @@ eines Zweifeldträgers wird 3 % zu groß (Test t124f). Der Beton ist immer unger
 Theorie I. Ordnung. Im Beispiel mit dem zentrischen Spannglied, $q = 20$ kN/m und $F = 500$ kN wächst $w(L/2)$ nach 50 Jahren auf
 $59{,}54$ mm und $M(L/2)$ auf $250 + 500\cdot 0{,}05954 = 279{,}8$ kNm (Test t124j).
 
-**Grenzen.** Nicht möglich sind Bauphasen zusammen mit einem Spannglied, Spannglieder ohne Verbund mit Kriechen sowie Kriechen beim Rubin-Stab und
+**Grenzen.** Nicht möglich sind Spannglieder ohne Verbund mit Kriechen sowie Kriechen beim Rubin-Stab und
 beim Bernoulli-Stab mit normalem Querschnitt. Den Schichtenstab behandeln die nächsten Abschnitte, auch mit Spannglied.
 
 ## Kriechen und Schwinden beim Schichtenstab
@@ -6388,7 +6423,7 @@ passen zu EN 1992-1-1, Gl. (5.46): $161{,}5$ gegen $162{,}3$ N/mm². Liegt es au
 Timoshenko-Stab fehlt. Eine unabhängige Querschnittsrechnung gibt dann $\sigma_p$ auf 0,02 N/mm² genau (Tests t132b). Mit Rissen stimmt die Krümmung mit einer
 Rechnung mit 400 Streifen auf 0,1 % überein, wenn der Riss langsam wächst ($M = 330$ kNm), auf 1,5 %. Dünnere Schichten verkleinern diesen Unterschied.
 
-**Grenzen.** Bauphasen mit einem Spannglied und Spannglieder ohne Verbund mit Kriechen gehen noch nicht. Fließt der Spannstahl, ist seine Relaxation nicht richtig
+**Grenzen.** Spannglieder ohne Verbund mit Kriechen gehen noch nicht. Bauphasen beschreibt Kapitel 17, „Spannglieder in Bauphasen“. Fließt der Spannstahl, ist seine Relaxation nicht richtig
 gerechnet. Unter Gebrauchslast kommt das nicht vor.
 
 ## Tabelle Spannglieder
@@ -6532,7 +6567,8 @@ ausgegeben. Jedes Spannglied hat in der Grafik in allen Lastfällen dieselbe Far
 **Beispiel.** Zweifeldträger mit zwei Spanngliedern SG 1 und SG 2 über beide Felder, Lastfall 1 spannt SG 1 mit
 $\sigma_{p0} = 100$ N/mm², Lastfall 2 spannt SG 2 mit 300 N/mm². In Lastfall 1 rechnen beide Spannglieder in $A_i$ und
 $I_i$ mit, ausgegeben wird nur SG 1; in Lastfall 2 nur SG 2. Eine Kombination mit beiden Lastfällen zeigt beide.
-Soll ein Spannglied erst später zum Querschnitt gehören (eingebaut in einer späteren Bauphase), geht das noch nicht.
+Ein Spannglied gehört zum Querschnitt, sobald der Stab eingebaut ist, auch wenn du es erst in einer späteren Bauphase spannst (Kapitel 17,
+„Spannglieder in Bauphasen“).
 
 ## Spannglied ohne Verbund
 
@@ -6735,7 +6771,7 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 **Was es noch nicht gibt.**
 
 - Vorspannung mit nachträglichem Verbund,
-- Bauphasen mit Spanngliedern, Kriechen und Schwinden mit Spanngliedern ohne Verbund,
+- Bauphasen, Kriechen und Schwinden mit Spanngliedern ohne Verbund,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.
 

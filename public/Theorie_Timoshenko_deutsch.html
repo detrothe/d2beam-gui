@@ -383,9 +383,11 @@ Antwortspektrum</a></li>
 ausbauen</a></li>
 <li><a href="#bauphasen-beim-schichtenstab" id="toc-bauphasen-beim-schichtenstab"><span class="toc-section-number">17.3</span> Bauphasen beim
 Schichtenstab</a></li>
-<li><a href="#lage-beim-einbau" id="toc-lage-beim-einbau"><span class="toc-section-number">17.4</span> Lage beim Einbau</a></li>
-<li><a href="#lager-und-gelenke" id="toc-lager-und-gelenke"><span class="toc-section-number">17.5</span> Lager und Gelenke</a></li>
-<li><a href="#bauablauf-und-nachweiskombinationen" id="toc-bauablauf-und-nachweiskombinationen"><span class="toc-section-number">17.6</span> Bauablauf und
+<li><a href="#spannglieder-bauphasen" id="toc-spannglieder-bauphasen"><span class="toc-section-number">17.4</span> Spannglieder in
+Bauphasen</a></li>
+<li><a href="#lage-beim-einbau" id="toc-lage-beim-einbau"><span class="toc-section-number">17.5</span> Lage beim Einbau</a></li>
+<li><a href="#lager-und-gelenke" id="toc-lager-und-gelenke"><span class="toc-section-number">17.6</span> Lager und Gelenke</a></li>
+<li><a href="#bauablauf-und-nachweiskombinationen" id="toc-bauablauf-und-nachweiskombinationen"><span class="toc-section-number">17.7</span> Bauablauf und
 Nachweiskombinationen</a></li>
 </ul></li>
 <li><a href="#kriechen-und-schwinden" id="toc-kriechen-und-schwinden"><span class="toc-section-number">18</span> Kriechen und Schwinden</a>
@@ -2590,7 +2592,7 @@ Fließgelenke</td>
 </tr>
 <tr>
 <td style="text-align: left;">Bauzustände</td>
-<td style="text-align: center;">ja</td>
+<td style="text-align: center;">ja <sup>13</sup></td>
 <td style="text-align: center;">–</td>
 <td style="text-align: center;">ja</td>
 <td style="text-align: center;">ja <sup>13</sup></td>
@@ -2661,10 +2663,10 @@ Spanngliedern ohne Verbund</li>
 <li>nur Theorie I. Ordnung, linear, am Endsystem; nicht mit
 Spanngliedern ohne Verbund (Kapitel 23)</li>
 <li>nur für „Zug + Druck“; die Last steht in den Knoten</li>
-<li>nicht mit Spanngliedern; auch nichtlinear mit gerissenem Beton
-(Kapitel 17)</li>
-<li>mit Spanngliedern im Verbund, aber ohne Bauphasen; mit nichtlinearem
-Material auch mit gerissenem Beton (Kapitel 20)</li>
+<li>nicht mit Spanngliedern ohne Verbund; beim Schichtenstab auch
+nichtlinear mit gerissenem Beton (Kapitel 17)</li>
+<li>nicht mit Spanngliedern ohne Verbund; mit nichtlinearem Material
+auch mit gerissenem Beton (Kapitel 20)</li>
 </ol>
 <p>Verschiedene Stabarten darfst du in einem System mischen. Bei der
 Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
@@ -11014,10 +11016,68 @@ Ende dieser und der vorigen Phase.</p>
 Stahl entlastet, der vorher geflossen ist, oder Beton, der vorher auf
 Druck versagt hat, fehlt die bleibende Dehnung, und das Ergebnis ist
 dort nicht brauchbar. d2beam schreibt dann einen Hinweis mit den
-betroffenen Stäben ins Protokoll. Noch nicht möglich sind Bauphasen mit
-Spanngliedern. Kriechen und Schwinden gehen auch mit gerissenem Beton
-(Kapitel 20).</p>
-<h2 data-number="17.4" id="lage-beim-einbau"><span class="header-section-number">17.4</span> Lage beim Einbau</h2>
+betroffenen Stäben ins Protokoll. Kriechen und Schwinden gehen auch mit
+gerissenem Beton (Kapitel 20).</p>
+<h2 data-number="17.4" id="spannglieder-bauphasen"><span class="header-section-number">17.4</span> Spannglieder in Bauphasen</h2>
+<p>Spannglieder im Verbund kannst du beim Timoshenko-Stab und beim
+Schichtenstab mit Bauphasen rechnen, linear, mit Rissen und mit
+Kriechen, Schwinden und Relaxation (Kapitel 20). Gespannt wird in der
+Phase, in der du dem Lastfall mit der Vorspannung einen Faktor gibst. Am
+besten bekommt die Vorspannung jeder Phase einen eigenen Lastfall.</p>
+<p><strong>Sofortiger Verbund.</strong> Das Spannglied gehört zum
+Querschnitt, sobald der Stab eingebaut ist. Spannst du es erst in einer
+späteren Phase, rechnet d2beam es bis dahin als nicht gespannten Stahl
+im Verbund, der die Lasten der früheren Phasen mitträgt. Ein Hinweis im
+Protokoll sagt dir das. Bei einem Fertigteil aus dem Spannbett spannst
+du deshalb in der Phase, in der der Stab eingebaut wird. Einen Verbund,
+der erst nach dem Spannen entsteht (Hüllrohr später verpresst), gibt es
+noch nicht, ebenso Bauphasen mit Spanngliedern ohne Verbund.</p>
+<p>Die Relaxation beginnt mit dem Spannen, das Kriechen mit dem Einbau
+des Stabes.</p>
+<p><strong>Beispiel (Test t133d).</strong> Zwei Einfeldträger mit je
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math>
+m (30/60, C30/37,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_p = 10</annotation></semantics></math>
+cm² bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>p</mi></msub><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\bar z_p = 50</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1000</annotation></semantics></math>
+N/mm², 10 cm² Betonstahl unten) werden im Alter von 10 Tagen vorgespannt
+und mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">q = 20</annotation></semantics></math>
+kN/m belastet. Nach 28 Tagen werden sie über der Mittelstütze biegesteif
+verbunden, eine neue Last kommt nicht dazu. Im Augenblick des Verbindens
+ist das Stützmoment null. Danach will der Beton weiter kriechen, an der
+Stütze können sich die beiden Enden aber nicht mehr gegeneinander
+verdrehen. Dadurch entsteht ein Zwangmoment. Nach 50 Jahren ist die
+Auflagerkraft in der Mitte
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>213</mn><mo>,</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">213{,}19</annotation></semantics></math>
+kN statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>⋅</mo><mi>L</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">q\cdot L = 200</annotation></semantics></math>
+kN, das Stützmoment also</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>213</mn><mo>,</mo><mn>19</mn><mo>−</mo><mn>200</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mn>10</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mi>−</mi><mn>65</mn><mo>,</mo><mn>95</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kNm</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M_B = -\frac{(213{,}19 - 200)\cdot 10}{2} = -65{,}95\ \text{kNm} .
+</annotation></semantics></math></p>
+<p>Eine unabhängige Rechnung mit dem Kraftgrößenverfahren in jedem
+Zeitschritt gibt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>213</mn><mo>,</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">213{,}20</annotation></semantics></math>
+kN. Der Timoshenko-Stab kommt auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>212</mn><mo>,</mo><mn>79</mn></mrow><annotation encoding="application/x-tex">212{,}79</annotation></semantics></math>
+kN, bei ihm fehlt die Kopplung von Normalkraft und Biegung bei einem
+Spannglied mit Ausmitte.</p>
+<p><strong>Faktor auf den Bauablauf.</strong> Der Faktor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\gamma_G</annotation></semantics></math>
+gilt für Lasten, nicht für die Vorspannung. Lastfälle der Kategorie P
+behalten deshalb im Bauablauf den Faktor 1
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>P</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\gamma_P = 1</annotation></semantics></math>).
+Steht die Vorspannung in einem Lastfall ohne diese Kategorie, wird sie
+mit vergrößert, und im Protokoll steht ein Hinweis.</p>
+<p><strong>Zuwachs der Bauphase.</strong> Die Grafik „Spannglieder σ_p“
+zeigt mit diesem Häkchen nur die Änderung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_p</annotation></semantics></math>
+in der gewählten Phase, also neue Lasten, Umlagerung und Verluste
+zusammen. Verluste liegen auf der Oberseite des Stabes.</p>
+<h2 data-number="17.5" id="lage-beim-einbau"><span class="header-section-number">17.5</span> Lage beim Einbau</h2>
 <p>Ein neuer Stab wird zwischen den <strong>verschobenen</strong> Lagen
 seiner Knoten eingebaut, Sollkoordinate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐗</mi><annotation encoding="application/x-tex">\mathbf{X}</annotation></semantics></math>
@@ -11152,7 +11212,7 @@ kN:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>A</mi></msub><mo>=</mo><mn>100</mn><mo>⋅</mo><mn>4</mn><mo>+</mo><mn>250</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>09738</mn><mo>+</mo><mn>297</mn><mo>,</mo><mn>72</mn><mo>=</mo><mn>722</mn><mo>,</mo><mn>06</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">m</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
 M_A = 100\cdot 4 + 250\cdot 0{,}09738 + 297{,}72 = 722{,}06\ \mathrm{kNm} .
 </annotation></semantics></math></p>
-<h2 data-number="17.5" id="lager-und-gelenke"><span class="header-section-number">17.5</span> Lager und Gelenke</h2>
+<h2 data-number="17.6" id="lager-und-gelenke"><span class="header-section-number">17.6</span> Lager und Gelenke</h2>
 <p><strong>Lager setzen und entfernen.</strong> Ein Lager mit Bauphase
 wird intern wie ein starres Lager mit Ausfall behandelt (Abschnitt
 15.2): Die Richtung ist frei und bekommt eine sehr steife Feder,
@@ -11238,7 +11298,7 @@ M_B = 0 - \frac{q\cdot L^2}{8} = -45\ \mathrm{kNm}, \qquad B = 2 \cdot \frac{q\c
 kNm und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">B = 150</annotation></semantics></math>
 kN.</p>
-<h2 data-number="17.6" id="bauablauf-und-nachweiskombinationen"><span class="header-section-number">17.6</span> Bauablauf und
+<h2 data-number="17.7" id="bauablauf-und-nachweiskombinationen"><span class="header-section-number">17.7</span> Bauablauf und
 Nachweiskombinationen</h2>
 <p><strong>Ausgangszustand.</strong> Eine Kombination kann vom
 „Bauablauf, Ende von
@@ -11293,6 +11353,8 @@ kN/m am fertigen Träger):
 kNm. Das gilt streng nur, solange alles linear ist; mit Kriechen oder
 Fließen läuft der vergrößerte Bauablauf tatsächlich mit den vergrößerten
 Lasten durch.</p>
+<p>Lastfälle der Kategorie P (Vorspannung) behalten den Faktor 1, siehe
+Abschnitt „Spannglieder in Bauphasen“.</p>
 <p>Haben die Lastfälle eine Kategorie (Lastfalltabelle, Abschnitt 19.5),
 kann im selben Dialog ein zweiter Faktor für die
 <strong>veränderlichen</strong> Lastfälle des Bauablaufs angegeben
@@ -12189,8 +12251,9 @@ gibt es, siehe Abschnitt „Vorspannung mit sofortigem Verbund und
 Spannschloss“ unten, dazu Spannglieder ohne Verbund, auch mit
 nichtlinearem Material und nach Th. II. O. (Abschnitte „Spannglied ohne
 Verbund“).</li>
-<li>Bauphasen gibt es ohne Spannglieder, auch mit gerissenem Beton
-(Kapitel 17, „Bauphasen beim Schichtenstab“).</li>
+<li>Bauphasen gibt es auch mit gerissenem Beton und mit Spanngliedern im
+Verbund (Kapitel 17, „Bauphasen beim Schichtenstab“ und „Spannglieder in
+Bauphasen“).</li>
 <li>Kriechen und Schwinden gibt es auch mit gerissenem Beton und mit
 Spanngliedern im Verbund, dort mit der Relaxation des Spannstahls
 (Abschnitte „Kriechen und Schwinden beim Schichtenstab“, „Kriechen und
@@ -13971,11 +14034,10 @@ mm und
 auf
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>250</mn><mo>+</mo><mn>500</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>05954</mn><mo>=</mo><mn>279</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">250 + 500\cdot 0{,}05954 = 279{,}8</annotation></semantics></math>
 kNm (Test t124j).</p>
-<p><strong>Grenzen.</strong> Nicht möglich sind Bauphasen zusammen mit
-einem Spannglied, Spannglieder ohne Verbund mit Kriechen sowie Kriechen
-beim Rubin-Stab und beim Bernoulli-Stab mit normalem Querschnitt. Den
-Schichtenstab behandeln die nächsten Abschnitte, auch mit
-Spannglied.</p>
+<p><strong>Grenzen.</strong> Nicht möglich sind Spannglieder ohne
+Verbund mit Kriechen sowie Kriechen beim Rubin-Stab und beim
+Bernoulli-Stab mit normalem Querschnitt. Den Schichtenstab behandeln die
+nächsten Abschnitte, auch mit Spannglied.</p>
 <h2 data-number="20.14" id="kriechen-und-schwinden-beim-schichtenstab"><span class="header-section-number">20.14</span> Kriechen und Schwinden beim
 Schichtenstab</h2>
 <p>Beim Schichtenstab verfolgt d2beam den Beton in jeder Höhe für sich.
@@ -14478,10 +14540,10 @@ einer Rechnung mit 400 Streifen auf 0,1 % überein, wenn der Riss langsam
 wächst
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">M = 330</annotation></semantics></math>
 kNm), auf 1,5 %. Dünnere Schichten verkleinern diesen Unterschied.</p>
-<p><strong>Grenzen.</strong> Bauphasen mit einem Spannglied und
-Spannglieder ohne Verbund mit Kriechen gehen noch nicht. Fließt der
-Spannstahl, ist seine Relaxation nicht richtig gerechnet. Unter
-Gebrauchslast kommt das nicht vor.</p>
+<p><strong>Grenzen.</strong> Spannglieder ohne Verbund mit Kriechen
+gehen noch nicht. Bauphasen beschreibt Kapitel 17, „Spannglieder in
+Bauphasen“. Fließt der Spannstahl, ist seine Relaxation nicht richtig
+gerechnet. Unter Gebrauchslast kommt das nicht vor.</p>
 <h2 data-number="20.17" id="tabelle-spannglieder"><span class="header-section-number">20.17</span> Tabelle Spannglieder</h2>
 <p>Für jeden Lastfall und jede Kombination zeigt die Ausgabe (und das
 PDF) nach den Schichtspannungen je Spannglied eine Tabelle entlang des
@@ -14821,9 +14883,10 @@ Spannglieder in
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>i</mi></msub><annotation encoding="application/x-tex">I_i</annotation></semantics></math>
 mit, ausgegeben wird nur SG 1; in Lastfall 2 nur SG 2. Eine Kombination
-mit beiden Lastfällen zeigt beide. Soll ein Spannglied erst später zum
-Querschnitt gehören (eingebaut in einer späteren Bauphase), geht das
-noch nicht.</p>
+mit beiden Lastfällen zeigt beide. Ein Spannglied gehört zum
+Querschnitt, sobald der Stab eingebaut ist, auch wenn du es erst in
+einer späteren Bauphase spannst (Kapitel 17, „Spannglieder in
+Bauphasen“).</p>
 <h2 data-number="20.20" id="spannglied-ohne-verbund"><span class="header-section-number">20.20</span> Spannglied ohne Verbund</h2>
 <p>Ein Spannglied ohne Verbund (Monolitze) liegt im Hüllrohr und ist nur
 an seinen beiden Enden verankert. Dazwischen kann es gleiten. Du wählst
@@ -15225,8 +15288,8 @@ Stabes.</p>
 <p><strong>Was es noch nicht gibt.</strong></p>
 <ul>
 <li>Vorspannung mit nachträglichem Verbund,</li>
-<li>Bauphasen mit Spanngliedern, Kriechen und Schwinden mit
-Spanngliedern ohne Verbund,</li>
+<li>Bauphasen, Kriechen und Schwinden mit Spanngliedern ohne
+Verbund,</li>
 <li>Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die
 Hauptspannungen sind nur eine Anzeige,</li>
 <li>Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab

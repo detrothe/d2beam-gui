@@ -11,7 +11,7 @@ import { pdelta_lager, pdelta_stab } from "./zv_pdelta";
 import { laststeigerung, bau_zustand_komb, bau_stab_status, bau_lager_gesetzt, bau_gelenk_status } from "./rechnen_ergebnisse";
 import { type TLaststeigerung } from "./rechnen_typen";
 import { el_gruppe, el_name } from './elementnamen';
-import { spann_tabellen } from './ausgabe_schicht';
+import { spann_tabellen, spann_tabellen_zuwachs } from './ausgabe_schicht';
 import { kurve_wert, spannglied_im_stab, spannglied_kurve, spannglied_pruefen, spannglieder } from './spannglied';
 import { msg, str } from '@lit/localize';
 import Two from 'two.js'
@@ -1624,14 +1624,19 @@ function draw_spannungslinien(two: Two) {
 // eingeprägte Vorspannung σ_p0 mit Übertragungslänge gestrichelt; der Abstand der Linien ist Δσ_p aus dem Verbund
 // (mit Zeitschritten einschließlich der Verluste aus Kriechen, Schwinden und Relaxation).
 // Nur für einen Lastfall bzw. eine Kombination (nicht für die Umhüllende). Werte mit der Maus.
+// Bauzustände: mit „Zuwachs der Bauphase“ nur die Änderung in dieser Phase.
 //--------------------------------------------------------------------------------------------------------
 const FARBEN_SPANN = ['#7b1fa2', '#00897b', '#e65100', '#5d4037', '#1565c0']
 
 function draw_spannglieder(two: Two) {
     const { lf_index, nLoop, th2 } = sg_auswahl()
     if (nLoop > 1) return
-    const tabellen = spann_tabellen(lf_index, show_gleichgewichtSG, th2, 11, false)
-    const bau_k = bau_ikomb()
+    const bau_k = bau_ikomb(), bau_a = bau_ausgang()
+    let tabellen: ReturnType<typeof spann_tabellen>
+    if (bau_a >= 0) tabellen = spann_tabellen_zuwachs(lf_index, bau_a, show_gleichgewichtSG, th2, 11)
+    else tabellen = spann_tabellen(lf_index, show_gleichgewichtSG, th2, 11, false)
+    let sigma_name = 'σp', P_name = 'P'
+    if (bau_a >= 0) { sigma_name = 'Δσp'; P_name = 'ΔP' }
     let smax = 0.0
     for (const t of tabellen) for (const z of t.zeilen) smax = Math.max(smax, Math.abs(z.sp), Math.abs(z.s0))
     if (!(smax > 0.0)) return
@@ -1674,9 +1679,11 @@ function draw_spannglieder(two: Two) {
                 werte.push(new TWerte())
                 werte[index_werte].x = px
                 werte[index_werte].z = pz
-                werte[index_werte].wert = t.name + ': σp = ' + myFormat(z.sp, 1, 1) + ' N/mm², P = ' + myFormat(z.P, 1, 1) + ' kN'
+                werte[index_werte].wert = t.name + ': ' + sigma_name + ' = ' + myFormat(z.sp, 1, 1) + ' N/mm², ' + P_name + ' = ' + myFormat(z.P, 1, 1) + ' kN'
                 index_werte++
-                if (z.sp > gr.wert) {
+                // Zuwachs: auch ein Verlust kann die größte Änderung sein
+                const groesser = bau_a >= 0 ? gr.wert === -Infinity || Math.abs(z.sp) > Math.abs(gr.wert) : z.sp > gr.wert
+                if (groesser) {
                     const [tx, tz] = punkt(z.x, Math.max(z.sp, z.s0) * sf)   // Text unter beiden Linien
                     gr = { wert: z.sp, x: px, z: pz, tx, tz, P: z.P }
                 }
@@ -1686,7 +1693,7 @@ function draw_spannglieder(two: Two) {
         const kreis = two.makeCircle(gr.x, gr.z, 3 / devicePixelRatio, 10)
         kreis.fill = farbe
         kreis.stroke = 'none'
-        const txt = two.makeText(t.name + ': max σp = ' + myFormat(gr.wert, 1, 1) + ' N/mm² (P = ' + myFormat(gr.P, 1, 1) + ' kN)',
+        const txt = two.makeText(t.name + ': max ' + sigma_name + ' = ' + myFormat(gr.wert, 1, 1) + ' N/mm² (' + P_name + ' = ' + myFormat(gr.P, 1, 1) + ' kN)',
             gr.tx + 6, gr.tz + 6, style_txt_werte)
         txt.fill = farbe
         txt.alignment = 'left'

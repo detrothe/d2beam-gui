@@ -4720,9 +4720,6 @@ m = riss127("t127b9", [30.0, 0.0], [["B1", "1", "1"], ["B2", "", ""], ["direkt",
 m.d["THIIO_flag"] = "1"; m.d["epsForce_tol"] = "1e-8"
 m.knotenlast(2, 2, -300.0, 0.0)
 m.d["kombination_nl"] = [bau(knl(n=10)), bau(knl(ausgang=1, n=10), lager_aus="2"), knl(n=10)]; m.save("t127b9_riss_hilfslager_th2.d2beam")
-# Meldung: Spannglied mit Bauphasen bleibt beim Schichtenstab gesperrt
-d = json.load(open("t59a_spann_gerade.d2beam")); d["bauablauf"] = json.load(open("t127b1_riss_eine_phase.d2beam"))["bauablauf"]
-json.dump(d, open("t127m2_meldung_spannglied.d2beam", "w"), indent=1)
 
 # t128: Th. II. O., Stab an einen schon verschobenen Knoten einbauen (nachrechnung/t128_nachrechnung.py). Stiel A(0,0)-B(0,-4)
 #       eingespannt, EI = 48000, B1: H = 100 kN und P1 am Kopf; B2: a Riegel B-C(6,-4) mit V = 50 kN an C,
@@ -4954,6 +4951,89 @@ for _n, _dphi in (("t132d1_balken", 0.05), ("t132d2_balken_halber_schritt", 0.02
     m = spann132(_n, 0.0, L=10.0, nTeil=10, dphi=_dphi, dz=2)
     m.d["spannglieder"][0]["punkte"] = [{"s": s_, "z": z_, "waagerecht": w_, "w": a_} for s_, z_, w_, a_ in _PP]
     m.streckenlast([e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][0], 1, 1, 34.0, 34.0); m.save(_n + ".d2beam")
-#   m) Meldung: Spannglied und Bauphasen
-d = json.load(open("t132c6_ungerissen.d2beam")); bau(d["kombination_nl"][0])
-json.dump(d, open("t132m1_meldung_bauphasen.d2beam", "w"), indent=1)
+
+# t133: Spannglied im Verbund mit Bauphasen (Stufe K4, zweiter Teil). Querschnitt, Spannglied und Beton wie t124 (Felder je 10 m, LF 1
+#   Vorspannung, LF 2 q = 20 kN/m), _t Timoshenko-Stab, _s Schichtenstab 2, _n Schichtenstab 2 in der nichtlinearen Rechnung
+#   a) eine Bauphase mit Kriechen, Schwinden und Relaxation = direkte Rechnung (K1), Spannglied exzentrisch
+#   b) 20 m mit Hilfslager in der Mitte, in B2 entfernt = direkte Rechnung am Endsystem (K1), ohne Zeit; b2 Th. II. O. mit F = 500 kN
+#   c) feldweise: B1 Feld 1 mit Vorspannung und Last, 28 Tage, B2 Feld 2 eingebaut, 18250 Tage; Spannglied in der Schwerachse: _s wie _t
+#   d) zwei Einfeldträger mit exzentrischem Spannglied, nach 28 Tagen über der Stütze biegesteif verbunden: Zwang nur aus dem Kriechen
+#   h) erst in B2 gespannt, ohne Zeit = direkt, Hinweis; i) Kombination ab B1 mit 1,35 auf den Bauablauf: Lastfall 1 mit Kategorie P
+#      bleibt bei 1,0 (wie K2 direkt mit 1,0 P + 1,35 q); i2 ohne Kategorie: Hinweis
+def bau133(name, kombis, knls, arten="ts", punkte=_PG, bet=_B124, aendern=None, **kw):
+    for art in arten:
+        m = zeit124(name + "_" + art, punkte, bet, **kw)
+        m.d["version"] = 27; m.d["epsForce_tol"] = "1e-9"
+        m.d["combination"] = kombis; m.d["ncombinations"] = len(kombis)
+        m.d["kombination_nl"] = knls()
+        if aendern: aendern(m)
+        if art != "t": _schicht129(m.d)
+        if art == "n": m.d["matprop_flag"] = "1"
+        m.save(name + "_" + art + ".d2beam")
+def dauer133(k, tage):
+    k.update({"dauer": tage, "dphi": 0.02})
+    return k
+bau133("t133a_eine_phase", [["B1", "1", "1"], ["direkt", "1", "1"]], lambda: [bau(dauer133(knl(), 18250)), dauer133(knl(), 18250)],
+       "tsn", relax=(2, 2.5))
+_P20 = [(0, 30, False, 0.5), (10, 50, True, 0.5), (20, 30, False, 0.5)]
+def _zuwachs133(m): m.d["apptest"] = {"spann_zuwachs": [[2, 1]], "bau_grafik": [[2, True]], "pdf": True}
+bau133("t133b1_hilfslager", [["B1", "1", "1"], ["B2", "", ""], ["direkt", "1", "1"]], lambda: [bau(knl()), bau(knl(ausgang=1), lager_aus="2"), knl()],
+       "tsn", punkte=_P20, staebe=2, aendern=_zuwachs133)
+bau133("t133b2_hilfslager_th2", [["B1", "1", "1"], ["B2", "", ""], ["direkt", "1", "1"]],
+       lambda: [bau(knl()), bau(knl(ausgang=1), lager_aus="2"), knl()], "ts", punkte=_P20, staebe=2, nTeil=4, th2=True, F=500.0)
+def _feldweise133(m):
+    """Lastfälle je Feld: 1 P und 2 q in Feld 1, 3 P und 4 q in Feld 2"""
+    m.d.update({"nloadcases": 4, "max_Lastfall": 4, "loadcases": [[""]] * 4})
+    st = [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][1]
+    for l in st["elast"]: l["lastfall"] += 2
+bau133("t133c_feldweise", [["B1", "1", "1", "", ""], ["B2", "", "", "1", "1"]],
+       lambda: [bau(dauer133(knl(), 28), ein="1"), bau(dauer133(knl(ausgang=1), 18250), ein="2")],
+       punkte=[(0, 30, False, 0.5), (20, 30, False, 0.5)], stahl=False, relax=(2, 2.5), staebe=2, aendern=_feldweise133)
+def _gelenk133(m):
+    st = [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][1]
+    st["gelenk"] = [0, 0, 1, 0, 0, 0]; st["nGelenke"] = 1
+    m.d["apptest"] = {"spann_zuwachs": [[2, 1]], "pdf": True}
+bau133("t133d_zwang_kriechen", [["B1", "1", "1"], ["B2", "", ""]],
+       lambda: [bau(dauer133(knl(), 28)), bau(dauer133(knl(ausgang=1), 18250), gelenk_zu="2a")],
+       punkte=[(0, 50, False, 0.5), (20, 50, False, 0.5)], relax=(2, 2.5), staebe=2, nTeil=4, aendern=_gelenk133)
+bau133("t133h_spaeter_gespannt", [["B1", "", "1"], ["B2", "1", ""], ["direkt", "1", "1"]], lambda: [bau(knl()), bau(knl(ausgang=1)), knl()],
+       aendern=lambda m: m.d.update({"apptest": {"spann_zuwachs": [[2, 1]]}}))
+def _kategorie133(m): m.d["loadcases"] = [["Vorspannung", "P", "", "", "", "", "true", ""], ["Eigengewicht", "G", "", "", "", "", "true", ""]]
+for _n, _k in (("t133i_faktor_kategorie_p", _kategorie133), ("t133i2_faktor_ohne_kategorie", None)):
+    bau133(_n, [["B1", "1", "1"], ["1,35", "", ""], ["direkt", "1", "1.35"]],
+           lambda: [bau(knl()), dict(knl(ausgang=1), faktor_bau=1.35), knl()], "ts" if _k else "s", aendern=_k)
+#   e) gerissen: t132c4 (M = 150 kNm mit Zeit, danach 420 kNm) als Bauphasen = Kette von Kombinationen
+d = json.load(open("t132c4_kette.d2beam")); _k1, _k2 = d["kombination_nl"]
+d["kombination_nl"] = [bau(_k1), bau(_k2)]; bauablauf_umwandeln(d); json.dump(d, open("t133e_gerissen_wie_kette.d2beam", "w"), indent=1)
+#   f) gerissen, Einfeldträger 10 m, q = 48 kN/m, Parabel: Hilfslager in der Mitte ausgebaut wie direkt (K1); f2 Th. II. O.
+#   g) wie f mit Kriechen, Schwinden und Relaxation: 28 Tage mit Hilfslager, 18250 Tage ohne; g2 halbe Schrittweite
+def balken133(name, knls, kombis, q=48.0, th2=False):
+    m = spann132(name, 0.0, L=10.0, nTeil=10, dz=2, kombis=kombis, th2=th2)
+    m.d["spannglieder"][0]["punkte"] = [{"s": s_, "z": z_, "waagerecht": w_, "w": a_} for s_, z_, w_, a_ in _PP]
+    st = [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][0]
+    m.d["elements"].remove(st)
+    c = m.knoten(5, 0)
+    for i, j in ((0, c), (c, 1)):
+        t = m.stab(i, j, nTeil=6); m.schicht(t); vorspannung(m, t, 1, 1000.0); m.streckenlast(t, 1, 1, q, q)
+    m.lager(c, (0, 1, 0))
+    m.d["kombination_nl"] = knls; m.d["ncombinations"] = len(kombis)
+    return m
+for _n, _th2 in (("t133f_gerissen_hilfslager", False), ("t133f2_gerissen_hilfslager_th2", True)):
+    m = balken133(_n, [bau(knl()), bau(knl(ausgang=1), lager_aus="3"), knl()], [["B1", "1"], ["B2", ""], ["direkt", "1"]], th2=_th2)
+    m.d["apptest"] = {"spann_zuwachs": [[2, 1]]}; m.save(_n + ".d2beam")
+for _n, _dphi in (("t133g_gerissen_zeit", 0.05), ("t133g2_gerissen_zeit_halber_schritt", 0.025)):
+    _k1, _k2 = knl(), knl(ausgang=1)
+    _k1.update({"dauer": 28, "dphi": _dphi}); _k2.update({"dauer": 18250, "dphi": _dphi})
+    m = balken133(_n, [bau(_k1), bau(_k2, lager_aus="3")], [["B1", "1"], ["B2", ""]])
+    m.save(_n + ".d2beam")
+#   k) Zeitverlauf aus dem Ausgangszustand: b1 mit Masse 10 t in der Mitte, Sprungkraft LF 3; aus B2 (_a) = aus der direkten Rechnung K1 (_d)
+def _dynamik133(ausgang):
+    def aendern(m):
+        m.d.update({"nloadcases": 3, "max_Lastfall": 3, "loadcases": [[""]] * 3, "stadyn": "1", "dyn_neigv": 2, "eig_solver": "0"})
+        knotenmasse(m, 1, 10.0, 1.0e-6); m.knotenlast(1, 3, 0.0, 10.0)
+        m.d["zeitverlauf"] = zv(kraft_lf=3, xi=0.0, dt=0.002, dauer=1.0, tabelle_k=50, kontrollknoten="2", kontroll_richtung=1,
+                                ausgang_art="kombination", ausgang_nr=ausgang)
+    return aendern
+for _n, _a in (("t133k_zeitverlauf_a", 2), ("t133k_zeitverlauf_d", 3)):
+    bau133(_n, [["B1", "1", "1", ""], ["B2", "", "", ""], ["direkt", "1", "1", ""]], lambda: [bau(knl()), bau(knl(ausgang=1), lager_aus="2"), knl()],
+           punkte=_P20, staebe=2, aendern=_dynamik133(_a))

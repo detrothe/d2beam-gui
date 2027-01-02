@@ -519,6 +519,18 @@ for (const f of files) {
         r.p.forEach((p, k) => { txt += 'HS' + tab + iel + tab + f(x) + tab + (k + 1) + tab + [p.zbar, p.sx, p.tau, p.s1, p.s2, p.theta * 180 / Math.PI].map(f).join(tab) + tab + (p.biegeriss ? 1 : 0) + nl; });
       }
     }
+    // Bauzustände (Modell-Feld apptest.spann_zuwachs: [[Kombination, Ausgangszustand], …]): Zuwachs der Spannglieder in der Phase,
+    // SPZW Spannglied Element x σp0 Δσp,c+s Δσp,r σp
+    const spzw = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).spann_zuwachs ?? [])};
+    if (spzw.length > 0) {
+      const url = performance.getEntriesByType('resource').map(e => e.name).find(n => n.includes('/src/pages/ausgabe_schicht.ts'));
+      const g = await import(url);
+      for (const [k, vor] of spzw) {
+        for (const t of g.spann_tabellen_zuwachs(k - 1, vor - 1, true, true, 3)) {
+          for (const z of t.zeilen) txt += 'SPZW' + tab + t.name + tab + z.elem + tab + [z.x, z.s0, z.cs, z.pr, z.sp].map((v) => v.toFixed(4)).join(tab) + nl;
+        }
+      }
+    }
     // Antwortspektrum (Modell-Feld apptest.spektrum: [{id, p, r, T: […]}, …]; ohne id das aus der Datei gelesene Spektrum):
     // SPK id r T S_d[m/s²]; dazu SPKD = Eintrag für die Datei nach dem Einlesen
     const spk = ${JSON.stringify((JSON.parse(inhalt).apptest ?? {}).spektrum ?? [])};

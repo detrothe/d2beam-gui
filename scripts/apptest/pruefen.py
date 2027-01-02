@@ -6372,8 +6372,6 @@ for _a in 'sn':
 for _m, _soll in (('t127b7_fliessen_entlasten', 1.0), ('t127b8_fliessen_ohne_entlasten', 0.0), ('t127b4_riss_zwei_kombinationen', 0.0)):
     PRUEFUNGEN.append((_m, 'Hinweis „Entlastung nach dem Fließen“', _soll, 0.0, lambda z: float(zaehle(z, 'der vorher geflossen ist') > 0)))
 PRUEFUNGEN.append(('t127b7_fliessen_entlasten', 'Entlastung: volle Last in B2 erreicht, keine Meldung', 0.0, 0.0, lambda z: float(zaehle(z, 'die Last konnte nicht voll aufgebracht werden'))))
-for _m, _text in (('t127m2_meldung_spannglied', 'Schichtenstab mit Spannglied: Bauphasen kommen'),):
-    PRUEFUNGEN.append((_m, f'Meldung „{_text} …“', 1.0, 0.0, lambda z, t=_text: float(zaehle(z, t) > 0)))
 
 # t128: Th. II. O., Stab an einen schon verschobenen Knoten einbauen, Sollwerte aus nachrechnung/t128_nachrechnung.py
 for _m, _ma, _mb, _ub1, _ub2 in (('t128a1', 722.062, 297.717, 45.663, 97.381), ('t128a2', 702.514, 297.778, 44.444, 94.719),
@@ -6608,7 +6606,104 @@ PRUEFUNGEN.append(('t132c7_stuetze', 'Stütze mit Spannglied, Th. II. O.: w am E
 PRUEFUNGEN.append(('t132c9_unendlich', 't = ∞: Relaxation, Endwert nach 500 000 h [N/mm²]', -21.813, 0.05, lambda z: sg_tab(z, _K124, 3.0, 7)))
 PRUEFUNGEN.append(('t132c1_gerissen', 'PDF: Tabelle Spannglieder mit Δσ_p,c+s', 1.0, 0.0, lambda z: float(zaehle(z[z.index('=====PDF====='):], 'Zeitschritten gerechnet: Δσ_p,c+s') > 0)))
 PRUEFUNGEN.append(('t132d2_balken_halber_schritt', 'halbe Schrittweite: Durchbiegung gegen d1 [mm]', 0.0, 0.05, lambda z: _verlauf131(z)[-1][2] - _verlauf131(zwilling('t132d1_balken'))[-1][2]))
-PRUEFUNGEN.append(('t132m1_meldung_bauphasen', 'Meldung „Schichtenstab mit Spannglied: Bauphasen …“', 1.0, 0.0, lambda z: float(zaehle(z, 'Schichtenstab mit Spannglied: Bauphasen kommen') > 0)))
+
+# t133: Spannglied im Verbund mit Bauphasen (V4.29.0), Kommentare in modelle.py
+_K133 = '## Kombination 2'
+_A133 = {'t': 'Timoshenko', 's': 'Schichtenstab 2', 'n': 'Schichtenstab 2, nichtlineare Rechnung'}
+def _selbst133(modell, text, von, nach):
+    """zwei Kombinationen desselben Modells müssen gleich sein"""
+    PRUEFUNGEN.append((modell, text + ': größte Abweichung', 0.0, 0.0101, lambda z: _abstand127(z, z, {f'Kombination {von}': f'Kombination {nach}'})))
+    for i, t in ((5, 'Δσ_p'), (6, 'σ_p (ohne Zeit) bzw. Δσ_p,c+s')):
+        PRUEFUNGEN.append((modell, f'{text}: {t} [N/mm²]', 0.0, 0.0101,
+                           lambda z, i=i: sg_tab(z, f'## Kombination {von}', 5.0, i) - sg_tab(z, f'## Kombination {nach}', 5.0, i)))
+for _a in 'tsn':
+    _selbst133('t133a_eine_phase_' + _a, f'{_A133[_a]}: eine Bauphase wie direkt', 1, 2)
+    _selbst133('t133b1_hilfslager_' + _a, f'{_A133[_a]}: Hilfslager entfernt wie direkt', 2, 3)
+for _a in 'ts':
+    _selbst133('t133b2_hilfslager_th2_' + _a, f'{_A133[_a]}: Hilfslager entfernt, Th. II. O. wie direkt', 2, 3)
+    _selbst133('t133h_spaeter_gespannt_' + _a, f'{_A133[_a]}: erst in B2 gespannt wie direkt', 2, 3)
+    PRUEFUNGEN.append(('t133h_spaeter_gespannt_' + _a, 'Hinweis „erst in Bauphase 2 gespannt“', 1.0, 0.0, lambda z: float(zaehle(z, 'wird erst in Bauphase 2 gespannt'))))
+    _selbst133('t133i_faktor_kategorie_p_' + _a, f'{_A133[_a]}: 1,35 auf den Bauablauf, Kategorie P bleibt 1,0, wie direkt', 2, 3)
+    PRUEFUNGEN.append(('t133i_faktor_kategorie_p_' + _a, 'kein Hinweis zum Faktor', 0.0, 0.0, lambda z: float(zaehle(z, 'enthält die Vorspannung eines Spannglieds'))))
+    PRUEFUNGEN.append(('t133a_eine_phase_' + _a, 'kein Hinweis „erst in … gespannt“', 0.0, 0.0, lambda z: float(zaehle(z, 'wird erst in'))))
+PRUEFUNGEN.append(('t133i2_faktor_ohne_kategorie_s', 'Hinweis: Vorspannung mit 1,35', 1.0, 0.0, lambda z: float(zaehle(z, 'enthält die Vorspannung eines Spannglieds'))))
+PRUEFUNGEN.append(('t133i2_faktor_ohne_kategorie_s', 'σ_p0 mit 1,35 [N/mm²]', 1350.0, 0.01, lambda z: sg_tab(z, _K133, 5.0, 4)))
+# feldweise: in der Schwerachse gleich, Feld 2 fehlt in B1
+PRUEFUNGEN.append(('t133c_feldweise_s', 'feldweise, Spannglied in der Schwerachse: Schichtenstab wie Timoshenko: größte Abweichung', 0.0, 0.0101,
+                   lambda z: _abstand127(zwilling('t133c_feldweise_t'), z)))
+for _i, _t in ((6, 'Δσ_p,c+s'), (7, 'Δσ_p,r'), (8, 'σ_p')):
+    PRUEFUNGEN.append(('t133c_feldweise_s', f'{_t} in Feld 2 wie Timoshenko [N/mm²]', 0.0, 0.0101,
+                       lambda z, i=_i: sg_tab(z, _K133, 15.0, i) - sg_tab(zwilling('t133c_feldweise_t'), _K133, 15.0, i)))
+for _a in 'ts':
+    PRUEFUNGEN.append(('t133c_feldweise_' + _a, 'größtes s in der Spanngliedtabelle von B1 [m]: nur Feld 1', 10.0, 0.0,
+                       lambda z: max(zahl(r[2]) for r in tabelle(ab_ueberschrift(z, _K124), 'Spannglied SG1 '))))
+# d) Zwang nur aus dem Kriechen nach dem Verbinden, Querschnitt mit Kopplung (Kraftgrößenverfahren je Zeitschritt)
+def _verbunden133(t1=28.0, t2=18278.0, q=20.0, n=100):
+    """Stützmoment von zwei Einfeldträgern 10 m, im Alter 10 Tage vorgespannt und belastet, t1 Tage später biegesteif verbunden:
+    ab dann ∫ x/L (κ − κ(t1)) dx = 0. Rückgabe X und σ_p über der Stütze und am Trägerende"""
+    w1, w2 = (322 + 13 * math.sqrt(70)) / 900, (322 - 13 * math.sqrt(70)) / 900
+    a, b = math.sqrt(5 - 2 * math.sqrt(10 / 7)) / 3, math.sqrt(5 + 2 * math.sqrt(10 / 7)) / 3
+    gp = [(5 * (1 + s), w) for s, w in ((0.0, 128 / 225), (-a, w1), (a, w1), (-b, w2), (b, w2))]
+    M0 = lambda x: q * x * (10 - x) / 2
+    kw = dict(zp=0.5, stahl=_ST124, relax=True)
+    punkte = gp + [(10.0, 0.0), (0.0, 0.0)]                 # dazu Stütze und Trägerende, Gewicht 0
+    qs = [_Schnitt124(**kw) for _ in punkte]
+    for s, (x, _) in zip(qs, punkte): s.beginn(0.0, M0(x))
+    zeiten = lambda ta, tb: [10 + ta + 10 ** (-3 + (math.log10(tb - ta) + 3) * i / n) for i in range(n + 1)]
+    for t in zeiten(0.0, t1):
+        for s, (x, _) in zip(qs, punkte): s.schritt(t, 0.0, M0(x), True)
+    kap1 = [s.kap for s in qs]
+    X = 0.0
+    for t in zeiten(t1, t2):
+        f = lambda X: sum(w * x / 10 * (s.schritt(t, 0.0, M0(x) + X * x / 10) - k) for s, (x, w), k in zip(qs, punkte, kap1))
+        X0, X1 = X, X + 10.0
+        for _ in range(4):
+            f0, f1 = f(X0), f(X1)
+            X0, X1 = X1, X1 - f1 * (X1 - X0) / (f1 - f0) if f1 != f0 else X1
+            if abs(X1 - X0) < 1e-9: break
+        X = X1
+        for s, (x, _) in zip(qs, punkte): s.schritt(t, 0.0, M0(x) + X * x / 10, True)
+    return X, qs[-2].ergebnis(), qs[-1].ergebnis()
+_X133, _st133, _en133 = _verbunden133()
+for _a, _tol in (('s', 0.03), ('t', 0.6)):                  # Timoshenko: Kopplung der Dehnung mit der Krümmung vernachlässigt
+    PRUEFUNGEN.append(('t133d_zwang_kriechen_' + _a, 'nach 28 Tagen verbunden: Auflagerkraft B = q L − 2 X/L [kN]', 200 - 2 * _X133 / 10, _tol,
+                       lambda z: wert(z, 'Lagerreaktionen', '2', 2, _K133)))
+PRUEFUNGEN.append(('t133d_zwang_kriechen_s', 'σ_p am Trägerende, Querschnittsrechnung [N/mm²]', _en133['sp'], 0.1, lambda z: sg_tab(z, _K133, 0.0, 8)))
+PRUEFUNGEN.append(('t133d_zwang_kriechen_s', 'σ_p über der Stütze, Querschnittsrechnung [N/mm²]', _st133['sp'], 0.1, lambda z: sg_tab(z, _K133, 10.0, 8)))
+# Zuwachs der Bauphase bei den Spanngliedern = B2 − B1 (Runner: SPZW Spannglied Element x σp0 Δσp,c+s Δσp,r σp)
+def _zuwachs133(z, spalte):
+    for r in z:
+        t = r.split('\t')
+        if t[0] == 'SPZW' and t[2] == '1.1' and float(t[3]) == 0.0: return float(t[spalte])
+    return float('nan')
+for _m, _j, _i, _t in (('t133d_zwang_kriechen_s', 7, 8, 'σ_p'), ('t133d_zwang_kriechen_s', 5, 6, 'Δσ_p,c+s'), ('t133d_zwang_kriechen_s', 6, 7, 'Δσ_p,r'),
+                       ('t133d_zwang_kriechen_t', 7, 8, 'σ_p'), ('t133d_zwang_kriechen_t', 4, 4, 'σ_p0')):
+    PRUEFUNGEN.append((_m, f'Zuwachs der Bauphase, {_t} = B2 − B1 [N/mm²]', 0.0, 0.0101,
+                       lambda z, j=_j, i=_i: _zuwachs133(z, j) - (sg_tab(z, _K133, 0.0, i) - sg_tab(z, _K124, 0.0, i))))
+# h) in B1 liegt das Spannglied ungespannt im Verbund (am Auflager M = 0, also σ_p = 0)
+PRUEFUNGEN.append(('t133h_spaeter_gespannt_s', 'Zuwachs σ_p am Auflager = σ_p in B2 [N/mm²]', 0.0, 0.0101, lambda z: _zuwachs133(z, 7) - sg_tab(z, _K133, 0.0, 6)))
+# gerissen
+PRUEFUNGEN.append(('t133e_gerissen_wie_kette', 'gerissen, M = 150 mit Zeit, dann 420 kNm: Bauphasen wie Kette: größte Abweichung', 0.0, 0.0, lambda z: _abstand127(zwilling('t132c4_kette'), z)))
+PRUEFUNGEN.append(('t133e_gerissen_wie_kette', 'gerissen, Bauphasen: σ_p [N/mm²]', 993.995, 0.5, lambda z: sg_tab(z, _K133, 3.0, 8)))
+_selbst133('t133f_gerissen_hilfslager', 'gerissen, Hilfslager entfernt wie direkt', 2, 3)
+_selbst133('t133f2_gerissen_hilfslager_th2', 'gerissen, Hilfslager entfernt, Th. II. O. wie direkt', 2, 3)
+PRUEFUNGEN.append(('t133f_gerissen_hilfslager', 'B1 mit Hilfslager ungerissen, B2 gerissen: Δσ_p in Feldmitte < 100 und > 100 N/mm²', 1.0, 0.0,
+                   lambda z: float(sg_tab(z, _K133, 5.0, 5) > 100.0 and abs(sg_tab(z, _K124, 5.0, 5)) < 100.0)))
+PRUEFUNGEN.append(('t133g_gerissen_zeit', 'mit Kriechen, Schwinden, Relaxation: Auflagerkraft nach dem Entfernen q L/2 [kN]', 240.0, 0.01, lambda z: wert(z, 'Lagerreaktionen', '1', 2, _K133)))
+PRUEFUNGEN.append(('t133g_gerissen_zeit', 'halbe Schrittweite: größte Abweichung', 0.0, 0.05, lambda z: _abstand127(z, zwilling('t133g2_gerissen_zeit_halber_schritt'))))
+for _a in 'ts':
+    PRUEFUNGEN.append((f't133d_zwang_kriechen_{_a}', 'PDF: Tabelle Spannglieder mit Δσ_p,c+s in beiden Phasen', 1.0, 0.0,
+                       lambda z: float(zaehle(z[z.index('=====PDF====='):], 'Zeitschritten gerechnet: Δσ_p,c+s') >= 2)))
+# k) Zeitverlauf aus B2 wie aus der direkten Rechnung: alle Zahlen der Ausgabe gleich (ohne Zeilen mit Rechenzeiten und dem Namen des Ausgangszustands)
+def _ungleich133(a, b):
+    weg = ('msec', '## Ausgangszustand', '## Eigenformen und Zeitverlauf')
+    x = [r for r in a if not any(w in r for w in weg)]
+    y = [r for r in b if not any(w in r for w in weg)]
+    if len(x) != len(y) or len(x) < 100: return float('nan')
+    return float(sum(r != s for r, s in zip(x, y)))
+for _a in 'ts':
+    PRUEFUNGEN.append((f't133k_zeitverlauf_a_{_a}', f'{_A133[_a]}: Zeitverlauf aus Bauphase 2 wie aus der direkten Rechnung: ungleiche Zeilen', 0.0, 0.0,
+                       lambda z, a=_a: _ungleich133(z, zwilling(f't133k_zeitverlauf_d_{a}'))))
 
 
 def main():

@@ -271,7 +271,7 @@ export class drKombinationNL extends LitElement {
                   </td>
                </tr>
                <tr ?hidden=${!this.ausgang_bau}>
-                  <td>${msg('Faktor auf die Lasten des Bauablaufs')}</td>
+                  <td title="${msg('Lastfälle der Kategorie P (Vorspannung) behalten den Faktor 1')}">${msg('Faktor auf die Lasten des Bauablaufs')}</td>
                   <td><input type="number" step="any" id="id_faktor_bau" style="width: 6rem" /></td>
                </tr>
                <tr ?hidden=${!this.ausgang_bau}>

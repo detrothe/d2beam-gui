@@ -5424,10 +5424,6 @@ The file is saved in the default download folder</target>
   <source>Ständige Lastfälle (G, P) sind immer beteiligt, veränderliche nur mit Haken bei „beteiligt“. Gehören mehrere Lastfälle zu einer Einwirkung, z. B. die feldweise Nutzlast, kreuze bei der Leiteinwirkung alle an: Sie bekommen denselben Faktor, ψ0 gilt nur für andere Einwirkungen. Lastfälle ohne Kategorie bleiben unverändert. Die γ-Werte sind die des NA Deutschland und der empfohlenen Werte, bitte für andere Länder prüfen.</source>
   <target>Permanent load cases (G, P) are always included, variable ones only when ticked at “included”. If several load cases belong to one action, e.g. the imposed load arranged span by span, tick all of them as leading action: they get the same factor, ψ0 only applies to other actions. Load cases without a category remain unchanged. The γ values are those of the German NA and the recommended values; please check them for other countries.</target>
 </trans-unit>
-<trans-unit id="s27c015e8ac91b15e">
-  <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1.</source>
-  <target>The combination starts from the construction sequence: load cases already contained in the construction phases up to that point are not added again. The factor on the construction sequence is set to γ_G (variable load cases: γ_Q) in 6.10, otherwise to 1.</target>
-</trans-unit>
 <trans-unit id="s9642f5b463753fa6">
   <source>Achtung: die Kombination geht vom Ende einer anderen Kombination aus, deren Lasten bleiben stehen. Die Faktoren hier kommen dazu.</source>
   <target>Note: the combination starts from the end of another combination whose loads remain applied. The factors here are added to them.</target>
@@ -8083,10 +8079,6 @@ The file is saved in the default download folder</target>
   <source>Spannglied ohne Verbund: nach Theorie II. Ordnung nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
   <target>Unbonded tendon: with second-order theory only in Bernoulli beams with a layered cross-section, not in Timoshenko beams</target>
 </trans-unit>
-<trans-unit id="se3e1b353e3f14950">
-  <source>Vorspannung über ein Spannglied beim Timoshenko-Stab: Bauphasen kommen in einer späteren Ausbaustufe</source>
-  <target>Prestressing by a tendon in Timoshenko beams: construction stages will follow in a later stage</target>
-</trans-unit>
 <trans-unit id="sf94ec70e3900413c">
   <source>bitte eingeben</source>
   <target>please enter</target>
@@ -9779,10 +9771,6 @@ The file is saved in the default download folder</target>
   <source>vertikal verschieblich</source>
   <target>Roller, moves vertically</target>
 </trans-unit>
-<trans-unit id="s777a9ba8383e61d6">
-  <source>Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe</source>
-  <target>Layered beam with a tendon: construction stages will follow in a later expansion stage</target>
-</trans-unit>
 <trans-unit id="s9bb0178613d56a1f">
   <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Betonstahl entlastet, der vorher geflossen ist. d2beam rechnet die Entlastung auf derselben Kennlinie, die bleibende Dehnung fehlt. Das Ergebnis ist dort nicht brauchbar.</source>
   <target>Note: Member <x id="0" equiv-text="${namen}"/>: reinforcing steel that has already yielded is unloaded here. d2beam calculates the unloading on the same curve, the permanent strain is missing. The result is not usable there.</target>
@@ -9843,13 +9831,29 @@ The file is saved in the default download folder</target>
   <source>Wirkt nur beim Spannglied im Verbund (Timoshenko-Stab und Schichtenstab), wenn die Kombination eine Dauer hat.</source>
   <target>Only has an effect for bonded tendons (Timoshenko beam and layered beam), if the combination has a duration.</target>
 </trans-unit>
-<trans-unit id="sdb65c1a17d7c63ca">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es im Verbund und ohne Bauphasen, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
-  <target>Only effective for combinations with a duration. With a tendon it works if the tendon is bonded and there are no construction stages; you set the relaxation of the prestressing steel in the prestressing steel set. The concrete creeps and shrinks, the steel does not, so the load is redistributed to the steel. With linear material properties the concrete remains uncracked; with nonlinear ones it can crack, even at a later time due to shrinkage; cracked concrete does not creep. The strength at the concrete age only matters with nonlinear material properties. E_cm above applies at 28 days. h0 = 0: d2beam calculates 2A/u from the cross-section, with the whole perimeter drying.</target>
-</trans-unit>
 <trans-unit id="s0007257d4151b796">
   <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
   <target>Creep, shrinkage and relaxation are not included here. Give the combination a duration (bonded tendon) or account for them with the factor of the prestress.</target>
+</trans-unit>
+<trans-unit id="s2184178298b9b688">
+  <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1. Lastfälle der Kategorie P im Bauablauf behalten den Faktor 1.</source>
+  <target>The combination starts from the construction sequence: load cases already contained in the construction phases up to that point are not added again. The factor on the construction sequence is set to γ_G (variable load cases: γ_Q) in 6.10, otherwise to 1. Load cases of category P in the construction sequence keep the factor 1.</target>
+</trans-unit>
+<trans-unit id="s3f07dac606607cd3">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es nur im Verbund, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>Only effective for combinations with a duration. With a tendon it works only if the tendon is bonded; you set the relaxation of the prestressing steel in the prestressing steel set. The concrete creeps and shrinks, the steel does not, so the load is redistributed to the steel. With linear material properties the concrete remains uncracked; with nonlinear ones it can crack, even at a later time due to shrinkage; cracked concrete does not creep. The strength at the concrete age only matters with nonlinear material properties. E_cm above applies at 28 days. h0 = 0: d2beam calculates 2A/u from the cross-section, with the whole perimeter drying.</target>
+</trans-unit>
+<trans-unit id="s415e46d8149d88b0">
+  <source>Lastfälle der Kategorie P (Vorspannung) behalten den Faktor 1</source>
+  <target>Load cases of category P (prestressing) keep the factor 1</target>
+</trans-unit>
+<trans-unit id="s4b62f28adab75570">
+  <source>Hinweis: Das Spannglied <x id="0" equiv-text="${g.name}"/> wird erst in <x id="1" equiv-text="${komb_titel(spaet)}"/> gespannt, der Stab trägt schon ab <x id="2" equiv-text="${komb_titel(seit)}"/>. d2beam rechnet es bis dahin als nicht gespannten Stahl im Verbund. Ein Verbund, der erst nach dem Spannen entsteht, ist noch nicht möglich.</source>
+  <target>Note: The tendon <x id="0" equiv-text="${g.name}"/> is only tensioned in <x id="1" equiv-text="${komb_titel(spaet)}"/>, but the member already carries load from <x id="2" equiv-text="${komb_titel(seit)}"/>. Until then d2beam treats it as untensioned steel bonded to the concrete. A bond that only develops after tensioning is not yet possible.</target>
+</trans-unit>
+<trans-unit id="s0d53c920dc96f960">
+  <source>Hinweis: Lastfall <x id="0" equiv-text="${j + 1}"/> enthält die Vorspannung eines Spannglieds und wird mit dem Faktor <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> auf den Bauablauf vergrößert. Nimm für die Vorspannung einen eigenen Lastfall mit der Kategorie P, dann bleibt der Faktor 1.</source>
+  <target>Note: Load case <x id="0" equiv-text="${j + 1}"/> contains the prestressing of a tendon and is increased by the factor <x id="1" equiv-text="${myFormat(fb[j], 2, 3)}"/> on the construction sequence. Use a separate load case of category P for the prestressing, then the factor stays 1.</target>
 </trans-unit>
 </body>
 </file>

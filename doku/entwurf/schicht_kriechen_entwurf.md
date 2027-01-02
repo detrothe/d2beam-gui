@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Kriechen, Schwinden und Bauphasen beim Schichtenstab"
-subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2), K1 (V4.25.0), K2 (V4.26.0), K3 (V4.27.0) und K4 für das Spannglied im Verbund (V4.28.0) umgesetzt"
+subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2), K1 (V4.25.0), K2 (V4.26.0), K3 (V4.27.0) und K4 für das Spannglied im Verbund (V4.28.0, mit Bauphasen V4.29.0) umgesetzt"
 lang: de
 ---
 
@@ -18,7 +18,7 @@ Verbund mit Reibung (P2) bleibt zurückgestellt.
 
 | | Timoshenko-Stab | Schichtenstab |
 |---|---|---|
-| Bauphasen | ja | seit K1 (V4.25.0), ohne Spannglied |
+| Bauphasen | ja | seit K1 (V4.25.0), mit Spannglied im Verbund seit V4.29.0 |
 | Kriechen und Schwinden | ja, je Querschnitt | seit K2 (V4.26.0), linear und ohne Spannglied |
 | Kriechen über 0,45 $f_{ck}(t_0)$ | ja, ein Faktor je Querschnitt | – |
 | Relaxation des Spannstahls | ja, im Verbund | – |
@@ -278,12 +278,23 @@ Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt al
   er als `relax` in `TZwang` von der Vordehnung ab, linear als Schnittgröße in `kr_kraft` ein.
 - **Fixpunkt** im Zeitschritt (`kr_ideell_korrektur`). Mit Rissen läuft er vor der Entscheidung, ob der Schritt gilt, er wird also mit halbiert.
 - **Ausgabe:** $\Delta\sigma_{p,c+s}$ und $\Delta\sigma_{p,r}$ in der Tabelle „Spannglieder“ und im PDF, Hauptspannungen mit dem Gefälle der Verluste. Keine neue Dateiversion.
-- **Abgewiesen** mit Meldung: Bauphasen mit Spannglied, Spannglied ohne Verbund mit Kriechen.
+- **Abgewiesen** mit Meldung: Bauphasen mit Spannglied (bis V4.28.0), Spannglied ohne Verbund mit Kriechen.
 - **Tests t132:** Zwillinge der Timoshenko-Modelle t124 (Spannglied in der Schwerachse: gleich), exzentrisch gegen die Querschnittsrechnung, Gl. (5.46), gerissen gegen die
   erweiterte `nachrechnung/schicht_kriechen_riss.py`.
 - **Genauigkeit:** Wächst der Riss langsam (t132c2), ist die Krümmung 1,5 % zu klein, mit 1/8 der Schichtdicke 0,5 %. Ursache sind die festen Höhen: An der Risspitze
   wird das Kriechen über eine halbe Teilschicht interpoliert.
-- **Fehlt noch von K4:** Spannglied mit Bauphasen, danach Spannglied ohne Verbund mit Kriechen.
+- **Fehlt noch von K4:** Spannglied ohne Verbund mit Bauphasen und Kriechen.
+
+# Umsetzung K4, Spannglied im Verbund mit Bauphasen (V4.29.0, 2. Januar 2027)
+
+- **Umfang:** Timoshenko- und Schichtenstab, linear und gerissen, Th. I. und II. O., mit Kriechen, Schwinden und Relaxation. Der Rechenkern konnte es schon,
+  die Abweisungen in `cad_rechnen.ts` sind entfallen.
+- **Spannen in einer späteren Phase:** Das Spannglied liegt bis dahin als nicht gespannter Stahl im Verbund, Hinweis im Protokoll (`spaet_gespannt_hinweise`).
+  Ein Verbund erst nach dem Spannen gehört zu P2.
+- **Faktor auf den Bauablauf:** Lastfälle der Kategorie P behalten 1,0. Ohne Kategorie P wird die Vorspannung vergrößert, mit Hinweis.
+- **Zuwachs der Bauphase** auch in der Grafik „Spannglieder σ_p“ (`spann_tabellen_zuwachs`).
+- **Tests t133:** eine Phase = direkt, Hilfslager entfernt = direkt (linear, gerissen, Th. II. O.), feldweise, Phasen = Kette (gerissen), Zwang aus dem Kriechen nach dem
+  Verbinden zweier Einfeldträger gegen das Kraftgrößenverfahren (213,19 gegen 213,20 kN), Zeitverlauf aus einer Bauphase.
 
 # Was nicht dazugehört
 

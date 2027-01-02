@@ -193,7 +193,30 @@ export const SPANN_HINWEIS_ZEIT = () => msg('Mit Zeitschritten gerechnet: Δσ_p
 export function spann_tabellen(lf: number, gleichgewicht: boolean, theorie2: boolean, n = 3, zusammenfassen = true): TSpannTabelle[] {
     return linear(() => spann_tabellen_(lf, gleichgewicht, theorie2, Math.max(2, n), zusammenfassen))
 }
-function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean, n: number, zusammenfassen: boolean): TSpannTabelle[] {
+
+// Bauzustände: Zuwachs gegenüber der Kombination vor, Zeilen wie spann_tabellen mit zusammenfassen = false. War das Spannglied dort
+// noch nicht gespannt, zählt die Spannung, die es als Stahl im Verbund schon hatte; war der Stab noch nicht eingebaut, zählt alles
+export function spann_tabellen_zuwachs(lf: number, vor: number, gleichgewicht: boolean, theorie2: boolean, n: number): TSpannTabelle[] {
+    const jetzt = spann_tabellen(lf, gleichgewicht, theorie2, n, false)
+    const alt = linear(() => spann_tabellen_(vor, gleichgewicht, theorie2, Math.max(2, n), false, true))
+    for (const t of jetzt) {
+        const t_alt = alt.find((a) => a.name === t.name)
+        if (!t_alt) continue
+        for (const z of t.zeilen) {
+            const a = t_alt.zeilen.find((r) => r.ielem === z.ielem && Math.abs(r.x - z.x) < 1e-6)
+            if (!a) continue
+            z.s0 -= a.s0
+            z.sp -= a.sp
+            z.P -= a.P
+            z.cs -= a.cs
+            z.pr -= a.pr
+        }
+    }
+    return jetzt
+}
+
+// alle = auch Spannglieder, die noch nicht gespannt sind
+function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean, n: number, zusammenfassen: boolean, alle = false): TSpannTabelle[] {
     const tab = new Map<string, TSpannTabelle>()
     for (let ielem = 0; ielem < nelem; ielem++) {
         const schicht = ist_schicht(ielem)
@@ -228,7 +251,7 @@ function spann_tabellen_(lf: number, gleichgewicht: boolean, theorie2: boolean, 
     // ohne Verbund auch, wenn die Lasten einen Zuwachs Δσ_p geben
     const erg: TSpannTabelle[] = []
     for (const t of tab.values()) {
-        let vorgespannt = false
+        let vorgespannt = alle
         for (const z of t.zeilen) {
             if (z.s0 !== 0 || (t.ohne_verbund && Math.abs(z.sp) > 0.005)) {
                 vorgespannt = true

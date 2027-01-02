@@ -639,7 +639,15 @@ export function hauptspannungen(sd: TSchichtElement, x: number, N: number, M: nu
 // von N und M, darum die Differenz der beiden Gesamtzustände
 export function spannungen_zuwachs(jetzt: TSchichtSpannungen, vor: TSchichtSpannungen): TSchichtSpannungen {
     const erg: TSchichtSpannungen = { ...jetzt, so: jetzt.so - vor.so, su: jetzt.su - vor.su, zustand: undefined, verlauf: [] }
-    erg.stahl = jetzt.stahl.map((l, j) => ({ ...l, s: l.s - (vor.stahl[j]?.s ?? 0.0), fliesst: undefined, riss: undefined, w: undefined }))
+    erg.stahl = jetzt.stahl.map((l, j) => {
+        const a = vor.stahl[j]
+        const zeile = { ...l, s: l.s - (a?.s ?? 0.0), fliesst: undefined, riss: undefined, w: undefined }
+        // Spannglied: eingeprägte Vorspannung und Verluste ebenso
+        if (l.s0 !== undefined) zeile.s0 = l.s0 - (a?.s0 ?? 0.0)
+        if (l.cs !== undefined) zeile.cs = l.cs - (a?.cs ?? 0.0)
+        if (l.pr !== undefined) zeile.pr = l.pr - (a?.pr ?? 0.0)
+        return zeile
+    })
     erg.zeilen = jetzt.zeilen.map((r, k) => ({ ...r, s: r.s - (vor.zeilen[k]?.s ?? 0.0) }))
     if (jetzt.dehnungen) {
         erg.dehnungen = jetzt.dehnungen.map((d, k) => {
