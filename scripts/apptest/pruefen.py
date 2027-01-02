@@ -2904,8 +2904,12 @@ PRUEFUNGEN.append(('t62a_ohne_verbund_gerade', 'ohne Verbund: LF 2 w(L/2) = 5 q 
 PRUEFUNGEN.append(('t62b_ohne_verbund_parabel_schicht', 'ohne Verbund, Parabel: LF 1 w(L/2) = −∫ M̄ P e dx / EI [mm]',
                    -2 * _simpson(lambda x: x / 2 * 1000 * _eb62(x), 0, 5) / _EIb62 * 1000, 0.006,
                    lambda z: wert(z, 'Knotenverformungen', '7', 2, '## Lastfall 1')))
-# Temperatur: das Spannglied erwärmt sich mit; Biegestab gleiches α_T → ΔP = 0; Schichtenstab α_c = 1,0e-5, α_s = 1,2e-5
-PRUEFUNGEN.append(('t62a_ohne_verbund_gerade', 'ohne Verbund: Temperatur, gleiches α_T: ΔP = 0 [kN]', 0.0, 0.0011, lambda z: dP62(z, 4)))
+# Temperatur: das Spannglied erwärmt sich mit, α_c = 1,0e-5, α_s = 1,2e-5
+# Biegestab: Verlängerung aus dem Betonstahl (E_s A_s Δα T_s, um z_i) minus α_s − α_c am Spannglied
+_Ns62 = 200000e3 * 1e-3 * 0.2e-5 * 20 * 55 / 60
+PRUEFUNGEN.append(('t62a_ohne_verbund_gerade', 'ohne Verbund: Temperatur, α_s = 1,2e-5: ΔP [kN]',
+                   _c62 * 10 * (_Ns62 / _EA62 + _Ns62 * (0.55 - _izi) * _ea62(0) / _EI62 - 0.2e-5 * 20 * 50 / 60) / (1 + _c62 * (10 / _EA62 + _ea62(0) ** 2 * 10 / _EI62)),
+                   0.0011, lambda z: dP62(z, 4)))
 _T62 = _simpson(lambda x: 20 * _spann_z(_PP, x) / 60, 0, 5) * 2
 PRUEFUNGEN.append(('t62b_ohne_verbund_parabel_schicht', 'ohne Verbund: Temperatur, ΔP aus α_c − α_s [kN]',
                    _c62 * (1.0e-5 - 1.2e-5) * _T62 / (1 + _c62 * (10 / _EAb + _simpson(lambda x: _eb62(x) ** 2, 0, 10) / _EIb62)), 0.0011,
@@ -6441,6 +6445,74 @@ PRUEFUNGEN.append(('t129b9_temperatur_s', 'Zwang aus Temperatur und Schwinden mi
 PRUEFUNGEN.append(('t129c1_voute', 'Voute: w = w_el (1 + φ/1,05) [mm]', 0.0, 0.03,
                    lambda z: tabellenwert(z, 2, 'Knotenverformungen', '2', 2) - tabellenwert(z, 1, 'Knotenverformungen', '2', 2) * (1 + _phi124(18260.0, 10.0, h0=300.0))))
 PRUEFUNGEN.append(('t129m1_meldung_spannglied', 'Meldung „Schichtenstab mit Spannglied: Kriechen …“', 1.0, 0.0, lambda z: float(zaehle(z, 'Schichtenstab mit Spannglied: Kriechen und Schwinden kommen') > 0)))
+
+# t130: Temperatur beim Timoshenko-Stab mit Bewehrung bzw. Spannglied (V4.26.1), Kommentare in modelle.py
+PRUEFUNGEN.append(('t129b9_temperatur_s', 'Temperatur mit Kriechen: Schichtenstab wie Timoshenko: größte Abweichung', 0.0, 0.0101, lambda z: _abstand127(zwilling('t129b9_temperatur_t'), z)))
+for _m in ('t130a_fest', 't130b_einfeld', 't130c_th2'):
+    PRUEFUNGEN.append((_m + '_s', 'Temperatur, Beton und Stahl: Schichtenstab wie Timoshenko: größte Abweichung', 0.0, 0.0301 if 'th2' in _m else 0.0101,
+                       lambda z, q=_m: _abstand127(zwilling(q + '_t'), z)))
+def _zeile130(z, ue, element, x):
+    """wie zeile113, in Kombinationen heißt die Überschrift „## Element 1 ,  Kombination 1“"""
+    z2 = ab_ueberschrift(z, ue)
+    for i, r in enumerate(z2):
+        if r.split(',')[0].strip() != f'## Element {element}': continue
+        for zeile in z2[i + 2:]:
+            if zeile.startswith('##'): break
+            r2 = zeile.split('\t')
+            if abs(zahl(r2[0]) - x) < 0.006: return [zahl(v) for v in r2[:7]]
+    raise ValueError(f'{ue}, Element {element}, x = {x} fehlt')
+def _sigma130(z, ue, element, text, spalte):
+    """Zeile der Tabelle Schichtspannungen, deren zweite Spalte mit text anfängt"""
+    z2 = ab_ueberschrift(ab_ueberschrift(z, ue), '## Schichtspannungen σ [N/mm²]')
+    i = [n for n, r in enumerate(z2) if r.startswith(f'## Element {element} ')][0]
+    return zahl([r.split('\t') for r in z2[i:] if r.split('\t')[1:2] and r.split('\t')[1].startswith(text)][0][2 + spalte])
+for _m, _x130, _e130 in (('t130a_fest', 5.0, '1'), ('t130c_th2', 1.0, '1.5')):
+    _ue130 = '## Kombination 1'
+    for _i, _t130, _tol130 in ((1, 'N [kN]', 0.0101), (3, 'M [kNm]', 0.0301), (4, 'u [mm]', 0.0011), (5, 'w [mm]', 0.0051)):
+        PRUEFUNGEN.append((_m + '_r', f'Temperatur: Rubin-Stab wie Timoshenko, {_t130}', 0.0, _tol130,
+                           lambda z, q=_m, u=_ue130, e=_e130, x=_x130, i=_i: _zeile130(z, u, e, x)[i] - _zeile130(zwilling(q + '_t'), u, e, x)[i]))
+# von Hand: Beton mit α_c T(z), Stahl mit α_s T(z_s), Spannglied e(x) ab z_i; N_T, M_T der behinderten Dehnung
+def _zwang130(To, Tu, zp=None):
+    """N_T [kN], M_T [kNm] um z_i für den festgehaltenen Querschnitt, EA, EI"""
+    dT = (Tu - To) / 0.6; Ts = To + dT * _izi; es = 0.55 - _izi
+    EA = _IE * 1000 * (0.18 + _in * 1e-3); EI = _IE * 1000 * _iIc
+    N = EA * 1e-5 * Ts + _IES * 0.2e-5 * (Ts + dT * es); M = EI * 1e-5 * dT + _IES * 0.2e-5 * (Ts + dT * es) * es
+    if zp is not None:
+        e = zp - _izi; A = _IE * 1000 * _inp * 1e-3
+        EA += A; N += A * 1e-5 * Ts + _IEP * 0.2e-5 * (Ts + dT * e)
+        EI += A * e * e; M += A * e * e * 1e-5 * dT + _IEP * 0.2e-5 * (Ts + dT * e) * e
+    return N, M, EA, EI
+for _m, _zp130 in (('t130a_fest_t', None), ('t130d_spann_fest', 0.5)):
+    for _lf130, _T130 in ((1, (0.0, 20.0)), (2, (20.0, 20.0))):
+        _w130 = _zwang130(*_T130, _zp130)
+        _q130 = 20.0 * 100 / 24 if _lf130 == 2 and _zp130 is None else 0.0
+        _u130 = f'## Lastfall {_lf130}'
+        PRUEFUNGEN.append((_m, f'eingespannt, T_o/T_u = {_T130[0]:g}/{_T130[1]:g} K: N [kN]', -_w130[0], 0.0101, lambda z, u=_u130: _zeile130(z, u, '1', 5.0)[1]))
+        PRUEFUNGEN.append((_m, f'eingespannt, T_o/T_u = {_T130[0]:g}/{_T130[1]:g} K: M(L/2) [kNm]', _q130 - _w130[1], 0.0101, lambda z, u=_u130: _zeile130(z, u, '1', 5.0)[3]))
+        if _zp130: PRUEFUNGEN.append((_m, f'eingespannt, LF {_lf130}: σ_p = −E_p α_s T(z_p) [N/mm²]', -195000 * 1.2e-5 * (_T130[0] + (_T130[1] - _T130[0]) * 0.5 / 0.6), 0.0101,
+                                      lambda z, u=_u130: _sigma130(z, u, '1', 'Spannglied', 1)))
+# e) Parabel, Einfeldträger: I_i mit dem Mittel von e² wie im Stab
+_EI130 = _iEI(_PP, 0, 10)
+def _kappa130(x):
+    e = _ie(_PP, x); T = 20 * (_izi + e) / 0.6; Ts = 20 * 55 / 60
+    return 1e-5 * 20 / 0.6 + (_IES * 0.2e-5 * Ts * (0.55 - _izi) + _IEP * 0.2e-5 * T * e) / _EI130
+def _w130e(x): return _simpson(lambda s: s * (10 - x) / 10 * _kappa130(s), 0, x) + _simpson(lambda s: x * (10 - s) / 10 * _kappa130(s), x, 10)
+for _x130 in (2.0, 5.0):          # x = 2 m: Verformung im Element, der Stab ist in Feldmitte geteilt
+    PRUEFUNGEN.append(('t130e_spann_parabel', f'Einfeldträger, Spannglied Parabel: w({_x130:g} m) = ∫ M̄ κ dx [mm]', _w130e(_x130) * 1000, 0.0011, lambda z, x=_x130: _zeile130(z, '## Lastfall 1', '1.1', x)[5]))
+PRUEFUNGEN.append(('t130e_spann_parabel', 'Einfeldträger, statisch bestimmt: N = 0 [kN]', 0.0, 0.0011, lambda z: _zeile130(z, '## Lastfall 1', '1.1', 5.0)[1]))
+def _sp130(x):
+    """σ_p [N/mm²] im Einfeldträger (N = M = 0) aus Dehnung und Krümmung des Querschnitts"""
+    e = _ie(_PP, x); dT = 20 / 0.6; T = dT * (_izi + e)
+    eps = 1e-5 * dT * _izi + (_IES * 0.2e-5 * 20 * 55 / 60 + _IEP * 0.2e-5 * T) / (_IE * 1000 * _iA)
+    return 195000 * (eps + _kappa130(x) * e - 1.2e-5 * T)
+for _s130 in (0.0, 2.5, 5.0):
+    PRUEFUNGEN.append(('t130e_spann_parabel', f'Einfeldträger, s = {_s130:g} m: Eigenspannung σ_p [N/mm²]', _sp130(_s130), 0.0101, lambda z, s=_s130: _sigma130(z, '## Lastfall 1', '1.1', 'Spannglied', int(s / 2.5))))
+# f) Zeitschritt ohne Dauer: wie d in der Kombination
+for _i, _t130 in ((1, 'N [kN]'), (3, 'M [kNm]')):
+    PRUEFUNGEN.append(('t130f_spann_zeitschritt', f'Zeitschritte mit Dauer 0,001 Tage wie elastisch: {_t130}', 0.0, 0.0301,
+                       lambda z, i=_i: _zeile130(z, '## Kombination 1', '1', 5.0)[i] - _zeile130(zwilling('t130d_spann_fest'), '## Kombination 1', '1', 5.0)[i]))
+PRUEFUNGEN.append(('t130f_spann_zeitschritt', 'Zeitschritte mit Dauer 0,001 Tage wie elastisch: σ_p [N/mm²]', 0.0, 0.0101,
+                   lambda z: _sigma130(z, '## Kombination 1', '1', 'Spannglied', 1) - _sigma130(zwilling('t130d_spann_fest'), '## Kombination 1', '1', 'Spannglied', 1)))
 
 
 def main():

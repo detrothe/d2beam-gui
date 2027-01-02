@@ -4836,8 +4836,19 @@ Krümmung:</p>
 \kappa_T = \alpha_T\cdot\frac{T_u - T_o}{h} .
 </annotation></semantics></math></p>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>s</mi><mi>o</mi></mrow></msub><annotation encoding="application/x-tex">z_{so}</annotation></semantics></math>
-ist der Abstand des Schwerpunkts vom oberen Rand. Im eingespannten Stab
-sind die Verformungen null, also
+ist der Abstand des Schwerpunkts vom oberen Rand. Liegt der Schwerpunkt
+in halber Höhe wie beim Rechteck, ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub><annotation encoding="application/x-tex">T_s</annotation></semantics></math>
+das Mittel aus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>o</mi></msub><annotation encoding="application/x-tex">T_o</annotation></semantics></math>
+und
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>u</mi></msub><annotation encoding="application/x-tex">T_u</annotation></semantics></math>.
+Hat der Stab Bewehrung oder ein Spannglied, gilt statt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>s</mi><mi>o</mi></mrow></msub><annotation encoding="application/x-tex">z_{so}</annotation></semantics></math>
+die ideelle Schwerachse, und der Stahl dehnt sich mit seinem eigenen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>T</mi></msub><annotation encoding="application/x-tex">\alpha_T</annotation></semantics></math>
+(Kapitel 20, Abschnitt „Timoshenko-Stab mit Bewehrung und Spannglied“).
+Im eingespannten Stab sind die Verformungen null, also
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>N</mi><mi>/</mi><mi>E</mi><mi>A</mi><mo>+</mo><msub><mi>ε</mi><mi>T</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u\text{&#39;} = N/EA + \varepsilon_T = 0</annotation></semantics></math>
 und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mtext mathvariant="normal">'</mtext><mo>=</mo><mi>−</mi><mi>M</mi><mi>/</mi><mi>E</mi><msub><mi>I</mi><mi>y</mi></msub><mo>−</mo><msub><mi>κ</mi><mi>T</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta\text{&#39;} = -M/EI_y - \kappa_T = 0</annotation></semantics></math>:</p>
@@ -13584,13 +13595,67 @@ und Ende jedes Teilelements:</p>
 <p>Beton an Ober- und Unterkante
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>−</mi><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">e = -\bar z_i</annotation></semantics></math>
 und
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>h</mi><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">e = h - \bar z_i</annotation></semantics></math>).
-Eine Temperatur linear über die Höhe macht mit gleichem
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>T</mi></msub><annotation encoding="application/x-tex">\alpha_T</annotation></semantics></math>
-für Beton und Stahl keine Eigenspannungen, sie steckt schon in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>h</mi><mo>−</mo><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">e = h - \bar z_i</annotation></semantics></math>).</p>
+<p><strong>Temperatur.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>s</mi></msub><annotation encoding="application/x-tex">T_s</annotation></semantics></math>
+ist die Temperatur in der ideellen Schwerachse,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>T</mi><mi>s</mi></msub><mo>+</mo><mstyle displaystyle="true"><mfrac><mrow><msub><mi>T</mi><mi>u</mi></msub><mo>−</mo><msub><mi>T</mi><mi>o</mi></msub></mrow><mi>h</mi></mfrac></mstyle><mspace width="0.167em"></mspace><mi>e</mi></mrow><annotation encoding="application/x-tex">T(e) = T_s + \dfrac{T_u - T_o}{h}\,e</annotation></semantics></math>
+die in der Höhe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><msub><mi>T</mi><mi>o</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>u</mi></msub><mo>−</mo><msub><mi>T</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mfrac><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mi>h</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+T_s = T_o + (T_u - T_o)\cdot\frac{\bar z_i}{h} .
+</annotation></semantics></math></p>
+<p>Hätten Beton und Stahl dasselbe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>T</mi></msub><annotation encoding="application/x-tex">\alpha_T</annotation></semantics></math>,
+würde sich der Querschnitt wie in Abschnitt 7.5 mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>T</mi></msub><mspace width="0.167em"></mspace><msub><mi>T</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\alpha_T\,T_s</annotation></semantics></math>
+dehnen und mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>T</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>u</mi></msub><mo>−</mo><msub><mi>T</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">\alpha_T\,(T_u - T_o)/h</annotation></semantics></math>
+krümmen, ohne Eigenspannungen. Der Stahl hat aber sein eigenes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\alpha_s</annotation></semantics></math>.
+Du gibst es im Bewehrungssatz ein, voreingestellt sind
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1{,}2\cdot 10^{-5}</annotation></semantics></math>
+1/K, beim Beton
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>0</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1{,}0\cdot 10^{-5}</annotation></semantics></math>
+1/K. Der Stahl will sich also stärker dehnen, als der Beton es zulässt.
+Der Unterschied wirkt wie eine negative Vordehnung, bei jeder Stahllage
+und beim Spannglied im Verbund in ihrer Höhe:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>V</mi></msub><mo>=</mo><mi>−</mi><mo>∑</mo><msub><mi>E</mi><mi>s</mi></msub><msub><mi>A</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>α</mi><mi>s</mi></msub><mo>−</mo><msub><mi>α</mi><mi>T</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><mi>V</mi></msub><mo>=</mo><mi>−</mi><mo>∑</mo><msub><mi>E</mi><mi>s</mi></msub><msub><mi>A</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>α</mi><mi>s</mi></msub><mo>−</mo><msub><mi>α</mi><mi>T</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>s</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+N_V = -\sum E_s A_s\,(\alpha_s - \alpha_T)\,T(e_s), \qquad M_V = -\sum E_s A_s\,(\alpha_s - \alpha_T)\,T(e_s)\,e_s .
+</annotation></semantics></math></p>
+<p>Damit rechnet d2beam weiter wie mit der Vorspannung. In die Spannung
+des Stahls geht der Unterschied direkt ein:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>s</mi></msub><mo>=</mo><mi>n</mi><mspace width="0.167em"></mspace><msub><mi>σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>E</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>α</mi><mi>s</mi></msub><mo>−</mo><msub><mi>α</mi><mi>T</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma_s = n\,\sigma_c(e_s) - E_s\,(\alpha_s - \alpha_T)\,T(e_s)</annotation></semantics></math>.
+Auch im statisch bestimmten Stab entstehen so kleine
+Eigenspannungen.</p>
+<p>Beispiel: Rechteck
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>33</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 33\,000</annotation></semantics></math>
+MN/m², unten
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_s = 10</annotation></semantics></math>
+cm² bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>s</mi></msub><mo>=</mo><mn>55</mn></mrow><annotation encoding="application/x-tex">\bar z_s = 55</annotation></semantics></math>
+cm, oben 0 K, unten 20 K, beide Enden eingespannt. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>=</mo><mn>30</mn><mo>,</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">\bar z_i = 30{,}68</annotation></semantics></math>
+cm ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>10</mn><mo>,</mo><mn>23</mn></mrow><annotation encoding="application/x-tex">T_s = 10{,}23</annotation></semantics></math>
+K, am Stahl sind es
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mo>,</mo><mn>33</mn></mrow><annotation encoding="application/x-tex">18{,}33</annotation></semantics></math>
+K:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>−</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mn>33</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>1851</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mo>⋅</mo><mn>10</mn><mo>,</mo><mn>23</mn><mo>+</mo><mn>200</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mo>⋅</mo><mn>18</mn><mo>,</mo><mn>33</mn><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mn>624</mn><mo>,</mo><mn>6</mn><mo>+</mo><mn>7</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>632</mn><mo>,</mo><mn>0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> kN</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+N = -\big(33\cdot 10^6\cdot 0{,}1851\cdot 10^{-5}\cdot 10{,}23 + 200\cdot 10^6\cdot 10^{-3}\cdot 0{,}2\cdot 10^{-5}\cdot 18{,}33\big)
+= -(624{,}6 + 7{,}3) = -632{,}0 \text{ kN} .
+</annotation></semantics></math></p>
+<p>Dasselbe kommt heraus, wenn du Beton und Stahl getrennt festhältst,
+und der Schichtenstab gibt denselben Wert (Tests t130a bis t130c). Im
+Einfeldträger sind
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 und
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+null, im Stahl bleiben
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">-6{,}6</annotation></semantics></math>
+N/mm² als Eigenspannung.</p>
 <p><strong>Beispiel.</strong> Rechteck
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
 cm,
@@ -14411,7 +14476,9 @@ ist der Abstand des Spannglieds von der Systemlinie (nach unten
 positiv),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>p</mi></msub><annotation encoding="application/x-tex">L_p</annotation></semantics></math>
 der Abstand der Anker auf der Geraden. Wird das Spannglied selbst
-wärmer, geht seine Wärmedehnung von
+wärmer, geht seine Wärmedehnung mit dem
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>T</mi></msub><annotation encoding="application/x-tex">\alpha_T</annotation></semantics></math>
+des Spannstahls von
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\Delta_p</annotation></semantics></math>
 ab.</p>
 <p><strong>Querschnitt.</strong> Das Spannglied zählt nicht zum

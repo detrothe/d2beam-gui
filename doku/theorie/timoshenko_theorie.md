@@ -1717,7 +1717,9 @@ $$
 \kappa_T = \alpha_T\cdot\frac{T_u - T_o}{h} .
 $$
 
-$z_{so}$ ist der Abstand des Schwerpunkts vom oberen Rand. Im eingespannten Stab sind die Verformungen null,
+$z_{so}$ ist der Abstand des Schwerpunkts vom oberen Rand. Liegt der Schwerpunkt in halber Höhe wie beim Rechteck, ist $T_s$ das Mittel aus
+$T_o$ und $T_u$. Hat der Stab Bewehrung oder ein Spannglied, gilt statt $z_{so}$ die ideelle Schwerachse, und der Stahl dehnt sich mit seinem
+eigenen $\alpha_T$ (Kapitel 20, Abschnitt „Timoshenko-Stab mit Bewehrung und Spannglied“). Im eingespannten Stab sind die Verformungen null,
 also $u' = N/EA + \varepsilon_T = 0$ und $\beta' = -M/EI_y - \kappa_T = 0$:
 
 $$
@@ -6048,8 +6050,37 @@ $$
 \sigma_p = n_p\cdot\sigma_c(e_p) + \sigma_{p0}\cdot a ,
 $$
 
-Beton an Ober- und Unterkante ($e = -\bar z_i$ und $e = h - \bar z_i$). Eine Temperatur linear über die Höhe macht
-mit gleichem $\alpha_T$ für Beton und Stahl keine Eigenspannungen, sie steckt schon in $N$ und $M$.
+Beton an Ober- und Unterkante ($e = -\bar z_i$ und $e = h - \bar z_i$).
+
+**Temperatur.** $T_s$ ist die Temperatur in der ideellen Schwerachse, $T(e) = T_s + \dfrac{T_u - T_o}{h}\,e$ die in der Höhe $e$:
+
+$$
+T_s = T_o + (T_u - T_o)\cdot\frac{\bar z_i}{h} .
+$$
+
+Hätten Beton und Stahl dasselbe $\alpha_T$, würde sich der Querschnitt wie in Abschnitt 7.5 mit $\alpha_T\,T_s$ dehnen und mit
+$\alpha_T\,(T_u - T_o)/h$ krümmen, ohne Eigenspannungen. Der Stahl hat aber sein eigenes $\alpha_s$. Du gibst es im Bewehrungssatz ein, voreingestellt sind
+$1{,}2\cdot 10^{-5}$ 1/K, beim Beton $1{,}0\cdot 10^{-5}$ 1/K. Der Stahl will sich also stärker dehnen, als der Beton es zulässt. Der Unterschied
+wirkt wie eine negative Vordehnung, bei jeder Stahllage und beim Spannglied im Verbund in ihrer Höhe:
+
+$$
+N_V = -\sum E_s A_s\,(\alpha_s - \alpha_T)\,T(e_s), \qquad M_V = -\sum E_s A_s\,(\alpha_s - \alpha_T)\,T(e_s)\,e_s .
+$$
+
+Damit rechnet d2beam weiter wie mit der Vorspannung. In die Spannung des Stahls geht der Unterschied direkt ein:
+$\sigma_s = n\,\sigma_c(e_s) - E_s\,(\alpha_s - \alpha_T)\,T(e_s)$. Auch im statisch bestimmten Stab entstehen so kleine
+Eigenspannungen.
+
+Beispiel: Rechteck $30/60$ cm, $E = 33\,000$ MN/m², unten $A_s = 10$ cm² bei $\bar z_s = 55$ cm, oben 0 K, unten 20 K, beide Enden
+eingespannt. Mit $\bar z_i = 30{,}68$ cm ist $T_s = 10{,}23$ K, am Stahl sind es $18{,}33$ K:
+
+$$
+N = -\big(33\cdot 10^6\cdot 0{,}1851\cdot 10^{-5}\cdot 10{,}23 + 200\cdot 10^6\cdot 10^{-3}\cdot 0{,}2\cdot 10^{-5}\cdot 18{,}33\big)
+= -(624{,}6 + 7{,}3) = -632{,}0 \text{ kN} .
+$$
+
+Dasselbe kommt heraus, wenn du Beton und Stahl getrennt festhältst, und der Schichtenstab gibt denselben Wert (Tests t130a bis t130c). Im
+Einfeldträger sind $N$ und $M$ null, im Stahl bleiben $-6{,}6$ N/mm² als Eigenspannung.
 
 **Beispiel.** Rechteck $30/60$ cm, $E = 33\,000$ MN/m², unten $A_s = 10$ cm² bei $\bar z_s = 55$ cm
 ($E_s = 200\,000$), gerades Spannglied $A_p = 10$ cm² bei $\bar z_p = 50$ cm ($E_p = 195\,000$,
@@ -6393,7 +6424,7 @@ P = P_0 + \Delta P, \qquad \Delta P = \frac{E_p A_p}{L_p}\,\Delta_p, \qquad
 $$
 
 $e(x)$ ist der Abstand des Spannglieds von der Systemlinie (nach unten positiv), $L_p$ der Abstand der Anker auf der
-Geraden. Wird das Spannglied selbst wärmer, geht seine Wärmedehnung von $\Delta_p$ ab.
+Geraden. Wird das Spannglied selbst wärmer, geht seine Wärmedehnung mit dem $\alpha_T$ des Spannstahls von $\Delta_p$ ab.
 
 **Querschnitt.** Das Spannglied zählt nicht zum Querschnitt, weder zu $A_i$ und $I_i$ noch zu den Schichten. Es wirkt
 nur mit seiner Kraft, also mit $N_V = P$ und $M_V = P\,e(x)$ wie im Abschnitt über den sofortigen Verbund. Das Loch durch

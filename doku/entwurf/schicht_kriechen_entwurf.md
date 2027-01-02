@@ -251,7 +251,7 @@ Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt al
   unabhängige Querschnittsrechnung, Voute.
 - **Dabei gefunden:** Der Timoshenko-Stab mit Bewehrung setzt die mittlere Temperatur $(T_o + T_u)/2$ in der ideellen statt in der geometrischen Schwerachse an und
   nimmt für den Stahl $\alpha_T$ des Betons. Bei ungleichmäßiger Temperatur und behinderter Längsdehnung weicht $N$ deshalb etwas ab (im Beispiel t129b9 elastisch
-  610,7 statt 632,0 kN). Der Schichtenstab rechnet hier richtig. Steht in `offene_punkte.md`.
+  610,7 statt 632,0 kN). Der Schichtenstab rechnet hier richtig. Mit V4.26.1 behoben (Tests t130).
 
 # Was nicht dazugehört
 

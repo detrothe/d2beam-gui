@@ -1,6 +1,6 @@
 import { msg } from '@lit/localize';
 import { CElement, massen_konzentriert, traegheit_abweichung, type TNormalkraftKopplung } from "./element"
-import { einspannung_vordehnung, ideell_spannungen, ideell_zeit_vordehnung, spann_anteil_bei, spann_e_bei, spannglied_verlaengerung, vorspann_polynome, type TIdeellSpann, type TIdeellSpannung, type TIdeellWerte, type TIdeellZeit } from "./ideell"
+import { einspannung_vordehnung, ideell_spannungen, ideell_zeit_vordehnung, spann_anteil_bei, spann_e_bei, spannglied_verlaengerung, vorspann_polynome, waerme_polynome, waerme_schnittgroessen, waerme_spannung_spannglied, type TIdeellSpann, type TIdeellSpannung, type TIdeellTemperatur, type TIdeellWerte, type TIdeellZeit } from "./ideell"
 import { relaxation_schritt, T_ENDE } from "./spannstahl_relaxation"
 
 import {
@@ -790,7 +790,7 @@ export class CTimoshenko_beam extends CElement {
             s[2][i] = (s[2][i] - MV) / EI + this.kr_eps[2][i] - this.kr_frei[2][i]
         }
     }
-    // Schnittgrößen aus der Vordehnung der Spannglieder in der Kombination ikomb (Index ab 0) an der Stelle x
+    // Schnittgrößen aus der Vordehnung der Spannglieder und der größeren Wärmedehnung des Stahls in der Kombination ikomb (Index ab 0) an der Stelle x
     private vorspann_schnittgroessen(ikomb: number, x: number): { NV: number, MV: number } {
         let NV = 0.0, MV = 0.0
         const sigma = this.vorspannungen(ikomb)
@@ -799,6 +799,12 @@ export class CTimoshenko_beam extends CElement {
             const N = sigma[j] * sp.Ap * spann_anteil_bei(this.ideell_bs!, j, x, this.sl)
             NV += N
             MV += N * spann_e_bei(this.ideell_bs!, j, x, this.sl)
+        }
+        const temp = this.temperatur_kombination(ikomb)
+        if (temp) {
+            const w = waerme_schnittgroessen(this.ideell_bs!, temp, x, this.sl)
+            NV += w.NV
+            MV += w.MV
         }
         return { NV, MV }
     }
@@ -820,6 +826,7 @@ export class CTimoshenko_beam extends CElement {
     private kr_spannung_spannglied(s: number[][], xs: number[], ikomb: number): number[][] {
         const w = this.ideell_bs!
         const sigma0 = this.vorspannungen(ikomb)
+        const temp = this.temperatur_kombination(ikomb)
         const erg: number[][] = []
         for (let j = 0; j < w.spann.length; j++) {
             const Ep = w.Es_p[j] * 1000.0
@@ -827,7 +834,9 @@ export class CTimoshenko_beam extends CElement {
             for (let i = 0; i < xs.length; i++) {
                 const e = spann_e_bei(w, j, xs[i], this.sl)
                 const dehnung = s[0][i] + this.kr_frei[0][i] + (s[2][i] + this.kr_frei[2][i]) * e
-                zeile.push(sigma0[j] * spann_anteil_bei(w, j, xs[i], this.sl) + Ep * dehnung)
+                let sigma = sigma0[j] * spann_anteil_bei(w, j, xs[i], this.sl) + Ep * dehnung
+                if (temp) sigma += waerme_spannung_spannglied(w, temp, j, xs[i], this.sl)
+                zeile.push(sigma)
             }
             erg.push(zeile)
         }
@@ -2179,7 +2188,7 @@ export class CTimoshenko_beam extends CElement {
         else if (eload[ieload].art === 5) {              // Temperatur
 
             eload[ieload].kappa_dT = this.alphaT * (eload[ieload].Tu - eload[ieload].To) / this.h
-            eload[ieload].eps_Ts = this.alphaT * ((eload[ieload].Tu - eload[ieload].To) * this.zso / this.h + eload[ieload].To)
+            eload[ieload].eps_Ts = this.alphaT * ((eload[ieload].Tu - eload[ieload].To) * this.z_schwerachse() / this.h + eload[ieload].To)
 
             eload[ieload].re[0] = this.emodul * this.area * eload[ieload].eps_Ts * this.faktor_dehn
             eload[ieload].re[3] = -this.emodul * this.area * eload[ieload].eps_Ts * this.faktor_dehn
@@ -2189,6 +2198,13 @@ export class CTimoshenko_beam extends CElement {
 
             eload[ieload].re[2] = this.emodul * this.Iy * eload[ieload].kappa_dT
             eload[ieload].re[5] = -this.emodul * this.Iy * eload[ieload].kappa_dT
+
+            if (this.ideell_bs) {                        // α_T des Stahls größer als beim Beton (ideell.ts)
+                const ez = this.vorspann_einspannung(ieload)
+                const re = eload[ieload].re
+                re[0] -= ez.N; re[1] -= ez.V; re[2] -= ez.M0
+                re[3] += ez.N; re[4] += ez.V; re[5] += ez.ML
+            }
         }
         else if (eload[ieload].art === 6) {              // Einzellast ooder Moment
 
@@ -2347,15 +2363,73 @@ export class CTimoshenko_beam extends CElement {
     ideell_spannungen_bei(x: number, N: number, M: number, lf: number): TIdeellSpannung[] {
         if (!this.ideell_bs) return []
         const sigma: { name: string; s: number; zuwachs: boolean }[] = []
+        const faktor = (lastfall: number): number => {
+            if (!(THIIO_flag === 0 && matprop_flag === 0)) return kombiTabelle[lf]?.[lastfall - 1] ?? 0
+            if (lf >= nlastfaelle) return kombiTabelle[lf - nlastfaelle]?.[lastfall - 1] ?? 0
+            if (lastfall - 1 === lf) return 1
+            return 0
+        }
         if (this.spann_ideell && lf >= 0) for (let ie = 0; ie < neloads; ie++) {
             const l = eload[ie]
             if (l.element !== this.ielem || l.art !== 9) continue
-            const f = !(THIIO_flag === 0 && matprop_flag === 0) ? (kombiTabelle[lf]?.[l.lf - 1] ?? 0)
-                : lf < nlastfaelle ? (l.lf - 1 === lf ? 1 : 0) : (kombiTabelle[lf - nlastfaelle]?.[l.lf - 1] ?? 0)
+            const f = faktor(l.lf)
             if (f !== 0) sigma.push({ name: l.spannglied, s: f * l.sigmaV, zuwachs: l.ist_zuwachs })
         }
         const x_stab = Math.min(Math.max(x, 0), this.sl)
-        return ideell_spannungen(this.ideell_bs, x_stab, this.sl, N, M, sigma, this.ideell_zeit_bei(x_stab, lf))
+        let temp: TIdeellTemperatur | null = null
+        if (lf >= 0) temp = this.temperatur_summe(faktor)
+        return ideell_spannungen(this.ideell_bs, x_stab, this.sl, N, M, sigma, this.ideell_zeit_bei(x_stab, lf), temp)
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Abstand der Systemlinie von der Oberkante [m]: Schwerachse, mit Bewehrung bzw. Spannglied die ideelle
+    z_schwerachse(): number {
+        if (this.ideell_bs) return this.ideell_bs.zi
+        return this.zso
+    }
+
+    // Temperatur mit T_o oben und T_u unten, auf die Systemlinie bezogen
+    private temperatur_achse(To: number, Tu: number): TIdeellTemperatur {
+        const dT = (Tu - To) / this.h
+        return { Ts: To + dT * this.z_schwerachse(), dT, alphaT: this.alphaT }
+    }
+
+    // Temperatur aller Lastfälle mit ihren Faktoren, null = keine
+    private temperatur_summe(faktor: (lastfall: number) => number): TIdeellTemperatur | null {
+        let To = 0.0, Tu = 0.0, vorhanden = false
+        for (let ie = 0; ie < neloads; ie++) {
+            const l = eload[ie]
+            if (l.element !== this.ielem || l.art !== 5) continue
+            const f = faktor(l.lf)
+            if (f === 0.0) continue
+            To += f * l.To
+            Tu += f * l.Tu
+            vorhanden = true
+        }
+        if (!vorhanden) return null
+        return this.temperatur_achse(To, Tu)
+    }
+    private temperatur_kombination(ikomb: number): TIdeellTemperatur | null {
+        return this.temperatur_summe((lastfall) => kombiTabelle[ikomb]?.[lastfall - 1] ?? 0.0)
+    }
+
+    // Krümmung des Stabes aus einer Temperaturlast, mit Bewehrung einschließlich der größeren Wärmedehnung des Betonstahls
+    temperatur_kruemmung(To: number, Tu: number): number {
+        let kappa = this.alphaT * (Tu - To) / this.h
+        if (this.ideell_bs) {
+            const { MV } = waerme_polynome(this.ideell_bs, this.temperatur_achse(To, Tu), this.sl)
+            kappa -= MV[0] / (this.emodul * this.Iy)
+        }
+        return kappa
+    }
+
+    // Verformt die Last den beidseitig eingespannten Stab zwischen den Knoten (vorspann_einspannung)? Vorspannung über
+    // Spannglieder, Temperatur nur mit Spannglied im Verbund (Betonstahl: über die Länge konstant, also keine Verformung)
+    private hat_spannglied_feld(ieload: number): boolean {
+        if (!this.spann_ideell) return false
+        if (eload[ieload].art === 9) return true
+        if (eload[ieload].art !== 5) return false
+        return this.spann_ideell.some((sp) => !sp.ohne_verbund)
     }
 
     // Zustand aus Kriechen, Schwinden und Relaxation für die Spannungen, null = keine Zeitschritte gerechnet
@@ -2390,15 +2464,14 @@ export class CTimoshenko_beam extends CElement {
         const sp = this.spann_ideell.find((s) => s.name === name)
         if (!sp) return 0.0
         const knicke: number[] = []
-        let waerme = 0.0                    // Wärmedehnung des Spannglieds selbst (α_T wie der Stab) mal Länge
+        let waerme = 0.0                    // Wärmedehnung des Spannglieds selbst mal Länge
         for (let ie = 0; ie < neloads; ie++) {
             const l = eload[ie]
             if (l.element !== this.ielem || l.lf - 1 !== lf_index) continue
             if (l.art === 6) knicke.push(l.x)
             else if (l.art === 5 && this.h > 0.0) {
-                // Höhe wie bei der Temperatur des Stabes ab zso gezählt, damit sich gleiche Dehnungen aufheben
-                const zp = this.zso + (sp.e[0] + 4.0 * sp.e[1] + sp.e[2]) / 6.0      // Mittel über das Element
-                waerme += this.alphaT * (l.To + (l.Tu - l.To) * zp / this.h) * this.sl
+                const zp = this.z_schwerachse() + (sp.e[0] + 4.0 * sp.e[1] + sp.e[2]) / 6.0      // Mittel über das Element
+                waerme += sp.alphaT * (l.To + (l.Tu - l.To) * zp / this.h) * this.sl
             }
         }
         const ctx = this.sg_kontext(this.ielem, lf_index)
@@ -2406,10 +2479,14 @@ export class CTimoshenko_beam extends CElement {
     }
 
     //---------------------------------------------------------------------------------------------
-    // Vorspannung über die Spannglieder des Teilelements: eingespannter Stab mit den Schnittgrößen aus der Vordehnung
+    // Vorspannung über die Spannglieder des Teilelements bzw. bei Temperatur die größere Wärmedehnung des Stahls: eingespannter Stab
+    // mit den Schnittgrößen aus der Vordehnung
     vorspann_einspannung(ieload: number) {
-        const { NV, MV } = vorspann_polynome(this.spann_ideell ?? [], eload[ieload].sigmaV, eload[ieload].spannglied, this.sl)
-        return einspannung_vordehnung(NV, MV, this.sl, this.emodul * this.area * this.faktor_dehn, this.emodul * this.Iy, this.eta)
+        const l = eload[ieload]
+        let p: { NV: number[], MV: number[] }
+        if (l.art === 5) p = waerme_polynome(this.ideell_bs!, this.temperatur_achse(l.To, l.Tu), this.sl)
+        else p = vorspann_polynome(this.spann_ideell ?? [], l.sigmaV, l.spannglied, this.sl)
+        return einspannung_vordehnung(p.NV, p.MV, this.sl, this.emodul * this.area * this.faktor_dehn, this.emodul * this.Iy, this.eta)
     }
 
     //---------------------------------------------------------------------------------------------
@@ -3157,7 +3234,7 @@ export class CTimoshenko_beam extends CElement {
                             }
                         }
                     }
-                    else if (eload[ieload].art === 9 && this.spann_ideell) {   // Vorspannung über Spannglieder
+                    else if (this.hat_spannglied_feld(ieload)) {   // Vorspannung über Spannglieder, Temperatur mit Spannglied
                         const f = this.vorspann_einspannung(ieload).feld(x)
                         ux += f.u; wx += f.w; phix += f.phi
                     }
@@ -3423,7 +3500,7 @@ export class CTimoshenko_beam extends CElement {
                                 }
                             }
                         }
-                        else if (eload[ieload].art === 9 && this.spann_ideell) {   // Vorspannung über Spannglieder
+                        else if (this.hat_spannglied_feld(ieload)) {   // Vorspannung über Spannglieder, Temperatur mit Spannglied
                             const f = this.vorspann_einspannung(ieload).feld(x)
                             ux += f.u * fact; uxG += f.u * fact
                             wx += f.w * fact; wxG += f.w * fact

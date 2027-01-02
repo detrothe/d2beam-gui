@@ -146,6 +146,7 @@ THEMEN = [
         ("t127", "Bauphasen beim Bernoulli- und Schichtenstab"),
         ("t128", "Einbau an einen verschobenen Knoten nach Theorie II. Ordnung"),
         ("t129", "Kriechen und Schwinden beim Schichtenstab"),
+        ("t130", "Temperatur beim Stab mit Bewehrung und Spannglied"),
         ("t31", "Kriechen und Schwinden nach EC 2"),
         ("t124", "Zeitabhängige Verluste: Kriechen, Schwinden und Relaxation mit Stahl"),
         ("t125", "Hinweis zu hoher Betondruckspannung beim Kriechen"),

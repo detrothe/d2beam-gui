@@ -19,11 +19,14 @@
 // linear über die Höhe verläuft, ε_0(e) = e0 + k0 e, das Spannglied den Spannungsverlust Δσ_pr. Der Verbund hält beides
 // zusammen, im Querschnitt entstehen Eigenspannungen. Nach außen wirkt das wie eine Vordehnung eps und Vorkrümmung kap des
 // ganzen Querschnitts (ideell_zeit_vordehnung).
+// Temperatur: T(e) = T_s + T' e, T_s in der ideellen Schwerachse. Der ganze Querschnitt dehnt sich mit α_T des Betons (im
+// Timoshenko-Stab: ε_T = α_T T_s, κ_T = α_T T'). Dehnt sich der Stahl stärker (α_s > α_T), drückt der Unterschied wie eine negative
+// Vordehnung: σ = −E_s (α_s − α_T) T(e_s), also N_V und M_V wie bei der Vorspannung (waerme_polynome).
 // Reine Rechnung ohne DOM.
 
 import type { TSchichtLage } from './schicht_rechnen';
 import type { TRelaxation } from './spannstahl_relaxation';
-import type { TPolygonZeile } from './schichtquerschnitt';
+import { ALPHA_T_STAHL, type TPolygonZeile } from './schichtquerschnitt';
 
 // Daten eines Teilelements (gesetzt in cad_rechnen, gelesen in rechnen)
 export interface TIdeellElement {
@@ -42,12 +45,13 @@ export interface TIdeellSpann {
     e2: number;                     // Mittel von e² über das Teilelement [m²]
     fpk: number;                    // Zugfestigkeit [kN/m²], 0 = nicht bekannt
     relaxation?: TRelaxation;       // fehlt = keine
+    alphaT: number;                 // Wärmedehnzahl [1/K]
 }
 
 export interface TIdeellWerte {
     A: number; I: number;           // [m²], [m⁴]
     zi: number;                     // ideelle Schwerachse ab Oberkante [m]
-    stahl: { As: number; e: number; Es: number; satz: string }[];     // Betonstahl [m²], Abstand von der Achse [m], [MN/m²]
+    stahl: { As: number; e: number; Es: number; satz: string; alphaT: number }[];     // Betonstahl [m²], Abstand von der Achse [m], [MN/m²], [1/K]
     h: number;                      // Höhe [m]
     Es_p: number[];                 // E_p je Spannglied [MN/m²]
     spann: TIdeellSpann[];
@@ -82,10 +86,10 @@ export function ideelle_werte(A: number, I: number, zso: number, h: number, Ec: 
         let m = 0
         for (let i = 0; i < 3; i++) m += w[i] * poly_wert(c, g[i]) ** 2
         if (!l.ohne_verbund) Ii += dA * m
-        spann.push({ name: l.spann, satz: l.satz ?? '', Ap: l.As / 1e4, e, a, ohne_verbund: l.ohne_verbund === true, e2: m, fpk: (l.fpk ?? 0) * 1000, relaxation: l.relaxation })
+        spann.push({ name: l.spann, satz: l.satz ?? '', Ap: l.As / 1e4, e, a, ohne_verbund: l.ohne_verbund === true, e2: m, fpk: (l.fpk ?? 0) * 1000, relaxation: l.relaxation, alphaT: l.alphaT ?? ALPHA_T_STAHL })
         Es_p.push(l.Es)
     }
-    return { A: Ai, I: Ii, zi, stahl: stahl.map((l) => ({ As: l.As / 1e4, e: stahl_z(l) - zi, Es: l.Es, satz: l.satz ?? '' })), spann, Ec, h, Es_p }
+    return { A: Ai, I: Ii, zi, stahl: stahl.map((l) => ({ As: l.As / 1e4, e: stahl_z(l) - zi, Es: l.Es, satz: l.satz ?? '', alphaT: l.alphaT ?? ALPHA_T_STAHL })), spann, Ec, h, Es_p }
 }
 
 //------------------------------------------------------------------------------------------------
@@ -123,6 +127,52 @@ export function vorspann_polynome(spann: TIdeellSpann[], sigma: number, name: st
         MV = MV.map((v, i) => v + (m[i] ?? 0))
     }
     return { NV, MV }
+}
+
+//------------------------------------------------------------------------------------------------
+// Temperatur linear über die Höhe, auf die ideelle Schwerachse bezogen
+export interface TIdeellTemperatur {
+    Ts: number;                     // Temperatur in der Achse [K]
+    dT: number;                     // Zunahme nach unten (T_u − T_o) / h [K/m]
+    alphaT: number;                 // α_T des Betons [1/K]
+}
+
+// Spannung σ_V [kN/m²] im Stahl (E_s [MN/m²], α_s) bei e aus seiner gegenüber dem Beton größeren Wärmedehnung
+function waerme_spannung(temp: TIdeellTemperatur, e: number, Es: number, alpha_s: number): number {
+    return -Es * 1000 * (alpha_s - temp.alphaT) * (temp.Ts + temp.dT * e)
+}
+
+// Schnittgrößen N_V, M_V daraus als Polynome in x [kN, kNm]: Betonstahl konstant, Spannglied im Verbund mit e(x) quadratisch
+export function waerme_polynome(w: TIdeellWerte, temp: TIdeellTemperatur, L: number): { NV: number[]; MV: number[] } {
+    const NV = [0, 0, 0], MV = [0, 0, 0, 0, 0]
+    for (const st of w.stahl) {
+        const N = st.As * waerme_spannung(temp, st.e, st.Es, st.alphaT)
+        NV[0] += N
+        MV[0] += N * st.e
+    }
+    for (let i = 0; i < w.spann.length; i++) {
+        const sp = w.spann[i]
+        if (sp.ohne_verbund) continue
+        const e = poly_quadratisch(sp.e, L)
+        const steif = w.Es_p[i] * 1000 * sp.Ap * (sp.alphaT - temp.alphaT)
+        const n = [-steif * (temp.Ts + temp.dT * e[0]), -steif * temp.dT * e[1], -steif * temp.dT * e[2]]
+        const m = poly_mal(n, e)
+        for (let k = 0; k < n.length; k++) NV[k] += n[k]
+        for (let k = 0; k < m.length; k++) MV[k] += m[k]
+    }
+    return { NV, MV }
+}
+
+// dasselbe an der Stelle x
+export function waerme_schnittgroessen(w: TIdeellWerte, temp: TIdeellTemperatur, x: number, L: number): { NV: number; MV: number } {
+    const p = waerme_polynome(w, temp, L)
+    return { NV: poly_wert(p.NV, x), MV: poly_wert(p.MV, x) }
+}
+
+// Spannung σ_V [kN/m²] im Spannglied i (im Verbund) an der Stelle x
+export function waerme_spannung_spannglied(w: TIdeellWerte, temp: TIdeellTemperatur, i: number, x: number, L: number): number {
+    if (w.spann[i].ohne_verbund) return 0
+    return waerme_spannung(temp, spann_e_bei(w, i, x, L), w.Es_p[i], w.spann[i].alphaT)
 }
 
 //------------------------------------------------------------------------------------------------
@@ -227,7 +277,8 @@ export function ideell_zeit_vordehnung(w: TIdeellWerte, x: number, L: number, e0
 // Spannglied ohne Verbund: nur σ_p0 a + Δσ_p; zuwachs = Δσ_p aus ΔP
 // Mit zeit (Kriechen, Schwinden, Relaxation): Dehnung des Querschnitts um eps + kap e größer, Beton davon ohne e0 + k0 e,
 // Spannglied ohne den Relaxationsverlust
-// (Temperatur linear über die Höhe und gleiches α_T für Beton und Stahl: keine Eigenspannungen)
+// Mit temp: N_V und M_V aus der größeren Wärmedehnung des Stahls dazu, seine Spannung um σ_V kleiner (bei gleichem α_T: keine
+// Eigenspannungen)
 export interface TIdeellSpannung {
     zbar: number; text: string; s: number; stahl: boolean; spann?: string; As?: number; satz?: string
     s0?: number                     // Spannglied: eingeprägte Vorspannung σ_p0 · a(x) [N/mm²] (ohne Verbundanteil)
@@ -235,8 +286,13 @@ export interface TIdeellSpannung {
 }
 
 export function ideell_spannungen(w: TIdeellWerte, x: number, L: number, N: number, M: number,
-    sigma: { name: string; s: number; zuwachs: boolean }[], zeit?: TIdeellZeit | null): TIdeellSpannung[] {
+    sigma: { name: string; s: number; zuwachs: boolean }[], zeit?: TIdeellZeit | null, temp?: TIdeellTemperatur | null): TIdeellSpannung[] {
     let NV = 0, MV = 0
+    if (temp) {
+        const sg = waerme_schnittgroessen(w, temp, x, L)
+        NV = sg.NV
+        MV = sg.MV
+    }
     const ep = w.spann.map((sp) => poly_wert(poly_quadratisch(sp.e, L), x))
     const ap = w.spann.map((sp) => sp.a[0] + (sp.a[1] - sp.a[0]) * x / L)
     const s0 = w.spann.map(() => 0)
@@ -263,9 +319,14 @@ export function ideell_spannungen(w: TIdeellWerte, x: number, L: number, N: numb
         { zbar: 0, text: 'Beton', s: sc(-w.zi), stahl: false },
         { zbar: w.h * 100, text: 'Beton', s: sc(w.h - w.zi), stahl: false },
     ]
-    for (const st of w.stahl) erg.push({ zbar: (st.e + w.zi) * 100, text: 'Stahl', s: st.Es / w.Ec * ss(st.e), stahl: true, As: st.As * 1e4, satz: st.satz })
+    for (const st of w.stahl) {
+        let s = st.Es / w.Ec * ss(st.e)
+        if (temp) s += waerme_spannung(temp, st.e, st.Es, st.alphaT) / 1000
+        erg.push({ zbar: (st.e + w.zi) * 100, text: 'Stahl', s, stahl: true, As: st.As * 1e4, satz: st.satz })
+    }
     w.spann.forEach((sp, i) => {
         let zuwachs = w.Es_p[i] / w.Ec * ss(ep[i])
+        if (temp) zuwachs += waerme_spannung_spannglied(w, temp, i, x, L) / 1000
         if (sp.ohne_verbund) zuwachs = ds[i] / 1000
         if (zeit) zuwachs -= zeit.relax[i] / 1000
         const zeile: TIdeellSpannung = {

@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 2. Januar 2027, V4.26.0 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
+Stand 2. Januar 2027, V4.26.1 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,7 +8,10 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (2.1.2027):** V4.26.0: Stufe K2, Kriechen und Schwinden beim Schichtenstab mit linearem Material, ohne Spannglied
+- **Stand beim Sichern (2.1.2027):** V4.26.1: Temperatur beim Timoshenko- und Rubin-Stab mit Bewehrung bzw. Spannglied: T_s in der ideellen
+  statt in der geometrischen Schwerachse, Stahl mit dem α_T seines Satzes (`waerme_polynome` in `ideell.ts`). Beispiel 30/60, 10 cm² unten, 0/20 K,
+  eingespannt: N = 632,0 statt 610,7 kN. Tests t130, t62a (ΔP aus Temperatur jetzt −5,52 kN statt 0). Volle Regression: 5241 Zeilen und 1118 Dateien.
+- **Davor (2.1.2027):** V4.26.0: Stufe K2, Kriechen und Schwinden beim Schichtenstab mit linearem Material, ohne Spannglied
   (`schicht_kriechen.ts`, Dateiversion 27), siehe `schicht_kriechen_entwurf.md`, Handbuch Kap. 20 „Kriechen und Schwinden beim Schichtenstab“,
   Tests t129. Volle Regression: 5210 Zeilen und 1107 Dateien. Als Nächstes K3 (mit Rissen).
 - **Davor (2.1.2027):** V4.25.1: Bauzustände nach Th. II. O.: Stäbe, die an einen verschobenen Knoten eingebaut werden, bekommen
@@ -351,9 +354,6 @@ Entwurf: `schichtenstab_entwurf.md`.
   Verluste beim Schichtenstab, Bauphasen mit Spannglied. Beim Timoshenko-Stab seit V4.22.0 fertig (auch Th. II. O.).
 - Kriechen über 0,45 f_ck(t_0): Hinweis seit V4.23.0, auf Wunsch nichtlinear nach Gl. (3.7) seit V4.24.0 (`TBeton.nichtlinear`, Timoshenko- und
   Fachwerkstab). Ein Faktor je Querschnitt aus der Randspannung; nicht gerechnet wird die Verteilung über die Höhe.
-- **Temperatur beim Timoshenko-Stab mit Bewehrung** (gefunden mit V4.26.0, Test t129b9): (T_o + T_u)/2 wird in der ideellen statt in der geometrischen
-  Schwerachse angesetzt, und der Stahl bekommt α_T des Betons (im Bewehrungssatz gilt sonst 1,2·10⁻⁵). Rechteck 30/60 mit 10 cm² unten, ΔT = 0/20 K, beide Enden fest:
-  N = 610,7 statt 632,0 kN, M (ohne q) = 62,8 statt 64,6 kNm. Der Schichtenstab rechnet richtig.
 - Spannungsanzeige des nichtlinearen Schichtenstabs ohne Rissgedächtnis: nach Entlastung unter das Rissmoment erscheint der Querschnitt ungerissen.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis, seit V4.25.0 Hinweis im Protokoll).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: nicht aus Fortran übernehmen. **Entwurf vom 1.1.2027:**

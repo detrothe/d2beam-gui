@@ -303,7 +303,7 @@ export class CRubinStab extends CTimoshenko_beam implements TKnickStab {
                 last.kappa += f * this.alphaT * (l.Tu - l.To) / this.voute.a.h
                 last.kappa_s = (this.voute.e.h - this.voute.a.h) / (this.voute.a.h * this.sl)
             } else {
-                last.kappa += f * this.alphaT * (l.Tu - l.To) / this.h
+                last.kappa += f * this.temperatur_kruemmung(l.To, l.Tu)
             }
         } else if (l.art === 6) {
             last.einzel.push({ x: l.x, P: f * l.P, M: f * l.M })

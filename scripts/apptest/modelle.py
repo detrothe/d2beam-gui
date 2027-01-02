@@ -4814,3 +4814,34 @@ d["combination"] = [["K1"] + ["1"] * d["nloadcases"]]; d["ncombinations"] = 1
 for q in d["schichtquerschnitte"]: q["beton"] = beton(fck=30)
 k1 = knl(); k1.update({"dauer": 100}); d["kombination_nl"] = [k1]
 json.dump(d, open("t129m1_meldung_spannglied.d2beam", "w"), indent=1)
+# t130: Temperatur beim Timoshenko-Stab mit Bewehrung bzw. Spannglied: T_s in der ideellen Schwerachse, Stahl mit eigenem α_T = 1,2e-5
+#   Rechteck 30/60, 10 cm² unten, L = 10 m, LF 1: T_o/T_u = 0/20 K, LF 2: 20/20 K und q = 20 kN/m, K1 = LF 1 + 0,5 LF 2, Zwillinge _t (Timoshenko), _s (Schichtenstab)
+#   a) beidseitig eingespannt, b) Einfeldträger (Eigenspannungen), c) wie b nach Th. II. O. mit F = 1500 kN; a und c auch als Rubin-Stab
+def _temperatur130(fest):
+    def aendern(m):
+        if fest: _temperatur129(m)
+        else:
+            for e in m.d["elements"]:
+                if e["className"] == "TCAD_Stab": temperaturlast(m, e, 1, 0.0, 20.0)
+        for e in m.d["elements"]:
+            if e["className"] == "TCAD_Stab": temperaturlast(m, e, 2, 20.0, 20.0)
+        m.d["combination"] = [["K1", "1", "0.5"]]
+    return aendern
+def drei130(name, fest, **kw):
+    paar129(name, _temperatur130(fest), dauer=0, **kw)
+    d = json.load(open(name + "_t.d2beam"))
+    for e in d["elements"]:
+        if e["className"] == "TCAD_Stab": e["stabTyp"] = 8
+    for w in d["qswerte"]: del w[19:]
+    json.dump(d, open(name + "_r.d2beam", "w"), indent=1)
+drei130("t130a_fest", True, nTeil=1)
+paar129("t130b_einfeld", _temperatur130(False), dauer=0, nTeil=1)
+drei130("t130c_th2", False, th2=True, nTeil=10, F=1500.0)
+#   d) Spannglied im Verbund gerade (z = 50 cm), beidseitig eingespannt; e) Parabel, Einfeldträger (Verformung zwischen den Knoten)
+#   f) wie d mit Schwinden und Dauer 0,001 Tage: der Zeitschritt ändert (fast) nichts
+for _n, _p, _fest, _kw in (("t130d_spann_fest", _PG, True, {"dauer": 0}), ("t130e_spann_parabel", _PP, False, {"dauer": 0}),
+                           ("t130f_spann_zeitschritt", _PG, True, {"dauer": 0.001})):
+    m = zeit124(_n, _p, beton(kriechen=False, schwinden=True, fck=30) if _n.startswith("t130f") else None, nTeil=1, **_kw)
+    for e in m.d["elements"]:
+        if e["className"] == "TCAD_Stab": e["elast"] = []
+    _temperatur130(_fest)(m); m.d["epsForce_tol"] = "1e-9"; m.save(_n + ".d2beam")
