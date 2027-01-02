@@ -5037,3 +5037,95 @@ def _dynamik133(ausgang):
 for _n, _a in (("t133k_zeitverlauf_a", 2), ("t133k_zeitverlauf_d", 3)):
     bau133(_n, [["B1", "1", "1", ""], ["B2", "", "", ""], ["direkt", "1", "1", ""]], lambda: [bau(knl()), bau(knl(ausgang=1), lager_aus="2"), knl()],
            punkte=_P20, staebe=2, aendern=_dynamik133(_a))
+
+# t134: Spannglied ohne Verbund mit Bauphasen, Kriechen, Schwinden und Relaxation (Stufe K4, dritter Teil), nur Schichtenstäbe
+#   a) wie t132c ohne Verbund (M = 420 kNm gerissen usw.), Sollwerte aus nachrechnung/schicht_kriechen_riss.py (o1 bis o7)
+def ohne134(name, M, aendern=None, **kw):
+    m = ohne(spann132(name, M, **kw))
+    if aendern: aendern(m)
+    m.save(name + ".d2beam")
+    return m
+ohne134("t134a1_gerissen", 420.0, lambda m: m.d.update({"apptest": {"sp": [[1, 3.0, 1, 0]], "pdf": True}}))
+ohne134("t134a2_nur_relaxation", 420.0, bet=beton(kriechen=False, fck=30, alter=28))
+ohne134("t134a4_ungerissen", 200.0)
+ohne134("t134a5_junger_beton", 420.0, bet=dict(beton(fck=30, alter=10, schwinden=True), e_t=True))
+for _n, _bau in (("t134a3_kette", False), ("t134a6_wie_kette", True)):
+    d = json.load(open("t132c4_kette.d2beam")); d["spannglieder"][0]["verbund"] = "ohne"
+    if _bau:
+        d["kombination_nl"] = [bau(k_) for k_ in d["kombination_nl"]]; bauablauf_umwandeln(d)
+    json.dump(d, open(_n + ".d2beam", "w"), indent=1)
+d = json.load(open("t132c7_stuetze.d2beam")); d["spannglieder"][0]["verbund"] = "ohne"; json.dump(d, open("t134a7_stuetze.d2beam", "w"), indent=1)
+#   b) 20 m, Spannglied gerade bei z̄ = 50 cm, Hilfslager in der Mitte: B1 P + g mit Hilfslager, 28 Tage; B2 Hilfslager entfernt, 500 Tage;
+#      K1 ab B2 mit q und 18250 Tagen. _f Zwilling mit Fachwerkstab an starren Hebeln statt des Spannglieds, seine Vorspannung so, dass er nach
+#      den Lasten von B1 auch 1000 N/mm² hat. b1 linear, b2 gerissen; ohne Relaxation
+def zwilling134(name, fachwerk, sigma, nl, g, q):
+    m = ohne(spann132(name, 0.0, L=20.0, dz=2, bet=_B131S))
+    m.d["bewehrungssaetze"][1].pop("relaxation"); m.d["matprop_flag"] = "1" if nl else "0"
+    m.d.update({"nloadcases": 3, "max_Lastfall": 3, "loadcases": [[""]] * 3, "max_value_lasten": [{"eload": 0}] * 3})
+    m.d["spannglieder"][0]["punkte"] = [{"s": s_, "z": 50, "waagerecht": False, "w": 0.5} for s_ in (0, 20)]
+    m.d["elements"] = [e for e in m.d["elements"] if e["className"] not in ("TCAD_Stab", "TCAD_Knotenlast")]
+    c = m.knoten(10, 0)
+    for i, j in ((0, c), (c, 1)):
+        t = m.stab(i, j, nTeil=8); m.schicht(t); m.streckenlast(t, 2, 1, g, g); m.streckenlast(t, 3, 1, q, q)
+        if not fachwerk: vorspannung(m, t, 1, 1000.0)
+    if fachwerk:
+        m.d["spannglieder"] = []
+        _hebel = list(_qs); _hebel[2] = 3.3e7
+        m.d["qswerte"] += [_qp, _hebel]; m.d["qsclassname"] = ["QuerschnittRechteck"] * len(m.d["qswerte"]); m.d["nquerschnittsets"] = len(m.d["qswerte"])
+        u, v = m.knoten(0, 0.2), m.knoten(20, 0.2)
+        m.stab(0, u, qs="starr"); m.stab(1, v, qs="starr"); t = m.stab(u, v, qs="Zug"); t["stabTyp"] = 1; vorspannung(m, t, 1, sigma)
+    m.lager(c, (0, 1, 0))
+    k = [knl(), knl(ausgang=1), knl(ausgang=2)]
+    for k_, t_ in zip(k, (28, 500, 18250)): k_.update({"dauer": t_, "dphi": 0.05})
+    m.d["combination"] = [["B1", "1", "1", ""], ["B2", "", "", ""], ["K1", "", "", "1"]]; m.d["ncombinations"] = 3
+    m.d["kombination_nl"] = [bau(k[0]), bau(k[1], lager_aus="3"), k[2]]
+    m.save(name + ".d2beam")
+S134 = {"b1_linear": 1039.92, "b2_gerissen": 1039.52}       # aus zwei Vorläufen ohne Zeit (1000 und 1100) gemittelt
+for _n, _nl, _g, _q in (("b1_linear", False, 4.0, 2.0), ("b2_gerissen", True, 6.0, 3.0)):
+    zwilling134("t134" + _n, False, 0.0, _nl, _g, _q); zwilling134("t134" + _n + "_f", True, S134[_n], _nl, _g, _q)
+#   c) linear ohne Zeit, Modell t62b: B1 P, B2 q = 10 kN/m: Δσ_p wie das Kraftgrößenverfahren; c2 Th. II. O. mit N wie t64b (dort P, q und
+#      N in einer Kombination), c3 dasselbe als Kette von Kombinationen
+m = ohne(spann_modell("t134c1_kraftgroessen", _PP, kombis=[["B1", "1", ""], ["B2", "", "1"]], nlf=2))
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=10); m.schicht(st); vorspannung(m, st, 1, 1000.0); m.streckenlast(st, 2, 1, 10.0, 10.0)
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1))]
+m.d["apptest"] = {"spann_zuwachs": [[2, 1]]}; m.save("t134c1_kraftgroessen.d2beam")
+for _n, _bau in (("t134c2_th2_bauphasen", True), ("t134c3_th2_kette", False)):
+    d = json.load(open("t64b_ohne_verbund_th2_druckstab.d2beam"))
+    d["combination"] = [["B1", "1", "", ""], ["B2", "", "1", "1"]]; d["kombination_nl"] = [knl(), knl(ausgang=1)]
+    if _bau:
+        d["kombination_nl"] = [bau(k_) for k_ in d["kombination_nl"]]; bauablauf_umwandeln(d)
+    json.dump(d, open(_n + ".d2beam", "w"), indent=1)
+#   d) zwei Spannglieder (z̄ = 50 und 20 cm) nacheinander gespannt: das erste verliert Kraft durch die Verkürzung aus dem zweiten
+m = ohne(spann_modell("t134d_nacheinander", _PG, kombis=[["B1", "1", ""], ["B2", "", "1"]], nlf=2))
+_g2 = json.loads(json.dumps(m.d["spannglieder"][0])); _g2["name"] = "SG2"
+for _p in _g2["punkte"]: _p["z"] = 20
+m.d["spannglieder"].append(_g2)
+a = m.knoten(0, 0); b = m.knoten(10, 0); st = m.stab(a, b, nTeil=4); m.schicht(st); vorspannung(m, st, 1, 1000.0, "SG1"); vorspannung(m, st, 2, 1000.0, "SG2")
+m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0)); m.d["kombination_nl"] = [bau(knl()), bau(knl(ausgang=1))]; m.save("t134d_nacheinander.d2beam")
+#   e) erst in B2 gespannt: in B1 (q, 100 Tage) wirkt das Spannglied nicht mit; e2 dasselbe ohne Spannglied, für B1
+#   f) Meldungen: f1 gespannt, bevor Stab 2 eingebaut ist, f2 Stab mit Spannglied ausgebaut, f3 Timoshenko-Stab
+def phasen134(name, kn, kombis, aendern=None):
+    m = ohne(spann132(name, 0.0, L=20.0, dz=5, bet=_B131S)); m.d["matprop_flag"] = "0"
+    m.d.update({"nloadcases": 2, "max_Lastfall": 2, "loadcases": [[""]] * 2, "max_value_lasten": [{"eload": 0}] * 2})
+    m.d["elements"] = [e for e in m.d["elements"] if e["className"] not in ("TCAD_Stab", "TCAD_Knotenlast")]
+    c = m.knoten(10, 0)
+    for i, j in ((0, c), (c, 1)):
+        t = m.stab(i, j, nTeil=2); m.schicht(t); vorspannung(m, t, 1, 1000.0); m.streckenlast(t, 2, 1, 10.0, 10.0)
+    m.lager(c, (0, 1, 0)); m.d["combination"] = kombis; m.d["ncombinations"] = len(kombis); m.d["kombination_nl"] = kn
+    if aendern: aendern(m)
+    m.save(name + ".d2beam")
+_k134 = [["B1", "", "1"], ["B2", "1", ""]]
+def _zeit134(k, tage): k.update({"dauer": tage, "dphi": 0.05}); return k
+for _n in ("t134e_spaeter_gespannt", "t134e2_ohne_spannglied"):
+    def _weg134(m):
+        if "e2" in _n:
+            m.d["spannglieder"] = []
+            for e in m.d["elements"]:
+                if e["className"] == "TCAD_Stab": e["elast"] = [l for l in e["elast"] if l["className"] != "TCAD_Vorspannung"]
+    phasen134(_n, [bau(_zeit134(knl(), 100)), bau(_zeit134(knl(ausgang=1), 1000))], _k134, _weg134)
+phasen134("t134f1_stab_fehlt", [bau(knl(), ein="1"), bau(knl(ausgang=1), ein="2")], [["B1", "1", "1"], ["B2", "", "1"]])
+phasen134("t134f2_stab_ausgebaut", [bau(knl()), bau(knl(ausgang=1), aus="2")], [["B1", "1", "1"], ["B2", "", ""]])
+def _timoshenko134(m):
+    for e in m.d["elements"]:
+        if e["className"] == "TCAD_Stab": e.update({"stabTyp": 0, "name_querschnitt": m.d["qswerte"][0][0]})
+phasen134("t134f3_timoshenko", [bau(knl()), bau(knl(ausgang=1))], _k134, _timoshenko134)

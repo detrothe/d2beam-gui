@@ -102,6 +102,8 @@ export class CSchichtStab extends CBernoulliStab {
     // Spannglieder ohne Verbund, nichtlinear oder Th. II. O.: Zuwachs Δσ_p / E_p je Kombination und Lage („komb“ im Namen: gehört zu den
     // Ergebnissen je Kombination und wird mit den Laststufen gespeichert)
     vd_zuwachs_komb: number[][] = []
+    // dazu mit Zeitschritten je Lage: Änderung aus Kriechen und Schwinden und Relaxation [N/mm²], null = keine (nur für die Ausgabe)
+    private ov_verluste: ({ cs: number; pr: number } | null)[] = []
     // Dehnungen der bestätigten Schritte nach dem Fließen des Stahls bzw. dem Druckversagen des Betons je Integrationspunkt und ob
     // danach entlastet wurde (Hinweis im Protokoll, dafür haben die Kennlinien kein Gedächtnis)
     private eps_fliess: number[] = []
@@ -167,6 +169,20 @@ export class CSchichtStab extends CBernoulliStab {
     // Spannungen an der Stelle x [m] im elastischen Teil des Elements aus N, M und der Temperatur von Lastfall bzw.
     // Kombination lf (Index wie in der Grafik: Lastfälle, dann Kombinationen) (Grafik, Umhüllende)
     spannungen_bei(x: number, N: number, M: number, lf: number): TSchichtSpannungen {
+        const sp = this.spannungen_mit_zeit(x, N, M, lf)
+        if (THIIO_flag === 0 && matprop_flag === 0) return sp
+        const ctx = this.sg_kontext_komb[lf] as any
+        const verluste: ({ cs: number; pr: number } | null)[] = ctx?.ov_verluste ?? []
+        for (let j = 0; j < verluste.length; j++) {             // Spannglieder ohne Verbund: über die Länge konstant
+            const v = verluste[j]
+            if (!v) continue
+            sp.stahl[j].cs = v.cs
+            sp.stahl[j].pr = v.pr
+        }
+        return sp
+    }
+
+    private spannungen_mit_zeit(x: number, N: number, M: number, lf: number): TSchichtSpannungen {
         const [To, Tu] = this.temperatur(lf)
         const xx = this.sd.xa + Math.min(Math.max(x, 0), this.sl)
         const stand = this.kr_stand(lf)
@@ -177,7 +193,7 @@ export class CSchichtStab extends CBernoulliStab {
         const sp = schichtspannungen(this.sd, xx, N, M, To, Tu, this.material_kriechen(stand, xx), { ...this.zwang(lf), ...zeit })
         const verlust_cs = kriech_lagenwerte(this.sd, stand, xx, stand.verlust_cs)
         this.sd.lagen.forEach((la, j) => {
-            if (!la.spann) return
+            if (!la.spann || la.ohne_verbund) return
             sp.stahl[j].cs = verlust_cs[j]
             sp.stahl[j].pr = -zeit.relax![j] * la.Es
         })
@@ -249,6 +265,7 @@ export class CSchichtStab extends CBernoulliStab {
     sg_kontext(ielem: number, iLastf: number): any {
         const ctx = super.sg_kontext(ielem, iLastf)
         ctx.kr_schicht = null
+        ctx.ov_verluste = this.ov_verluste.slice()
         if (THIIO_flag === 0 && matprop_flag === 0) return ctx
         if (!this.kr_aktiv()) return ctx
         const ohne_dehnung = this.kr_stelle.every((st) => st.eps.every((v) => v === 0.0))
@@ -309,7 +326,7 @@ export class CSchichtStab extends CBernoulliStab {
         }
         // Spannglieder ohne Verbund, nichtlinear oder Th. II. O.: Zuwachs aus der laufenden Rechnung (spann_ohne_verbund.ts)
         const zuwachs = this.vd_zuwachs_komb[lf]
-        if ((this.nl || THIIO_flag !== 0) && zuwachs) {
+        if ((matprop_flag !== 0 || THIIO_flag !== 0) && zuwachs) {
             const vd = zw.vd ? zw.vd.slice() : new Array(this.sd.lagen.length).fill(0.0)
             for (let j = 0; j < vd.length; j++) vd[j] += zuwachs[j]
             zw = { ...zw, vd, vd_zuwachs: zuwachs }
@@ -322,6 +339,13 @@ export class CSchichtStab extends CBernoulliStab {
         this.sd.lagen.forEach((la, j) => {
             if (la.spann === name) this.vd_zuwachs_komb[lf][j] = eps
         })
+    }
+
+    // Spannglied ohne Verbund mit Zeitschritten: Verluste für die Ausgabe setzen, null = keine
+    spann_verluste_setzen(name: string, verluste: { cs: number; pr: number } | null) {
+        for (let j = 0; j < this.sd.lagen.length; j++) {
+            if (this.sd.lagen[j].spann === name) this.ov_verluste[j] = verluste
+        }
     }
 
     // σ_V [kN/m²] auf die Spannglieder (name '' = alle im Element): ε_p0 = σ_V / E_p; Spannschloss δ_s [m]: δ_s / L
@@ -368,7 +392,9 @@ export class CSchichtStab extends CBernoulliStab {
         if (!this.isActive || !this.karman()) return null
         const uel = new Array(this.neqeG).fill(0.0)
         for (let j = 0; j < this.neqeG; j++) {
-            if (this.lm[j] >= 0) uel[j] = u[this.lm[j]]
+            if (this.lm[j] < 0) continue
+            uel[j] = u[this.lm[j]]
+            if (this.bau_verschoben) uel[j] -= this.u_akt[j]        // Bauphasen: ab dem Einbau
         }
         const d = this.lokal(uel)
         const ip = schicht_optionen.formulierung === 'gemischt' ? GAUSS_LAST : integrationspunkte(this.sd.int_art, this.sd.n_int)
@@ -788,7 +814,7 @@ export class CSchichtStab extends CBernoulliStab {
     protected kraft_aus_verformung(iLastf: number, nur_steifigkeit: boolean) {
         if (!this.nl || nur_steifigkeit) {
             super.kraft_aus_verformung(iLastf, nur_steifigkeit)
-            if (!nur_steifigkeit && THIIO_flag !== 0) this.spann_zuwachs_kraft(iLastf - 1)
+            if (!nur_steifigkeit && (THIIO_flag !== 0 || matprop_flag !== 0)) this.spann_zuwachs_kraft(iLastf - 1)
             if (!nur_steifigkeit) this.kr_kraft(iLastf - 1)
             return
         }
@@ -809,7 +835,7 @@ export class CSchichtStab extends CBernoulliStab {
         this.F[5] += this.k_starr[1] * this.u[5]
     }
 
-    // lineares Material nach Th. II. O.: Kräfte aus dem Zuwachs ΔP der Spannglieder ohne Verbund (Kombination lf ab 0),
+    // lineares Material nach Th. II. O., mit Bauphasen oder Kriechen: Kräfte aus dem Zuwachs ΔP der Spannglieder ohne Verbund (Kombination lf ab 0),
     // Vorzeichen wie bei den Elementlasten: ΔP mal Ableitung der Verlängerung
     private spann_zuwachs_kraft(lf: number) {
         const zuwachs = this.vd_zuwachs_komb[lf]
@@ -948,11 +974,13 @@ export class CSchichtStab extends CBernoulliStab {
     // Integrationspunkt in N/mm². kr_sp_n = σ_p ohne Relaxationsverlust am letzten bestätigten Zeitpunkt
     hat_relaxation(): boolean {
         for (let j = 0; j < this.sd.lagen.length; j++) {
-            if (this.lage_relaxiert(j)) return true
+            const la = this.sd.lagen[j]
+            if (la.spann && la.relaxation && (la.fpk ?? 0.0) > 0.0) return true
         }
         return false
     }
 
+    // im Verbund je Integrationspunkt, ohne Verbund relaxiert das ganze Spannglied (spann_ohne_verbund.ts)
     private lage_relaxiert(j: number): boolean {
         const la = this.sd.lagen[j]
         return !!la.spann && !la.ohne_verbund && !!la.relaxation && (la.fpk ?? 0.0) > 0.0

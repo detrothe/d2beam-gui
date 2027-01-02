@@ -659,7 +659,7 @@ stark gedehnt, ohne Verbund verteilt sich diese Dehnung wieder auf die ganze Lä
 - **Spannschloss:** Die Elementlast „Spannschloss“ verkürzt einen Stab um ein vorgegebenes Maß, etwa ein Zugband,
   das nachgespannt wird.
 - **Zeitabhängige Verluste:** Kriechen, Schwinden und Relaxation rechnet d2beam beim Timoshenko-Stab mit Spannglied im
-  Verbund. Gib dafür am Querschnitt die Betonparameter, im Spannstahlsatz die Relaxationsklasse und in der Kombination eine Dauer
+  Verbund, beim Schichtenstab mit und ohne Verbund. Gib dafür am Querschnitt die Betonparameter, im Spannstahlsatz die Relaxationsklasse und in der Kombination eine Dauer
   ein. Die Tabelle „Spannglieder“ zeigt dann die Verluste getrennt. Die Theorie mit einem Zahlenbeispiel steht im Theorie-Handbuch,
   Kapitel 20. Sonst kannst du die Verluste pauschal mit einem Faktor auf den Lastfall Vorspannung in einer Kombination
   berücksichtigen, zum Beispiel 0,85 für $t = \infty$.

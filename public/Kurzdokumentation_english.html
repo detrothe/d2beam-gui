@@ -235,7 +235,7 @@
 			</div>
 			<ol>
 				<li>not for tapered members; a tapered Rubin member can be a rectangle, I-section, tube or solid circle</li>
-				<li>first-order theory only, no construction stages or creep, linear material</li>
+				<li>linear material only; unbonded also only with first-order theory, without construction stages and creep</li>
 				<li>unbonded tendons in statics only, not in dynamics</li>
 				<li>only by means of tendons</li>
 				<li>almost exact from Bernoulli 2 on; subdivide Bernoulli 1 like the Timoshenko member</li>
@@ -243,8 +243,8 @@
 				<li>as “tension only” or “compression only”</li>
 				<li>not with unbonded tendons; for the truss member only for “tension + compression”</li>
 				<li>time integration with linear material only</li>
-				<li>not with unbonded tendons; for the layered beam also nonlinear with cracked concrete</li>
-				<li>not with unbonded tendons; with nonlinear material also with cracked concrete</li>
+				<li>with unbonded tendons only for the layered beam, which also works nonlinear with cracked concrete</li>
+				<li>also with tendons; with nonlinear material also with cracked concrete</li>
 			</ol>
 
 	<h3 id="polygon">Cross-section type polygon</h3>
@@ -301,7 +301,7 @@
 		<b>Nonlinear analysis:</b> set the material properties in the Main tab to “nonlinear”. The concrete then follows the parabola of EC 2 and cracks at f<sub>ctm</sub>, the reinforcing steel yields, and the internal forces redistribute. Mean values are used for the concrete and characteristic values for the steel, without partial safety factors. Only combinations are calculated, preferably in load steps, see <a href="#laststeigerung">Initial state and load incrementation</a>. If the calculation takes longer, a dialog shows the progress. You can cancel there; the last state reached is then output.
 	</p>
 	<p>
-		<b>Limits:</b> the layered beam is rigid in shear. Construction stages, creep and shrinkage also work with bonded tendons, but not with unbonded ones. With nonlinear material the concrete can crack, even after months due to shrinkage, so you see the long-term deflection of a cracked beam. According to second-order theory a slender column can buckle after some time (creep buckling); d2beam then states the concrete age up to which it holds. For creep, set the construction stages in the Main tab to “yes, with creep and shrinkage”, enter the concrete parameters in the dialog of the layered cross-section and give the combination a duration. The table “Strains of the concrete” shows the parts from stress, creep and shrinkage. Cracks from a construction stage remain in all following stages and combinations. If steel that has already yielded is unloaded, the result is not usable there and d2beam writes a note in the log. Time integration handles it only with linear material. Tendons are described in the section <a href="#vorspannung">Prestressing</a>, the theory in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">theory manual, chapter 20</a> (in German).
+		<b>Limits:</b> the layered beam is rigid in shear. Construction stages, creep and shrinkage also work with bonded and unbonded tendons. With nonlinear material the concrete can crack, even after months due to shrinkage, so you see the long-term deflection of a cracked beam. According to second-order theory a slender column can buckle after some time (creep buckling); d2beam then states the concrete age up to which it holds. For creep, set the construction stages in the Main tab to “yes, with creep and shrinkage”, enter the concrete parameters in the dialog of the layered cross-section and give the combination a duration. The table “Strains of the concrete” shows the parts from stress, creep and shrinkage. Cracks from a construction stage remain in all following stages and combinations. If steel that has already yielded is unloaded, the result is not usable there and d2beam writes a note in the log. Time integration handles it only with linear material. Tendons are described in the section <a href="#vorspannung">Prestressing</a>, the theory in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">theory manual, chapter 20</a> (in German).
 	</p>
 
 	<h2 id="gui">
@@ -792,7 +792,7 @@
 		members of the tendon. Further loads elongate the whole tendon, so its force increases by the same ΔP everywhere
 		(the values are given in the log and in the table “Tendons”). The tendon does not count towards the
 		cross-section, friction is neglected. This works for the layered beam and the Timoshenko beam, for now only in
-		static analysis. With second-order theory it works only in the layered beam.
+		static analysis. With second-order theory, construction stages or creep it works only in the layered beam.
 	</p>
 	<p>
 		With <b>nonlinear material properties</b>, the unbonded tendon works only in the layered beam. The order then
@@ -808,14 +808,18 @@
 		With nonlinear material, the order described above applies here too.
 	</p>
 	<p>
-		<b>Time-dependent losses:</b> For the Timoshenko beam and the layered beam (linear and cracked) with a bonded tendon, d2beam calculates the losses due to creep and shrinkage of the concrete and relaxation of the prestressing steel (EN 1992-1-1, 3.3.2). Enter the concrete parameters in the cross-section, the relaxation class in the prestressing steel set and a duration in the combination. The table “Tendons” then shows the parts separately: Δσ<sub>p,c+s</sub> due to creep and shrinkage, Δσ<sub>p,r</sub> due to relaxation. Reinforcing steel also takes part in the redistribution. Without a duration, account for the losses with the factor of the prestress, for example 0.85.
+		With <b>construction stages</b> and with <b>creep</b>, the order described above also applies to linear material. The tendon is
+		stressed in the stage in which you give the load case with the prestress a factor. Until then it lies in the duct without force.
+		All members the tendon runs through must be installed when it is stressed, and none of them may be removed later.
+	</p>
+	<p>
+		<b>Time-dependent losses:</b> For the Timoshenko beam and the layered beam (linear and cracked, also with unbonded tendons), d2beam calculates the losses due to creep and shrinkage of the concrete and relaxation of the prestressing steel (EN 1992-1-1, 3.3.2). Enter the concrete parameters in the cross-section, the relaxation class in the prestressing steel set and a duration in the combination. The table “Tendons” then shows the parts separately: Δσ<sub>p,c+s</sub> due to creep and shrinkage, Δσ<sub>p,r</sub> due to relaxation. Reinforcing steel also takes part in the redistribution. Without a duration, account for the losses with the factor of the prestress, for example 0.85.
 	</p>
 	<p>
 		For the <b>Timoshenko beam</b>, d2beam calculates linearly with transformed cross-section values (prestressing steel
 		and reinforcing steel with n = E<sub>s</sub>/E), with a bonded tendon also according to second-order theory. Temperature loads refer to the centroidal axis of the transformed section; the steel expands with the α<sub>T</sub> of its reinforcement set. For the cracked
 		state and nonlinear material, use the <b>layered beam</b>. The element load “Turnbuckle” shortens a member
-		stress-free by δ<sub>s</sub>. Not yet possible: post-tensioning with subsequent bond and friction, and
-		time-dependent losses in the layered beam. Four examples with hand calculations (straight tendon with transmission length, parabola
+		stress-free by δ<sub>s</sub>. Not yet possible: post-tensioning with subsequent bond and friction. Four examples with hand calculations (straight tendon with transmission length, parabola
 		with load balancing, restraint moment in a two-span beam, unbonded tendon) are given in the
 		<a href="Tutorial_Vorspannung_deutsch.html" target="_blank">tutorial on prestressing</a> (in German, also as
 		<a href="Tutorial_Vorspannung_deutsch.pdf" target="_blank">PDF</a>), the theory in the

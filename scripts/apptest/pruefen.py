@@ -6705,6 +6705,56 @@ for _a in 'ts':
     PRUEFUNGEN.append((f't133k_zeitverlauf_a_{_a}', f'{_A133[_a]}: Zeitverlauf aus Bauphase 2 wie aus der direkten Rechnung: ungleiche Zeilen', 0.0, 0.0,
                        lambda z, a=_a: _ungleich133(z, zwilling(f't133k_zeitverlauf_d_{a}'))))
 
+# t134: Spannglied ohne Verbund mit Bauphasen, Kriechen, Schwinden und Relaxation (V4.30.0), Kommentare in modelle.py
+# a) nachrechnung/schicht_kriechen_riss.py, Fälle o1 bis o7
+for _m, _art, _kap, _sp, _sr in (
+        ('t134a1_gerissen', 'M = 420 kNm', 5.28962, 986.190, 18.333), ('t134a2_nur_relaxation', 'M = 420 kNm, nur Relaxation', 2.02836, 986.835, 18.361),
+        ('t134a4_ungerissen', 'M = 200 kNm, ungerissen', 0.78242, 893.406, 13.222), ('t134a5_junger_beton', 'M = 420 kNm, 10 Tage, E(t)', 6.11480, 982.775, 18.104)):
+    PRUEFUNGEN.append((_m, f'ohne Verbund, {_art}: Enddrehung [mrad]', 3 * _kap, 0.04, lambda z: abs(tabellenwert(z, 1, 'Knotenverformungen', '1', 3))))
+    PRUEFUNGEN.append((_m, f'ohne Verbund, {_art}: σ_p [N/mm²]', _sp, 0.2, lambda z: sg_tab(z, _K124, 3.0, 8)))
+    PRUEFUNGEN.append((_m, f'ohne Verbund, {_art}: Relaxation [N/mm²]', -_sr, 0.04, lambda z: sg_tab(z, _K124, 3.0, 7)))
+    PRUEFUNGEN.append((_m, 'Δσ_p = 0, alle Lasten wirken schon beim Spannen [N/mm²]', 0.0, 0.0101, lambda z: sg_tab(z, _K124, 3.0, 5)))
+    PRUEFUNGEN.append((_m, 'Summe σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r − σ_p [N/mm²]', 0.0, 0.021, lambda z: sum(sg_tab(z, _K124, 3.0, i) for i in (4, 5, 6, 7)) - sg_tab(z, _K124, 3.0, 8)))
+PRUEFUNGEN.append(('t134a1_gerissen', 'PDF: Tabelle Spannglieder mit Δσ_p,c+s', 1.0, 0.0, lambda z: float(zaehle(z[z.index('=====PDF====='):], 'Zeitschritten gerechnet: Δσ_p,c+s') > 0)))
+PRUEFUNGEN.append(('t134a1_gerissen', 'Protokoll: Δσ_p aus den Lasten und Verluste getrennt', 1.0, 0.0, lambda z: float(zaehle(z, 'Δσ_p = 0,00 N/mm²') == 1 and zaehle(z, 'aus Kriechen, Schwinden und Relaxation Δσ_p,c+s+r = -13,88 N/mm²') == 1)))
+PRUEFUNGEN.append(('t134a3_kette', 'ohne Verbund, M = 420 kNm erst nach den Verlusten: Enddrehung [mrad]', 3 * 2.80037, 0.03, lambda z: abs(tabellenwert(z, 2, 'Knotenverformungen', '1', 3))))
+PRUEFUNGEN.append(('t134a3_kette', 'ohne Verbund, M = 420 kNm erst nach den Verlusten: σ_p [N/mm²]', 1018.733, 0.5, lambda z: sg_tab(z, '## Kombination 2', 3.0, 8)))
+PRUEFUNGEN.append(('t134a6_wie_kette', 'Bauphasen wie Kette von Kombinationen: größte Abweichung', 0.0, 0.0, lambda z: _abstand127(zwilling('t134a3_kette'), z)))
+PRUEFUNGEN.append(('t134a7_stuetze', 'Stütze, Th. II. O.: w am Anfang [mm]', 6.168, 0.02, lambda z: [v for v in _verlauf131(z) if 't = ' not in v[3]][-1][2]))
+PRUEFUNGEN.append(('t134a7_stuetze', 'Stütze, Th. II. O.: w am Ende [mm]', 20.787, 0.05, lambda z: _verlauf131(z)[-1][2]))
+# b) Zwilling mit Fachwerkstab an starren Hebeln (Stab 5, N = σ_p · 10 cm²)
+def _n_zug134(z, ue):
+    return abs(wert(z, 'Stabendkräfte', '5', 1, ue))
+for _m in ('t134b1_linear', 't134b2_gerissen'):
+    for _k, _t in ((1, 'B1 mit Hilfslager, 28 Tage'), (2, 'B2 ohne Hilfslager, 500 Tage'), (3, 'K1 mit q, 18250 Tage')):
+        _ue = f'## Kombination {_k}'
+        PRUEFUNGEN.append((_m, f'{_t}: P minus N des Fachwerkstabs im Zwilling [kN]', 0.0, 0.05,
+                           lambda z, m=_m, u=_ue: sg_tab(z, u, 10.0, 8) - _n_zug134(zwilling(m + '_f'), u)))
+        PRUEFUNGEN.append((_m, f'{_t}: Durchbiegung in der Mitte wie im Zwilling [mm]', 0.0, 0.05,
+                           lambda z, m=_m, u=_ue: wert(z, 'Knotenverformungen', '3', 2, u) - wert(zwilling(m + '_f'), 'Knotenverformungen', '3', 2, u)))
+PRUEFUNGEN.append(('t134b2_gerissen', 'gerissen: P in K1 größer als in B2 (die Risse verlängern das Spannglied)', 1.0, 0.0,
+                   lambda z: float(sg_tab(z, '## Kombination 3', 10.0, 8) > sg_tab(z, '## Kombination 2', 10.0, 8) + 20.0)))
+# c) Kraftgrößenverfahren (t62) bzw. Th. II. O. wie t64b
+PRUEFUNGEN.append(('t134c1_kraftgroessen', 'B2: Δσ_p aus q nach dem Kraftgrößenverfahren [N/mm²]', _b62[2], 0.0101, lambda z: sg_tab(z, '## Kombination 2', 5.0, 5)))
+PRUEFUNGEN.append(('t134c1_kraftgroessen', 'Zuwachs der Bauphase, σ_p [N/mm²]', _b62[2], 0.0101, lambda z: _zuwachs133(z, 7)))
+for _m, _t in (('t134c2_th2_bauphasen', 'Bauphasen'), ('t134c3_th2_kette', 'Kette von Kombinationen')):
+    PRUEFUNGEN.append((_m, f'Th. II. O., {_t}: Δσ_p wie in einer Kombination (t64b) [N/mm²]', 0.0, 0.0101,
+                       lambda z: sg_tab(z, '## Kombination 2', 5.0, 5) - sg_tab(zwilling('t64b_ohne_verbund_th2_druckstab'), _K124, 5.0, 5)))
+    PRUEFUNGEN.append((_m, f'Th. II. O., {_t}: Durchbiegung in der Mitte wie in einer Kombination (t64b) [mm]', 0.0, 0.0021,
+                       lambda z: wert(z, 'Knotenverformungen', '2', 2, '## Kombination 2') - wert(zwilling('t64b_ohne_verbund_th2_druckstab'), 'Knotenverformungen', '2', 2)))
+# d) SG1 (e = 0,2 m) verliert durch das Spannen von SG2 (e = −0,1 m, P = 1000 kN)
+_d134 = -_c62 * 1000 * (10 / _EAb + 0.2 * -0.1 * 10 / _EIb62) / (1 + _c62 * (10 / _EAb + 0.2 ** 2 * 10 / _EIb62))
+PRUEFUNGEN.append(('t134d_nacheinander', 'SG1 verliert beim Spannen von SG2, Kraftgrößenverfahren [N/mm²]', _d134, 0.0101, lambda z: sg_tab(z, '## Kombination 2', 5.0, 5)))
+PRUEFUNGEN.append(('t134d_nacheinander', 'SG2 beim Spannen: σ_p = σ_p0 [N/mm²]', 1000.0, 0.0101, lambda z: sg_tab(z, '## Kombination 2', 5.0, 6, 'SG2')))
+# e) bis zum Spannen ohne Wirkung
+PRUEFUNGEN.append(('t134e_spaeter_gespannt', 'B1 vor dem Spannen wie ohne Spannglied: Durchbiegung im Feld am Ende von B1 und Auflagerkraft, Differenz', 0.0, 0.0011,
+                   lambda z: wert(z, 'Lagerreaktionen', '3', 2) - wert(zwilling('t134e2_ohne_spannglied'), 'Lagerreaktionen', '3', 2)
+                   + wert(z, 'Knotenverformungen', '1', 3) - wert(zwilling('t134e2_ohne_spannglied'), 'Knotenverformungen', '1', 3)))
+PRUEFUNGEN.append(('t134e_spaeter_gespannt', 'Protokoll in B1: „nicht gespannt“', 1.0, 0.0, lambda z: float(zaehle(z, 'nicht gespannt, es wirkt hier nicht mit'))))
+for _m, _t in (('t134f1_stab_fehlt', 'ist dann noch nicht eingebaut'), ('t134f2_stab_ausgebaut', 'müssen stehen bleiben'),
+               ('t134f3_timoshenko', 'mit Bauphasen und Kriechen nur in Bernoulli-Stäben')):
+    PRUEFUNGEN.append((_m, f'Meldung „{_t}“', 1.0, 0.0, lambda z, t=_t: float(zaehle(z, t) > 0)))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

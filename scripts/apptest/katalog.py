@@ -147,6 +147,7 @@ THEMEN = [
         ("t128", "Einbau an einen verschobenen Knoten nach Theorie II. Ordnung"),
         ("t129", "Kriechen und Schwinden beim Schichtenstab"),
         ("t133", "Spannglied im Verbund mit Bauphasen"),
+        ("t134", "Spannglied ohne Verbund mit Bauphasen, Kriechen, Schwinden und Relaxation"),
         ("t132", "Spannglied mit Kriechen, Schwinden und Relaxation beim Schichtenstab"),
         ("t131", "Kriechen und Schwinden beim Schichtenstab mit Rissen"),
         ("t130", "Temperatur beim Stab mit Bewehrung und Spannglied"),

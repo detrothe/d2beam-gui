@@ -6979,10 +6979,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Spannglied ohne Verbund: Δσ_p aus der Verlängerung des ganzen Spannglieds zwischen den Ankern, konstant über die Länge (ohne Reibung); im Lastfall der Vorspannung ist σ_p = σ_p0</source>
   <target>Câble sans adhérence : Δσ_p dû à l'allongement de tout le câble entre les ancrages, constant sur la longueur (sans frottement) ; dans le cas de charge de précontrainte σ_p = σ_p0</target>
 </trans-unit>
-<trans-unit id="sc22e239bc0dbb089">
-  <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
-  <target>Câble sans adhérence : les phases de construction et le fluage viendront dans une étape ultérieure</target>
-</trans-unit>
 <trans-unit id="s22216d34686bd14a">
   <source>Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik</source>
   <target>Câble sans adhérence : pour l'instant seulement en statique, pas en dynamique</target>
@@ -7026,10 +7022,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s3e66b2ada04ed8d0">
   <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
   <target>Remarque : toutes les charges de cette combinaison agissent déjà lors de la mise en tension et ne donnent aucun accroissement Δσ_p dans le câble sans adhérence. Les charges ajoutées après l'ancrage vont dans une combinaison séparée avec celle-ci comme état initial.</target>
-</trans-unit>
-<trans-unit id="s599d505127109baf">
-  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
-  <target>Sans adhérence : le câble n'est ancré qu'au premier et au dernier point et se trouve entre les deux dans la gaine. σ_p0 est la contrainte après l'ancrage ; elle doit être la même sur toutes les barres du câble. Les autres charges modifient la force de façon égale sur toute la longueur. Le câble ne compte pas dans la section, le frottement est négligé. Avec des propriétés de matériau non linéaires et au second ordre, cela n'est possible que dans des barres multicouches.</target>
 </trans-unit>
 <trans-unit id="s192d1e6ab78788c3">
   <source>Grenzen für σ_p nach EN 1992-1-1 (empfohlene Werte)</source>
@@ -9823,10 +9815,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source><x id="0" equiv-text="${komb_titel(k)}"/>: Abbruch beim Kriechen nach t = <x id="1" equiv-text="${t_ende}"/> Tagen (<x id="2" equiv-text="${grund}"/>)</source>
   <target><x id="0" equiv-text="${komb_titel(k)}"/> : arrêt pendant le fluage après t = <x id="1" equiv-text="${t_ende}"/> jours (<x id="2" equiv-text="${grund}"/>)</target>
 </trans-unit>
-<trans-unit id="s3c7056270de1675c">
-  <source>Wirkt nur beim Spannglied im Verbund (Timoshenko-Stab und Schichtenstab), wenn die Kombination eine Dauer hat.</source>
-  <target>N’agit que pour les câbles adhérents (barre de Timoshenko et barre multicouche), si la combinaison a une durée.</target>
-</trans-unit>
 <trans-unit id="s0007257d4151b796">
   <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
   <target>Le fluage, le retrait et la relaxation ne sont pas inclus ici. Donne une durée à la combinaison (câble adhérent) ou prends-les en compte avec le facteur de la précontrainte.</target>
@@ -9834,10 +9822,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s2184178298b9b688">
   <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1. Lastfälle der Kategorie P im Bauablauf behalten den Faktor 1.</source>
   <target>La combinaison part du phasage de construction : les cas de charge déjà présents dans les phases jusqu’à ce point ne sont pas ajoutés une seconde fois. Le coefficient sur le phasage est mis à γ_G (cas variables : γ_Q) en 6.10, sinon à 1. Les cas de charge de catégorie P dans le phasage gardent le coefficient 1.</target>
-</trans-unit>
-<trans-unit id="s3f07dac606607cd3">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es nur im Verbund, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
-  <target>N'agit que pour les combinaisons ayant une durée. Avec un câble, cela fonctionne seulement s'il est adhérent ; tu règles la relaxation de l'acier de précontrainte dans le jeu d'acier de précontrainte. Le béton flue et se rétracte, l'acier non, c'est pourquoi la charge se reporte sur l'acier. Avec des propriétés de matériau linéaires, le béton reste non fissuré ; avec des propriétés non linéaires, il peut se fissurer, même plus tard sous l'effet du retrait ; le béton fissuré ne flue pas. La résistance à l'âge du béton ne compte qu'avec des propriétés de matériau non linéaires. E_cm ci-dessus vaut à 28 jours. h0 = 0 : d2beam calcule 2A/u à partir de la section, tout le périmètre étant exposé à la dessiccation.</target>
 </trans-unit>
 <trans-unit id="s415e46d8149d88b0">
   <source>Lastfälle der Kategorie P (Vorspannung) behalten den Faktor 1</source>
@@ -9858,6 +9842,38 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="sc89d7be203064678">
   <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Nichtlinear gerechnet sind die Risse immer dabei. Mit der Maus Werte anzeigen.</source>
   <target>Barre multicouche : contraintes principales dans le béton (traction en bleu, compression en rouge) et fissures (noir) perpendiculaires à σ1 là où σ1 ≥ f_ctm. Sans « état II » linéaire, donc non fissuré ; avec « état II » fissures de flexion perpendiculaires à l'axe de la barre là où le béton est fissuré. τ à partir de l'équilibre d'un tronçon de barre. En calcul non linéaire, les fissures sont toujours prises en compte. Valeurs avec la souris.</target>
+</trans-unit>
+<trans-unit id="s8a02a4e9b130f3fa">
+  <source>Spannglied ohne Verbund: mit Bauphasen und Kriechen nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Câble sans adhérence : avec des phases de construction et le fluage seulement dans des barres de Bernoulli à section multicouche, pas dans des barres de Timoshenko</target>
+</trans-unit>
+<trans-unit id="se93e07d9ad833dfe">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: Element <x id="1" equiv-text="${el_name(ielem)}"/> wird in <x id="2" equiv-text="${komb_titel(phase)}"/> ausgebaut. Die Stäbe, durch die das Spannglied läuft, müssen stehen bleiben.</source>
+  <target>Câble <x id="0" equiv-text="${g.name}"/> sans adhérence : l’élément <x id="1" equiv-text="${el_name(ielem)}"/> est retiré dans <x id="2" equiv-text="${komb_titel(phase)}"/>. Les barres traversées par le câble doivent rester en place.</target>
+</trans-unit>
+<trans-unit id="s7172d70ea3670258">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: In <x id="1" equiv-text="${komb_titel(glieder[gi_spannen])}"/> wird es gespannt, aber Element <x id="2" equiv-text="${el_name(ielem)}"/> ist dann noch nicht eingebaut. Spanne erst, wenn alle Stäbe stehen, durch die das Spannglied läuft.</source>
+  <target>Câble <x id="0" equiv-text="${g.name}"/> sans adhérence : il est mis en tension dans <x id="1" equiv-text="${komb_titel(glieder[gi_spannen])}"/>, mais l’élément <x id="2" equiv-text="${el_name(ielem)}"/> n’est pas encore mis en place. Ne le mets en tension que lorsque toutes les barres traversées par le câble sont en place.</target>
+</trans-unit>
+<trans-unit id="s0087963a2d00fc23">
+  <source>Spannglied <x id="0" equiv-text="${s.name}"/> ohne Verbund: nicht gespannt, es wirkt hier nicht mit</source>
+  <target>Câble <x id="0" equiv-text="${s.name}"/> sans adhérence : non mis en tension, il n’agit pas ici</target>
+</trans-unit>
+<trans-unit id="sa950303dd5084f33">
+  <source>Wirkt nur, wenn die Kombination eine Dauer hat, beim Spannglied ohne Verbund nur im Schichtenstab.</source>
+  <target>N’agit que si la combinaison a une durée ; pour un câble sans adhérence, uniquement dans la barre multicouche.</target>
+</trans-unit>
+<trans-unit id="s7c409e2d1d469b81">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer. Die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>N'agit que pour les combinaisons ayant une durée. Tu règles la relaxation de l'acier de précontrainte dans le jeu d'acier de précontrainte. Le béton flue et se rétracte, l'acier non, c'est pourquoi la charge se reporte sur l'acier. Avec des propriétés de matériau linéaires, le béton reste non fissuré ; avec des propriétés non linéaires, il peut se fissurer, même plus tard sous l'effet du retrait ; le béton fissuré ne flue pas. La résistance à l'âge du béton ne compte qu'avec des propriétés de matériau non linéaires. E_cm ci-dessus vaut à 28 jours. h0 = 0 : d2beam calcule 2A/u à partir de la section, tout le périmètre étant exposé à la dessiccation.</target>
+</trans-unit>
+<trans-unit id="s698f55b083265de9">
+  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften, nach Theorie II. Ordnung, mit Bauphasen und mit Kriechen geht es nur in Schichtenstäben.</source>
+  <target>Sans adhérence : le câble n'est ancré qu'au premier et au dernier point et se trouve entre les deux dans la gaine. σ_p0 est la contrainte après l'ancrage ; elle doit être la même sur toutes les barres du câble. Les autres charges modifient la force de façon égale sur toute la longueur. Le câble ne compte pas dans la section, le frottement est négligé. Avec des propriétés de matériau non linéaires, au second ordre, avec des phases de construction et avec le fluage, cela n'est possible que dans des barres multicouches.</target>
+</trans-unit>
+<trans-unit id="sa16ad5f07dd39bba">
+  <source>aus Kriechen, Schwinden und Relaxation Δσ_p,c+s+r = <x id="0" equiv-text="${myFormat(verlust, 2, 2)}"/> N/mm²</source>
+  <target>dus au fluage, au retrait et à la relaxation : Δσ_p,c+s+r = <x id="0" equiv-text="${myFormat(verlust, 2, 2)}"/> N/mm²</target>
 </trans-unit>
 </body>
 </file>

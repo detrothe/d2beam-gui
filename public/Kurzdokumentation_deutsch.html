@@ -295,7 +295,7 @@
 			</div>
 			<ol>
 				<li>nicht mit Voute; die Voute gibt es beim Rubin-Stab für Rechteck, I-Querschnitt, Rohr und Vollkreis</li>
-				<li>nur Theorie I. Ordnung, ohne Bauzustände und Kriechen, lineares Material</li>
+				<li>nur mit linearem Material; ohne Verbund außerdem nur nach Theorie I. Ordnung, ohne Bauzustände und Kriechen</li>
 				<li>ohne Verbund nur in der Statik, nicht in der Dynamik</li>
 				<li>nur über Spannglieder</li>
 				<li>fast genau ab Bernoulli 2; Bernoulli 1 musst du teilen wie den Timoshenko-Stab</li>
@@ -303,8 +303,8 @@
 				<li>als „nur Zug“ oder „nur Druck“</li>
 				<li>nicht mit Spanngliedern ohne Verbund; beim Fachwerkstab nur für „Zug + Druck“</li>
 				<li>Zeitintegration nur mit linearem Material</li>
-				<li>nicht mit Spanngliedern ohne Verbund; beim Schichtenstab auch nichtlinear mit gerissenem Beton</li>
-				<li>nicht mit Spanngliedern ohne Verbund; mit nichtlinearem Material auch mit gerissenem Beton</li>
+				<li>mit Spanngliedern ohne Verbund nur beim Schichtenstab; dort auch nichtlinear mit gerissenem Beton</li>
+				<li>auch mit Spanngliedern; mit nichtlinearem Material auch mit gerissenem Beton</li>
 			</ol>
 
 			<h3 id="polygon">Querschnittsart Polygon</h3>
@@ -390,7 +390,7 @@
 			</p>
 			<p>
 				<b>Grenzen:</b> Der Schichtenstab ist schubstarr. Bauphasen, Kriechen und Schwinden gehen auch mit
-				Spanngliedern im Verbund, aber nicht mit Spanngliedern ohne Verbund. Die
+				Spanngliedern, im Verbund und ohne Verbund. Die
 				Zeitintegration rechnet ihn nur mit linearem Material. Spannglieder beschreibt der Abschnitt
 				<a href="#vorspannung">Vorspannung</a>, die Theorie das
 				<a href="Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">Theorie-Handbuch</a> in Kapitel 20.
@@ -1193,7 +1193,7 @@
 				sein. Weitere Lasten verlängern das ganze Spannglied, seine Kraft wächst deshalb überall um dasselbe ΔP
 				(die Werte stehen im Protokoll und in der Tabelle „Spannglieder“). Das Spannglied zählt nicht zum
 				Querschnitt, die Reibung ist vernachlässigt. Das geht beim Schichtenstab und beim Timoshenko-Stab,
-				vorerst nur statisch. Nach Theorie II. Ordnung geht es nur im Schichtenstab.
+				vorerst nur statisch. Nach Theorie II. Ordnung, mit Bauphasen und mit Kriechen geht es nur im Schichtenstab.
 			</p>
 			<p>
 				Mit <b>nichtlinearen Materialeigenschaften</b> geht das Spannglied ohne Verbund nur im Schichtenstab.
@@ -1210,14 +1210,19 @@
 				keine Rolle. Bei nichtlinearem Material gilt auch hier die Reihenfolge von oben.
 			</p>
 			<p>
-				<b>Zeitabhängige Verluste:</b> Beim Timoshenko-Stab und beim Schichtenstab (linear und gerissen) mit Spannglied im Verbund rechnet d2beam die Verluste aus Kriechen und Schwinden des Betons und aus der Relaxation des Spannstahls (EN 1992-1-1, 3.3.2). Gib am Querschnitt die Betonparameter ein, im Spannstahlsatz die Relaxationsklasse und in der Kombination eine Dauer. Die Tabelle „Spannglieder“ zeigt die Anteile dann getrennt: Δσ<sub>p,c+s</sub> aus Kriechen und Schwinden, Δσ<sub>p,r</sub> aus der Relaxation. Auch Betonstahl nimmt an der Umlagerung teil. Ohne Dauer erfasst du die Verluste über den Faktor der Vorspannung, zum Beispiel 0,85.
+				Mit <b>Bauphasen</b> und mit <b>Kriechen</b> gilt die Reihenfolge von oben auch bei linearem Material. Gespannt wird in der Phase, in
+				der du dem Lastfall mit der Vorspannung einen Faktor gibst. Bis dahin liegt das Spannglied ohne Kraft im Hüllrohr. Beim
+				Spannen müssen alle Stäbe eingebaut sein, durch die es läuft, und keiner davon darf später ausgebaut werden.
+			</p>
+			<p>
+				<b>Zeitabhängige Verluste:</b> Beim Timoshenko-Stab und beim Schichtenstab (linear und gerissen, auch ohne Verbund) rechnet d2beam die Verluste aus Kriechen und Schwinden des Betons und aus der Relaxation des Spannstahls (EN 1992-1-1, 3.3.2). Gib am Querschnitt die Betonparameter ein, im Spannstahlsatz die Relaxationsklasse und in der Kombination eine Dauer. Die Tabelle „Spannglieder“ zeigt die Anteile dann getrennt: Δσ<sub>p,c+s</sub> aus Kriechen und Schwinden, Δσ<sub>p,r</sub> aus der Relaxation. Auch Betonstahl nimmt an der Umlagerung teil. Ohne Dauer erfasst du die Verluste über den Faktor der Vorspannung, zum Beispiel 0,85.
 			</p>
 			<p>
 				Beim <b>Timoshenko-Stab</b> rechnet d2beam linear mit ideellen Querschnittswerten (Spannstahl und
 				Betonstahl mit n = E<sub>s</sub>/E), mit Spannglied im Verbund auch nach Theorie II. Ordnung. Temperaturlasten beziehen sich auf die ideelle Schwerachse, der Stahl dehnt sich mit dem α<sub>T</sub> aus seinem Bewehrungssatz. Für den
 				gerissenen Zustand und nichtlineares Material nimmst du den <b>Schichtenstab</b>. Die Elementlast
-				„Spannschloss“ verkürzt einen Stab spannungsfrei um δ<sub>s</sub>. Noch nicht möglich sind
-				nachträglicher Verbund mit Reibung und zeitabhängige Verluste beim Schichtenstab. Vier
+				„Spannschloss“ verkürzt einen Stab spannungsfrei um δ<sub>s</sub>. Noch nicht möglich ist
+				nachträglicher Verbund mit Reibung. Vier
 				Beispiele mit Handrechnung (gerades Spannglied mit Übertragungslänge, Parabel mit Lastausgleich,
 				Zwangmoment am Zweifeldträger, Spannglied ohne Verbund) stehen im
 				<a href="Tutorial_Vorspannung_deutsch.html" target="_blank">Tutorial Vorspannung</a>, die Theorie im

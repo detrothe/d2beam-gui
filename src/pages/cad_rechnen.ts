@@ -26,7 +26,7 @@ import { TCAD_Bemassung } from "./cad_bemassung";
 import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_lastfaelle";
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Versetzung, TCAD_Knotenmasse, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
-import { einflusslinien, matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
+import { bauphasen_erzwungen, einflusslinien, matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
 import {
     element,
     eload,
@@ -469,8 +469,9 @@ export function cad_rechnen(nur_pruefen = false) {
         const ohne_verbund = spannglieder_ohne_verbund_pruefen(fehler)
         if (ohne_verbund.vorhanden) {
             const elStadyn = shadow.getElementById("id_stadyn") as HTMLSelectElement | null
-            if (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen)) fehler(msg('Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe'))
-            else if (matprop_flag === 1) {
+            if (ohne_verbund.biegestab && (hat_bauphasen(nkombinationen) || hat_zeiteffekte(nkombinationen))) {
+                fehler(msg('Spannglied ohne Verbund: mit Bauphasen und Kriechen nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben'))
+            } else if (matprop_flag === 1 && !bauphasen_erzwungen) {
                 if (ohne_verbund.biegestab) fehler(msg('Spannglied ohne Verbund: mit nichtlinearen Materialeigenschaften nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben'))
                 for (const name of ohne_verbund.ohne_betonstahl) {
                     write_hinweis(msg(str`Hinweis: Spannglied ${name} ohne Verbund läuft durch Schichtenstäbe ohne Betonstahl. Dort verteilen sich die Risse nicht, und das Ergebnis hängt nach dem Reißen von der Elementteilung ab. Lege Betonstahl ein.`))

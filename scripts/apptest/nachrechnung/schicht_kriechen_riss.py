@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Nachrechnung zu den Stufen K3 und K4 (doku/entwurf/schicht_kriechen_entwurf.md), Tests t131 und t132: Querschnitt mit Rissen unter
-Kriechen und Schwinden, auch mit Spannglied im Verbund und Relaxation (Klasse 2, äquivalente Zeit), unabhängig von d2beam. Streifen über die Höhe (Mittelpunktsregel), Druckparabel nach EN 1992-1-1, 3.1.5, Riss bei f_ctm
+Kriechen und Schwinden, auch mit Spannglied im Verbund und Relaxation (Klasse 2, äquivalente Zeit), t134: Spannglied ohne Verbund, unabhängig von d2beam. Streifen über die Höhe (Mittelpunktsregel), Druckparabel nach EN 1992-1-1, 3.1.5, Riss bei f_ctm
 mit Gedächtnis, blanker Stahl oder Zuggurt (elastisch), Volterra mit dem Zuwachs des Schritts ab der Schrittmitte. Die Spannung einer
 Faser folgt hier durch Halbieren aus ε* = ε_σ(σ) + c σ/E_cm, nicht wie in d2beam aus der quadratischen Gleichung.
 Stütze: beidseitig gelenkig, Biegelinie aus den Krümmungen an n Stellen (Simpson), Gleichgewicht am verformten Stab.
@@ -59,12 +59,16 @@ class Schnitt:
         self.z = (np.arange(n) + 0.5) * h / n
         # Beton an den Stahllagen abziehen (Streifen mit der Lage)
         self.A = np.full(n, self.dA)
-        for As, zs in [(a, z) for a, z, _ in stahl] + [(s[0], s[1]) for s in spann]:
+        for As, zs in [(a, z) for a, z, _ in stahl] + [(s[0], s[1]) for s in spann if len(s) == 4]:
             i = min(n - 1, int(zs / h * n))
             j = i - 1 if (zs / h * n) % 1 < 1e-9 else i
             self.A[i] -= As / 2
             self.A[j] -= As / 2
+        # Spannglied (A_p, z, σ_p0, ρ_1000), ohne Verbund mit einem fünften Eintrag: bis zum Verankern (erstes uebernehmen) ist σ_p = σ_p0,
+        # danach zählt die mittlere Dehnung des Stabes in Höhe z: im gleichförmigen Stab die des Schnitts, sonst mittel von außen
         self.spann = spann
+        self.ref = [None for _ in spann]
+        self.mittel = None
         self.relax = [0.0 for _ in spann]        # Summe der Verluste, am Anfang des Schritts relax_n
         self.relax_n = [0.0 for _ in spann]
         self.sp_n = [0.0 for _ in spann]         # Spannung ohne Verluste am Anfang des Schritts
@@ -177,9 +181,17 @@ class Schnitt:
 
     def spannstahl(self, i, e0, k):
         """Spannung ohne den Relaxationsverlust und Tangente"""
-        _, zs, s0, _ = self.spann[i]
+        _, zs, s0, _ = self.spann[i][:4]
         EP, FY, FT, EU = 195000.0, 1600.0, 1860.0, 0.035
-        e = e0 + k * zs + (s0 - self.relax[i]) / EP
+        if len(self.spann[i]) == 5:
+            if self.ref[i] is None:
+                return s0, 0.0
+            dehnung = e0 + k * zs if self.mittel is None else self.mittel[i]
+            e = dehnung - self.ref[i] + (s0 - self.relax[i]) / EP
+            if self.mittel is not None:
+                return (EP * e if e <= FY / EP else FY + (FT - FY) / (EU - FY / EP) * (e - FY / EP)) + self.relax[i], 0.0
+        else:
+            e = e0 + k * zs + (s0 - self.relax[i]) / EP
         if e <= FY / EP:
             return EP * e + self.relax[i], EP
         Eh = (FT - FY) / (EU - FY / EP)
@@ -196,7 +208,7 @@ class Schnitt:
             ss, Es, _ = self.stahl_sigma(e0 + k * zs, zs, d)
             N += ss * As; M += ss * As * zs
             a11 += Es * As; a12 += Es * As * zs; a22 += Es * As * zs * zs
-        for i, (Ap, zs, _, _) in enumerate(self.spann):
+        for i, (Ap, zs) in enumerate([s[:2] for s in self.spann]):
             ss, Ep = self.spannstahl(i, e0, k)
             ss -= self.relax[i]
             N += ss * Ap; M += ss * Ap * zs
@@ -210,7 +222,7 @@ class Schnitt:
             if r is None or self.tage == 0.0:
                 return r
             d = 0.0
-            for i, (_, _, _, rho) in enumerate(self.spann):
+            for i, rho in enumerate([s[3] for s in self.spann]):
                 neu = relaxation((self.sp_n[i] + self.spannstahl(i, *r)[0]) / 2, self.relax_n[i], self.tage, 1860.0, rho) if rho else 0.0
                 d = max(d, abs(neu - self.relax[i]))
                 self.relax[i] = neu
@@ -251,6 +263,9 @@ class Schnitt:
         self.tot |= self.v
         self.e_max = np.maximum(self.e_max, self.es)
         self.relax_n = list(self.relax)
+        for i, s in enumerate(self.spann):
+            if self.ref[i] is None:
+                self.ref[i] = self.e0 + self.k * s[1] if self.mittel is None else self.mittel[i]
         self.sp_n = [self.spannstahl(i, self.e0, self.k)[0] for i in range(len(self.spann))]
         self.tage = 0.0
         eps_m = self.e0 + self.k * self.z
@@ -374,7 +389,31 @@ def stuetze(F, e, L, b, h, stahl, t0=28.0, dauer=18250.0, kriechen=True, schwind
         wf = np.concatenate([[0], np.cumsum((s[1:] + s[:-1]) / 2 * d)])
         return np.interp(x, xf, wf)
 
+    def dehnung_spannglied(i):
+        """mittlere Dehnung der halben Stütze in Höhe des Spannglieds (Simpson)"""
+        e = [s.e0 + s.k * spann[i][1] for s in q]
+        return (e[0] + e[-1] + 4 * sum(e[1:-1:2]) + 2 * sum(e[2:-1:2])) / (3 * teile)
+
+    ohne = bool(spann) and len(spann[0]) == 5
+    if ohne:
+        for s in q:
+            s.mittel = [0.0 for _ in spann]
+
     def gleichgewicht():
+        if not ohne:
+            return gleichgewicht_fest()
+        for _ in range(60):
+            if not gleichgewicht_fest():
+                return False
+            neu = [dehnung_spannglied(i) for i in range(len(spann))]
+            d = max(abs(a - b) for a, b in zip(neu, q[0].mittel))
+            for s in q:
+                s.mittel = neu
+            if d < 1e-10:
+                return True
+        return False
+
+    def gleichgewicht_fest():
         nonlocal w
         start = w.copy()
         alt_w, alt_r = None, None
@@ -442,6 +481,7 @@ def balken(q, L, **kw):
 
 S4 = ((12.566e-4, 0.45, 0),)
 S4D = ((12.566e-4, 0.45, 20),)
+SP_O = ((10e-4, 0.50, 1000.0, 2.5, 'ohne'),)
 SP_U = ((10e-4, 0.50, 1000.0, 2.5),)            # 10 cm² bei z = 50 cm, σ_p0 = 1000, ρ_1000 = 2,5 %
 S10 = ((10e-4, 0.55, 0),)
 V60 = dict(b=0.3, h=0.6, stahl=S10, spann=SP_U)
@@ -467,6 +507,12 @@ FAELLE = {
     's4': lambda: querschnitt(0, 150, schwinden=True, M_danach=420, **V60),
     's5': lambda: querschnitt(0, 420, schwinden=True, t0=10.0, e_t=True, **V60),
     's6': lambda: querschnitt(0, 200, schwinden=True, **V60),
+    'o1': lambda: querschnitt(0, 420, schwinden=True, **{**V60, 'spann': SP_O}),
+    'o2': lambda: querschnitt(0, 420, kriechen=False, **{**V60, 'spann': SP_O}),
+    'o3': lambda: querschnitt(0, 150, schwinden=True, M_danach=420, **{**V60, 'spann': SP_O}),
+    'o4': lambda: querschnitt(0, 200, schwinden=True, **{**V60, 'spann': SP_O}),
+    'o5': lambda: querschnitt(0, 420, schwinden=True, t0=10.0, e_t=True, **{**V60, 'spann': SP_O}),
+    'o7': lambda: stuetze(500, 0.03, 8.0, 0.3, 0.3, STUETZE, schwinden=True, spann=((3e-4, 0.15, 1000.0, 2.5, 'ohne'),)),
     's7': lambda: stuetze(500, 0.03, 8.0, 0.3, 0.3, STUETZE, schwinden=True, spann=((3e-4, 0.15, 1000.0, 2.5),)),
 }
 

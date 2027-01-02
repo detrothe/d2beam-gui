@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 2. Januar 2027, V4.29.1 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
+Stand 2. Januar 2027, V4.30.0 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,12 +8,15 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (2.1.2027):** V4.29.1, nur Oberfläche: „Zustand II (gerissen)“ erscheint im Bedienfeld nur, wenn es etwas bewirkt
+- **Stand beim Sichern (2.1.2027):** V4.30.0: Stufe K4, dritter Teil: Spannglied ohne Verbund mit Bauphasen, Kriechen, Schwinden und Relaxation
+  (nur Schichtenstäbe, linear und gerissen, Th. I. und II. O.), siehe `schicht_kriechen_entwurf.md`, Handbuch Kap. 20 „Spannglied ohne Verbund mit
+  Bauphasen und Kriechen“, Tests t134. Volle Regression: 5474 Zeilen und 1204 Dateien. Stufe K4 ist damit fertig.
+- **Davor (2.1.2027):** V4.29.1, nur Oberfläche: „Zustand II (gerissen)“ erscheint im Bedienfeld nur, wenn es etwas bewirkt
   (`zustand2_wirkt`), Hinweis bei „Spannungen σ“ auf den Verlauf über die Höhe, im Spannungsschnitt σp für Spannglieder und
   Beschriftungen ohne Überdeckung.
 - **Davor (2.1.2027):** V4.29.0: Stufe K4, zweiter Teil: Spannglied im Verbund mit Bauphasen beim Timoshenko- und Schichtenstab, Faktor auf den
   Bauablauf ohne Lastfälle der Kategorie P, siehe `schicht_kriechen_entwurf.md`, Handbuch Kap. 17 „Spannglieder in Bauphasen“, Tests t133.
-  Volle Regression: 5421 Zeilen und 1184 Dateien. Als Nächstes: Spannglied ohne Verbund mit Bauphasen und Kriechen.
+  Volle Regression: 5421 Zeilen und 1184 Dateien.
 - **Davor (2.1.2027):** V4.28.0: Stufe K4, erster Teil: Spannglied im Verbund beim Schichtenstab mit Kriechen, Schwinden und Relaxation,
   linear und gerissen, siehe `schicht_kriechen_entwurf.md`, Handbuch Kap. 20 „Spannglied im Verbund mit Kriechen, Schwinden und Relaxation“,
   Tests t132 mit erweiterter Nachrechnung `schicht_kriechen_riss.py`. Volle Regression: 5348 Zeilen und 1160 Dateien.
@@ -269,7 +272,7 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
      `zeitintegration_entwurf.md`.
   3. Zurückgestellt: künstliches Beben Stufe 2 (Satz aus 3 oder 7 Beben, `spektrum_beben_entwurf.md`), d2beam soll ein
      Lehrprogramm bleiben (Nutzer 27.12.2026). Die Anforderungen der Norm stehen im Handbuch 16.6.
-  4. Vorspannung: P4 und Th. II. O. beim Timoshenko-Stab sind fertig (V4.22.0), beim Schichtenstab mit Spannglied im Verbund seit V4.28.0 (auch mit Rissen), Bauphasen mit Spannglied im Verbund seit V4.29.0, offen ohne Verbund; P2 (nachträglicher
+  4. Vorspannung: P4 und Th. II. O. beim Timoshenko-Stab sind fertig (V4.22.0), beim Schichtenstab mit Spannglied im Verbund seit V4.28.0 (auch mit Rissen), Bauphasen mit Spannglied im Verbund seit V4.29.0, ohne Verbund mit Bauphasen und Kriechen seit V4.30.0 (Schichtenstab); P2 (nachträglicher
      Verbund mit Reibung) ist zurückgestellt (Nutzer 22.12.2026).
   5. Tutorials, Kap. 20–23 und Kurzdoku übersetzen (en/es/fr/it).
 - **Verbrauch sparen:** ein Chat je Aufgabe; vor `/clear` „sichere den Stand“ (offene Punkte hier, Entscheidungen in
@@ -362,14 +365,14 @@ Entwurf: `schichtenstab_entwurf.md`.
   Tests t65a–h, Handbuch Kap. 20 „Grenzen für die Spannstahlspannung“, Kurzdoku deutsch, Tutorial.
   V3.9.22: PDF-Tabelle „Schichtspannungen“: Textspalte nach dem längsten Text, Spannglied und erster Wert überdecken sich
   nicht mehr (Test t65i).
-  **Offen bei der Vorspannung:** P2 nachträglicher Verbund (Reibung, Keilschlupf; zurückgestellt), Spannglied
-  ohne Verbund mit Bauphasen und Kriechen. P4 (zeitabhängige Verluste im Verbund) ist fertig: Timoshenko-Stab V4.22.0, Schichtenstab V4.28.0.
+  **Offen bei der Vorspannung:** P2 nachträglicher Verbund (Reibung, Keilschlupf; zurückgestellt).
+  P4 (zeitabhängige Verluste) ist fertig: Timoshenko-Stab V4.22.0, Schichtenstab V4.28.0, ohne Verbund V4.30.0.
 - Kriechen über 0,45 f_ck(t_0): Hinweis seit V4.23.0, auf Wunsch nichtlinear nach Gl. (3.7) seit V4.24.0 (`TBeton.nichtlinear`, Timoshenko- und
   Fachwerkstab). Ein Faktor je Querschnitt aus der Randspannung; nicht gerechnet wird die Verteilung über die Höhe.
 - Spannungsanzeige des nichtlinearen Schichtenstabs ohne Rissgedächtnis: nach Entlastung unter das Rissmoment erscheint der Querschnitt ungerissen.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis, seit V4.25.0 Hinweis im Protokoll).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: nicht aus Fortran übernehmen. **Entwurf vom 1.1.2027:**
-  `schicht_kriechen_entwurf.md` (Stufen K0–K5, alle Fragen wie empfohlen entschieden). K0 (V4.24.2), K1 (Bauphasen ohne Zeit, V4.25.0) und K2 (Kriechen und Schwinden, linear, V4.26.0) und K3 (mit Rissen, V4.27.0) fertig, K4 im Verbund (V4.28.0, mit Bauphasen V4.29.0) fertig, als Nächstes Spannglied ohne Verbund, Probe
+  `schicht_kriechen_entwurf.md` (Stufen K0–K5, alle Fragen wie empfohlen entschieden). K0 (V4.24.2), K1 (Bauphasen ohne Zeit, V4.25.0) und K2 (Kriechen und Schwinden, linear, V4.26.0) und K3 (mit Rissen, V4.27.0) fertig, K4 im Verbund (V4.28.0, mit Bauphasen V4.29.0) und ohne Verbund (V4.30.0) fertig, Probe
   `nachrechnung/schicht_kriechen_probe.py`.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
 - Verbund/Schlupf V2 (Schlupf am Stabende als Federgelenk).

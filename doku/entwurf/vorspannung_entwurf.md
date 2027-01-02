@@ -402,8 +402,8 @@ darum in P1.
    Matrix im Lastfall P (oder Hinweis), Reibung, Schnittgrößen des Betonquerschnitts, $M_{p,dir}/M_{p,ind}$,
    Ersatzlasten.
 3. **P3 – ohne Verbund:** P3a linear Th. I. O. erledigt (V3.9.17), P3b nichtlinear erledigt (V3.9.18), P3c Th. II. O. im Hüllrohr
-   erledigt (V3.9.19).
-4. **P4 – zeitabhängig:** beim Timoshenko-Stab erledigt (V4.22.0), beim Schichtenstab offen.
+   erledigt (V3.9.19), mit Bauphasen und Kriechen beim Schichtenstab erledigt (V4.30.0).
+4. **P4 – zeitabhängig:** beim Timoshenko-Stab erledigt (V4.22.0), beim Schichtenstab erledigt (V4.28.0, ohne Verbund V4.30.0).
 
 ## Umsetzung P1 (V3.7.35, 18. Dezember 2026)
 

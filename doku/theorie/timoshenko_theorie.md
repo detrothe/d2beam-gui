@@ -437,7 +437,7 @@ beschreibt Abschnitt 11.6, den Bernoulli-Stab mit normalem Querschnitt das Ende 
 Anmerkungen:
 
 1. nicht mit Voute; die Voute gibt es beim Rubin-Stab für Rechteck, I-Querschnitt, Rohr und Vollkreis
-2. nur Theorie I. Ordnung, ohne Bauzustände und Kriechen, lineares Material
+2. nur mit linearem Material; ohne Verbund außerdem nur nach Theorie I. Ordnung, ohne Bauzustände und Kriechen
 3. ohne Verbund nur in der Statik, nicht in der Dynamik
 4. nur über Spannglieder
 5. fast genau ab Bernoulli 2; Bernoulli 1 musst du teilen wie den Timoshenko-Stab
@@ -448,8 +448,8 @@ Anmerkungen:
 10. nur in der Statik, $\Delta w$ nur nach Theorie I. Ordnung; nicht mit Bauzuständen, Kriechen und Spanngliedern ohne Verbund
 11. nur Theorie I. Ordnung, linear, am Endsystem; nicht mit Spanngliedern ohne Verbund (Kapitel 23)
 12. nur für „Zug + Druck“; die Last steht in den Knoten
-13. nicht mit Spanngliedern ohne Verbund; beim Schichtenstab auch nichtlinear mit gerissenem Beton (Kapitel 17)
-14. nicht mit Spanngliedern ohne Verbund; mit nichtlinearem Material auch mit gerissenem Beton (Kapitel 20)
+13. mit Spanngliedern ohne Verbund nur beim Schichtenstab; dort auch nichtlinear mit gerissenem Beton (Kapitel 17)
+14. auch mit Spanngliedern; mit nichtlinearem Material auch mit gerissenem Beton (Kapitel 20)
 
 Verschiedene Stabarten darfst du in einem System mischen. Bei der Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
 schließt den Zeitverlauf und das Antwortspektrum aus.
@@ -4749,7 +4749,10 @@ Vorspannung jeder Phase einen eigenen Lastfall.
 **Sofortiger Verbund.** Das Spannglied gehört zum Querschnitt, sobald der Stab eingebaut ist. Spannst du es erst in einer späteren Phase, rechnet
 d2beam es bis dahin als nicht gespannten Stahl im Verbund, der die Lasten der früheren Phasen mitträgt. Ein Hinweis im Protokoll sagt dir das. Bei
 einem Fertigteil aus dem Spannbett spannst du deshalb in der Phase, in der der Stab eingebaut wird. Einen Verbund, der erst nach dem Spannen entsteht
-(Hüllrohr später verpresst), gibt es noch nicht, ebenso Bauphasen mit Spanngliedern ohne Verbund.
+(Hüllrohr später verpresst), gibt es noch nicht.
+
+**Ohne Verbund.** Ein Spannglied ohne Verbund liegt im Hüllrohr und wirkt erst, wenn es gespannt ist. Bis dahin ist es ohne Kraft und ohne
+Steifigkeit. Das geht nur in Schichtenstäben (Kapitel 20, Abschnitt „Spannglied ohne Verbund mit Bauphasen und Kriechen“).
 
 Die Relaxation beginnt mit dem Spannen, das Kriechen mit dem Einbau des Stabes.
 
@@ -6241,7 +6244,7 @@ eines Zweifeldträgers wird 3 % zu groß (Test t124f). Der Beton ist immer unger
 Theorie I. Ordnung. Im Beispiel mit dem zentrischen Spannglied, $q = 20$ kN/m und $F = 500$ kN wächst $w(L/2)$ nach 50 Jahren auf
 $59{,}54$ mm und $M(L/2)$ auf $250 + 500\cdot 0{,}05954 = 279{,}8$ kNm (Test t124j).
 
-**Grenzen.** Nicht möglich sind Spannglieder ohne Verbund mit Kriechen sowie Kriechen beim Rubin-Stab und
+**Grenzen.** Nicht möglich sind beim Timoshenko-Stab Spannglieder ohne Verbund mit Kriechen, außerdem Kriechen beim Rubin-Stab und
 beim Bernoulli-Stab mit normalem Querschnitt. Den Schichtenstab behandeln die nächsten Abschnitte, auch mit Spannglied.
 
 ## Kriechen und Schwinden beim Schichtenstab
@@ -6428,7 +6431,7 @@ passen zu EN 1992-1-1, Gl. (5.46): $161{,}5$ gegen $162{,}3$ N/mm². Liegt es au
 Timoshenko-Stab fehlt. Eine unabhängige Querschnittsrechnung gibt dann $\sigma_p$ auf 0,02 N/mm² genau (Tests t132b). Mit Rissen stimmt die Krümmung mit einer
 Rechnung mit 400 Streifen auf 0,1 % überein, wenn der Riss langsam wächst ($M = 330$ kNm), auf 1,5 %. Dünnere Schichten verkleinern diesen Unterschied.
 
-**Grenzen.** Spannglieder ohne Verbund mit Kriechen gehen noch nicht. Bauphasen beschreibt Kapitel 17, „Spannglieder in Bauphasen“. Fließt der Spannstahl, ist seine Relaxation nicht richtig
+**Grenzen.** Bauphasen beschreibt Kapitel 17, „Spannglieder in Bauphasen“, das Spannglied ohne Verbund ein eigener Abschnitt weiter unten. Fließt der Spannstahl, ist seine Relaxation nicht richtig
 gerechnet. Unter Gebrauchslast kommt das nicht vor.
 
 ## Tabelle Spannglieder
@@ -6633,8 +6636,8 @@ seinen Anteil. Der Unterschied ist klein gegen $\sigma_{p0}$.
 
 **Voraussetzungen und Grenzen.** Das Spannglied muss zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen,
 und $\sigma_{p0}$ muss in einem Lastfall auf allen diesen Stäben gleich sein, sonst meldet d2beam einen Fehler. Eine
-Übertragungslänge gibt es nicht. Reibung ist vernachlässigt. Bauphasen, Kriechen und Dynamik gehen vorerst nicht. Beim
-Schichtenstab geht es auch mit nichtlinearem Material und nach Theorie II. Ordnung (nächste Abschnitte). Externe Spannglieder, die zwischen Umlenkstellen frei liegen, gibst du als
+Übertragungslänge gibt es nicht. Reibung ist vernachlässigt. Dynamik geht vorerst nicht. Beim
+Schichtenstab geht es auch mit nichtlinearem Material, nach Theorie II. Ordnung und mit Bauphasen und Kriechen (nächste Abschnitte). Externe Spannglieder, die zwischen Umlenkstellen frei liegen, gibst du als
 Fachwerkstäbe mit Vorspannung ein.
 
 ## Spannglied ohne Verbund bei nichtlinearem Material
@@ -6682,7 +6685,7 @@ Verankern hängt die Kraft an der Verlängerung. d2beam richtet sich nach der Ke
 Gib also zum Beispiel K1 = Eigengewicht + Vorspannung ein und K2 = Verkehrslast mit dem Ausgangszustand „Ende von K1“.
 Die Näherung beim Eigengewicht aus dem vorigen Abschnitt entfällt damit. Stehen alle Lasten in einer einzigen
 Kombination, gibt es keinen Zuwachs, und d2beam schreibt einen Hinweis ins Protokoll. Kommt die Vorspannung in der ganzen
-Kette nicht vor, wirkt das Spannglied von Anfang an als Zugglied ohne Vorspannung.
+Kette nicht vor, wirkt das Spannglied von Anfang an als Zugglied ohne Vorspannung (nicht in Bauphasen und beim Kriechen, siehe unten).
 
 **Betonstahl.** Ohne Verbund verteilt das Spannglied die Risse nicht. Liegt kein Betonstahl im Querschnitt, öffnet sich
 womöglich nur ein einziger Riss, und das Ergebnis hängt von der Länge der Teilelemente ab. d2beam weist darauf hin. Lege
@@ -6762,6 +6765,68 @@ Feldmitte und zusätzlich $N = 800$ kN Druck in K2, die in halber Höhe angreift
 $w(L/2) = 13{,}72$ mm. Eine unabhängige Rechnung, die Querschnitt und Gleichgewicht am verformten Stab an vielen Stellen
 löst, liefert dieselben Werte (Tests t64e und t64f), auch hinter dem Höchstwert der Last (Test t64g).
 
+## Spannglied ohne Verbund mit Bauphasen und Kriechen
+
+Auch das geht nur in **Schichtenstäben**, mit linearem und mit nichtlinearem Material, nach Theorie I. und II. Ordnung.
+
+**Die Reihenfolge zählt jetzt immer.** In Bauphasen und mit Zeitschritten gilt die Kette aus Spannen und Verankern, die du vom
+nichtlinearen Material kennst, auch bei linearem Material:
+
+- Vor dem Spannen liegt das Spannglied ohne Kraft und ohne Steifigkeit im Hüllrohr. Im Protokoll steht „nicht gespannt, es wirkt hier
+  nicht mit“. Ein Spannglied im Verbund trägt dagegen schon als nicht gespannter Stahl mit.
+- Gespannt wird in der Phase oder Kombination, in der der Lastfall mit der Vorspannung einen Faktor hat. Alle Lasten dieser Phase wirken schon
+  beim Spannen.
+- Hat diese Phase eine Dauer, wird nach ihren Lasten verankert, bevor der erste Zeitschritt beginnt. Sonst wird am Ende der Phase
+  verankert.
+- Beim Spannen müssen alle Stäbe eingebaut sein, durch die das Spannglied läuft, und keiner davon darf später ausgebaut werden. Sonst
+  meldet d2beam einen Fehler.
+
+**Der Beton kriecht, das Spannglied merkt es über die ganze Länge.** Kriechen und Schwinden ändern die Dehnung
+$\varepsilon_0 + e\,\kappa$ in Höhe des Spannglieds. Im Verbund verliert der Stahl an jeder Stelle so viel Spannung, wie der Beton dort kürzer wird. Ohne
+Verbund zählt nur die Summe über die Länge, also die Verlängerung $\Delta_p$ zwischen den Ankern. Mit dem Verlust $\Delta\sigma_{pr}$ aus der
+Relaxation ($\ge 0$) gilt
+
+$$
+\sigma_p = f_p\Big(\varepsilon_{p0} + \frac{\Delta_p - \Delta_{ref}}{L_p} - \frac{\Delta\sigma_{pr}}{E_p}\Big) .
+$$
+
+Bei linearem Material ist $f_p(\varepsilon) = E_p\,\varepsilon$. Die Relaxation rechnet d2beam wie beim Spannglied im Verbund mit der äquivalenten Zeit,
+aber nur einmal je Spannglied, weil $\sigma_p$ überall gleich ist. Kriechen und Relaxation beeinflussen sich gegenseitig, d2beam iteriert
+deshalb in jedem Zeitschritt.
+
+**Beispiel (Tests t134a).** Der Querschnitt aus dem Abschnitt „Spannglied im Verbund mit Kriechen, Schwinden und Relaxation“ ($30/60$ cm, C30/37, $A_p = 10$ cm² bei $\bar z_p = 50$ cm,
+$\sigma_{p0} = 1000$ N/mm², Betonstahl $10$ cm² bei $\bar z = 55$ cm), jetzt ohne Verbund, mit konstantem Moment. Alle Lasten wirken schon beim Spannen:
+
+| | $M = 200$ kNm | $M = 420$ kNm |
+|:------------------------------------------|------:|------:|
+| Zustand | ungerissen | gerissen |
+| $\sigma_p$ sofort [N/mm²] | 1000,0 | 1000,0 |
+| $\Delta\sigma_{p,c+s}$ [N/mm²] | −93,4 | +4,5 |
+| $\Delta\sigma_{p,r}$ [N/mm²] | −13,2 | −18,3 |
+| $\sigma_p$ nach 50 Jahren [N/mm²] | 893,4 | 986,1 |
+| $\kappa$ sofort [1/km] | 0,04 | 1,95 |
+| $\kappa$ nach 50 Jahren [1/km] | 0,78 | 5,29 |
+
+Im gerissenen Querschnitt wächst die Krümmung mit der Zeit und zieht das Spannglied länger. Das gleicht das Schwinden mehr als aus, es bleibt nur der
+Verlust aus der Relaxation.
+
+**Kommt die Last später, ist es anders (Test t134a3).** Wirken zuerst 50 Jahre lang nur $M = 150$ kNm und danach $420$ kNm, geht $\sigma_p$ erst auf $879{,}9$ N/mm²
+zurück. Die neue Last bringt dann $138{,}7$ N/mm² dazu, am Ende sind es $1018{,}5$ N/mm².
+
+**Bauablauf (Test t134b2).** Ein Träger mit $20$ m Länge und demselben Querschnitt wird mit $g = 6$ kN/m gespannt, in der Mitte steht noch eine Hilfsstütze. Nach 28 Tagen wird sie
+entfernt, nach weiteren 500 Tagen kommt $q = 3$ kN/m dazu. Ohne Relaxation geht $\sigma_p$ auf $959{,}4$, dann auf $926{,}8$ N/mm² zurück. Mit $q$ reißt der Träger, und nach
+50 Jahren sind es $983{,}1$ N/mm².
+
+**Kontrolle.** Beim konstanten Moment stimmen $\sigma_p$ und Krümmung mit einer unabhängigen Querschnittsrechnung auf 0,2 % überein. Beim Träger mit Hilfsstütze
+liefert ein Fachwerkstab, der mit starren Hebeln an die Trägerenden angeschlossen ist, in allen drei Phasen dieselbe Kraft und dieselbe Durchbiegung. Ohne Zeit stimmt der
+Zuwachs mit dem Kraftgrößenverfahren überein (Test t134c1). Spannst du zwei Spannglieder nacheinander, verliert das erste beim Spannen des zweiten so viel, wie die Handrechnung sagt (Test t134d).
+
+**Unterschied zur linearen Rechnung ohne Phasen.** Dort gibt jeder Lastfall außer der Vorspannung ein $\Delta P$, auch wenn alle in einer
+Kombination stehen. In Bauphasen und mit Kriechen geben die Lasten der Spannkombination keinen Zuwachs. Die Ergebnisse unterscheiden sich deshalb etwas, auch ohne Kriechen.
+
+**Grenzen.** Öffnet sich der Träger in einem Gelenk zwischen zwei Stäben, zählt dieser Spalt nicht zur Verlängerung des Spannglieds. Wie beim Spannglied im Verbund ist die Relaxation nicht richtig
+gerechnet, wenn der Spannstahl fließt.
+
 ## Bettung, Kriechen und Grenzen
 
 **Bettung und Schubbettung.** Die Matrix der elastischen Bettung und der Schubbettung (Kapitel 10) läuft beim
@@ -6776,7 +6841,6 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 **Was es noch nicht gibt.**
 
 - Vorspannung mit nachträglichem Verbund,
-- Bauphasen, Kriechen und Schwinden mit Spanngliedern ohne Verbund,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.
 

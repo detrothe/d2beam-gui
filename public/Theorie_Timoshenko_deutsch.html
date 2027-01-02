@@ -453,9 +453,11 @@ Lastfälle</a></li>
 nichtlinearem Material</a></li>
 <li><a href="#spannglied-ohne-verbund-nach-theorie-ii.-ordnung" id="toc-spannglied-ohne-verbund-nach-theorie-ii.-ordnung"><span class="toc-section-number">20.22</span> Spannglied ohne Verbund nach
 Theorie II. Ordnung</a></li>
-<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.23</span> Bettung, Kriechen und
+<li><a href="#spannglied-ohne-verbund-mit-bauphasen-und-kriechen" id="toc-spannglied-ohne-verbund-mit-bauphasen-und-kriechen"><span class="toc-section-number">20.23</span> Spannglied ohne Verbund mit
+Bauphasen und Kriechen</a></li>
+<li><a href="#bettung-kriechen-und-grenzen" id="toc-bettung-kriechen-und-grenzen"><span class="toc-section-number">20.24</span> Bettung, Kriechen und
 Grenzen</a></li>
-<li><a href="#bernoulli-stab-mit-normalem-querschnitt" id="toc-bernoulli-stab-mit-normalem-querschnitt"><span class="toc-section-number">20.24</span> Bernoulli-Stab mit normalem
+<li><a href="#bernoulli-stab-mit-normalem-querschnitt" id="toc-bernoulli-stab-mit-normalem-querschnitt"><span class="toc-section-number">20.25</span> Bernoulli-Stab mit normalem
 Querschnitt</a></li>
 </ul></li>
 <li><a href="#dynamik-antwortspektrum" id="toc-dynamik-antwortspektrum"><span class="toc-section-number">21</span> Dynamik: Antwortspektrum</a>
@@ -2645,8 +2647,8 @@ Fließgelenke</td>
 <ol type="1">
 <li>nicht mit Voute; die Voute gibt es beim Rubin-Stab für Rechteck,
 I-Querschnitt, Rohr und Vollkreis</li>
-<li>nur Theorie I. Ordnung, ohne Bauzustände und Kriechen, lineares
-Material</li>
+<li>nur mit linearem Material; ohne Verbund außerdem nur nach Theorie I.
+Ordnung, ohne Bauzustände und Kriechen</li>
 <li>ohne Verbund nur in der Statik, nicht in der Dynamik</li>
 <li>nur über Spannglieder</li>
 <li>fast genau ab Bernoulli 2; Bernoulli 1 musst du teilen wie den
@@ -2663,10 +2665,10 @@ Spanngliedern ohne Verbund</li>
 <li>nur Theorie I. Ordnung, linear, am Endsystem; nicht mit
 Spanngliedern ohne Verbund (Kapitel 23)</li>
 <li>nur für „Zug + Druck“; die Last steht in den Knoten</li>
-<li>nicht mit Spanngliedern ohne Verbund; beim Schichtenstab auch
+<li>mit Spanngliedern ohne Verbund nur beim Schichtenstab; dort auch
 nichtlinear mit gerissenem Beton (Kapitel 17)</li>
-<li>nicht mit Spanngliedern ohne Verbund; mit nichtlinearem Material
-auch mit gerissenem Beton (Kapitel 20)</li>
+<li>auch mit Spanngliedern; mit nichtlinearem Material auch mit
+gerissenem Beton (Kapitel 20)</li>
 </ol>
 <p>Verschiedene Stabarten darfst du in einem System mischen. Bei der
 Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
@@ -11031,7 +11033,11 @@ im Verbund, der die Lasten der früheren Phasen mitträgt. Ein Hinweis im
 Protokoll sagt dir das. Bei einem Fertigteil aus dem Spannbett spannst
 du deshalb in der Phase, in der der Stab eingebaut wird. Einen Verbund,
 der erst nach dem Spannen entsteht (Hüllrohr später verpresst), gibt es
-noch nicht, ebenso Bauphasen mit Spanngliedern ohne Verbund.</p>
+noch nicht.</p>
+<p><strong>Ohne Verbund.</strong> Ein Spannglied ohne Verbund liegt im
+Hüllrohr und wirkt erst, wenn es gespannt ist. Bis dahin ist es ohne
+Kraft und ohne Steifigkeit. Das geht nur in Schichtenstäben (Kapitel 20,
+Abschnitt „Spannglied ohne Verbund mit Bauphasen und Kriechen“).</p>
 <p>Die Relaxation beginnt mit dem Spannen, das Kriechen mit dem Einbau
 des Stabes.</p>
 <p><strong>Beispiel (Test t133d).</strong> Zwei Einfeldträger mit je
@@ -14046,10 +14052,11 @@ mm und
 auf
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>250</mn><mo>+</mo><mn>500</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>05954</mn><mo>=</mo><mn>279</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">250 + 500\cdot 0{,}05954 = 279{,}8</annotation></semantics></math>
 kNm (Test t124j).</p>
-<p><strong>Grenzen.</strong> Nicht möglich sind Spannglieder ohne
-Verbund mit Kriechen sowie Kriechen beim Rubin-Stab und beim
-Bernoulli-Stab mit normalem Querschnitt. Den Schichtenstab behandeln die
-nächsten Abschnitte, auch mit Spannglied.</p>
+<p><strong>Grenzen.</strong> Nicht möglich sind beim Timoshenko-Stab
+Spannglieder ohne Verbund mit Kriechen, außerdem Kriechen beim
+Rubin-Stab und beim Bernoulli-Stab mit normalem Querschnitt. Den
+Schichtenstab behandeln die nächsten Abschnitte, auch mit
+Spannglied.</p>
 <h2 data-number="20.14" id="kriechen-und-schwinden-beim-schichtenstab"><span class="header-section-number">20.14</span> Kriechen und Schwinden beim
 Schichtenstab</h2>
 <p>Beim Schichtenstab verfolgt d2beam den Beton in jeder Höhe für sich.
@@ -14552,10 +14559,10 @@ einer Rechnung mit 400 Streifen auf 0,1 % überein, wenn der Riss langsam
 wächst
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">M = 330</annotation></semantics></math>
 kNm), auf 1,5 %. Dünnere Schichten verkleinern diesen Unterschied.</p>
-<p><strong>Grenzen.</strong> Spannglieder ohne Verbund mit Kriechen
-gehen noch nicht. Bauphasen beschreibt Kapitel 17, „Spannglieder in
-Bauphasen“. Fließt der Spannstahl, ist seine Relaxation nicht richtig
-gerechnet. Unter Gebrauchslast kommt das nicht vor.</p>
+<p><strong>Grenzen.</strong> Bauphasen beschreibt Kapitel 17,
+„Spannglieder in Bauphasen“, das Spannglied ohne Verbund ein eigener
+Abschnitt weiter unten. Fließt der Spannstahl, ist seine Relaxation
+nicht richtig gerechnet. Unter Gebrauchslast kommt das nicht vor.</p>
 <h2 data-number="20.17" id="tabelle-spannglieder"><span class="header-section-number">20.17</span> Tabelle Spannglieder</h2>
 <p>Für jeden Lastfall und jede Kombination zeigt die Ausgabe (und das
 PDF) nach den Schichtspannungen je Spannglied eine Tabelle entlang des
@@ -15026,9 +15033,9 @@ zwischen den Ankern lückenlos in Biege- oder Schichtenstäben liegen, und
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><annotation encoding="application/x-tex">\sigma_{p0}</annotation></semantics></math>
 muss in einem Lastfall auf allen diesen Stäben gleich sein, sonst meldet
 d2beam einen Fehler. Eine Übertragungslänge gibt es nicht. Reibung ist
-vernachlässigt. Bauphasen, Kriechen und Dynamik gehen vorerst nicht.
-Beim Schichtenstab geht es auch mit nichtlinearem Material und nach
-Theorie II. Ordnung (nächste Abschnitte). Externe Spannglieder, die
+vernachlässigt. Dynamik geht vorerst nicht. Beim Schichtenstab geht es
+auch mit nichtlinearem Material, nach Theorie II. Ordnung und mit
+Bauphasen und Kriechen (nächste Abschnitte). Externe Spannglieder, die
 zwischen Umlenkstellen frei liegen, gibst du als Fachwerkstäbe mit
 Vorspannung ein.</p>
 <h2 data-number="20.21" id="spannglied-ohne-verbund-bei-nichtlinearem-material"><span class="header-section-number">20.21</span> Spannglied ohne Verbund bei
@@ -15100,7 +15107,8 @@ Eigengewicht aus dem vorigen Abschnitt entfällt damit. Stehen alle
 Lasten in einer einzigen Kombination, gibt es keinen Zuwachs, und d2beam
 schreibt einen Hinweis ins Protokoll. Kommt die Vorspannung in der
 ganzen Kette nicht vor, wirkt das Spannglied von Anfang an als Zugglied
-ohne Vorspannung.</p>
+ohne Vorspannung (nicht in Bauphasen und beim Kriechen, siehe
+unten).</p>
 <p><strong>Betonstahl.</strong> Ohne Verbund verteilt das Spannglied die
 Risse nicht. Liegt kein Betonstahl im Querschnitt, öffnet sich womöglich
 nur ein einziger Riss, und das Ergebnis hängt von der Länge der
@@ -15285,7 +15293,176 @@ N/mm² und
 mm. Eine unabhängige Rechnung, die Querschnitt und Gleichgewicht am
 verformten Stab an vielen Stellen löst, liefert dieselben Werte (Tests
 t64e und t64f), auch hinter dem Höchstwert der Last (Test t64g).</p>
-<h2 data-number="20.23" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.23</span> Bettung, Kriechen und
+<h2 data-number="20.23" id="spannglied-ohne-verbund-mit-bauphasen-und-kriechen"><span class="header-section-number">20.23</span> Spannglied ohne Verbund mit
+Bauphasen und Kriechen</h2>
+<p>Auch das geht nur in <strong>Schichtenstäben</strong>, mit linearem
+und mit nichtlinearem Material, nach Theorie I. und II. Ordnung.</p>
+<p><strong>Die Reihenfolge zählt jetzt immer.</strong> In Bauphasen und
+mit Zeitschritten gilt die Kette aus Spannen und Verankern, die du vom
+nichtlinearen Material kennst, auch bei linearem Material:</p>
+<ul>
+<li>Vor dem Spannen liegt das Spannglied ohne Kraft und ohne Steifigkeit
+im Hüllrohr. Im Protokoll steht „nicht gespannt, es wirkt hier nicht
+mit“. Ein Spannglied im Verbund trägt dagegen schon als nicht gespannter
+Stahl mit.</li>
+<li>Gespannt wird in der Phase oder Kombination, in der der Lastfall mit
+der Vorspannung einen Faktor hat. Alle Lasten dieser Phase wirken schon
+beim Spannen.</li>
+<li>Hat diese Phase eine Dauer, wird nach ihren Lasten verankert, bevor
+der erste Zeitschritt beginnt. Sonst wird am Ende der Phase
+verankert.</li>
+<li>Beim Spannen müssen alle Stäbe eingebaut sein, durch die das
+Spannglied läuft, und keiner davon darf später ausgebaut werden. Sonst
+meldet d2beam einen Fehler.</li>
+</ul>
+<p><strong>Der Beton kriecht, das Spannglied merkt es über die ganze
+Länge.</strong> Kriechen und Schwinden ändern die Dehnung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mn>0</mn></msub><mo>+</mo><mi>e</mi><mspace width="0.167em"></mspace><mi>κ</mi></mrow><annotation encoding="application/x-tex">\varepsilon_0 + e\,\kappa</annotation></semantics></math>
+in Höhe des Spannglieds. Im Verbund verliert der Stahl an jeder Stelle
+so viel Spannung, wie der Beton dort kürzer wird. Ohne Verbund zählt nur
+die Summe über die Länge, also die Verlängerung
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\Delta_p</annotation></semantics></math>
+zwischen den Ankern. Mit dem Verlust
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mi>r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_{pr}</annotation></semantics></math>
+aus der Relaxation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\ge 0</annotation></semantics></math>)
+gilt</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>p</mi></msub><mo>=</mo><msub><mi>f</mi><mi>p</mi></msub><mo minsize="1.8" maxsize="1.8" stretchy="false" form="prefix">(</mo><msub><mi>ε</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>+</mo><mfrac><mrow><msub><mi mathvariant="normal">Δ</mi><mi>p</mi></msub><mo>−</mo><msub><mi mathvariant="normal">Δ</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub></mrow><msub><mi>L</mi><mi>p</mi></msub></mfrac><mo>−</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mi>r</mi></mrow></msub></mrow><msub><mi>E</mi><mi>p</mi></msub></mfrac><mo minsize="1.8" maxsize="1.8" stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sigma_p = f_p\Big(\varepsilon_{p0} + \frac{\Delta_p - \Delta_{ref}}{L_p} - \frac{\Delta\sigma_{pr}}{E_p}\Big) .
+</annotation></semantics></math></p>
+<p>Bei linearem Material ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>ε</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>E</mi><mi>p</mi></msub><mspace width="0.167em"></mspace><mi>ε</mi></mrow><annotation encoding="application/x-tex">f_p(\varepsilon) = E_p\,\varepsilon</annotation></semantics></math>.
+Die Relaxation rechnet d2beam wie beim Spannglied im Verbund mit der
+äquivalenten Zeit, aber nur einmal je Spannglied, weil
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+überall gleich ist. Kriechen und Relaxation beeinflussen sich
+gegenseitig, d2beam iteriert deshalb in jedem Zeitschritt.</p>
+<p><strong>Beispiel (Tests t134a).</strong> Der Querschnitt aus dem
+Abschnitt „Spannglied im Verbund mit Kriechen, Schwinden und Relaxation“
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>60</mn></mrow><annotation encoding="application/x-tex">30/60</annotation></semantics></math>
+cm, C30/37,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>p</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">A_p = 10</annotation></semantics></math>
+cm² bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>z</mi><mo accent="true">‾</mo></mover><mi>p</mi></msub><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\bar z_p = 50</annotation></semantics></math>
+cm,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">\sigma_{p0} = 1000</annotation></semantics></math>
+N/mm², Betonstahl
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>
+cm² bei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>z</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>55</mn></mrow><annotation encoding="application/x-tex">\bar z = 55</annotation></semantics></math>
+cm), jetzt ohne Verbund, mit konstantem Moment. Alle Lasten wirken schon
+beim Spannen:</p>
+<div class="tabelle">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">M = 200</annotation></semantics></math>
+kNm</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>420</mn></mrow><annotation encoding="application/x-tex">M = 420</annotation></semantics></math>
+kNm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Zustand</td>
+<td style="text-align: right;">ungerissen</td>
+<td style="text-align: right;">gerissen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+sofort [N/mm²]</td>
+<td style="text-align: right;">1000,0</td>
+<td style="text-align: right;">1000,0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mo>,</mo><mi>c</mi><mo>+</mo><mi>s</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_{p,c+s}</annotation></semantics></math>
+[N/mm²]</td>
+<td style="text-align: right;">−93,4</td>
+<td style="text-align: right;">+4,5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>σ</mi><mrow><mi>p</mi><mo>,</mo><mi>r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta\sigma_{p,r}</annotation></semantics></math>
+[N/mm²]</td>
+<td style="text-align: right;">−13,2</td>
+<td style="text-align: right;">−18,3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+nach 50 Jahren [N/mm²]</td>
+<td style="text-align: right;">893,4</td>
+<td style="text-align: right;">986,1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+sofort [1/km]</td>
+<td style="text-align: right;">0,04</td>
+<td style="text-align: right;">1,95</td>
+</tr>
+<tr>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+nach 50 Jahren [1/km]</td>
+<td style="text-align: right;">0,78</td>
+<td style="text-align: right;">5,29</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Im gerissenen Querschnitt wächst die Krümmung mit der Zeit und zieht
+das Spannglied länger. Das gleicht das Schwinden mehr als aus, es bleibt
+nur der Verlust aus der Relaxation.</p>
+<p><strong>Kommt die Last später, ist es anders (Test t134a3).</strong>
+Wirken zuerst 50 Jahre lang nur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">M = 150</annotation></semantics></math>
+kNm und danach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>420</mn><annotation encoding="application/x-tex">420</annotation></semantics></math>
+kNm, geht
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+erst auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>879</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">879{,}9</annotation></semantics></math>
+N/mm² zurück. Die neue Last bringt dann
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>138</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">138{,}7</annotation></semantics></math>
+N/mm² dazu, am Ende sind es
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1018</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">1018{,}5</annotation></semantics></math>
+N/mm².</p>
+<p><strong>Bauablauf (Test t134b2).</strong> Ein Träger mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>20</mn><annotation encoding="application/x-tex">20</annotation></semantics></math>
+m Länge und demselben Querschnitt wird mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">g = 6</annotation></semantics></math>
+kN/m gespannt, in der Mitte steht noch eine Hilfsstütze. Nach 28 Tagen
+wird sie entfernt, nach weiteren 500 Tagen kommt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">q = 3</annotation></semantics></math>
+kN/m dazu. Ohne Relaxation geht
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>959</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">959{,}4</annotation></semantics></math>,
+dann auf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>926</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">926{,}8</annotation></semantics></math>
+N/mm² zurück. Mit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+reißt der Träger, und nach 50 Jahren sind es
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>983</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">983{,}1</annotation></semantics></math>
+N/mm².</p>
+<p><strong>Kontrolle.</strong> Beim konstanten Moment stimmen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\sigma_p</annotation></semantics></math>
+und Krümmung mit einer unabhängigen Querschnittsrechnung auf 0,2 %
+überein. Beim Träger mit Hilfsstütze liefert ein Fachwerkstab, der mit
+starren Hebeln an die Trägerenden angeschlossen ist, in allen drei
+Phasen dieselbe Kraft und dieselbe Durchbiegung. Ohne Zeit stimmt der
+Zuwachs mit dem Kraftgrößenverfahren überein (Test t134c1). Spannst du
+zwei Spannglieder nacheinander, verliert das erste beim Spannen des
+zweiten so viel, wie die Handrechnung sagt (Test t134d).</p>
+<p><strong>Unterschied zur linearen Rechnung ohne Phasen.</strong> Dort
+gibt jeder Lastfall außer der Vorspannung ein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\Delta P</annotation></semantics></math>,
+auch wenn alle in einer Kombination stehen. In Bauphasen und mit
+Kriechen geben die Lasten der Spannkombination keinen Zuwachs. Die
+Ergebnisse unterscheiden sich deshalb etwas, auch ohne Kriechen.</p>
+<p><strong>Grenzen.</strong> Öffnet sich der Träger in einem Gelenk
+zwischen zwei Stäben, zählt dieser Spalt nicht zur Verlängerung des
+Spannglieds. Wie beim Spannglied im Verbund ist die Relaxation nicht
+richtig gerechnet, wenn der Spannstahl fließt.</p>
+<h2 data-number="20.24" id="bettung-kriechen-und-grenzen"><span class="header-section-number">20.24</span> Bettung, Kriechen und
 Grenzen</h2>
 <p><strong>Bettung und Schubbettung.</strong> Die Matrix der elastischen
 Bettung und der Schubbettung (Kapitel 10) läuft beim Schichtenstab über
@@ -15300,14 +15477,12 @@ Stabes.</p>
 <p><strong>Was es noch nicht gibt.</strong></p>
 <ul>
 <li>Vorspannung mit nachträglichem Verbund,</li>
-<li>Bauphasen, Kriechen und Schwinden mit Spanngliedern ohne
-Verbund,</li>
 <li>Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die
 Hauptspannungen sind nur eine Anzeige,</li>
 <li>Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab
 ihrem Anfang sofort mit voller Fläche.</li>
 </ul>
-<h2 data-number="20.24" id="bernoulli-stab-mit-normalem-querschnitt"><span class="header-section-number">20.24</span> Bernoulli-Stab mit normalem
+<h2 data-number="20.25" id="bernoulli-stab-mit-normalem-querschnitt"><span class="header-section-number">20.25</span> Bernoulli-Stab mit normalem
 Querschnitt</h2>
 <p>Die Bernoulli-Stäbe 1 bis 4 rechnen auch mit den normalen,
 linear-elastischen Querschnitten, die der Timoshenko-Stab benutzt.

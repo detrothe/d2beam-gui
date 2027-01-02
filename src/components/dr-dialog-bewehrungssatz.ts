@@ -207,7 +207,7 @@ export class drDialogBewehrungssatz extends LitElement {
             <option value="3" ?selected=${klasse === '3'}>${msg('3: Stäbe')}</option>
          </select>
          ${r ? html`&nbsp; ρ<sub>1000</sub>: <input id="id_bw_rho1000" type="number" step="any" min="0" .value=${String(r.rho1000)} @change=${rho_geaendert} /> %` : ''}</p>
-         <p class="hinweis">${msg('Wirkt nur beim Spannglied im Verbund (Timoshenko-Stab und Schichtenstab), wenn die Kombination eine Dauer hat.')}
+         <p class="hinweis">${msg('Wirkt nur, wenn die Kombination eine Dauer hat, beim Spannglied ohne Verbund nur im Schichtenstab.')}
             ${r && !this.b.stahl_nl ? msg('Dafür braucht der Stahl Festigkeiten: Wähle eine Sorte oder „eigene Werte“.') : ''}</p>
       </div>`;
    }

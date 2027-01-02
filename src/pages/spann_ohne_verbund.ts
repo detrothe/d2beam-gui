@@ -22,16 +22,23 @@
 // Enthält keine Kombination der Kette die Vorspannung, wirkt das Spannglied von Anfang an als Zugglied ohne
 // Vorspannung (Δ_ref = 0), wie in der linearen Rechnung in den übrigen Lastfällen.
 //
+// Bauphasen, Kriechen und Schwinden (Stufe K4): dieselben Abschnitte, auch bei linearem Material (dann ohne Kennlinie, σ_p = E_p ε_p).
+//   - Im Bauablauf und mit Zeitschritten bleibt ein Spannglied ohne Vorspannung in der Kette ungespannt und kraftlos.
+//   - Vergeht in der Spannkombination Zeit, wird das Spannglied nach ihren Lasten verankert, bevor der erste Zeitschritt beginnt.
+//   - Kriechen und Schwinden ändern Δ_p und damit σ_p von selbst. Die Relaxation Δσ_pr (über die Länge konstant) geht als
+//     Δσ_pr / E_p von der Dehnung ab, mit der äquivalenten Zeit wie beim Spannglied im Verbund (spannstahl_relaxation.ts).
+//
 // Der Zuwachs steht in den Stäben als zusätzliche Vordehnung (vd_zuwachs_komb, schichtenstab.ts); damit rechnen innere
 // Kräfte, Spannungen, Tabellen und Laststufen wie mit der Vorspannung selbst.
 
 import { msg, str } from '@lit/localize'
 import { gauss } from './gauss'
-import { matprop_flag } from './rechnen_optionen'
+import { bauphasen_erzwungen, matprop_flag } from './rechnen_optionen'
 import { el, kombiTabelle, neq } from './rechnen_system'
 import { eload, nelem_Balken, neloads, nlastfaelle } from './rechnen_zustand'
 import { spannglied_laenge, spannglied_ohne_verbund, spannglieder } from './spannglied'
 import { stahl_bilinear } from './schicht_material'
+import { relaxation_schritt } from './spannstahl_relaxation'
 import type { TSchichtLage } from './schicht_rechnen'
 import { myFormat } from './utility'
 
@@ -54,22 +61,32 @@ interface TOhneVerbund {
     Et: number                      // Tangente der Kennlinie [N/mm²]
     fliesst: boolean
     bruch: boolean
+    ohne_spannen: TAbschnitt        // Abschnitt, wenn die Kette keine Vorspannung enthält
+    relax: number                   // Relaxationsverlust [N/mm²], relax_n am Anfang des laufenden Zeitschritts
+    relax_n: number
+    sigma_n: number                 // σ_p ohne Relaxationsverlust am Anfang des laufenden Zeitschritts [N/mm²]
+    verlust_cs: number              // Änderung von σ_p in den Zeitschritten aus Kriechen und Schwinden [N/mm²]
 }
 
+// Stand eines Spannglieds am Ende einer Bauphase
+type TOhneVerbundStand = Pick<TOhneVerbund, 'abschnitt' | 'delta_ref' | 'relax' | 'verlust_cs'>
+
 let liste: TOhneVerbund[] = []
-let linear = false                  // lineares Material (Th. II. O., Art A)
+let linear = false                  // lineares Material (Th. II. O., Art A), jede Kombination für sich
+let elastisch = false               // Spannstahl ohne Kennlinie (lineares Material)
 let fest = new Set<number>()        // lineares Material: Gleichungen mit vorgegebener Knotenverformung
 
 //------------------------------------------------------------------------------------------------------------
-export function ohne_verbund_vorbereiten(nkomb: number) {
+export function ohne_verbund_vorbereiten(nkomb: number, in_schritten: boolean) {
     //--------------------------------------------------------------------------------------------------------
     // zu Beginn der Rechnung, nichtlinear oder Th. II. O. (Elemente und Elementlasten stehen schon)
+    // in_schritten: Rechnung über nonlinear() mit den Abschnitten der Kette, sonst jede Kombination für sich (linear, Th. II. O.)
     liste = []
-    linear = matprop_flag === 0
+    linear = !in_schritten
+    elastisch = matprop_flag === 0 || bauphasen_erzwungen
     for (const g of spannglieder) {
         if (!spannglied_ohne_verbund(g)) continue
         const elemente: number[] = []
-        const h = new Array(neq).fill(0.0)
         let lage: TSchichtLage | undefined
         for (let ie = 0; ie < nelem_Balken; ie++) {
             const e = el[ie] as any
@@ -78,16 +95,12 @@ export function ohne_verbund_vorbereiten(nkomb: number) {
             if (!la) continue
             lage = la
             elemente.push(ie)
-            const he: number[] = e.verlaengerungsvektor(g.name)
-            for (let j = 0; j < e.neqeG; j++) {
-                const ieq = e.lm[j]
-                if (ieq >= 0) h[ieq] += he[j]
-            }
             if (e.vd_zuwachs_komb.length !== nkomb) {
                 e.vd_zuwachs_komb = Array.from(Array(nkomb), () => new Array(e.sd.lagen.length).fill(0.0))
             }
         }
         if (!lage) continue
+        const h = verlaengerungsvektor(g.name, elemente)
 
         // σ_p0 je Lastfall: auf allen Stäben gleich (geprüft in cad_rechnen), also genügt das erste Element
         const sigma0_lf = new Array(nlastfaelle).fill(0.0)
@@ -98,18 +111,43 @@ export function ohne_verbund_vorbereiten(nkomb: number) {
         }
         liste.push({
             name: g.name, lage, Lp: spannglied_laenge(g), elemente, h, hT: h, sigma0_lf, gi_spannen: -1, k_spannen: -1,
-            abschnitt: 'verankert', delta_ref: 0.0, sigma0: 0.0, sigma: 0.0, Et: 0.0, fliesst: false, bruch: false
+            abschnitt: 'verankert', delta_ref: 0.0, sigma0: 0.0, sigma: 0.0, Et: 0.0, fliesst: false, bruch: false,
+            ohne_spannen: 'verankert', relax: 0.0, relax_n: 0.0, sigma_n: 0.0, verlust_cs: 0.0
         })
     }
+}
+
+//------------------------------------------------------------------------------------------------------------
+function verlaengerungsvektor(name: string, elemente: number[]): number[] {
+    //--------------------------------------------------------------------------------------------------------
+    // h zur aktuellen Lage der Stäbe (Bauphasen: ein Stab kann an verschobenen Knoten eingebaut sein)
+    const h = new Array(neq).fill(0.0)
+    for (const ie of elemente) {
+        const e = el[ie] as any
+        const he: number[] = e.verlaengerungsvektor(name)
+        for (let j = 0; j < e.neqeG; j++) {
+            const ieq = e.lm[j]
+            if (ieq >= 0) h[ieq] += he[j]
+        }
+    }
+    return h
 }
 
 export function ohne_verbund_vorhanden(): boolean { return liste.length > 0 }
 
 //------------------------------------------------------------------------------------------------------------
-export function ohne_verbund_kette(glieder: number[], kombi_eingabe: number[][]) {
+export function ohne_verbund_kette(glieder: number[], kombi_eingabe: number[][], bauablauf_oder_zeit: boolean) {
     //--------------------------------------------------------------------------------------------------------
     // Beginn einer Kombination: in welchem Glied der Kette wird jedes Spannglied gespannt?
+    // bauablauf_oder_zeit: Die Kette gehört zum Bauablauf oder hat eine Dauer. Ein Spannglied, das sie nicht spannt, wirkt dann nicht
+    // mit: In einer späteren Phase gespannt gilt es ja auch hier als ungespannt
     for (const s of liste) {
+        s.ohne_spannen = bauablauf_oder_zeit ? 'ungespannt' : 'verankert'
+        s.relax = 0.0
+        s.relax_n = 0.0
+        s.sigma_n = 0.0
+        s.verlust_cs = 0.0
+        for (const ie of s.elemente) (el[ie] as any).spann_verluste_setzen(s.name, null)
         s.gi_spannen = -1
         s.k_spannen = -1
         s.abschnitt = 'ungespannt'
@@ -203,8 +241,10 @@ export function ohne_verbund_glied(gi: number, iKomb: number, u: number[]) {
     //--------------------------------------------------------------------------------------------------------
     // Beginn des Glieds gi der Kette; u und kombiTabelle[iKomb − 1] stehen am Ende des vorigen Glieds
     for (const s of liste) {
+        s.h = verlaengerungsvektor(s.name, s.elemente)
+        s.hT = s.h
         if (s.gi_spannen < 0) {
-            s.abschnitt = 'verankert'
+            s.abschnitt = s.ohne_spannen
             s.delta_ref = 0.0
         } else if (gi < s.gi_spannen) {
             s.abschnitt = 'ungespannt'
@@ -216,6 +256,81 @@ export function ohne_verbund_glied(gi: number, iKomb: number, u: number[]) {
         }
     }
     ohne_verbund_spannungen(iKomb, u)
+}
+
+//------------------------------------------------------------------------------------------------------------
+export function ohne_verbund_zeit_beginn(iKomb: number, u: number[]) {
+    //--------------------------------------------------------------------------------------------------------
+    // vor den Zeitschritten eines Glieds, seine Lasten wirken schon: gespannte Spannglieder jetzt verankern
+    for (const s of liste) {
+        if (s.abschnitt !== 'spannen') continue
+        s.delta_ref = verlaengerung(s, iKomb, u)
+        s.abschnitt = 'verankert'
+    }
+    ohne_verbund_spannungen(iKomb, u)
+    for (const s of liste) s.sigma_n = s.sigma + s.relax
+}
+
+//------------------------------------------------------------------------------------------------------------
+export function ohne_verbund_relaxieren(dt_tage: number): number {
+    //--------------------------------------------------------------------------------------------------------
+    // nach jeder Gleichgewichtsrechnung im laufenden Zeitschritt: Relaxation mit dem Mittel der Spannungen am Anfang und am
+    // Ende des Schritts neu ansetzen (Fixpunkt), Rückgabe = größte relative Änderung
+    let d_max = 0.0
+    for (const s of liste) {
+        const fpk = s.lage.fpk ?? 0.0
+        if (s.abschnitt !== 'verankert' || !s.lage.relaxation || !(s.sigma0 > 0.0)) continue
+        const mittel = (s.sigma_n + s.sigma + s.relax) / 2.0
+        const neu = relaxation_schritt(s.lage.relaxation, fpk, mittel, s.relax_n, dt_tage)
+        d_max = Math.max(d_max, Math.abs(neu - s.relax) / Math.max(neu, 1.0e-9))
+        s.relax = neu
+    }
+    return d_max
+}
+
+//------------------------------------------------------------------------------------------------------------
+export function ohne_verbund_zeitschritt_ende() {
+    //--------------------------------------------------------------------------------------------------------
+    // Zeitschritt im Gleichgewicht: Verluste merken, auch in den Stäben für die Ausgabe
+    for (const s of liste) {
+        const sigma_ohne = s.sigma + s.relax
+        s.verlust_cs += sigma_ohne - s.sigma_n
+        s.sigma_n = sigma_ohne
+        s.relax_n = s.relax
+        if (s.abschnitt !== 'verankert') continue
+        for (const ie of s.elemente) (el[ie] as any).spann_verluste_setzen(s.name, { cs: s.verlust_cs, pr: -s.relax })
+    }
+}
+
+//------------------------------------------------------------------------------------------------------------
+export function ohne_verbund_zeitschritt_zurueck() {
+    //--------------------------------------------------------------------------------------------------------
+    for (const s of liste) s.relax = s.relax_n
+}
+
+//------------------------------------------------------------------------------------------------------------
+export function ohne_verbund_sichern(): TOhneVerbundStand[] {
+    //--------------------------------------------------------------------------------------------------------
+    // Stand am Ende einer Bauphase, in der Reihenfolge von liste
+    const stand: TOhneVerbundStand[] = []
+    for (const s of liste) stand.push({ abschnitt: s.abschnitt, delta_ref: s.delta_ref, relax: s.relax, verlust_cs: s.verlust_cs })
+    return stand
+}
+
+//------------------------------------------------------------------------------------------------------------
+export function ohne_verbund_laden(stand: TOhneVerbundStand[]) {
+    //--------------------------------------------------------------------------------------------------------
+    // nach dem Laden der Stäbe
+    for (let i = 0; i < liste.length; i++) {
+        const s = liste[i]
+        s.abschnitt = stand[i].abschnitt
+        s.delta_ref = stand[i].delta_ref
+        s.relax = stand[i].relax
+        s.relax_n = stand[i].relax
+        s.verlust_cs = stand[i].verlust_cs
+        s.h = verlaengerungsvektor(s.name, s.elemente)
+        s.hT = s.h
+    }
 }
 
 //------------------------------------------------------------------------------------------------------------
@@ -257,12 +372,17 @@ export function ohne_verbund_spannungen(iKomb: number, u: number[]) {
             continue
         }
         let eps = eps0
-        if (s.abschnitt === 'verankert') eps += (verlaengerung(s, iKomb, u) - s.delta_ref) / s.Lp
-        const r = stahl_bilinear(eps, Es, s.lage.stahl)
-        s.sigma = r.s
-        s.Et = s.abschnitt === 'verankert' ? r.Et : 0.0
-        s.fliesst = r.fliesst === true
-        s.bruch = r.bruch === true
+        if (s.abschnitt === 'verankert') eps += (verlaengerung(s, iKomb, u) - s.delta_ref) / s.Lp - s.relax / Es
+        if (elastisch) {
+            s.sigma = Es * eps
+            s.Et = s.abschnitt === 'verankert' ? Es : 0.0
+        } else {
+            const r = stahl_bilinear(eps, Es, s.lage.stahl)
+            s.sigma = r.s
+            s.Et = s.abschnitt === 'verankert' ? r.Et : 0.0
+            s.fliesst = r.fliesst === true
+            s.bruch = r.bruch === true
+        }
         for (const ie of s.elemente) (el[ie] as any).spann_zuwachs_setzen(s.name, iKomb - 1, s.sigma / Es - eps0)
     }
 }
@@ -302,9 +422,16 @@ export function ohne_verbund_protokoll(kombi_eingabe: number[][], titel: (k: num
     const zeilen: string[] = []
     let hinweis = false
     for (const s of liste) {
-        const dsigma = s.sigma - s.sigma0
+        if (s.abschnitt === 'ungespannt') {
+            zeilen.push(msg(str`Spannglied ${s.name} ohne Verbund: nicht gespannt, es wirkt hier nicht mit`))
+            continue
+        }
+        // Verluste aus den Zeitschritten wie in der Tabelle „Spannglieder“ getrennt vom Zuwachs aus den Lasten
+        const verlust = s.verlust_cs - s.relax
+        const dsigma = s.sigma - s.sigma0 - verlust
         const P = s.sigma * s.lage.As / 10.0
         let text = msg(str`Spannglied ${s.name} ohne Verbund: σ_p = ${myFormat(s.sigma, 2, 2)} N/mm², Δσ_p = ${myFormat(dsigma, 2, 2)} N/mm², P = ${myFormat(P, 2, 2)} kN`)
+        if (verlust !== 0.0) text += ', ' + msg(str`aus Kriechen, Schwinden und Relaxation Δσ_p,c+s+r = ${myFormat(verlust, 2, 2)} N/mm²`)
         if (s.k_spannen >= 0) text += ', ' + msg(str`gespannt in ${titel(s.k_spannen)}`)
         zeilen.push(text)
         if (s.k_spannen === k && !ist_ausgang(k) && andere_lasten(s, kombi_eingabe[k])) hinweis = true

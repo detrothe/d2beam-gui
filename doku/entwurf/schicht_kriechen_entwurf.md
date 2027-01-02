@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Kriechen, Schwinden und Bauphasen beim Schichtenstab"
-subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2), K1 (V4.25.0), K2 (V4.26.0), K3 (V4.27.0) und K4 für das Spannglied im Verbund (V4.28.0, mit Bauphasen V4.29.0) umgesetzt"
+subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2), K1 (V4.25.0), K2 (V4.26.0), K3 (V4.27.0) und K4 für das Spannglied im Verbund (V4.28.0, mit Bauphasen V4.29.0) und ohne Verbund (V4.30.0) umgesetzt"
 lang: de
 ---
 
@@ -283,7 +283,7 @@ Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt al
   erweiterte `nachrechnung/schicht_kriechen_riss.py`.
 - **Genauigkeit:** Wächst der Riss langsam (t132c2), ist die Krümmung 1,5 % zu klein, mit 1/8 der Schichtdicke 0,5 %. Ursache sind die festen Höhen: An der Risspitze
   wird das Kriechen über eine halbe Teilschicht interpoliert.
-- **Fehlt noch von K4:** Spannglied ohne Verbund mit Bauphasen und Kriechen.
+- Das Spannglied ohne Verbund mit Bauphasen und Kriechen kam mit V4.30.0, siehe unten.
 
 # Umsetzung K4, Spannglied im Verbund mit Bauphasen (V4.29.0, 2. Januar 2027)
 
@@ -295,6 +295,19 @@ Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt al
 - **Zuwachs der Bauphase** auch in der Grafik „Spannglieder σ_p“ (`spann_tabellen_zuwachs`).
 - **Tests t133:** eine Phase = direkt, Hilfslager entfernt = direkt (linear, gerissen, Th. II. O.), feldweise, Phasen = Kette (gerissen), Zwang aus dem Kriechen nach dem
   Verbinden zweier Einfeldträger gegen das Kraftgrößenverfahren (213,19 gegen 213,20 kN), Zeitverlauf aus einer Bauphase.
+
+# Umsetzung K4, Spannglied ohne Verbund mit Bauphasen und Kriechen (V4.30.0, 2. Januar 2027)
+
+- **Umfang:** nur Schichtenstäbe, linear und gerissen, Th. I. und II. O. Beim Timoshenko-Stab Meldung, wie schon bei nichtlinearem Material und Th. II. O.
+- **Kette** ungespannt, spannen, verankert jetzt auch bei linearem Material, sobald schrittweise gerechnet wird (`spann_ohne_verbund.ts`). Lasten der
+  Spannkombination geben kein $\Delta\sigma_p$, anders als in der linearen Rechnung ohne Phasen und Zeit. Vergeht in der Spannkombination Zeit, wird vor dem
+  ersten Zeitschritt verankert.
+- **Nicht gespannt** heißt im Bauablauf und mit Zeitschritten: keine Kraft, keine Steifigkeit, Zeile im Protokoll.
+- **Relaxation** je Spannglied, als $\Delta\sigma_{pr}/E_p$ von der Dehnung abgezogen, Fixpunkt zusammen mit `kr_ideell_korrektur`.
+- **Eingabefehler:** Stab beim Spannen noch nicht eingebaut, Stab mit Spannglied ausgebaut (`ohne_verbund_bauphasen_pruefen` in `rechnen.ts`).
+- **Ausgabe:** Verluste getrennt in Tabelle, PDF und Protokoll.
+- **Tests t134:** Querschnittsrechnung (o1–o7), Zwilling mit Fachwerkstab, Kraftgrößenverfahren, t64b.
+- **Grenze:** Die Klaffung in einem Gelenk zählt nicht zur Verlängerung des Spannglieds.
 
 # Was nicht dazugehört
 

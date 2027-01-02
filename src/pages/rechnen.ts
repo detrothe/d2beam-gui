@@ -249,7 +249,8 @@ import { ideelle_werte } from "./ideell"
 import { bewehrungssaetze, schicht_beton } from "./schichtquerschnitt"
 import {
     ohne_verbund_glied, ohne_verbund_kette, ohne_verbund_lastvektor, ohne_verbund_linear_beginn, ohne_verbund_protokoll, ohne_verbund_spannungen, ohne_verbund_tangente,
-    ohne_verbund_vorbereiten, ohne_verbund_vorhanden, ohne_verbund_zustaende
+    ohne_verbund_laden, ohne_verbund_relaxieren, ohne_verbund_sichern, ohne_verbund_vorbereiten, ohne_verbund_vorhanden, ohne_verbund_zeit_beginn,
+    ohne_verbund_zeitschritt_ende, ohne_verbund_zeitschritt_zurueck, ohne_verbund_zustaende
 } from "./spann_ohne_verbund"
 import { spannglied_laenge, spannglied_lage, spannglied_ohne_verbund, spannglieder } from "./spannglied"
 import { set_wahre_tangente, zeilen_bei } from "./schicht_rechnen"
@@ -740,6 +741,7 @@ function check_input() {
     //---------------------------------------------------------------------------------------------------------------
 
     let fehler = get_anzahl_fehler_cad();   // bereits von cad_rechnen gemeldete Fehler mitzählen
+    fehler += ohne_verbund_bauphasen_pruefen();
 
     // Schichtenstäbe haben ihren Querschnitt in der Liste der Schichtenquerschnitte
     let nur_schicht = nelem_Balken > 0
@@ -1548,7 +1550,7 @@ async function calculate() {
                     }
                 }
 
-                ohne_verbund_vorbereiten(nkombinationen)
+                ohne_verbund_vorbereiten(nkombinationen, false)
 
                 let pg = new Array(neq)
 
@@ -5891,6 +5893,55 @@ function spaet_gespannt_hinweise(kombi: number[][], nbau: number) {
 }
 
 //---------------------------------------------------------------------------------------------------------------
+function ohne_verbund_bauphasen_pruefen(): number {
+    //-----------------------------------------------------------------------------------------------------------
+    // Bauzustände: Die Kraft eines Spannglieds ohne Verbund hängt an der Verlängerung zwischen den Ankern. Beim Spannen müssen alle Stäbe
+    // da sein, durch die es läuft, und keiner davon darf ausgebaut werden. Rückgabe = Anzahl der Fehler
+    let anzahl = 0
+    if (einflusslinien || !hat_bauphasen(nkombinationen)) return anzahl
+    for (const g of spannglieder) {
+        if (!spannglied_ohne_verbund(g)) continue
+        const elemente: number[] = []
+        for (let ielem = 0; ielem < nelem; ielem++) {
+            const lagen = element[ielem]?.schicht?.lagen ?? []
+            if (lagen.some((l) => l.spann === g.name)) elemente.push(ielem)
+        }
+        if (elemente.length === 0) continue
+        let text = ''
+        for (const ielem of elemente) {
+            const phase = bau_aus_el[ielem] ?? -1
+            if (phase >= 0 && text === '') text = msg(str`Spannglied ${g.name} ohne Verbund: Element ${el_name(ielem)} wird in ${komb_titel(phase)} ausgebaut. Die Stäbe, durch die das Spannglied läuft, müssen stehen bleiben.`)
+        }
+        for (let k = 0; k < nkombinationen && text === ''; k++) {
+            const glieder = kette(k, nkombinationen)
+            if (!glieder.some((i) => get_komb_r(i).bauphase)) continue
+            // erstes Glied der Kette mit einer Vorspannung des Spannglieds
+            let gi_spannen = -1
+            for (let gi = 0; gi < glieder.length && gi_spannen < 0; gi++) {
+                for (const last of eload) {
+                    if (last.element !== elemente[0] || last.art !== 9) continue
+                    if (last.spannglied !== '' && last.spannglied !== g.name) continue
+                    if (last.sigmaV !== 0.0 && kombiTabelle[glieder[gi]][last.lf - 1] !== 0.0) gi_spannen = gi
+                }
+            }
+            if (gi_spannen < 0) continue
+            for (const ielem of elemente) {
+                const phase = bau_ein_el[ielem] ?? -1
+                if (phase < 0 || text !== '') continue
+                const gi_einbau = glieder.indexOf(phase)
+                if (gi_einbau >= 0 && gi_einbau <= gi_spannen) continue
+                text = msg(str`Spannglied ${g.name} ohne Verbund: In ${komb_titel(glieder[gi_spannen])} wird es gespannt, aber Element ${el_name(ielem)} ist dann noch nicht eingebaut. Spanne erst, wenn alle Stäbe stehen, durch die das Spannglied läuft.`)
+            }
+        }
+        if (text !== '') {
+            write_fehler(text)
+            anzahl++
+        }
+    }
+    return anzahl
+}
+
+//---------------------------------------------------------------------------------------------------------------
 function bau_vorspannung_faktor_hinweise(fb: number[], glieder: number[], kombi: number[][]) {
     //-----------------------------------------------------------------------------------------------------------
     // Der Faktor auf den Bauablauf (γ_G) vergrößert auch eine Vorspannung, deren Lastfall nicht die Kategorie P hat
@@ -6986,6 +7037,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             }
             for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_merken(kr_zeit, iKomb - 1)
             if (grund === '' && Number.isFinite(kr_zeit) && (p.bis_unendlich || p.dauer > 0)) {
+                if (ohne_verbund_vorhanden()) ohne_verbund_zeit_beginn(iKomb, u)
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_druckspannung_pruefen(kr_zeit)
             }
             // bis t = ∞ (Stufe 6c): Zeitschritte wie sonst (Δφ, Betonalter höchstens × 1,5), bis in allen Stäben
@@ -7021,6 +7073,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                     for (let it = 0; it < 50 && r.konvergiert && d >= 1e-6; it++) {
                         d = 0.0
                         for (const ie of kr_el) if (el[ie].isActive) d = Math.max(d, el[ie].kr_ideell_korrektur(iKomb - 1))
+                        d = Math.max(d, ohne_verbund_relaxieren(T1 - kr_zeit))
                         setze(faktoren(k, lam))
                         r = await iteriere_mit_rissen()
                     }
@@ -7029,6 +7082,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                 if (r.abgebrochen) { grund = abbruch_grund(); break }
                 if (!r.konvergiert && ie_riss !== undefined) {
                     for (const [ie, s] of sicherung_kr) el[ie].kr_zurueck(s)
+                    ohne_verbund_zeitschritt_zurueck()
                     zurueck()
                     schritte_in_folge = 0
                     if (teil > 1.0 / 256.0 && Number.isFinite(T1)) { teil /= 2.0; n_schritte--; continue }
@@ -7045,6 +7099,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                     for (let it = 0; it < 50 && grund === ''; it++) {
                         d = 0.0
                         for (const ie of kr_el) if (el[ie].isActive) d = Math.max(d, el[ie].kr_ideell_korrektur(iKomb - 1))
+                        d = Math.max(d, ohne_verbund_relaxieren(T1 - kr_zeit))
                         setze(faktoren(k, lam))
                         const r2 = await iteriere(iKomb, false, false)
                         if (r2.abgebrochen) grund = abbruch_grund()
@@ -7055,6 +7110,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                     if (grund !== '') break
                 }
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_bestaetigen(iKomb - 1)
+                ohne_verbund_zeitschritt_ende()
                 kr_zeit = T1
                 schritt_bestaetigen()
                 const ereignisse = erg.schritte[erg.schritte.length - 1].ereignisse
@@ -7176,7 +7232,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         }
     }
 
-    ohne_verbund_vorbereiten(nkombinationen)
+    ohne_verbund_vorbereiten(nkombinationen, true)
 
     let pg = new Array(neq)
     let u_gesamt = new Array(neq)
@@ -7426,7 +7482,8 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
     // statt den Bauablauf neu zu rechnen (nur bei der Rechnung aller Kombinationen, nicht nur_komb)
     const bau_gesichert = new Map<string, {
         el: any[], u: number[], u_gesamt: number[], U_total: number[], R_internal: number[], u_last: number[],
-        bezug: Map<number, [number, number]>, kr_zeit: number, kr_schritte: number, it_global: number, ls: TBauSicherungLs
+        bezug: Map<number, [number, number]>, kr_zeit: number, kr_schritte: number, it_global: number, ls: TBauSicherungLs,
+        ohne_verbund: ReturnType<typeof ohne_verbund_sichern>
     }>()
     // Schlüssel: Phase und Faktor auf den Bauablauf. Gesichert wird am Ende jeder Phase der Kette, auch in der Kette
     // einer Kombination (Faktor ≠ 1), außer die Kombination hat einen eigenen Kontrollknoten (dann wäre der
@@ -7442,7 +7499,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 bau_gesichert.set(bau_schluessel(k, faktor), {
                     el: el.map((e: any) => zustand_kopie(e, memo)), u: [...u], u_gesamt: [...u_gesamt], U_total: [...U_total],
                     R_internal: [...R_internal], u_last: [...u_last], bezug: zustand_kopie(bau_bezug), kr_zeit,
-                    kr_schritte: kr_zeit_komb[iKomb - 1]?.schritte ?? 0, it_global, ls
+                    kr_schritte: kr_zeit_komb[iKomb - 1]?.schritte ?? 0, it_global, ls, ohne_verbund: ohne_verbund_sichern()
                 })
             },
             laden: (glieder) => {
@@ -7470,6 +7527,7 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                         u[i] = z.u[i]; u_gesamt[i] = z.u_gesamt[i]; U_total[i] = z.U_total[i]
                         R_internal[i] = z.R_internal[i]; u_last[i] = z.u_last[i]
                     }
+                    ohne_verbund_laden(z.ohne_verbund)
                     bau_bezug.clear(); for (const [n, v] of z.bezug) bau_bezug.set(n, [v[0], v[1]])
                     kr_zeit = z.kr_zeit
                     kr_zeit_komb[iKomb - 1] = { t: z.kr_zeit, schritte: z.kr_schritte }
@@ -8115,7 +8173,8 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
         for (const k of glieder) for (let j = 0; j < nlastfaelle; j++) f_ges[j] += ke[k][j]
         stabvorverformung_komb_berechnen(iKomb - 1, f_ges)
 
-        ohne_verbund_kette(glieder, ke)
+        const mit_dauer = glieder.some((k) => get_komb_r(k).dauer > 0 || get_komb_r(k).bis_unendlich)
+        ohne_verbund_kette(glieder, ke, gestaffelt || mit_dauer)
 
         it_global = 0
         ausgabe_iterationen = trivial && !still

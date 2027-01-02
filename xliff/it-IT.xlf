@@ -6979,10 +6979,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source>Spannglied ohne Verbund: Δσ_p aus der Verlängerung des ganzen Spannglieds zwischen den Ankern, konstant über die Länge (ohne Reibung); im Lastfall der Vorspannung ist σ_p = σ_p0</source>
   <target>Cavo senza aderenza: Δσ_p dall'allungamento dell'intero cavo tra gli ancoraggi, costante sulla lunghezza (senza attrito); nel caso di carico della precompressione σ_p = σ_p0</target>
 </trans-unit>
-<trans-unit id="sc22e239bc0dbb089">
-  <source>Spannglied ohne Verbund: Bauphasen und Kriechen kommen in einer späteren Ausbaustufe</source>
-  <target>Cavo senza aderenza: le fasi costruttive e la viscosità verranno in una fase successiva</target>
-</trans-unit>
 <trans-unit id="s22216d34686bd14a">
   <source>Spannglied ohne Verbund: vorerst nur statisch, nicht in der Dynamik</source>
   <target>Cavo senza aderenza: per ora solo statico, non in dinamica</target>
@@ -7026,10 +7022,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s3e66b2ada04ed8d0">
   <source>Hinweis: Alle Lasten dieser Kombination wirken schon beim Spannen und geben im Spannglied ohne Verbund keinen Zuwachs Δσ_p. Lasten, die erst nach dem Verankern dazukommen, gehören in eine eigene Kombination mit dieser als Ausgangszustand.</source>
   <target>Nota: tutti i carichi di questa combinazione agiscono già durante la tesatura e non danno alcun incremento Δσ_p nel cavo senza aderenza. I carichi aggiunti solo dopo l'ancoraggio vanno in una combinazione separata con questa come stato iniziale.</target>
-</trans-unit>
-<trans-unit id="s599d505127109baf">
-  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften und nach Theorie II. Ordnung geht es nur in Schichtenstäben.</source>
-  <target>Senza aderenza: il cavo è ancorato solo nel primo e nell'ultimo punto e in mezzo corre nella guaina. σ_p0 è la tensione dopo l'ancoraggio; deve essere uguale su tutte le aste del cavo. Altri carichi cambiano la forza in modo uguale su tutta la lunghezza. Il cavo non conta nella sezione, l'attrito è trascurato. Con proprietà non lineari del materiale e con la teoria del secondo ordine è possibile solo in aste a strati.</target>
 </trans-unit>
 <trans-unit id="s192d1e6ab78788c3">
   <source>Grenzen für σ_p nach EN 1992-1-1 (empfohlene Werte)</source>
@@ -9823,10 +9815,6 @@ Il file viene salvato nella cartella di download predefinita</target>
   <source><x id="0" equiv-text="${komb_titel(k)}"/>: Abbruch beim Kriechen nach t = <x id="1" equiv-text="${t_ende}"/> Tagen (<x id="2" equiv-text="${grund}"/>)</source>
   <target><x id="0" equiv-text="${komb_titel(k)}"/>: interruzione durante la viscosità dopo t = <x id="1" equiv-text="${t_ende}"/> giorni (<x id="2" equiv-text="${grund}"/>)</target>
 </trans-unit>
-<trans-unit id="s3c7056270de1675c">
-  <source>Wirkt nur beim Spannglied im Verbund (Timoshenko-Stab und Schichtenstab), wenn die Kombination eine Dauer hat.</source>
-  <target>Agisce solo per cavi aderenti (asta di Timoshenko e asta a strati), se la combinazione ha una durata.</target>
-</trans-unit>
 <trans-unit id="s0007257d4151b796">
   <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
   <target>Viscosità, ritiro e rilassamento non sono inclusi qui. Dai una durata alla combinazione (cavo aderente) oppure tienine conto con il fattore della precompressione.</target>
@@ -9834,10 +9822,6 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="s2184178298b9b688">
   <source>Die Kombination geht vom Bauablauf aus: Lastfälle, die schon in den Bauphasen bis dorthin stehen, kommen nicht noch einmal dazu. Der Faktor auf den Bauablauf wird in 6.10 auf γ_G (veränderliche Lastfälle: γ_Q) gesetzt, sonst auf 1. Lastfälle der Kategorie P im Bauablauf behalten den Faktor 1.</source>
   <target>La combinazione parte dalla sequenza costruttiva: i casi di carico già presenti nelle fasi fino a quel punto non vengono aggiunti di nuovo. Il coefficiente sulla sequenza costruttiva è posto a γ_G (casi variabili: γ_Q) in 6.10, altrimenti a 1. I casi di carico della categoria P nella sequenza costruttiva mantengono il coefficiente 1.</target>
-</trans-unit>
-<trans-unit id="s3f07dac606607cd3">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es nur im Verbund, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
-  <target>Agisce solo per combinazioni con una durata. Con un cavo funziona solo se è aderente; il rilassamento dell'acciaio da precompressione si imposta nel set di acciaio da precompressione. Il calcestruzzo è soggetto a viscosità e ritiro, l'acciaio no, perciò il carico si ridistribuisce sull'acciaio. Con proprietà lineari del materiale il calcestruzzo resta non fessurato; con proprietà non lineari può fessurarsi, anche più tardi per effetto del ritiro; il calcestruzzo fessurato non ha viscosità. La resistenza in funzione dell'età conta solo con proprietà non lineari del materiale. E_cm sopra vale a 28 giorni. h0 = 0: d2beam calcola 2A/u dalla sezione, con tutto il perimetro esposto all'essiccamento.</target>
 </trans-unit>
 <trans-unit id="s415e46d8149d88b0">
   <source>Lastfälle der Kategorie P (Vorspannung) behalten den Faktor 1</source>
@@ -9858,6 +9842,38 @@ Il file viene salvato nella cartella di download predefinita</target>
 <trans-unit id="sc89d7be203064678">
   <source>Schichtenstab: Hauptspannungen im Beton (Zug blau, Druck rot) und Risse (schwarz) senkrecht zu σ1, wo σ1 ≥ f_ctm. Ohne „Zustand II“ linear, also ungerissen; mit „Zustand II“ Biegerisse senkrecht zur Stabachse, wo der Beton gerissen ist. τ aus dem Gleichgewicht am Stabstück. Nichtlinear gerechnet sind die Risse immer dabei. Mit der Maus Werte anzeigen.</source>
   <target>Asta a strati: tensioni principali nel calcestruzzo (trazione blu, compressione rosso) e fessure (nero) perpendicolari a σ1 dove σ1 ≥ f_ctm. Senza „stato II“ lineare, cioè non fessurato; con „stato II“ fessure di flessione perpendicolari all'asse dell'asta dove il calcestruzzo è fessurato. τ dall'equilibrio di un tratto d'asta. Nel calcolo non lineare le fessure sono sempre incluse. Valori con il mouse.</target>
+</trans-unit>
+<trans-unit id="s8a02a4e9b130f3fa">
+  <source>Spannglied ohne Verbund: mit Bauphasen und Kriechen nur in Bernoulli-Stäben mit Schichtenquerschnitt, nicht in Timoshenko-Stäben</source>
+  <target>Cavo senza aderenza: con fasi costruttive e viscosità solo in aste di Bernoulli con sezione a strati, non in aste di Timoshenko</target>
+</trans-unit>
+<trans-unit id="se93e07d9ad833dfe">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: Element <x id="1" equiv-text="${el_name(ielem)}"/> wird in <x id="2" equiv-text="${komb_titel(phase)}"/> ausgebaut. Die Stäbe, durch die das Spannglied läuft, müssen stehen bleiben.</source>
+  <target>Cavo <x id="0" equiv-text="${g.name}"/> senza aderenza: l’elemento <x id="1" equiv-text="${el_name(ielem)}"/> viene smontato in <x id="2" equiv-text="${komb_titel(phase)}"/>. Le aste attraversate dal cavo devono restare montate.</target>
+</trans-unit>
+<trans-unit id="s7172d70ea3670258">
+  <source>Spannglied <x id="0" equiv-text="${g.name}"/> ohne Verbund: In <x id="1" equiv-text="${komb_titel(glieder[gi_spannen])}"/> wird es gespannt, aber Element <x id="2" equiv-text="${el_name(ielem)}"/> ist dann noch nicht eingebaut. Spanne erst, wenn alle Stäbe stehen, durch die das Spannglied läuft.</source>
+  <target>Cavo <x id="0" equiv-text="${g.name}"/> senza aderenza: viene teso in <x id="1" equiv-text="${komb_titel(glieder[gi_spannen])}"/>, ma l’elemento <x id="2" equiv-text="${el_name(ielem)}"/> non è ancora montato. Tendi solo quando sono montate tutte le aste attraversate dal cavo.</target>
+</trans-unit>
+<trans-unit id="s0087963a2d00fc23">
+  <source>Spannglied <x id="0" equiv-text="${s.name}"/> ohne Verbund: nicht gespannt, es wirkt hier nicht mit</source>
+  <target>Cavo <x id="0" equiv-text="${s.name}"/> senza aderenza: non teso, qui non agisce</target>
+</trans-unit>
+<trans-unit id="sa950303dd5084f33">
+  <source>Wirkt nur, wenn die Kombination eine Dauer hat, beim Spannglied ohne Verbund nur im Schichtenstab.</source>
+  <target>Agisce solo se la combinazione ha una durata; con un cavo senza aderenza solo nell’asta a strati.</target>
+</trans-unit>
+<trans-unit id="s7c409e2d1d469b81">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer. Die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>Agisce solo per combinazioni con una durata. Il rilassamento dell'acciaio da precompressione si imposta nel set di acciaio da precompressione. Il calcestruzzo è soggetto a viscosità e ritiro, l'acciaio no, perciò il carico si ridistribuisce sull'acciaio. Con proprietà lineari del materiale il calcestruzzo resta non fessurato; con proprietà non lineari può fessurarsi, anche più tardi per effetto del ritiro; il calcestruzzo fessurato non ha viscosità. La resistenza in funzione dell'età conta solo con proprietà non lineari del materiale. E_cm sopra vale a 28 giorni. h0 = 0: d2beam calcola 2A/u dalla sezione, con tutto il perimetro esposto all'essiccamento.</target>
+</trans-unit>
+<trans-unit id="s698f55b083265de9">
+  <source>Ohne Verbund: Das Spannglied ist nur am ersten und letzten Punkt verankert und liegt dazwischen im Hüllrohr. σ_p0 ist die Spannung nach dem Verankern, sie muss auf allen Stäben des Spannglieds gleich sein. Weitere Lasten ändern die Kraft über die ganze Länge gleich. Das Spannglied zählt nicht zum Querschnitt, die Reibung ist vernachlässigt. Mit nichtlinearen Materialeigenschaften, nach Theorie II. Ordnung, mit Bauphasen und mit Kriechen geht es nur in Schichtenstäben.</source>
+  <target>Senza aderenza: il cavo è ancorato solo nel primo e nell'ultimo punto e in mezzo corre nella guaina. σ_p0 è la tensione dopo l'ancoraggio; deve essere uguale su tutte le aste del cavo. Altri carichi cambiano la forza in modo uguale su tutta la lunghezza. Il cavo non conta nella sezione, l'attrito è trascurato. Con proprietà non lineari del materiale, con la teoria del secondo ordine, con fasi costruttive e con la viscosità è possibile solo in aste a strati.</target>
+</trans-unit>
+<trans-unit id="sa16ad5f07dd39bba">
+  <source>aus Kriechen, Schwinden und Relaxation Δσ_p,c+s+r = <x id="0" equiv-text="${myFormat(verlust, 2, 2)}"/> N/mm²</source>
+  <target>da viscosità, ritiro e rilassamento Δσ_p,c+s+r = <x id="0" equiv-text="${myFormat(verlust, 2, 2)}"/> N/mm²</target>
 </trans-unit>
 </body>
 </file>
