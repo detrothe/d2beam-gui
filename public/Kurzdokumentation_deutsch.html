@@ -304,7 +304,7 @@
 				<li>nicht mit Spanngliedern ohne Verbund; beim Fachwerkstab nur für „Zug + Druck“</li>
 				<li>Zeitintegration nur mit linearem Material</li>
 				<li>nicht mit Spanngliedern</li>
-				<li>nur mit linearem Material (ungerissen), nicht mit Spanngliedern</li>
+				<li>nicht mit Spanngliedern; mit nichtlinearem Material auch mit gerissenem Beton</li>
 			</ol>
 
 			<h3 id="polygon">Querschnittsart Polygon</h3>
@@ -389,8 +389,8 @@
 				länger, zeigt ein Dialog den Fortschritt. Dort kannst du abbrechen, der letzte erreichte Zustand wird dann ausgegeben.
 			</p>
 			<p>
-				<b>Grenzen:</b> Der Schichtenstab ist schubstarr. Kriechen und Schwinden gehen mit ihm nur mit linearem Material, also ungerissen, und wie die
-				Bauphasen nur ohne Spannglieder. Die
+				<b>Grenzen:</b> Der Schichtenstab ist schubstarr. Kriechen, Schwinden und
+				Bauphasen gehen mit ihm nur ohne Spannglieder. Die
 				Zeitintegration rechnet ihn nur mit linearem Material. Spannglieder beschreibt der Abschnitt
 				<a href="#vorspannung">Vorspannung</a>, die Theorie das
 				<a href="Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">Theorie-Handbuch</a> in Kapitel 20.
@@ -400,6 +400,11 @@
 				Schichtenquerschnitts die aufklappbare Gruppe „Kriechen und Schwinden“. Gib der Kombination eine Dauer. Der Beton kriecht und
 				schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Die Tabelle „Dehnungen des Betons“ zeigt die Anteile aus
 				Spannung, Kriechen und Schwinden.
+			</p>
+			<p>
+				Mit <b>nichtlinearen Materialeigenschaften</b> kann der Beton dabei reißen, auch erst nach Monaten durch das Schwinden. So siehst du die
+				Durchbiegung eines gerissenen Balkens nach vielen Jahren. Nach Theorie II. Ordnung kann eine schlanke Stütze erst nach einiger Zeit ausknicken
+				(Kriechknicken). d2beam nennt dann das Betonalter, bis zu dem sie hält.
 			</p>
 			<p>
 				<b>Bauphasen:</b> Mit „Bauzustände berücksichtigen“ kannst du zum Beispiel eine Hilfsstütze ausbauen und siehst, wie der Balken dabei

@@ -6,9 +6,10 @@
 // gemeinsamen Verweisen). Ausgenommen sind die Ergebnisse je Lastfall bzw. Kombination (Felder mit „komb“ im Namen,
 // Endung „_lf“, Verläufe entlang des Stabes, Extremwerte): Sie gehören zur jeweiligen Rechnung und bleiben beim
 // Laden stehen. Ebenso ausgenommen sind Kennlinien (NICHT_GESICHERT): Das sind Funktionen, eine Kopie griffe weiter auf die
-// Daten des Originals zu. Ihr Gedächtnis steht als Daten am Element (schichtenstab.ts) und wird gesichert.
+// Daten des Originals zu. Ihr Gedächtnis steht als Daten am Element (schichtenstab.ts) und wird gesichert. kr_faser entsteht vor
+// jeder Auswertung neu.
 
-const NICHT_GESICHERT = new Set(['mat_ip', 'mat_lin', 'mat_nl'])
+const NICHT_GESICHERT = new Set(['mat_ip', 'mat_lin', 'mat_nl', 'kr_faser'])
 const ERGEBNIS = new Set(['N_', 'V_', 'M_', 'u_', 'w_', 'phi_', 'bettung_', 'u_starr', 'w_starr', 'phi_starr', 'extrema', 'x_'])
 
 function ausgenommen(k: string): boolean {

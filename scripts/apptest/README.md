@@ -158,6 +158,7 @@ mit einer Meldung ab.
 | t128 | Th. II. O.: Stab an einen schon verschobenen Knoten einbauen (V4.25.1), a) Riegel, b) zweiter Stiel, je vier Stabvarianten, gegen `nachrechnung/t128_nachrechnung.py` |
 | t129 | Kriechen und Schwinden beim Schichtenstab mit linearem Material (V4.26.0): a) Modelle aus t31, t32, t124, t125 wie der Timoshenko-Stab, b) Beton mit Betonstahl, auch gegen eine unabhängige Querschnittsrechnung, Temperatur, Stützensenkung, Kette, c) Voute, m) Meldung |
 | t130 | Temperatur beim Timoshenko- und Rubin-Stab mit Bewehrung bzw. Spannglied (V4.26.1): T_s in der ideellen Schwerachse, Stahl mit eigenem α_T, wie der Schichtenstab und von Hand, Parabel, Zeitschritt |
+| t131 | Kriechen und Schwinden beim Schichtenstab mit Rissen (V4.27.0), Sollwerte aus `nachrechnung/schicht_kriechen_riss.py`: a) Querschnitt gerissen, ungerissen und Riss durch Schwinden, auch EN 1992-1-1, 7.4.3, b) Zuggurt und Rissbreite, c) Gl. (3.7) je Faser, d) junger Beton, e) Stütze und Kriechknicken, f) Balken, halbe Schrittweite und Schichtdicke, g) abfallender Ast, h) Bauphasen = Kette, i) Formulierung „weg“ |
 
 Die meisten Modelle erzeugt `modelle.py`. In der App erstellte Modelle liegen in `feste_modelle/` und werden von
 `modelle.py` nach `modelle/` kopiert. Für t12 stammen die Sollwerte aus einem unabhängigen FE-Programm nach den

@@ -4720,9 +4720,7 @@ m = riss127("t127b9", [30.0, 0.0], [["B1", "1", "1"], ["B2", "", ""], ["direkt",
 m.d["THIIO_flag"] = "1"; m.d["epsForce_tol"] = "1e-8"
 m.knotenlast(2, 2, -300.0, 0.0)
 m.d["kombination_nl"] = [bau(knl(n=10)), bau(knl(ausgang=1, n=10), lager_aus="2"), knl(n=10)]; m.save("t127b9_riss_hilfslager_th2.d2beam")
-# Meldungen: Kriechen und Spannglied mit Bauphasen bleiben beim Schichtenstab gesperrt
-m = riss127("t127m1", [30.0], [["K1", "1"]], "keine"); _k = knl(); _k.update({"dauer": 100}); m.d["kombination_nl"] = [_k]
-m.save("t127m1_meldung_kriechen.d2beam")
+# Meldung: Spannglied mit Bauphasen bleibt beim Schichtenstab gesperrt
 d = json.load(open("t59a_spann_gerade.d2beam")); d["bauablauf"] = json.load(open("t127b1_riss_eine_phase.d2beam"))["bauablauf"]
 json.dump(d, open("t127m2_meldung_spannglied.d2beam", "w"), indent=1)
 
@@ -4808,7 +4806,7 @@ for q in m["schichtquerschnitte"]: q["beton"] = beton(fck=30, h0=300)
 m["combination"] = [["K1", "1"], ["K2", "1"]]; m["ncombinations"] = 2
 k2 = knl(); k2.update({"dauer": 18250, "dphi": 0.02}); m["kombination_nl"] = [knl(), k2]
 json.dump(m, open("t129c1_voute.d2beam", "w"), indent=1)
-#   m) Meldung: nichtlineares Material (t127m1, jetzt mit Kriechwerten am Querschnitt), Spannglied
+#   m) Meldung: Spannglied
 d = json.load(open("t59a_spann_gerade.d2beam")); d["version"] = 27
 d["combination"] = [["K1"] + ["1"] * d["nloadcases"]]; d["ncombinations"] = 1
 for q in d["schichtquerschnitte"]: q["beton"] = beton(fck=30)
@@ -4845,3 +4843,67 @@ for _n, _p, _fest, _kw in (("t130d_spann_fest", _PG, True, {"dauer": 0}), ("t130
     for e in m.d["elements"]:
         if e["className"] == "TCAD_Stab": e["elast"] = []
     _temperatur130(_fest)(m); m.d["epsForce_tol"] = "1e-9"; m.save(_n + ".d2beam")
+
+# t131: Kriechen und Schwinden beim Schichtenstab mit Rissen (Stufe K3), Sollwerte aus nachrechnung/schicht_kriechen_riss.py
+#   Rechteck 30/50, C30/37, 4 Ø 20 unten (d = 45 cm), RH 50 %, t0 = 28 Tage, 18250 Tage, M konstant (Endmomente, L = 6 m), Schichtenstab 2
+#   a) blanker Stahl: a1 M = 100 kNm Kriechen, a2 dazu Schwinden, a3 und a4 dasselbe mit M = 30 kNm (a4 reißt erst durch das Schwinden)
+def riss131(name, M, bet, d_stab=None, N=0.0, oben=False, th2=False, L=6.0, h=50, As=4 * 3.141592653589793, nTeil=1, dphi=0.02, dauer=18250, e=None, dz=1, kombis=None):
+    m = schicht_modell(name, 5, None, (("unten", 0, -1),), wichte=0, kombis=kombis or [["K1", "1"]])
+    m.d["version"] = 27; m.d["matprop_flag"] = "1"; m.d["epsForce_tol"] = "1e-8"
+    m.d["schichtquerschnitte"][0].update({"name": "R30/60", "zeilen": [{"b": 30, "z": 0}, {"b": 30, "z": h}], "klasse": "C30/37", "norm": "DE",
+                                          "beton_nl": C3037, "eps_e": 0.01, "dz_max": dz, "beton": bet, "offset": h / 2})
+    l = {"n": 4 if d_stab else None, "d": d_stab, "As": As, "z": 5}
+    m.d["bewehrungssaetze"] = [{"name": "unten", "sorte": "B500B", "norm": "DE", "stahl_nl": B500B, "Es": 200000,
+                                "lagen": ([{**l, "bezug": "o"}] if oben else []) + [{**l, "bezug": "u"}]}]
+    a = m.knoten(0, 0); b = m.knoten(L, 0); st = m.stab(a, b, nTeil=nTeil); m.schicht(st)
+    m.lager(a, (1, 1, 0)); m.lager(b, (0, 1, 0))
+    m.knotenlast(a, 1, 0.0, 0.0, -M); m.knotenlast(b, 1, -N, 0.0, M)
+    if th2: m.d["THIIO_flag"] = "1"
+    k1 = knl()
+    if dauer: k1.update({"dauer": dauer, "dphi": dphi})
+    m.d["kombination_nl"] = [k1]
+    m.save(name + ".d2beam")
+    return m
+_B131 = beton(fck=30, alter=28); _B131S = beton(fck=30, alter=28, schwinden=True)
+for _n, _mm, _b in (("t131a1_m100_kriechen", 100.0, _B131), ("t131a2_m100_schwinden", 100.0, _B131S), ("t131a3_m30_kriechen", 30.0, _B131),
+                    ("t131a4_m30_schwinden", 30.0, _B131S)):
+    riss131(_n, _mm, _b)
+#   b) Zuggurt (4 Ø 20, λ = 2/3) mit Schwinden: Stahlspannung im Riss und Rissbreite w = s_r (ε_sm − ε_cm − ε_cs)
+m = riss131("t131b1_zuggurt_schwinden", 100.0, _B131S, 20); m.d["apptest"] = {"sp": [[1, 3.0, 1, 0]], "pdf": True}; m.save("t131b1_zuggurt_schwinden.d2beam")
+#   c) N = -1500 kN, M = 100 kNm, Stahl oben und unten (σ_co = 15,7 N/mm² > 0,45 f_ck): c1 Kriechen nach Gl. (3.7) je Faser, c2 linear,
+#      c3 wie c1 mit linearem Material
+riss131("t131c1_nichtlineares_kriechen", 100.0, dict(_B131, nichtlinear=True), N=1500.0, oben=True)
+riss131("t131c2_lineares_kriechen", 100.0, _B131, N=1500.0, oben=True)
+m = riss131("t131c3_nichtlinear_material_linear", 100.0, dict(_B131, nichtlinear=True), N=1500.0, oben=True)
+m.d["matprop_flag"] = "0"; m.save("t131c3_nichtlinear_material_linear.d2beam")
+#   d) M = 30 kNm im Alter von 3,5 Tagen mit E(t), f_cm(t), f_ctm(t): reißt sofort; d2 mit den Werten nach 28 Tagen: später
+riss131("t131d1_junger_beton", 30.0, dict(beton(fck=30, alter=3.5, schwinden=True), e_t=True))
+riss131("t131d2_junger_beton_ohne_alter", 30.0, beton(fck=30, alter=3.5, schwinden=True))
+#   e) Stütze 30/30, L = 6 m, gelenkig, Ausmitte 3 cm an beiden Enden, 2 × 6,28 cm², Th. II. O.: e1 F = 300 kN, e2 F = 700 kN,
+#      L = 8 m: e3 F = 800 kN hält mit w = 48 mm, e4 F = 900 kN knickt durch das Kriechen aus (elastisch w = 13 mm)
+def stuetze131(name, F, **kw):
+    m = riss131(name, -0.03 * F, _B131, N=F, oben=True, th2=True, h=30, As=6.2832, **{"nTeil": 4, **kw})
+    return m
+stuetze131("t131e1_stuetze_haelt", 300.0); stuetze131("t131e2_stuetze_700", 700.0)
+stuetze131("t131e3_stuetze_lang", 800.0, L=8.0); stuetze131("t131e4_stuetze_kriechknicken", 900.0, L=8.0)
+#   f) Einfeldträger 6 m mit q = 25 kN/m (M = 112,5 kNm), Zuggurt, Kriechen und Schwinden: f1 Δφ = 0,05, dz = 2 cm, f2 halbe Schrittweite,
+#      f3 halbe Schichtdicke; f4 ohne Zeit mit Kriechwerten, f5 ohne Kriechwerte am Querschnitt: gleich
+def balken131(name, q=25.0, bet=_B131S, kombis=None, nlf=1, nTeil=8, **kw):
+    m = riss131(name, 0.0, bet, 20, nTeil=nTeil, kombis=kombis, **{"dphi": 0.05, "dz": 2, **kw})
+    st = [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][0]
+    m.streckenlast(st, 1, 1, q, q); m.save(name + ".d2beam")
+    return m
+balken131("t131f1_balken"); balken131("t131f2_balken_halber_schritt", dphi=0.025); balken131("t131f3_balken_halbe_schicht", dz=1)
+balken131("t131f4_balken_ohne_zeit", dauer=0); m = balken131("t131f5_balken_ohne_kriechwerte", dauer=0)
+m.d["schichtquerschnitte"][0].pop("beton"); m.save("t131f5_balken_ohne_kriechwerte.d2beam")
+#   g) abfallender Ast (Lage ohne Ø, ε_e = 1 ‰) mit Kriechen und Schwinden, M = 60 kNm
+m = riss131("t131g1_abfallender_ast", 60.0, _B131S); m.d["schichtquerschnitte"][0]["eps_e"] = 1.0; m.save("t131g1_abfallender_ast.d2beam")
+#   h) Kette wie Bauablauf: q = 25 im Alter 28 Tage, 500 Tage, dann 15 kN/m mehr und 18250 Tage; h1 Bauphasen, h2 Kette von Kombinationen
+def kette131(name, bauphasen):
+    m = balken131(name, kombis=[["A", "1"], ["B", "0.6"]])
+    k1, k2 = knl(), knl(ausgang=1); k1.update({"dauer": 500, "dphi": 0.05}); k2.update({"dauer": 18250, "dphi": 0.05})
+    if bauphasen: k1, k2 = bau(k1), bau(k2)
+    m.d["ncombinations"] = 2; m.d["kombination_nl"] = [k1, k2]; m.save(name + ".d2beam")
+kette131("t131h1_bauphasen", True); kette131("t131h2_kette", False)
+#   i) wie a4 mit der Formulierung „weg“
+m = riss131("t131i_weg", 30.0, _B131S); m.d["apptest"] = {"schicht_formulierung": "weg"}; m.save("t131i_weg.d2beam")

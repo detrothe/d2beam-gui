@@ -9800,10 +9800,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Beton entlastet, der vorher auf Druck versagt hat. d2beam rechnet danach wieder mit dem unbeschädigten Beton. Das Ergebnis ist dort nicht brauchbar.</source>
   <target>Nota: Barra <x id="0" equiv-text="${namen}"/>: aquí se descarga hormigón que antes había fallado a compresión. Después, d2beam vuelve a calcular con el hormigón sin dañar. El resultado no es utilizable en ese lugar.</target>
 </trans-unit>
-<trans-unit id="s65143939cb711d53">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer und nur mit linearen Materialeigenschaften, also ungerissen und ohne Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
-  <target>Solo actúa en combinaciones con una duración y solo con propiedades lineales del material, es decir, sin fisurar y sin tendón. El hormigón fluye y se retrae, el acero no, por eso la carga se redistribuye hacia el acero. El E_cm de arriba vale a los 28 días. h0 = 0: d2beam calcula 2A/u a partir de la sección, secándose todo el perímetro.</target>
-</trans-unit>
 <trans-unit id="s2633938c80186e31">
   <source>aus σ</source>
   <target>de σ</target>
@@ -9816,10 +9812,6 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
   <source>Der Stahl macht nur die Summe der drei Anteile mit, darum lagert sich die Last vom Beton auf den Stahl um. Mit E(t) enthält der Anteil aus dem Kriechen auch die größere Verformung des jungen Betons.</source>
   <target>El acero solo sigue la suma de las tres partes, por eso la carga se redistribuye del hormigón al acero. Con E(t), la parte de fluencia contiene también la mayor deformación del hormigón joven.</target>
 </trans-unit>
-<trans-unit id="s3d6b1e888c570687">
-  <source>Schichtenstab: Kriechen und Schwinden gehen vorerst nur mit linearen Materialeigenschaften (ungerissen)</source>
-  <target>Barra por capas: la fluencia y la retracción de momento solo funcionan con propiedades lineales del material (sin fisurar)</target>
-</trans-unit>
 <trans-unit id="sf6270f9fc1183f6a">
   <source>Schichtenstab mit Spannglied: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
   <target>Barra por capas con tendón: la fluencia y la retracción llegarán en una etapa de ampliación posterior</target>
@@ -9831,6 +9823,38 @@ El archivo se guarda en la carpeta de descargas predeterminada</target>
 <trans-unit id="s4ef8e5883b61808e">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab oder den Bernoulli-Stab mit Schichtenquerschnitt.</source>
   <target>Barra <x id="0" equiv-text="${obj.ID}"/>: la fluencia y la retracción no funcionan con la barra de Bernoulli. Usa la barra de Timoshenko o la barra de Bernoulli con sección por capas.</target>
+</trans-unit>
+<trans-unit id="sebaacb07737a3f99">
+  <source>E-Modul und Festigkeit abhängig vom Betonalter (EC 2, 3.1.2)</source>
+  <target>Módulo de elasticidad y resistencia según la edad del hormigón (EC 2, 3.1.2)</target>
+</trans-unit>
+<trans-unit id="s6e5d3d5bf3a5c273">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer und nicht zusammen mit einem Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>Solo actúa en combinaciones con una duración y no junto con un tendón. El hormigón fluye y se retrae, el acero no, por eso la carga se redistribuye hacia el acero. Con propiedades lineales del material el hormigón permanece sin fisurar; con propiedades no lineales puede fisurarse, también más tarde por la retracción; el hormigón fisurado no fluye. La resistencia según la edad del hormigón solo cuenta con propiedades no lineales del material. El E_cm de arriba vale a los 28 días. h0 = 0: d2beam calcula 2A/u a partir de la sección, secándose todo el perímetro.</target>
+</trans-unit>
+<trans-unit id="s2633dbff0a9ef24c">
+  <source>aus σ und Rissen</source>
+  <target>por σ y fisuras</target>
+</trans-unit>
+<trans-unit id="s74905d43391e1110">
+  <source>Der erste Anteil folgt der Kennlinie des Betons. Im Riss trägt der Beton nicht mehr, dort ist er die mittlere Dehnung aus der Öffnung der Risse.</source>
+  <target>La primera parte sigue la curva tensión-deformación del hormigón. En la fisura el hormigón ya no resiste; allí es la deformación media por la abertura de las fisuras.</target>
+</trans-unit>
+<trans-unit id="s608d58dd85b74984">
+  <source>mit den Rissen der nichtlinearen Rechnung, im Riss ist σx = 0; τ aus dem Gleichgewicht am Stabstück; θ1 = Richtung von σ1 gegen die Stabachse, z nach unten; Riss senkrecht zu σ1, wo σ1 ≥ f_ctm</source>
+  <target>con las fisuras del cálculo no lineal, en la fisura σx = 0; τ a partir del equilibrio de un tramo de barra; θ1 = dirección de σ1 respecto al eje de la barra, z hacia abajo; fisura perpendicular a σ1 donde σ1 ≥ f_ctm</target>
+</trans-unit>
+<trans-unit id="s417d18a28d9f07cf">
+  <source>kein Gleichgewicht mehr nach dem Betonalter von <x id="0" equiv-text="${alter}"/> Tagen</source>
+  <target>ya no hay equilibrio después de una edad del hormigón de <x id="0" equiv-text="${alter}"/> días</target>
+</trans-unit>
+<trans-unit id="s9cd3d72fb8effd78">
+  <source>Betonalter <x id="0" equiv-text="${alter}"/> Tage</source>
+  <target>edad del hormigón <x id="0" equiv-text="${alter}"/> días</target>
+</trans-unit>
+<trans-unit id="s2c4d005bf37c9cd7">
+  <source><x id="0" equiv-text="${komb_titel(k)}"/>: Abbruch beim Kriechen nach t = <x id="1" equiv-text="${t_ende}"/> Tagen (<x id="2" equiv-text="${grund}"/>)</source>
+  <target><x id="0" equiv-text="${komb_titel(k)}"/>: interrupción durante la fluencia después de t = <x id="1" equiv-text="${t_ende}"/> días (<x id="2" equiv-text="${grund}"/>)</target>
 </trans-unit>
 </body>
 </file>

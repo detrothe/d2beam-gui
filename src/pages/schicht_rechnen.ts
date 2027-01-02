@@ -129,12 +129,14 @@ export interface TSchichtSpannungen {
         riss?: boolean; sr?: number; w?: number; Ac?: number; spann?: string; s0?: number }[];
     // spann: Name des Spannglieds, s0: dort die eingeprägte Vorspannung σ_p0 · Anteil (Übertragungslänge) [N/mm²]
     // nichtlinear: s im Riss, Rissabstand, Rissbreite [mm], A_c,wirk [cm²]   // As [cm²], z̄ [cm] ab Oberkante
-    zeilen: { z: number; zbar: number; b: number; s: number }[];   // Polygonzeilen: z [m], z̄ [cm], b [m], σ Beton
+    zeilen: { z: number; zbar: number; b: number; s: number; e: number }[];   // Polygonzeilen: z [m], z̄ [cm], b [m], σ Beton, mechanische Dehnung
     // nur nichtlinear: Betonspannung über die Höhe (Ränder und Mitte jedes Stücks, am Riss beide Seiten) und Zustand
     verlauf: { z: number; s: number }[];
-    // mit Kriechen und Schwinden gerechnet: Dehnungen des Betons an den Polygonzeilen, σ/E_cm, Kriechen, Schwinden [-]
+    // mit Kriechen und Schwinden gerechnet: Dehnungen des Betons an den Polygonzeilen, σ/E_cm bzw. gerissen ε_σ der Kennlinie
+    // einschließlich der Rissöffnung, Kriechen, Schwinden [-]
     Ecm?: number;                    // dazu der E-Modul des Betons [N/mm²]
     dehnungen?: { zbar: number; sigma: number; kriechen: number; schwinden: number }[];
+    mit_rissen?: boolean;              // mit Kriechen und nichtlinearem Material: sigma ist die Dehnung nach der Kennlinie, im Riss die Öffnung
     zustand?: {
         konvergiert: boolean;
         nulllinie: number | null;      // Höhe mit mechanischer Dehnung 0 [m ab Bezugsachse], null = nicht im Querschnitt
@@ -161,7 +163,7 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
         stahl,
         zeilen: q.Z.map((r) => {
             const z = (r.z - q.zr) / 100
-            return { z, zbar: r.z, b: r.b / 100, s: beton_spannung(q, z, mat) }
+            return { z, zbar: r.z, b: r.b / 100, s: beton_spannung(q, z, mat), e: eps_beton(q, z) }
         }),
         verlauf: [],
     }
@@ -205,12 +207,15 @@ export function schichtspannungen(sd: TSchichtElement, x: number, N: number, M: 
 export interface TMaterialPunkt {
     s: number; Et: number; riss?: boolean; versagt?: boolean; fliesst?: boolean; bruch?: boolean; sr?: number; w?: number
     Ac?: number                 // Zuggurt: wirksame Betonfläche A_c,wirk [cm²]
+    eps_s?: number              // mit Kriechen: Dehnung ε_σ der Kennlinie im Beton, ohne das Kriechen des laufenden Schritts
 }
 export interface TSchichtMaterial {
     beton(eps: number, zbar: number): TMaterialPunkt;
     // eps_c: Beton auf der Höhe der Lage, q: Zustand des Querschnitts (Zuggurt: gerissene Fläche)
     stahl(eps: number, lage: TSchichtLage, eps_c?: number, q?: TQuerschnittZustand): TMaterialPunkt;
     knicke?: number[];          // mechanische Dehnungen, an denen die Betonkennlinie einen Knick oder Sprung hat
+    // mit Kriechen hängen die Knicke von der Höhe z̄ ab (gleiche Anzahl und Reihenfolge an jeder Höhe); null = knicke gilt
+    knicke_bei?: (zbar: number) => number[] | null;
     nichtlinear?: boolean;
     // Gedächtnis (Systemrechnung, je Integrationspunkt): Höhen z̄ [cm], an denen sich das Verhalten ändert (Grenzen der
     // gemerkten Risszone), Zustand nach einer Auswertung merken, bestätigen (konvergierter Schritt), verwerfen
@@ -221,6 +226,9 @@ export interface TSchichtMaterial {
     sprung_tangente?: (q: TQuerschnittZustand) => { EA: number; ES: number; EI: number } | null;
     bestaetigen?: () => void;
     verwerfen?: () => void;
+    // mit Kriechen: Höhe des Betons [cm], der im Zustand q über der Rissdehnung liegt und noch nicht als gerissen gemerkt ist
+    neuer_riss?: (q: TQuerschnittZustand) => number;
+    abfallender_ast?: boolean;         // Spannung fällt nach dem Reißen allmählich ab, statt auf null zu springen
     zuggurte?: Map<TSchichtLage, { d: number; rho: number; sr: number; Ac_eff: number; hc_eff: number } | null>;   // ungerissen gerechnet
 }
 
@@ -242,7 +250,7 @@ export interface TQuerschnittZustand {
     konvergiert: boolean;              // Gleichgewicht gefunden (querschnitt_loesen)
 }
 
-function zustand_geometrie(sd: TSchichtElement, x: number, To: number, Tu: number, zw: TZwang = {}): TQuerschnittZustand {
+export function zustand_geometrie(sd: TSchichtElement, x: number, To: number, Tu: number, zw: TZwang = {}): TQuerschnittZustand {
     const Z = zeilen_bei(sd, x), zr = zref_bei(sd, x)
     return { sd, x, eps0: 0, kappa: 0, To, Tu, zw, Z, zr, zo: (Z[0].z - zr) / 100, zu: (Z[Z.length - 1].z - zr) / 100, konvergiert: true }
 }
@@ -257,11 +265,15 @@ export function freie_dehnung_bei(f: TFreieDehnung, zbar: number): number {
     const n = f.zbar.length
     if (n === 0) return 0
     if (zbar <= f.zbar[0]) return f.eps[0]
-    for (let i = 0; i + 1 < n; i++) {
-        const z1 = f.zbar[i], z2 = f.zbar[i + 1]
-        if (z2 > z1 && zbar <= z2) return f.eps[i] + (f.eps[i + 1] - f.eps[i]) * (zbar - z1) / (z2 - z1)
+    if (zbar > f.zbar[n - 1]) return f.eps[n - 1]
+    let oben = 0, unten = n - 1                          // halbieren bis f.zbar[oben] < zbar <= f.zbar[unten]
+    while (unten - oben > 1) {
+        const mitte = (oben + unten) >> 1
+        if (f.zbar[mitte] < zbar) oben = mitte
+        else unten = mitte
     }
-    return f.eps[n - 1]
+    const z1 = f.zbar[oben], z2 = f.zbar[unten]
+    return f.eps[oben] + (f.eps[unten] - f.eps[oben]) * (zbar - z1) / (z2 - z1)
 }
 
 // mechanische Dehnung des Betons bzw. einer Lage auf der Höhe z
@@ -358,7 +370,7 @@ function integriere(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = Infin
             const e = eps_innen(q, z, zm)
             const r = mat.beton(e, q.zr + z * 100)
             add(z, g / 6 * dz * st.b(z), r.s, r.Et, Math.min(r.Et, 0))
-            if (zst) { if (r.riss) zst.riss = true; if (r.versagt) zst.versagt = true; if (e < zst.eps_c_min) zst.eps_c_min = e }
+            if (zst) { if (r.riss) zst.riss = true; if (r.versagt) zst.versagt = true; zst.eps_c_min = Math.min(zst.eps_c_min, r.eps_s ?? e) }
         }
     }
     for (let j = 0; j < q.sd.lagen.length; j++) {
@@ -451,6 +463,15 @@ function beton_stuecke(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = In
                     e1 = eps_innen(q, za, (za + zb) / 2)
                     e2 = eps_innen(q, zb, (za + zb) / 2)
                 }
+                const k1 = mat.knicke_bei?.(q.zr + za * 100)
+                const k2 = mat.knicke_bei?.(q.zr + zb * 100)
+                if (k1 && k2) {                                 // Abstand vom Knick, im Abschnitt fast linear
+                    for (let i = 0; i < k1.length; i++) {
+                        const d1 = e1 - k1[i], d2 = e2 - k2[i]
+                        if (d1 * d2 < 0) punkte.push(za + (zb - za) * d1 / (d1 - d2))
+                    }
+                    continue
+                }
                 for (const ek of knicke) if ((e1 - ek) * (e2 - ek) < 0) punkte.push(za + (zb - za) * (ek - e1) / (e2 - e1))
             }
         }
@@ -468,6 +489,8 @@ function beton_stuecke(q: TQuerschnittZustand, mat: TSchichtMaterial, z_bis = In
 export function querschnitt_loesen(sd: TSchichtElement, x: number, N: number, M: number, To = 0, Tu = 0,
     mat: TSchichtMaterial = material_linear(sd), zw: TZwang = {}): TQuerschnittZustand {
     const q = zustand_geometrie(sd, x, To, Tu, zw)
+    // mit Kriechen und Schwinden vom linearen Zustand aus: bei ε = 0 läge der Beton schon durch das Schwinden über der Rissdehnung
+    if (zw.frei && mat.nichtlinear) newton(q, N, M, material_linear(sd))
     newton(q, N, M, mat)
     if (q.konvergiert || !mat.nichtlinear) return q
     const lin = material_linear(sd)

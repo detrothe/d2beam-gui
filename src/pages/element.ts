@@ -1,5 +1,6 @@
 import { TBeton } from "./kriechen_ec2"
 import { eload, neloads } from "./rechnen_zustand"
+import { zustand_kopie, zustand_laden } from "./zustand"
 
 // Wegsteuerung nach Th. II. O.: Änderung der Knotenkräfte g · dN (g = G · (u + u0), G = geometrische Steifigkeit für N = 1)
 // mit dN = dN_du · du + dN_dlam · dλ, alles an den Element-Freiheitsgraden
@@ -209,6 +210,21 @@ export class CElement {
     kr_bestaetigen(ikomb = 0) { }
     // @ts-ignore
     kr_et_korrektur(T: number, ikomb: number): number { return 0.0 }
+    // vor den Lasten eines Glieds der Kette zur Zeit T: Festigkeit und E-Modul im Alter der Belastung (Schichtenstab mit Rissen)
+    // @ts-ignore
+    kr_belastung(T: number) { }
+    // Kriechen mit Rissen (Schichtenstab): an = ohne neue Risse rechnen, auch_ast = auch mit abfallendem Ast des Betons. kr_neuer_riss =
+    // größte Höhe (Anteil an h), die danach über f_ctm liegt, kr_risse_merken = diese Risse bis zum Schrittende merken
+    // @ts-ignore
+    kr_ohne_neue_risse(an: boolean, auch_ast = false) { }
+    kr_hat_ast(): boolean { return false }
+    kr_neuer_riss(): number { return 0.0 }
+    kr_risse_merken() { }
+    // Betonalter [Tage] zur Zeit T (Meldungen)
+    kr_betonalter(T: number): number { return T }
+    // Zustand vor einem Zeitschritt sichern bzw. nach einem nicht gelungenen wiederherstellen
+    kr_sichern(): any { return zustand_kopie(this) }
+    kr_zurueck(sicherung: any) { zustand_laden(this, sicherung) }
     // Querschnitt aus Beton und Stahl (Timoshenko-Stab mit Bewehrung bzw. Spannglied): Eigenspannungen im laufenden Schritt
     kr_ideell(): boolean { return false }
     // @ts-ignore

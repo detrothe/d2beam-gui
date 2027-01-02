@@ -173,6 +173,16 @@ function beta_cc(t: number, b: TBeton): number {
 }
 
 //------------------------------------------------------------------------------------------------
+// f_cm(t) / f_cm = β_cc(t) und f_ctm(t) / f_ctm = β_cc(t)^α mit α = 1 bis 28 Tage, danach 2/3 (EC 2, (3.1) und (3.4)); ohne das
+// Häkchen „vom Alter abhängig“ 1. Nur für den Schichtenstab mit Rissen
+export function festigkeit_faktoren(t: number, b: TBeton): { f_druck: number; f_zug: number } {
+    if (!b.e_t) return { f_druck: 1.0, f_zug: 1.0 };
+    const beta = beta_cc(t, b);
+    if (t < 28.0) return { f_druck: beta, f_zug: beta };
+    return { f_druck: beta, f_zug: beta ** (2.0 / 3.0) };
+}
+
+//------------------------------------------------------------------------------------------------
 // f_ck(t) [N/mm²] nach 3.1.2 (5): f_cm(t) - 8 bis zum Alter von 28 Tagen, danach f_ck
 export function fck_alter(t: number, b: TBeton): number {
     if (t >= 28.0) return b.fck;

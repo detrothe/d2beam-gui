@@ -81,12 +81,10 @@ export function schicht_fck(q: TSchichtQuerschnitt): number | null {
 //------------------------------------------------------------------------------------------------
 export function schicht_beton(q: TSchichtQuerschnitt): TBeton | null {
     //------------------------------------------------------------------------------------------------
-    // Werte für Kriechen und Schwinden mit f_ck aus der Festigkeitsklasse, null = weder Kriechen noch Schwinden.
-    // Das nichtlineare Kriechen (Gl. (3.7)) gibt es beim Schichtenstab noch nicht
+    // Werte für Kriechen und Schwinden mit f_ck aus der Festigkeitsklasse, null = weder Kriechen noch Schwinden
     if (!beton_aktiv(q.beton)) return null;
     const b = Object.assign(new TBeton(), q.beton);
     b.fck = schicht_fck(q) ?? b.fck;
-    b.nichtlinear = false;
     return b;
 }
 

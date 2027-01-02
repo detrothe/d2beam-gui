@@ -2158,7 +2158,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         const text_s = msg('Schwinden') + ': ' + promille(unten.schwinden) + ' ‰'
         text_bei(au, 12, einzug + text_k, '#333333', 11, 2 * zeile_unten)
         text_bei(au, 12, einzug + text_s, '#333333', 11, 3 * zeile_unten)
-        if (schicht_optionen.gerissen) text_bei(au, 12, einzug + msg('mit Kriechen und Schwinden nur ungerissen (Zustand I)'), '#c00000', 11, 4 * zeile_unten)
+        if (schicht_optionen.gerissen && !zustand) text_bei(au, 12, einzug + msg('mit Kriechen und Schwinden nur ungerissen (Zustand I)'), '#c00000', 11, 4 * zeile_unten)
     }
     if (zustand) {
         // Zustand II: Nulllinie (gestrichelt), Rissbereich, Fließen; ohne Gleichgewicht ein Hinweis
@@ -2168,6 +2168,8 @@ function draw_spannungsschnitt(x0: number, z0: number) {
             l.stroke = '#000000'; l.linewidth = 1 / dpr; l.dashes = [4 / dpr, 3 / dpr]
             group.add(l)
         }
+        let zeile_info = 2
+        if (dehnungen && mit_sigma) zeile_info = 4          // unter Kriechen und Schwinden
         let info = msg('Zustand II')
         if (zustand.riss_von !== null && zustand.riss_bis !== null) {
             // Risskante: Ende des gerissenen Bereichs zur Druckzone hin (Riss unten bzw. oben bei negativem Moment)
@@ -2179,7 +2181,7 @@ function draw_spannungsschnitt(x0: number, z0: number) {
         if (zustand.druckversagen) info += ', ' + msg('Beton auf Druck versagt')
         if (zustand.ohne_zuggurt) info += ', ' + msg('ohne Ø der Lage keine Zugversteifung')
         if (!zustand.konvergiert) info = msg('Zustand II: kein Gleichgewicht im Querschnitt (Tragfähigkeit überschritten?)')
-        text_bei(au, 12, (liegend ? '' : '  ') + info, zustand.konvergiert ? '#333333' : '#c00000', 11, 2 * zeile_unten)
+        text_bei(au, 12, (liegend ? '' : '  ') + info, zustand.konvergiert ? '#333333' : '#c00000', 11, zeile_info * zeile_unten)
     }
     two.add(group)
     cursorSchnitt = group

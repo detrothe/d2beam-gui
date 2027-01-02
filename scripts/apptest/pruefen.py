@@ -6371,7 +6371,8 @@ for _a in 'sn':
                        lambda z: float(zaehle(z[z.index('## Kombination 2'):], '## Element 2') > 0)))
 for _m, _soll in (('t127b7_fliessen_entlasten', 1.0), ('t127b8_fliessen_ohne_entlasten', 0.0), ('t127b4_riss_zwei_kombinationen', 0.0)):
     PRUEFUNGEN.append((_m, 'Hinweis „Entlastung nach dem Fließen“', _soll, 0.0, lambda z: float(zaehle(z, 'der vorher geflossen ist') > 0)))
-for _m, _text in (('t127m1_meldung_kriechen', 'Schichtenstab: Kriechen und Schwinden gehen vorerst nur mit linearen'), ('t127m2_meldung_spannglied', 'Schichtenstab mit Spannglied: Bauphasen kommen')):
+PRUEFUNGEN.append(('t127b7_fliessen_entlasten', 'Entlastung: volle Last in B2 erreicht, keine Meldung', 0.0, 0.0, lambda z: float(zaehle(z, 'die Last konnte nicht voll aufgebracht werden'))))
+for _m, _text in (('t127m2_meldung_spannglied', 'Schichtenstab mit Spannglied: Bauphasen kommen'),):
     PRUEFUNGEN.append((_m, f'Meldung „{_text} …“', 1.0, 0.0, lambda z, t=_text: float(zaehle(z, t) > 0)))
 
 # t128: Th. II. O., Stab an einen schon verschobenen Knoten einbauen, Sollwerte aus nachrechnung/t128_nachrechnung.py
@@ -6513,6 +6514,63 @@ for _i, _t130 in ((1, 'N [kN]'), (3, 'M [kNm]')):
                        lambda z, i=_i: _zeile130(z, '## Kombination 1', '1', 5.0)[i] - _zeile130(zwilling('t130d_spann_fest'), '## Kombination 1', '1', 5.0)[i]))
 PRUEFUNGEN.append(('t130f_spann_zeitschritt', 'Zeitschritte mit Dauer 0,001 Tage wie elastisch: σ_p [N/mm²]', 0.0, 0.0101,
                    lambda z: _sigma130(z, '## Kombination 1', '1', 'Spannglied', 1) - _sigma130(zwilling('t130d_spann_fest'), '## Kombination 1', '1', 'Spannglied', 1)))
+
+# t131: Kriechen und Schwinden beim Schichtenstab mit Rissen (V4.27.0), Kommentare in modelle.py. Sollwerte aus
+# nachrechnung/schicht_kriechen_riss.py (unabhängig, Streifen und Halbieren), Enddrehung = κ L/2 bzw. Durchbiegung in der Mitte
+def _verlauf131(z, k='K1'):
+    """Zeilen der Tabelle Laststeigerung: [(Nr., λ, Verformung, Ereignis)]"""
+    erg = []
+    for r in z:
+        f = r.split('\t')
+        if len(f) >= 4 and f[0].isdigit() and f[1] == k and re.match(r'-?[\d.]+,\d{3}$', f[3]):
+            erg.append((int(f[0]), zahl(f[2]), abs(zahl(f[3])), f[4] if len(f) > 4 else ''))
+    return erg
+def _tage131(ereignis):
+    return zahl(re.search(r't = ([\d.,]+)', ereignis).group(1))
+for _m, _art, _anfang, _ende, _tol in (
+        ('t131a1_m100_kriechen', 'M = 100 kNm, Kriechen', 9.116, 12.675, 0.005), ('t131a2_m100_schwinden', 'M = 100 kNm, Kriechen und Schwinden', 9.116, 15.402, 0.005),
+        ('t131a3_m30_kriechen', 'M = 30 kNm, bleibt ungerissen', 0.794, 2.279, 0.003), ('t131a4_m30_schwinden', 'M = 30 kNm, reißt durch das Schwinden', 0.794, 6.420, 0.05),
+        ('t131b1_zuggurt_schwinden', 'Zuggurt', 8.065, 14.307, 0.01), ('t131c1_nichtlineares_kriechen', 'N und M, Kriechen nach Gl. (3.7)', 2.701, 6.206, 0.005),
+        ('t131c2_lineares_kriechen', 'N und M, lineares Kriechen', 2.701, 6.172, 0.005), ('t131d1_junger_beton', 'Betonalter 3,5 Tage, E(t) und f_ctm(t)', 2.704, 7.865, 0.01),
+        ('t131e1_stuetze_haelt', 'Stütze F = 300 kN, Th. II. O.', 1.733, 5.172, 0.01), ('t131e2_stuetze_700', 'Stütze F = 700 kN, Th. II. O.', 4.609, 14.805, 0.02),
+        ('t131e3_stuetze_lang', 'Stütze L = 8 m, F = 800 kN, Th. II. O.', 11.003, 48.47, 0.6), ('t131f1_balken', 'Einfeldträger mit Gleichlast', 11.175, 20.199, 0.06),
+        ('t131g1_abfallender_ast', 'abfallender Ast', 2.337, 8.676, 0.01)):
+    PRUEFUNGEN.append((_m, f'{_art}: Verformung am Anfang [mrad bzw. mm]', _anfang, max(0.006, _anfang * 0.005),
+                       lambda z: [v for v in _verlauf131(z) if 't = ' not in v[3]][-1][2]))
+    PRUEFUNGEN.append((_m, f'{_art}: Verformung am Ende [mrad bzw. mm]', _ende, _tol, lambda z: _verlauf131(z)[-1][2]))
+# EN 1992-1-1, 7.4.3 (Zustand II, E_c,eff = E_cm/(1 + φ), κ_cs = ε_cs α_e S/I): Druckbereich linear statt Parabel, darum gröber
+def _en743_131(schwinden):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('riss131', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nachrechnung', 'schicht_kriechen_riss.py'))
+    r = importlib.util.module_from_spec(spec); spec.loader.exec_module(r)
+    b, d, As, M = 0.3, 0.45, 12.566e-4, 0.1
+    Ec = 33000 / (1 + r.phi(18278.0, 28.0, 187.5) / 1.05)
+    a = 200000 / Ec
+    x = (-a * As + math.sqrt((a * As) ** 2 + 2 * b * a * As * d)) / b
+    I = b * x ** 3 / 3 + a * As * (d - x) ** 2
+    k = M / (Ec * I)
+    if schwinden: k += -(r.eps_cs(18278.0, 187.5) - r.eps_cs(28.0, 187.5)) * a * As * (d - x) / I
+    return k * 3000
+PRUEFUNGEN.append(('t131a1_m100_kriechen', 'wie EN 1992-1-1, 7.4.3 im Zustand II [mrad]', _en743_131(False), 0.15, lambda z: _verlauf131(z)[-1][2]))
+PRUEFUNGEN.append(('t131a2_m100_schwinden', 'wie EN 1992-1-1, 7.4.3 mit Schwinden [mrad]', _en743_131(True), 0.15, lambda z: _verlauf131(z)[-1][2]))
+PRUEFUNGEN.append(('t131a4_m30_schwinden', 'Riss durch Schwinden nach … Tagen', 355.0, 15.0, lambda z: _tage131([v for v in _verlauf131(z) if 'Riss' in v[3]][0][3])))
+PRUEFUNGEN.append(('t131a3_m30_kriechen', 'kein Riss', 0.0, 0.0, lambda z: float(sum('Riss' in v[3] for v in _verlauf131(z)))))
+def _sp131(z, i):
+    return float([r for r in z if r.startswith('SP\t')][0].split('\t')[i])
+PRUEFUNGEN.append(('t131b1_zuggurt_schwinden', 'Stahlspannung im Riss [N/mm²]', 206.79, 0.1, lambda z: _sp131(z, 5)))
+PRUEFUNGEN.append(('t131b1_zuggurt_schwinden', 'Rissbreite w = s_r (ε_sm − ε_cm − ε_cs) [mm]', 0.1170, 0.0002, lambda z: _sp131(z, 10)))
+PRUEFUNGEN.append(('t131b1_zuggurt_schwinden', 'PDF: Zeile „aus σ und Rissen“', 1.0, 0.0, lambda z: float(zaehle(z[z.index('=====PDF====='):], 'aus σ und Rissen') > 0)))
+PRUEFUNGEN.append(('t131b1_zuggurt_schwinden', 'PDF: „mit den Rissen der nichtlinearen Rechnung“', 1.0, 0.0, lambda z: float(zaehle(z[z.index('=====PDF====='):], 'mit den Rissen der nichtlinearen') > 0)))
+PRUEFUNGEN.append(('t131c3_nichtlinear_material_linear', 'lineares Material mit Gl. (3.7) kriecht mehr als linear: Faktor > 1', 1.0, 0.0, lambda z: float(zaehle(z, 'größter Faktor φ_nl/φ') > 0)))
+PRUEFUNGEN.append(('t131d2_junger_beton_ohne_alter', 'mit f_ctm statt f_ctm(3,5 Tage) reißt er erst später [Tage > 0]', 1.0, 0.0,
+                   lambda z: float(_tage131([v for v in _verlauf131(z) if 'Riss' in v[3]][0][3]) > 30.0)))
+PRUEFUNGEN.append(('t131e4_stuetze_kriechknicken', 'Kriechknicken: letztes Gleichgewicht nach … Tagen', 840.0, 30.0, lambda z: _tage131(_verlauf131(z)[-1][3])))
+PRUEFUNGEN.append(('t131e4_stuetze_kriechknicken', 'Meldung „Abbruch beim Kriechen“', 1.0, 0.0, lambda z: float(zaehle(z, 'Abbruch beim Kriechen nach t =') > 0)))
+for _m, _art in (('t131f2_balken_halber_schritt', 'halbe Schrittweite'), ('t131f3_balken_halbe_schicht', 'halbe Schichtdicke')):
+    PRUEFUNGEN.append((_m, f'{_art}: Durchbiegung gegen f1 [mm]', 0.0, 0.05, lambda z: _verlauf131(z)[-1][2] - _verlauf131(zwilling('t131f1_balken'))[-1][2]))
+PRUEFUNGEN.append(('t131f4_balken_ohne_zeit', 'ohne Dauer wie ohne Kriechwerte: größte Abweichung', 0.0, 0.0, lambda z: _abstand127(zwilling('t131f5_balken_ohne_kriechwerte'), z)))
+PRUEFUNGEN.append(('t131h1_bauphasen', 'Bauphasen wie Kette von Kombinationen, Ende [mm]', 0.0, 0.0011, lambda z: _verlauf131(z, 'B2')[-1][2] - _verlauf131(zwilling('t131h2_kette'), 'K2')[-1][2]))
+PRUEFUNGEN.append(('t131i_weg', 'Formulierung „weg“ wie gemischt [mrad]', 0.0, 0.0021, lambda z: _verlauf131(z)[-1][2] - _verlauf131(zwilling('t131a4_m30_schwinden'))[-1][2]))
 
 
 def main():

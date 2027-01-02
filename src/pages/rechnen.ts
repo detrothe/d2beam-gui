@@ -6711,6 +6711,13 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
     erg.linear_aus = linear ? glieder[gi0 - 1] : -1
     let zustaende = feder_zustaende_alle()
 
+    // Schichtenstäbe mit Rissen und Kriechen: Die Spannungen nach dem Belasten kriechen weiter, sie müssen im Gleichgewicht sein. Darum
+    // wie bei stufen_auto mit Δλ = 1/8 beginnen und einen Schritt ohne Konvergenz erst übernehmen, wenn er nicht mehr halbiert werden kann
+    const riss_kriechen = kr_el.some((ie) => el[ie] instanceof CSchichtStab && el[ie].nl) && glieder.some((k) => {
+        const p = get_komb_r(k)
+        return p.bis_unendlich || p.dauer > 0
+    })
+
     for (let gi = gi0; gi < glieder.length; gi++) {
         const k = glieder[gi]
         const p = get_komb_r(k)
@@ -6727,6 +6734,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             setze(f_fest)
             ohne_verbund_glied(gi, iKomb, u)
         }
+        for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_belastung(kr_zeit)
         const letztes = gi === glieder.length - 1
         const steigern = p.aufbringen === 'steigern'
         const ist_weg = ist_wegsteuerung(p)
@@ -6734,7 +6742,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
         const ziele = p.aufbringen === 'zyklisch' ? zyklus_ziele(p.zyklus).map((z) => z / 1000.0) : [p.u_ziel / 1000.0]
         let dlam = steigern ? p.dlambda : linear ? 1.0 : 1.0 / Math.max(1, p.n_schritte)     // bei weg: Schrittweite in t
         const lam_max = steigern ? p.lambda_max : 1.0
-        const auto = !steigern && !ist_weg && (stufen_auto || (umlagerung !== undefined && p.bauphase && p.n_schritte <= 1))
+        const auto = !steigern && !ist_weg && (stufen_auto || ((riss_kriechen || (umlagerung !== undefined && p.bauphase)) && p.n_schritte <= 1))
         const dlam0 = dlam, dlam_min = auto ? dlam / 512.0 : dlam / 64.0
         if (auto) dlam = dlam0 / 8.0
         let lam = 0.0
@@ -6808,6 +6816,36 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             innere_kraefte(iKomb)
         }
 
+        // Kriechen mit Rissen: Nahe am Rissmoment gibt es zwei Gleichgewichte, ungerissen und gerissen, und beim Reißen springt die
+        // Spannung. Darum mit festgehaltenen Rissen rechnen, den Beton dort reißen lassen, wo die Spannung danach über f_ctm liegt, und
+        // wiederholen, bis nur noch weniger als 0,1 % der Höhe dazukommen
+        const iteriere_mit_rissen = async (): Promise<TIterErgebnis> => {
+            const sperren = (an: boolean, auch_ast: boolean) => {
+                for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_ohne_neue_risse(an, auch_ast)
+                innere_kraefte(iKomb)
+            }
+            const ende = (r: TIterErgebnis) => {
+                for (const ie of kr_el) el[ie].kr_ohne_neue_risse(false)
+                return r
+            }
+            sperren(true, true)
+            let r = await iteriere(iKomb, false, false)
+            if (r.abgebrochen) return ende(r)
+            if (kr_el.some((ie) => el[ie].isActive && el[ie].kr_hat_ast())) {     // abfallender Ast ohne Sprung: gewöhnlicher Newton
+                sperren(true, false)
+                r = await iteriere(iKomb, false, false)
+            }
+            for (let it = 0; it < 200 && r.konvergiert; it++) {
+                let neu = 0.0
+                for (const ie of kr_el) if (el[ie].isActive) neu = Math.max(neu, el[ie].kr_neuer_riss())
+                if (neu <= 1.0e-3) break
+                for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_risse_merken()
+                innere_kraefte(iKomb)
+                r = await iteriere(iKomb, false, false)
+            }
+            return ende(r)
+        }
+
         if (letztes && merken) { setze(faktoren(k, 0.0)); merken(0.0, true, true) }
 
         if (weg) {
@@ -6847,12 +6885,19 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                 setze(faktoren(k, lam_neu))
                 umlagerung?.faktor(Math.max(0.0, 1.0 - lam_neu))
                 verlauf_schritt(lam_neu, dlam)
-                const r = await iteriere(iKomb, false, false)
+                const r = riss_kriechen ? await iteriere_mit_rissen() : await iteriere(iKomb, false, false)
                 if (r.abgebrochen) { zurueck(); grund = abbruch_grund(); break }
                 const dl = lam_neu - lam
                 const zuwachs = weiter_ohne_konvergenz ? du_je_dlam(dl) : 0.0
-                const ruder = weiter_ohne_konvergenz && du_ref > 0.0 && (!Number.isFinite(zuwachs) || zuwachs > 1000.0 * du_ref)
-                const uebernehmen = !ruder && (r.konvergiert || (weiter_ohne_konvergenz && !r.singulaer && !r.aussichtslos))
+                let ruder = weiter_ohne_konvergenz && du_ref > 0.0 && (!Number.isFinite(zuwachs) || zuwachs > 1000.0 * du_ref)
+                // erster Schritt eines weiteren Glieds der Kette ohne Konvergenz: mit der schon vorhandenen Verschiebung vergleichen
+                if (weiter_ohne_konvergenz && !r.konvergiert && du_ref === 0.0) {
+                    let u_vorhanden = 0.0
+                    for (let i = 0; i < neq; i++) u_vorhanden = Math.max(u_vorhanden, Math.abs(ut_konv[i]))
+                    if (u_vorhanden > 0.0) ruder = !Number.isFinite(zuwachs) || zuwachs * dl > 100.0 * u_vorhanden
+                }
+                const halbieren_moeglich = riss_kriechen && dlam / 2.0 >= dlam_min * (1.0 - 1e-12)
+                const uebernehmen = !ruder && (r.konvergiert || (weiter_ohne_konvergenz && !halbieren_moeglich && !r.singulaer && !r.aussichtslos))
                 if (uebernehmen) {
                     if (du_ref === 0.0) du_ref = zuwachs
                     lam = lam_neu
@@ -6896,6 +6941,11 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
             // höchstens noch Δφ = 0,001 bzw. 0,1 % des Endschwindmaßes ausstehen, dann ein letzter Schritt auf t = ∞
             const T_ende = p.bis_unendlich ? Infinity : kr_zeit + Math.max(0.0, p.dauer)
             const hat_ideell = kr_el.some((ie) => el[ie].kr_ideell())
+            // Schichtenstäbe mit Rissen: einen nicht konvergierten Zeitschritt halbieren (Anteil teil der möglichen Schrittweite, bis
+            // 1/256), nach zwei konvergierten Schritten wieder verdoppeln
+            const ie_riss = kr_el.find((ie) => el[ie].isActive && el[ie] instanceof CSchichtStab && el[ie].nl)
+            let teil = 1.0
+            let schritte_in_folge = 0
             let n_schritte = 0
             while (kr_zeit < T_ende * (1.0 - 1e-12) && grund === '') {
                 if (++n_schritte > 2000) { grund = msg('zu viele Zeitschritte'); break }
@@ -6905,11 +6955,27 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                     for (const ie of kr_el) if (el[ie].isActive) rest = Math.max(rest, el[ie].kr_rest(kr_zeit))
                     T1 = rest <= 1.0e-3 ? Infinity : kr_naechster_zeitpunkt(kr_zeit, kr_zeit + 1.0e7, p.dphi)
                 } else T1 = kr_naechster_zeitpunkt(kr_zeit, T_ende, p.dphi)
+                if (teil < 1.0 && Number.isFinite(T1)) T1 = kr_zeit + teil * (T1 - kr_zeit)
+                const sicherung_kr: [number, any][] = []
+                if (ie_riss !== undefined) {
+                    for (const ie of kr_el) if (el[ie].isActive) sicherung_kr.push([ie, el[ie].kr_sichern()])
+                }
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_schritt(kr_zeit, T1, iKomb - 1)
                 setze(faktoren(k, lam))
                 verlauf_schritt(lam, 0.0)
-                const r = await iteriere(iKomb, false, false)
+                const r = ie_riss !== undefined ? await iteriere_mit_rissen() : await iteriere(iKomb, false, false)
                 if (r.abgebrochen) { grund = abbruch_grund(); break }
+                if (!r.konvergiert && ie_riss !== undefined) {
+                    for (const [ie, s] of sicherung_kr) el[ie].kr_zurueck(s)
+                    zurueck()
+                    schritte_in_folge = 0
+                    if (teil > 1.0 / 256.0 && Number.isFinite(T1)) { teil /= 2.0; n_schritte--; continue }
+                    const alter = myFormat(el[ie_riss].kr_betonalter(kr_zeit), 0, 2)
+                    grund = msg(str`kein Gleichgewicht mehr nach dem Betonalter von ${alter} Tagen`)
+                    break
+                }
+                schritte_in_folge++
+                if (schritte_in_folge >= 2 && teil < 1.0) { teil *= 2.0; schritte_in_folge = 0 }
                 if (!r.konvergiert) { grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz'); break }
                 // Querschnitte aus Beton und Stahl: Kriechen des Zuwachses und Relaxation (Fixpunkt)
                 if (hat_ideell) {
@@ -6929,7 +6995,12 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_bestaetigen(iKomb - 1)
                 kr_zeit = T1
                 schritt_bestaetigen()
-                erg.schritte[erg.schritte.length - 1].ereignisse.unshift(Number.isFinite(kr_zeit) ? 't = ' + myFormat(kr_zeit, 0, 2) + ' ' + msg('Tage') : 't = ∞')
+                const ereignisse = erg.schritte[erg.schritte.length - 1].ereignisse
+                if (ie_riss !== undefined && ereignisse.length > 0 && Number.isFinite(kr_zeit)) {
+                    const alter = myFormat(el[ie_riss].kr_betonalter(kr_zeit), 0, 2)
+                    ereignisse.unshift(msg(str`Betonalter ${alter} Tage`))
+                }
+                ereignisse.unshift(Number.isFinite(kr_zeit) ? 't = ' + myFormat(kr_zeit, 0, 2) + ' ' + msg('Tage') : 't = ∞')
             }
             kr_zeit_komb[iKomb - 1] = { t: kr_zeit, schritte: (kr_zeit_komb[iKomb - 1]?.schritte ?? 0) + n_schritte }
         }
@@ -6946,6 +7017,11 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                     const uk = ieq_k >= 0 ? U_total[ieq_k] * 1000.0 : 0.0
                     abbruch_text = '++++ ' + msg(str`${komb_titel(k)}: Zielverschiebung nicht erreicht, u = ${myFormat(uk, 2, 3)} mm bzw. mrad, λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
                 }
+            } else if (grund !== '' && lam >= lam_max - 1e-12 * lam_max && kr_el.length > 0) {
+                // Die Last ist aufgebracht, danach hat ein Zeitschritt kein Gleichgewicht gefunden (z. B. Kriechknicken)
+                const t_ende = myFormat(kr_zeit, 0, 2)
+                abbruch_text = '++++ ' + msg(str`${komb_titel(k)}: Abbruch beim Kriechen nach t = ${t_ende} Tagen (${grund})`) + ' ++++'
+                keineKonvergenzErreicht = true
             } else if (grund !== '' && !steigern) {
                 abbruch_text = '++++ ' + msg(str`${komb_titel(k)}: die Last konnte nicht voll aufgebracht werden, erreicht λ = ${myFormat(lam, 3, 4)} (${grund})`) + ' ++++'
                 keineKonvergenzErreicht = true

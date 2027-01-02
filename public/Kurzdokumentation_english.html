@@ -244,7 +244,7 @@
 				<li>not with unbonded tendons; for the truss member only for “tension + compression”</li>
 				<li>time integration with linear material only</li>
 				<li>not with tendons</li>
-				<li>only with linear material (uncracked), not with tendons</li>
+				<li>not with tendons; with nonlinear material also with cracked concrete</li>
 			</ol>
 
 	<h3 id="polygon">Cross-section type polygon</h3>
@@ -301,7 +301,7 @@
 		<b>Nonlinear analysis:</b> set the material properties in the Main tab to “nonlinear”. The concrete then follows the parabola of EC 2 and cracks at f<sub>ctm</sub>, the reinforcing steel yields, and the internal forces redistribute. Mean values are used for the concrete and characteristic values for the steel, without partial safety factors. Only combinations are calculated, preferably in load steps, see <a href="#laststeigerung">Initial state and load incrementation</a>. If the calculation takes longer, a dialog shows the progress. You can cancel there; the last state reached is then output.
 	</p>
 	<p>
-		<b>Limits:</b> the layered beam is rigid in shear. Creep and shrinkage work only with linear material (uncracked) and, like construction stages, only without tendons. For creep, set the construction stages in the Main tab to “yes, with creep and shrinkage”, enter the concrete parameters in the dialog of the layered cross-section and give the combination a duration. The table “Strains of the concrete” shows the parts from stress, creep and shrinkage. Cracks from a construction stage remain in all following stages and combinations. If steel that has already yielded is unloaded, the result is not usable there and d2beam writes a note in the log. Time integration handles it only with linear material. Tendons are described in the section <a href="#vorspannung">Prestressing</a>, the theory in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">theory manual, chapter 20</a> (in German).
+		<b>Limits:</b> the layered beam is rigid in shear. Creep, shrinkage and construction stages work only without tendons. With nonlinear material the concrete can crack, even after months due to shrinkage, so you see the long-term deflection of a cracked beam. According to second-order theory a slender column can buckle after some time (creep buckling); d2beam then states the concrete age up to which it holds. For creep, set the construction stages in the Main tab to “yes, with creep and shrinkage”, enter the concrete parameters in the dialog of the layered cross-section and give the combination a duration. The table “Strains of the concrete” shows the parts from stress, creep and shrinkage. Cracks from a construction stage remain in all following stages and combinations. If steel that has already yielded is unloaded, the result is not usable there and d2beam writes a note in the log. Time integration handles it only with linear material. Tendons are described in the section <a href="#vorspannung">Prestressing</a>, the theory in the <a href="https://d2beam-gui.statikverstehen.de/Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">theory manual, chapter 20</a> (in German).
 	</p>
 
 	<h2 id="gui">

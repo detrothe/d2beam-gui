@@ -160,10 +160,12 @@ function dehnungs_zeilen(sp: TSchichtSpannungen[]): TDehnungsZeile[] {
     if (!sp.every((s) => s.dehnungen)) return erg
     const promille = (v: number) => Math.abs(v) < 0.5e-6 ? 0 : v * 1000.0
     const n = sp[0].dehnungen!.length
+    let text_sigma = msg('aus σ') + ' (σ/E_cm)'
+    if (sp.some((s) => s.mit_rissen)) text_sigma = msg('aus σ und Rissen')
     for (let k = 0; k < n; k++) {
         if (k > 0 && sp.every((s) => Math.abs(s.dehnungen![k].zbar - s.dehnungen![k - 1].zbar) < 1e-9)) continue
         const zbar = sp[0].dehnungen![k].zbar
-        erg.push({ zbar, text: msg('aus σ') + ' (σ/E_cm)', werte: sp.map((s) => promille(s.dehnungen![k].sigma)), erste: true })
+        erg.push({ zbar, text: text_sigma, werte: sp.map((s) => promille(s.dehnungen![k].sigma)), erste: true })
         erg.push({ zbar, text: msg('Kriechen'), werte: sp.map((s) => promille(s.dehnungen![k].kriechen)), erste: false })
         erg.push({ zbar, text: msg('Schwinden'), werte: sp.map((s) => promille(s.dehnungen![k].schwinden)), erste: false })
     }
@@ -476,6 +478,7 @@ function ausgabe_dehnungen(newDiv: HTMLDivElement, t: TSchichtTabelle) {
     const tag = document.createElement('p')
     tag.textContent = DEHNUNG_TITEL()
     tag.title = msg('Der Stahl macht nur die Summe der drei Anteile mit, darum lagert sich die Last vom Beton auf den Stahl um. Mit E(t) enthält der Anteil aus dem Kriechen auch die größere Verformung des jungen Betons.')
+    if (t.dehnungen[0].text === msg('aus σ und Rissen')) tag.title += ' ' + msg('Der erste Anteil folgt der Kennlinie des Betons. Im Riss trägt der Beton nicht mehr, dort ist er die mittlere Dehnung aus der Öffnung der Risse.')
     newDiv.appendChild(tag)
     const table = document.createElement('table')
     table.setAttribute('class', 'output_table')
@@ -514,7 +517,10 @@ interface THauptTabelle {
 }
 
 export const HAUPT_TITEL = () => msg('Hauptspannungen im Beton [N/mm²]')
-export const HAUPT_HINWEIS = () => msg('linear gerechnet (ungerissener Zustand); τ aus dem Gleichgewicht am Stabstück; θ1 = Richtung von σ1 gegen die Stabachse, z nach unten; Riss senkrecht zu σ1, wo σ1 ≥ f_ctm')
+export const HAUPT_HINWEIS = () => {
+    if (matprop_flag === 0) return msg('linear gerechnet (ungerissener Zustand); τ aus dem Gleichgewicht am Stabstück; θ1 = Richtung von σ1 gegen die Stabachse, z nach unten; Riss senkrecht zu σ1, wo σ1 ≥ f_ctm')
+    return msg('mit den Rissen der nichtlinearen Rechnung, im Riss ist σx = 0; τ aus dem Gleichgewicht am Stabstück; θ1 = Richtung von σ1 gegen die Stabachse, z nach unten; Riss senkrecht zu σ1, wo σ1 ≥ f_ctm')
+}
 
 export function haupt_tabellen(lf: number, gleichgewicht: boolean, theorie2: boolean): THauptTabelle[] {
     return linear(() => haupt_tabellen_(lf, gleichgewicht, theorie2))

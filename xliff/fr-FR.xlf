@@ -9799,10 +9799,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Hinweis: Stab <x id="0" equiv-text="${namen}"/>: Hier wird Beton entlastet, der vorher auf Druck versagt hat. d2beam rechnet danach wieder mit dem unbeschädigten Beton. Das Ergebnis ist dort nicht brauchbar.</source>
   <target>Remarque : Barre <x id="0" equiv-text="${namen}"/> : du béton qui a déjà rompu en compression est déchargé ici. d2beam calcule ensuite de nouveau avec le béton intact. Le résultat n’y est pas utilisable.</target>
 </trans-unit>
-<trans-unit id="s65143939cb711d53">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer und nur mit linearen Materialeigenschaften, also ungerissen und ohne Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
-  <target>N'agit que pour les combinaisons ayant une durée et seulement avec des propriétés de matériau linéaires, donc non fissuré et sans câble. Le béton flue et se rétracte, l'acier non, c'est pourquoi la charge se reporte sur l'acier. E_cm ci-dessus vaut à 28 jours. h0 = 0 : d2beam calcule 2A/u à partir de la section, tout le périmètre étant exposé à la dessiccation.</target>
-</trans-unit>
 <trans-unit id="s2633938c80186e31">
   <source>aus σ</source>
   <target>de σ</target>
@@ -9815,10 +9811,6 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
   <source>Der Stahl macht nur die Summe der drei Anteile mit, darum lagert sich die Last vom Beton auf den Stahl um. Mit E(t) enthält der Anteil aus dem Kriechen auch die größere Verformung des jungen Betons.</source>
   <target>L'acier ne suit que la somme des trois parts, c'est pourquoi la charge se reporte du béton sur l'acier. Avec E(t), la part due au fluage contient aussi la déformation plus grande du béton jeune.</target>
 </trans-unit>
-<trans-unit id="s3d6b1e888c570687">
-  <source>Schichtenstab: Kriechen und Schwinden gehen vorerst nur mit linearen Materialeigenschaften (ungerissen)</source>
-  <target>Barre multicouche : fluage et retrait pour l’instant seulement avec des propriétés de matériau linéaires (non fissuré)</target>
-</trans-unit>
 <trans-unit id="sf6270f9fc1183f6a">
   <source>Schichtenstab mit Spannglied: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
   <target>Barre multicouche avec câble : le fluage et le retrait viendront dans une étape d’extension ultérieure</target>
@@ -9830,6 +9822,38 @@ Le fichier est enregistré dans le dossier de téléchargement par défaut</targ
 <trans-unit id="s4ef8e5883b61808e">
   <source>Stab <x id="0" equiv-text="${obj.ID}"/>: Kriechen und Schwinden gehen nicht beim Bernoulli-Stab. Nimm den Timoshenko-Stab oder den Bernoulli-Stab mit Schichtenquerschnitt.</source>
   <target>Barre <x id="0" equiv-text="${obj.ID}"/> : le fluage et le retrait ne fonctionnent pas avec la barre de Bernoulli. Utilise la barre de Timoshenko ou la barre de Bernoulli à section multicouche.</target>
+</trans-unit>
+<trans-unit id="sebaacb07737a3f99">
+  <source>E-Modul und Festigkeit abhängig vom Betonalter (EC 2, 3.1.2)</source>
+  <target>Module d'élasticité et résistance fonction de l'âge du béton (EC 2, 3.1.2)</target>
+</trans-unit>
+<trans-unit id="s6e5d3d5bf3a5c273">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer und nicht zusammen mit einem Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>N'agit que pour les combinaisons ayant une durée et pas en même temps qu'un câble. Le béton flue et se rétracte, l'acier non, c'est pourquoi la charge se reporte sur l'acier. Avec des propriétés de matériau linéaires, le béton reste non fissuré ; avec des propriétés non linéaires, il peut se fissurer, même plus tard sous l'effet du retrait ; le béton fissuré ne flue pas. La résistance à l'âge du béton ne compte qu'avec des propriétés de matériau non linéaires. E_cm ci-dessus vaut à 28 jours. h0 = 0 : d2beam calcule 2A/u à partir de la section, tout le périmètre étant exposé à la dessiccation.</target>
+</trans-unit>
+<trans-unit id="s2633dbff0a9ef24c">
+  <source>aus σ und Rissen</source>
+  <target>due à σ et aux fissures</target>
+</trans-unit>
+<trans-unit id="s74905d43391e1110">
+  <source>Der erste Anteil folgt der Kennlinie des Betons. Im Riss trägt der Beton nicht mehr, dort ist er die mittlere Dehnung aus der Öffnung der Risse.</source>
+  <target>La première part suit la loi de comportement du béton. Dans une fissure, le béton ne porte plus ; elle y est la déformation moyenne due à l'ouverture des fissures.</target>
+</trans-unit>
+<trans-unit id="s608d58dd85b74984">
+  <source>mit den Rissen der nichtlinearen Rechnung, im Riss ist σx = 0; τ aus dem Gleichgewicht am Stabstück; θ1 = Richtung von σ1 gegen die Stabachse, z nach unten; Riss senkrecht zu σ1, wo σ1 ≥ f_ctm</source>
+  <target>avec les fissures du calcul non linéaire, σx = 0 dans la fissure ; τ à partir de l'équilibre d'un tronçon de barre ; θ1 = direction de σ1 par rapport à l'axe de la barre, z vers le bas ; fissure perpendiculaire à σ1 là où σ1 ≥ f_ctm</target>
+</trans-unit>
+<trans-unit id="s417d18a28d9f07cf">
+  <source>kein Gleichgewicht mehr nach dem Betonalter von <x id="0" equiv-text="${alter}"/> Tagen</source>
+  <target>plus d'équilibre après un âge du béton de <x id="0" equiv-text="${alter}"/> jours</target>
+</trans-unit>
+<trans-unit id="s9cd3d72fb8effd78">
+  <source>Betonalter <x id="0" equiv-text="${alter}"/> Tage</source>
+  <target>âge du béton <x id="0" equiv-text="${alter}"/> jours</target>
+</trans-unit>
+<trans-unit id="s2c4d005bf37c9cd7">
+  <source><x id="0" equiv-text="${komb_titel(k)}"/>: Abbruch beim Kriechen nach t = <x id="1" equiv-text="${t_ende}"/> Tagen (<x id="2" equiv-text="${grund}"/>)</source>
+  <target><x id="0" equiv-text="${komb_titel(k)}"/> : arrêt pendant le fluage après t = <x id="1" equiv-text="${t_ende}"/> jours (<x id="2" equiv-text="${grund}"/>)</target>
 </trans-unit>
 </body>
 </file>

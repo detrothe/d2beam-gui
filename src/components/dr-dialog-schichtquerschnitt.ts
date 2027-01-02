@@ -320,7 +320,7 @@ export class drDialogSchichtQuerschnitt extends LitElement {
             if (text !== '' && v >= min && v <= max) this.setze_beton({ [key]: v });
             else (e.target as HTMLInputElement).value = String(b[key]);
          }} />`;
-      const haken = (id: string, key: 'kriechen' | 'schwinden' | 'schwinden_vor_einbau' | 'e_t', text: string) => html`<sl-checkbox id=${id} .checked=${b[key]}
+      const haken = (id: string, key: 'kriechen' | 'schwinden' | 'schwinden_vor_einbau' | 'e_t' | 'nichtlinear', text: string) => html`<sl-checkbox id=${id} .checked=${b[key]}
          @sl-change=${(e: Event) => this.setze_beton({ [key]: (e.target as HTMLInputElement).checked })}>${text}</sl-checkbox>`;
       let fck_zeile = html`<td>f<sub>ck</sub></td><td>${feld('id_sq_fck', 'fck', 1, 200)} N/mm²</td>`;
       if (fck_klasse !== null) fck_zeile = html`<td>f<sub>ck</sub></td><td>${fck_klasse} N/mm² (${this.q.klasse})</td>`;
@@ -339,9 +339,10 @@ export class drDialogSchichtQuerschnitt extends LitElement {
             <tr><td>${msg('Betonalter beim Einbau')}</td><td>${feld('id_sq_alter', 'alter_einbau', 0.5, 1e6)} ${msg('Tage')}</td></tr>
             <tr><td>${msg('Ende der Nachbehandlung ts')}</td><td>${feld('id_sq_ts', 'ts', 0, 1e6)} ${msg('Tage')}</td></tr>
             <tr><td colspan="2">${haken('id_sq_vor', 'schwinden_vor_einbau', msg('Schwinden vor dem Einbau beim Einbau ansetzen'))}</td></tr>
-            <tr><td colspan="2">${haken('id_sq_et', 'e_t', msg('E-Modul abhängig vom Betonalter E(t) (EC 2, 3.1.2)'))}</td></tr>
+            <tr><td colspan="2">${haken('id_sq_et', 'e_t', msg('E-Modul und Festigkeit abhängig vom Betonalter (EC 2, 3.1.2)'))}</td></tr>
+            <tr><td colspan="2">${haken('id_sq_nl', 'nichtlinear', msg('Nichtlinear kriechen, wenn σ_c > 0,45 f_ck(t₀) (EC 2, Gl. (3.7))'))}</td></tr>
          </table>
-         <p class="hinweis">${msg('Wirkt nur bei Kombinationen mit einer Dauer und nur mit linearen Materialeigenschaften, also ungerissen und ohne Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.')}</p>
+         <p class="hinweis">${msg('Wirkt nur bei Kombinationen mit einer Dauer und nicht zusammen mit einem Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.')}</p>
       </details>`;
    }
 

@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Kriechen, Schwinden und Bauphasen beim Schichtenstab"
-subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2), K1 (V4.25.0) und K2 (V4.26.0) umgesetzt"
+subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2), K1 (V4.25.0), K2 (V4.26.0) und K3 (V4.27.0) umgesetzt"
 lang: de
 ---
 
@@ -252,6 +252,23 @@ Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt al
 - **Dabei gefunden:** Der Timoshenko-Stab mit Bewehrung setzt die mittlere Temperatur $(T_o + T_u)/2$ in der ideellen statt in der geometrischen Schwerachse an und
   nimmt für den Stahl $\alpha_T$ des Betons. Bei ungleichmäßiger Temperatur und behinderter Längsdehnung weicht $N$ deshalb etwas ab (im Beispiel t129b9 elastisch
   610,7 statt 632,0 kN). Der Schichtenstab rechnet hier richtig. Mit V4.26.1 behoben (Tests t130).
+
+# Umsetzung K3 (V4.27.0, 2. Januar 2027)
+
+- **Faser:** gestreckte Kennlinie wie oben (`beton_kr` in `schicht_material.ts`). Der Faktor nach Gl. (3.7) und $E(t)$ stecken in $c$ je Höhe. Gerissene Fasern
+  behalten ihr Kriechen, ihre Spannungsgeschichte wird gelöscht. Druckversagen hat mit Kriechen ein Gedächtnis.
+- **Zwei Gleichgewichte am Rissmoment:** Mit einem gewöhnlichen Newton riss der Beton zu früh oder die Rechnung brach ab. `iteriere_mit_rissen` in
+  `rechnen.ts` rechnet mit festgehaltenen Rissen, lässt den Beton dort reißen, wo er danach über $f_{ctm}$ liegt, und wiederholt das, bis höchstens 0,1 % der Höhe
+  dazukommen. Das gilt für Zeitschritte und für die Laststufen von Ketten mit Dauer, diese beginnen mit $\Delta\lambda = 1/8$.
+- **Kriechknicken:** nicht konvergierte Zeitschritte werden bis 1/256 halbiert, danach Meldung mit dem Betonalter.
+- **Zuggurt:** Bedingung und Rissbreite wie oben. $A_{c,wirk}$ zählt jetzt nur gerissene Bereiche (offener Punkt aus K0).
+- **Junger Beton:** $f_{cm}(t)$ und $f_{ctm}(t)$ mit demselben Häkchen wie $E(t)$.
+- **Dabei gefunden:** Im ersten Schritt eines weiteren Glieds der Kette konnte ein nicht konvergierter, unsinniger Zustand übernommen werden (t127b7). Er wird
+  jetzt mit der vorhandenen Verschiebung verglichen und halbiert.
+- **Dialog:** Häkchen für das nichtlineare Kriechen, keine neue Dateiversion.
+- **Abgewiesen** mit Meldung: Spannglied (K4).
+- **Tests t131** gegen `nachrechnung/schicht_kriechen_riss.py` (Streifen, Halbieren, unabhängig von d2beam): Querschnitt, Zuggurt, Stütze, Balken, abfallender Ast,
+  meist unter 0,1 %. Größte Abweichung 1,1 % bei einer Stütze kurz vor dem Kriechknicken, mit 0,25 cm statt 1 cm Schichtdicke 0,6 %.
 
 # Was nicht dazugehört
 

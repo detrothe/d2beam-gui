@@ -1,6 +1,6 @@
 # d2beam-gui: offene und geplante Punkte
 
-Stand 2. Januar 2027, V4.26.1 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
+Stand 2. Januar 2027, V4.27.0 (Branch `federgelenke`; main steht auf V4.24.1). Zusammengestellt aus den Entwürfen
 `federgelenke_entwurf.md`, `schichtenstab_entwurf.md`, `antwortspektrum_entwurf.md`, `vorspannung_entwurf.md` und
 `zeitintegration_entwurf.md`, `spektrum_beben_entwurf.md`, `energie_zeitverlauf_entwurf.md` sowie den Arbeitsnotizen.
 Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist. Zusammenfassung des letzten Chats:
@@ -8,12 +8,15 @@ Vor dem Beginn eines Punkts mit `git log` prüfen, ob er inzwischen erledigt ist
 
 ## Zum Weitermachen in einem neuen Chat
 
-- **Stand beim Sichern (2.1.2027):** V4.26.1: Temperatur beim Timoshenko- und Rubin-Stab mit Bewehrung bzw. Spannglied: T_s in der ideellen
+- **Stand beim Sichern (2.1.2027):** V4.27.0: Stufe K3, Kriechen und Schwinden beim Schichtenstab mit Rissen, Gl. (3.7) je Faser, Festigkeit
+  vom Betonalter, Kriechknicken (`iteriere_mit_rissen` in `rechnen.ts`), siehe `schicht_kriechen_entwurf.md`, Handbuch 20.15, Tests t131 mit
+  Nachrechnung `schicht_kriechen_riss.py`. Volle Regression: 5284 Zeilen und 1140 Dateien. Als Nächstes K4 (Spannglied im Verbund).
+- **Davor (2.1.2027):** V4.26.1: Temperatur beim Timoshenko- und Rubin-Stab mit Bewehrung bzw. Spannglied: T_s in der ideellen
   statt in der geometrischen Schwerachse, Stahl mit dem α_T seines Satzes (`waerme_polynome` in `ideell.ts`). Beispiel 30/60, 10 cm² unten, 0/20 K,
   eingespannt: N = 632,0 statt 610,7 kN. Tests t130, t62a (ΔP aus Temperatur jetzt −5,52 kN statt 0). Volle Regression: 5241 Zeilen und 1118 Dateien.
 - **Davor (2.1.2027):** V4.26.0: Stufe K2, Kriechen und Schwinden beim Schichtenstab mit linearem Material, ohne Spannglied
   (`schicht_kriechen.ts`, Dateiversion 27), siehe `schicht_kriechen_entwurf.md`, Handbuch Kap. 20 „Kriechen und Schwinden beim Schichtenstab“,
-  Tests t129. Volle Regression: 5210 Zeilen und 1107 Dateien. Als Nächstes K3 (mit Rissen).
+  Tests t129. Volle Regression: 5210 Zeilen und 1107 Dateien.
 - **Davor (2.1.2027):** V4.25.1: Bauzustände nach Th. II. O.: Stäbe, die an einen verschobenen Knoten eingebaut werden, bekommen
   keinen Versatz mehr (ΔN·u beim Einbau zählte doppelt, t30a nach Th. II. O.: 722,06 statt 724,44 kNm). Th. I. O. unverändert. Tests t128,
   Nachrechnung `t128_nachrechnung.py`. Volle Regression: 5170 Zeilen und 1067 Dateien.
@@ -357,7 +360,7 @@ Entwurf: `schichtenstab_entwurf.md`.
 - Spannungsanzeige des nichtlinearen Schichtenstabs ohne Rissgedächtnis: nach Entlastung unter das Rissmoment erscheint der Querschnitt ungerissen.
 - Gedächtnis für Druckversagen und Stahlplastizität (heute nur Rissgedächtnis, seit V4.25.0 Hinweis im Protokoll).
 - Bauphasen, Kriechen und Schwinden beim Schichtenstab: nicht aus Fortran übernehmen. **Entwurf vom 1.1.2027:**
-  `schicht_kriechen_entwurf.md` (Stufen K0–K5, alle Fragen wie empfohlen entschieden). K0 (V4.24.2), K1 (Bauphasen ohne Zeit, V4.25.0) und K2 (Kriechen und Schwinden, linear, V4.26.0) fertig, als Nächstes K3 (mit Rissen), Probe
+  `schicht_kriechen_entwurf.md` (Stufen K0–K5, alle Fragen wie empfohlen entschieden). K0 (V4.24.2), K1 (Bauphasen ohne Zeit, V4.25.0) und K2 (Kriechen und Schwinden, linear, V4.26.0) und K3 (mit Rissen, V4.27.0) fertig, als Nächstes K4 (Spannglied), Probe
   `nachrechnung/schicht_kriechen_probe.py`.
 - Schub: S2 Schubfeder, S3 MCFT-Schichten. S1, Hauptspannungen als Nachlauf, ist fertig.
 - Verbund/Schlupf V2 (Schlupf am Stabende als Federgelenk).

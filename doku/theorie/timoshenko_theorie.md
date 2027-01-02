@@ -449,7 +449,7 @@ Anmerkungen:
 11. nur Theorie I. Ordnung, linear, am Endsystem; nicht mit Spanngliedern ohne Verbund (Kapitel 23)
 12. nur für „Zug + Druck“; die Last steht in den Knoten
 13. nicht mit Spanngliedern; auch nichtlinear mit gerissenem Beton (Kapitel 17)
-14. nur mit linearem Material (ungerissen), nicht mit Spanngliedern (Kapitel 20)
+14. nicht mit Spanngliedern; mit nichtlinearem Material auch mit gerissenem Beton (Kapitel 20)
 
 Verschiedene Stabarten darfst du in einem System mischen. Bei der Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
 schließt den Zeitverlauf und das Antwortspektrum aus.
@@ -4738,8 +4738,8 @@ beim Schichtenstab deshalb die Differenz der Zustände am Ende dieser und der vo
 
 **Grenzen.** Ein Gedächtnis gibt es nur für Risse. Wird Stahl entlastet, der vorher geflossen ist, oder Beton, der vorher auf Druck
 versagt hat, fehlt die bleibende Dehnung, und das Ergebnis ist dort nicht brauchbar. d2beam schreibt dann einen Hinweis mit den
-betroffenen Stäben ins Protokoll. Noch nicht möglich sind Bauphasen mit Spanngliedern. Kriechen und Schwinden gehen beim Schichtenstab nur mit
-linearem Material (Kapitel 20).
+betroffenen Stäben ins Protokoll. Noch nicht möglich sind Bauphasen mit Spanngliedern. Kriechen und Schwinden gehen auch mit gerissenem
+Beton (Kapitel 20).
 
 ## Lage beim Einbau
 
@@ -5305,8 +5305,8 @@ Abschnitt dieses Kapitels, „Bernoulli-Stab mit normalem Querschnitt“. Kurz z
   sofortigem Verbund und Spannschloss“ unten, dazu Spannglieder ohne Verbund, auch mit
   nichtlinearem Material und nach Th. II. O. (Abschnitte „Spannglied ohne Verbund“).
 - Bauphasen gibt es ohne Spannglieder, auch mit gerissenem Beton (Kapitel 17, „Bauphasen beim Schichtenstab“).
-- Kriechen und Schwinden gibt es mit linearem Material, also ungerissen und ohne Spannglieder (Abschnitt „Kriechen und Schwinden beim
-  Schichtenstab“).
+- Kriechen und Schwinden gibt es ohne Spannglieder, auch mit gerissenem Beton (Abschnitte „Kriechen und Schwinden beim
+  Schichtenstab“ und „Kriechen und Schwinden mit Rissen“).
 - Noch nicht möglich ist Vorspannung mit nachträglichem Verbund.
 
 ## Querschnitt aus Schichten
@@ -5782,7 +5782,7 @@ $$
 
 mit $\lambda$ zwischen 0,5 und 1 (Voreinstellung 2/3, im Schichtenquerschnitt einstellbar). $A_{c,wirk}$ ist der
 Streifen der Höhe $h_{c,eff} = \min(2{,}5\cdot(h - d),\ h/2)$ am näheren Rand, aber nur so weit, wie der Beton dort
-gerissen ist. Alle Lagen im selben Streifen tragen gemeinsam. Die Rissbreite ist
+gerissen ist. Ist der Querschnitt oben und unten gerissen, zählt der ungerissene Beton dazwischen nicht mit. Alle Lagen im selben Streifen tragen gemeinsam. Die Rissbreite ist
 $w_r = s_r\cdot(\varepsilon_{sm} - \varepsilon_{cm})$ mit der mittleren Betondehnung
 $\varepsilon_{cm} = \tau_{b0}\cdot s_r\cdot\rho/\big(\varnothing\cdot(1-\rho)\cdot E_{cm}\big)$. Im Spannungsschnitt siehst du je
 Lage $\sigma_{sr}$, $s_r$ und $w_r$. Ohne Durchmesser der Lage oder ohne Betonklasse rechnet die Lage auch im
@@ -5792,8 +5792,8 @@ gerissenen Beton mit blankem Stahl.
 
 Ein einmal gerissener Beton trägt auch dann keinen Zug mehr, wenn die Dehnung wieder kleiner wird. Druck überträgt
 er weiter, der Riss schließt sich. Deshalb merkt sich jeder Integrationspunkt, wie tief er von oben und von unten
-gerissen ist. Weil die Dehnung linear über die Höhe ist, reicht ein Riss immer von einem Rand nach innen, und eine
-Risstiefe je Rand genügt. Jede Iteration beginnt beim zuletzt bestätigten Stand. So hängt die Antwort nur von der
+gerissen ist. Weil die Dehnung linear über die Höhe ist, reicht ein Riss immer von einem Rand nach innen. Mit Kriechen
+und Schwinden kann er auch im Inneren liegen, darum merkt sich d2beam die Risse als Liste von Bereichen. Jede Iteration beginnt beim zuletzt bestätigten Stand. So hängt die Antwort nur von der
 aktuellen Verformung ab und nicht davon, welche Zustände der Newton auf dem Weg dorthin ausprobiert hat. Erst wenn
 ein Lastschritt konvergiert, wird der neue Stand bestätigt.
 
@@ -6205,8 +6205,8 @@ beim Bernoulli-Stab mit normalem Querschnitt. Den Schichtenstab behandelt der n�
 
 ## Kriechen und Schwinden beim Schichtenstab
 
-Beim Schichtenstab verfolgt d2beam den Beton in jeder Höhe für sich. Das geht vorerst mit linearem Material, also ungerissen, nach Theorie I. und
-II. Ordnung und in Bauphasen.
+Beim Schichtenstab verfolgt d2beam den Beton in jeder Höhe für sich. Das geht nach Theorie I. und II. Ordnung und in Bauphasen. Dieser Abschnitt
+beschreibt die Rechnung mit linearem Material, der Beton bleibt dabei ungerissen. Der nächste Abschnitt ergänzt die Risse.
 
 **Was du eingibst.** Im Tab Haupt stellst du die Bauzustände auf „ja, mit Kriechen und Schwinden“. Dann hat der Dialog des
 Schichtenquerschnitts die aufklappbare Gruppe „Kriechen und Schwinden (EC 2, Anhang B)“ mit denselben Werten wie beim Rechteck. $f_{ck}$ kommt aus
@@ -6264,9 +6264,85 @@ Kriechen zurück, während die Zugkraft aus dem behinderten Schwinden wächst (T
 t129b). Nach Theorie II. Ordnung ist der Schichtenstab ohne Teilung genauer: In dem Beispiel aus Abschnitt 18.3 trifft er die Enddrehung mit einem
 Element auf 0,01 mrad genau.
 
-**Grenzen.** Rechnest du mit nichtlinearen Materialeigenschaften oder legst ein Spannglied in den Schichtenstab, lehnt d2beam Kriechen und Schwinden ab. Ist die
-Betondruckspannung größer als $0{,}45\,f_{ck}(t_0)$, steht wie beim Timoshenko-Stab ein Hinweis im Protokoll. Das nichtlineare Kriechen nach Gl. (3.7) gibt es
-beim Schichtenstab noch nicht.
+**Hohe Druckspannung.** Ist die Betondruckspannung größer als $0{,}45\,f_{ck}(t_0)$, steht wie beim Timoshenko-Stab ein Hinweis im Protokoll. Mit dem Häkchen
+„Nichtlinear kriechen“ erhöht d2beam die Kriechzahl nach EN 1992-1-1, Gl. (3.7), beim Schichtenstab in jeder Höhe mit der Spannung, die dort herrscht.
+Beim Timoshenko-Stab gilt ein Faktor für den ganzen Querschnitt (Kapitel 18).
+
+**Grenzen.** Legst du ein Spannglied in den Schichtenstab, lehnt d2beam Kriechen und Schwinden ab.
+
+## Kriechen und Schwinden mit Rissen
+
+Wähle im Tab Haupt „Materialeigenschaften: nichtlinear“. Dann reißt der Beton bei $f_{ctm}$, und auf Druck gilt die Parabel nach EN 1992-1-1, 3.1.5. Damit
+rechnet d2beam die Durchbiegung nach vielen Jahren im Zustand II, einen Riss, der erst durch das Schwinden entsteht, und das Kriechknicken schlanker Stützen.
+
+**Dehnung einer Faser.** An die Stelle von $\sigma_c/E$ tritt die Dehnung $\varepsilon_\sigma(\sigma_c)$ aus der Kennlinie des Betons (Abschnitt „Nichtlineares
+Material“):
+
+$$
+\varepsilon = \varepsilon_\sigma(\sigma_c) + \varepsilon_{cc} + \varepsilon_{cs} + \alpha_T\,T .
+$$
+
+Im laufenden Zeitschritt kennt man $\varepsilon$ und sucht $\sigma_c$. Mit $c = \varphi_h$ (bei hoher Druckspannung mal dem Faktor nach Gl. (3.7)) stehen alle
+bekannten Glieder links:
+
+$$
+\varepsilon^* = \varepsilon - \alpha_T\,T - \varepsilon_{cs} - \varepsilon_n + c\,\frac{\sigma_n}{E}
+= \varepsilon_\sigma(\sigma_c) + c\,\frac{\sigma_c}{E} , \qquad
+\frac{1}{E_t^*} = \frac{1}{E_t} + \frac{c}{E} .
+$$
+
+Das ist dieselbe Kennlinie, nur in Richtung der Dehnung gestreckt. Mit linearem Material kommt der effektive Modul $E/(1+\varphi_h)$ heraus.
+
+**Riss.** Eine Faser reißt, wenn ihre Spannung $f_{ctm}$ erreicht, auch mitten in der Zeit. Danach ist $\sigma_c = 0$. Gerissener Beton kriecht nicht weiter, die
+Kriechdehnung bis dahin bleibt stehen. Schließt sich der Riss wieder, überträgt er Druck. Nahe am Rissmoment gibt es für dieselbe Last zwei Gleichgewichte,
+ungerissen und gerissen. d2beam rechnet darum jeden Schritt zuerst mit den vorhandenen Rissen. Liegt die Spannung danach irgendwo über $f_{ctm}$, reißt der
+Beton dort, und der Schritt wird mit dem größeren Riss wiederholt.
+
+**Zugversteifung.** Der Zuggurt (Abschnitt „Zuggurt“) wirkt mit dem Schwinden fast wie vorher. Zwei Dinge ändern sich:
+
+- Er wirkt, sobald sich der Stahl gegen den freien Beton verlängert, auch wenn das Schwinden den Stahl insgesamt verkürzt.
+- Die Rissbreite wird größer: $w_r = s_r\cdot(\varepsilon_{sm} - \varepsilon_{cm} - \varepsilon_{cs})$. Das Schwindmaß $\varepsilon_{cs}$ ist negativ.
+
+Den Faktor $\lambda$ vermindert d2beam unter Dauerlast nicht. Der deutsche Nationale Anhang setzt wegen des Verbundkriechens in der Regel $k_t = 0{,}4$ statt $0{,}6$.
+Der Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$ und liegt schon darunter.
+
+**Junger Beton.** Mit dem Häkchen „E-Modul und Festigkeit abhängig vom Betonalter“ gelten $E_{cm}(t)$, $f_{cm}(t)$ und $f_{ctm}(t)$ nach EN 1992-1-1, 3.1.2. Früh
+belasteter Beton reißt dann eher.
+
+**Beispiel (Tests t131a und t131b).** Rechteck $30/50$ cm, C30/37, unten $A_s = 12{,}57$ cm² bei $\bar z = 45$ cm, $RH = 50$ %, belastet im Alter von 28 Tagen mit
+konstantem Moment. Krümmung in 1/km:
+
+| | sofort | nach 50 Jahren | EC 2, 7.4.3 |
+|:-----------------------------------------------|------:|------:|------:|
+| $M = 100$ kNm, nur Kriechen | 3,04 | 4,23 | 4,20 |
+| $M = 100$ kNm, Kriechen und Schwinden | 3,04 | 5,13 | 5,12 |
+| dazu Zugversteifung mit $\varnothing\,20$ | 2,69 | 4,77 | – |
+| $M = 30$ kNm, nur Kriechen (ungerissen) | 0,26 | 0,76 | – |
+| $M = 30$ kNm, Kriechen und Schwinden | 0,26 | 2,13 | – |
+
+Im Zustand II wächst die Krümmung viel weniger als die Kriechzahl ($\varphi = 2{,}4$) erwarten lässt: Nur die Druckzone kriecht, der Stahl nicht. Bei $M = 30$ kNm
+hält der Querschnitt zuerst. Das Schwinden des Betons, das der Stahl unten behindert, lässt ihn nach rund einem Jahr reißen, und die Krümmung springt auf das
+Doppelte. Mit der Zugversteifung wächst die Rissbreite von 0,08 auf 0,12 mm, obwohl die Stahlspannung im Riss nur von 195 auf 207 N/mm² steigt.
+
+**Kriechknicken (Tests t131e).** Eine beidseitig gelenkige Stütze $30/30$ cm mit $L = 8$ m, oben und unten $6{,}28$ cm², trägt ihre Last mit 3 cm Ausmitte. Nach
+Theorie II. Ordnung wächst die Durchbiegung mit der Zeit und damit auch das Moment:
+
+| $F$ [kN] | $w$ sofort [mm] | $w$ nach 50 Jahren [mm] |
+|------:|------:|:------|
+| 800 | 11,0 | 48 |
+| 900 | 13,2 | kein Gleichgewicht mehr nach etwa 860 Tagen |
+
+Findet d2beam in einem Zeitschritt kein Gleichgewicht, halbiert es ihn. Geht es auch mit sehr kleinen Schritten nicht weiter, endet die Rechnung mit einer
+Meldung, die das Betonalter nennt. Die Ergebnisse zeigen dann den letzten Zustand im Gleichgewicht.
+
+**Ausgabe.** In der Tabelle „Dehnungen des Betons“ heißt die erste Zeile „aus $\sigma$ und Rissen“. Im gerissenen Beton ist das die mittlere Dehnung aus der Öffnung
+der Risse. In der Tabelle der Laststeigerung steht bei jedem Riss das Betonalter.
+
+**Kontrolle.** Eine unabhängige Rechnung mit 400 Streifen über die Höhe gibt dieselben Werte (Abweichung meist unter 0,1 %, beim Riss durch Schwinden und nahe am
+Kriechknicken etwa 1 %). Halbe Schrittweite und halbe Schichtdicke ändern die Durchbiegung eines Balkens um etwa 0,1 % (Tests t131f).
+
+**Grenzen.** Versagt Beton auf Druck, fällt er mit Kriechen dauerhaft aus. Für Stahl, der nach dem Fließen entlastet wird, fehlt weiter die bleibende Dehnung.
+Spannglieder gehen noch nicht.
 
 ## Tabelle Spannglieder
 
@@ -6612,7 +6688,7 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 **Was es noch nicht gibt.**
 
 - Vorspannung mit nachträglichem Verbund,
-- Kriechen und Schwinden mit gerissenem Beton oder mit Spanngliedern, Bauphasen mit Spanngliedern,
+- Kriechen und Schwinden mit Spanngliedern, Bauphasen mit Spanngliedern,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.
 

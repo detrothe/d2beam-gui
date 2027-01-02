@@ -26,7 +26,7 @@ import { TCAD_Bemassung } from "./cad_bemassung";
 import { max_Lastfall, new_max_lastfall, set_max_lastfall } from "./cad_lastfaelle";
 import { CADNodes, get_cad_node_X, get_cad_node_Z } from "./cad_node";
 import { TCAD_Knotenlast, TCAD_Lager, TCAD_Stab, TCAD_Streckenlast, TCAD_Temperaturlast, TCAD_ElLast, TCAD_Einzellast, TCAD_Vorspannung, TCAD_Spannschloss, TCAD_Stabvorverformung, TCAD_Versetzung, TCAD_Knotenmasse, TCAD_Knotenverformung, TCAD_Element } from "./CCAD_element";
-import { bauphasen_erzwungen, einflusslinien, matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
+import { einflusslinien, matprop_flag, matprop_zv, THIIO_flag, zeitintegration } from "./rechnen_optionen";
 import {
     element,
     eload,
@@ -484,7 +484,6 @@ export function cad_rechnen(nur_pruefen = false) {
         if (hat_schicht) {
             // nichtlineares Material (Stufe 4b), nach Th. II. O. mit Art B (von Kármán, Stufe 4c)
             if (hat_zeiteffekte(nkombinationen)) {
-                if (matprop_flag === 1 && !bauphasen_erzwungen) fehler(msg('Schichtenstab: Kriechen und Schwinden gehen vorerst nur mit linearen Materialeigenschaften (ungerissen)'))
                 if (schicht_vorsp) fehler(msg('Schichtenstab mit Spannglied: Kriechen und Schwinden kommen in einer späteren Ausbaustufe'))
             }
             if (schicht_vorsp && hat_bauphasen(nkombinationen)) fehler(msg('Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe'))
