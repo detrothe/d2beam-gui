@@ -361,7 +361,7 @@ export function spann_grenz_tabelle(lf: number, gleichgewicht: boolean, theorie2
         } else {
             erg.hinweise.push(msg('Die Grenze 7.2(5) gilt nur für die charakteristische (seltene) Kombination, also ohne Teilsicherheitsbeiwerte. Bei anderen Kombinationen hat die Zeile keine Bedeutung.'))
             if (ergebnis === 'kombination_direkt') erg.hinweise.push(msg('Die Grenze 5.10.3 gilt nur, wenn die Kombination den Zustand direkt nach dem Spannen beschreibt.'))
-            if (ohne_zeit) erg.hinweise.push(msg('Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Timoshenko-Stab, Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.'))
+            if (ohne_zeit) erg.hinweise.push(msg('Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.'))
             if (matprop_flag === 0) erg.hinweise.push(msg('Gerechnet ist der ungerissene Querschnitt. Reißt der Beton, ist σ_p größer.'))
         }
         erg.hinweise.push(msg('Nationale Anhänge können andere Werte festlegen.'))

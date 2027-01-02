@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Nachrechnung zu Stufe K3 (doku/entwurf/schicht_kriechen_entwurf.md), Tests t131: Querschnitt mit Rissen unter Kriechen und
-Schwinden, unabhängig von d2beam. Streifen über die Höhe (Mittelpunktsregel), Druckparabel nach EN 1992-1-1, 3.1.5, Riss bei f_ctm
+"""Nachrechnung zu den Stufen K3 und K4 (doku/entwurf/schicht_kriechen_entwurf.md), Tests t131 und t132: Querschnitt mit Rissen unter
+Kriechen und Schwinden, auch mit Spannglied im Verbund und Relaxation (Klasse 2, äquivalente Zeit), unabhängig von d2beam. Streifen über die Höhe (Mittelpunktsregel), Druckparabel nach EN 1992-1-1, 3.1.5, Riss bei f_ctm
 mit Gedächtnis, blanker Stahl oder Zuggurt (elastisch), Volterra mit dem Zuwachs des Schritts ab der Schrittmitte. Die Spannung einer
 Faser folgt hier durch Halbieren aus ε* = ε_σ(σ) + c σ/E_cm, nicht wie in d2beam aus der quadratischen Gleichung.
 Stütze: beidseitig gelenkig, Biegelinie aus den Krümmungen an n Stellen (Simpson), Gleichgewicht am verformten Stab.
@@ -41,20 +41,34 @@ def beta_cc(t):
     return math.exp(0.25 * (1 - math.sqrt(28 / t)))
 
 
-class Schnitt:
-    """b, h in m; stahl = [(A_s [m²], z ab Oberkante [m], Ø [mm] oder 0)]"""
+def relaxation(sigma, bisher, tage, fpk, rho):
+    """Summe der Verluste nach weiteren Tagen, Klasse 2 nach EN 1992-1-1, 3.3.2 und Anhang D; sigma ohne Relaxationsverluste"""
+    mu = sigma / fpk
+    a, n = 0.66e-5 * rho * math.exp(9.1 * mu) * sigma, 0.75 * (1 - mu)
+    stunden = (bisher / a) ** (1 / n) * 1000 if bisher > 0 else 0
+    return a * (min(stunden + 24 * tage, 500000) / 1000) ** n
 
-    def __init__(self, b, h, stahl, n=400, beton=C30, zug=True, eps_e=None):
+
+class Schnitt:
+    """b, h in m; stahl = [(A_s [m²], z ab Oberkante [m], Ø [mm] oder 0)]
+    spann = [(A_p [m²], z [m], σ_p0 [N/mm²], ρ_1000 [%])], E_p = 195000, f_p0,1k = 1600, f_pk = 1860 N/mm², ε_uk = 35 ‰"""
+
+    def __init__(self, b, h, stahl, n=400, beton=C30, zug=True, eps_e=None, spann=()):
         self.b, self.h, self.stahl, self.B = b, h, stahl, beton
         self.dA = b * h / n
         self.z = (np.arange(n) + 0.5) * h / n
         # Beton an den Stahllagen abziehen (Streifen mit der Lage)
         self.A = np.full(n, self.dA)
-        for As, zs, _ in stahl:
+        for As, zs in [(a, z) for a, z, _ in stahl] + [(s[0], s[1]) for s in spann]:
             i = min(n - 1, int(zs / h * n))
             j = i - 1 if (zs / h * n) % 1 < 1e-9 else i
             self.A[i] -= As / 2
             self.A[j] -= As / 2
+        self.spann = spann
+        self.relax = [0.0 for _ in spann]        # Summe der Verluste, am Anfang des Schritts relax_n
+        self.relax_n = [0.0 for _ in spann]
+        self.sp_n = [0.0 for _ in spann]         # Spannung ohne Verluste am Anfang des Schritts
+        self.tage = 0.0
         self.riss = np.zeros(n, bool)
         self.tot = np.zeros(n, bool)
         self.frei = np.zeros(n)
@@ -161,6 +175,16 @@ class Schnitt:
             return math.copysign(500 + Eh * (abs(es) - 0.0025), s), Eh, 0
         return s, ES, 0
 
+    def spannstahl(self, i, e0, k):
+        """Spannung ohne den Relaxationsverlust und Tangente"""
+        _, zs, s0, _ = self.spann[i]
+        EP, FY, FT, EU = 195000.0, 1600.0, 1860.0, 0.035
+        e = e0 + k * zs + (s0 - self.relax[i]) / EP
+        if e <= FY / EP:
+            return EP * e + self.relax[i], EP
+        Eh = (FT - FY) / (EU - FY / EP)
+        return FY + Eh * (e - FY / EP) + self.relax[i], Eh
+
     def antwort(self, e0, k):
         """Dehnung e0 an der Oberkante, Krümmung k -> N, M um die Oberkante, Tangente"""
         e_st = e0 + k * self.z - self.frei + self.c * self.e_n
@@ -172,9 +196,29 @@ class Schnitt:
             ss, Es, _ = self.stahl_sigma(e0 + k * zs, zs, d)
             N += ss * As; M += ss * As * zs
             a11 += Es * As; a12 += Es * As * zs; a22 += Es * As * zs * zs
+        for i, (Ap, zs, _, _) in enumerate(self.spann):
+            ss, Ep = self.spannstahl(i, e0, k)
+            ss -= self.relax[i]
+            N += ss * Ap; M += ss * Ap * zs
+            a11 += Ep * Ap; a12 += Ep * Ap * zs; a22 += Ep * Ap * zs * zs
         return N, M, a11, a12, a22, s, es, v, e_st
 
-    def loese(self, N, M, merken=True):
+    def loese(self, N, M):
+        """Gleichgewicht, mit Spannglied dazu die Relaxation des laufenden Schritts mit dem Mittel der Spannungen (Fixpunkt)"""
+        for _ in range(50):
+            r = self.loese_fest(N, M)
+            if r is None or self.tage == 0.0:
+                return r
+            d = 0.0
+            for i, (_, _, _, rho) in enumerate(self.spann):
+                neu = relaxation((self.sp_n[i] + self.spannstahl(i, *r)[0]) / 2, self.relax_n[i], self.tage, 1860.0, rho) if rho else 0.0
+                d = max(d, abs(neu - self.relax[i]))
+                self.relax[i] = neu
+            if d < 1e-7:
+                return r
+        return None
+
+    def loese_fest(self, N, M, merken=True):
         """Gleichgewicht mit N, M [MN, MNm] um die halbe Höhe; Risse einzeln von der am stärksten gezogenen Faser aus"""
         M = M + N * self.h / 2
         e0, k = self.e0, self.k
@@ -206,6 +250,9 @@ class Schnitt:
         aus = ((self.est >= 0) & self.riss) | self.v | self.tot
         self.tot |= self.v
         self.e_max = np.maximum(self.e_max, self.es)
+        self.relax_n = list(self.relax)
+        self.sp_n = [self.spannstahl(i, self.e0, self.k)[0] for i in range(len(self.spann))]
+        self.tage = 0.0
         eps_m = self.e0 + self.k * self.z
         e_neu = self.sig / E
         de = np.where(aus, 0, e_neu - self.e_n)
@@ -243,6 +290,7 @@ class Schnitt:
     def schritt(self, ta, te, h0, kriechen, schwinden, e_t=False):
         tm = math.sqrt(ta * te) if not math.isinf(te) else math.inf
         self.alter(te if not math.isinf(te) else 1e12, e_t)
+        self.tage = te - ta if self.spann else 0.0
         c = 0.0
         g = self.g
         if kriechen:
@@ -266,10 +314,11 @@ def alter_folge(t0, dauer, n):
 
 
 def querschnitt(N, M, b=0.3, h=0.5, stahl=((12.566e-4, 0.45, 0),), t0=28.0, dauer=18250.0, kriechen=True, schwinden=False, e_t=False,
-                nichtlinear=False, n=150, streifen=400, eps_e=None):
-    """N [kN], M [kNm] konstant: Verlauf (Alter, ε in halber Höhe, κ, σ_co, σ_s der letzten Lage, Risshöhe, w)"""
+                nichtlinear=False, n=150, streifen=400, eps_e=None, spann=(), M_danach=None):
+    """N [kN], M [kNm] konstant: Verlauf (Alter, ε in halber Höhe, κ, σ_co, σ_s der letzten Lage, Risshöhe, w, mit Spannglied σ_p und
+    Relaxationsverlust); M_danach = Moment am Ende ohne weitere Zeit"""
     N, M = N / 1000, M / 1000
-    q = Schnitt(b, h, list(stahl), streifen, eps_e=eps_e)
+    q = Schnitt(b, h, list(stahl), streifen, eps_e=eps_e, spann=spann)
     h0 = 2 * b * h / (2 * (b + h)) * 1000
     q.alter(t0, e_t)
     if e_t:
@@ -278,7 +327,8 @@ def querschnitt(N, M, b=0.3, h=0.5, stahl=((12.566e-4, 0.45, 0),), t0=28.0, daue
 
     def zeile(t):
         erg.append((t, q.e0 + q.k * h / 2, q.k, q.sig[0], q.stahl_sigma(q.e0 + q.k * q.stahl[-1][1], q.stahl[-1][1], q.stahl[-1][2])[0],
-                    q.riss.sum() * h / streifen, q.w()))
+                    q.riss.sum() * h / streifen, q.w())
+                   + ((q.spannstahl(0, q.e0, q.k)[0] - q.relax[0], q.relax[0]) if spann else ()))
     for lam in ((0.25, 0.5, 0.75, 0.9, 1.0) if eps_e else (1.0,)):
         if q.loese(lam * N, lam * M) is None:
             return erg
@@ -294,15 +344,17 @@ def querschnitt(N, M, b=0.3, h=0.5, stahl=((12.566e-4, 0.45, 0),), t0=28.0, daue
         q.uebernehmen(tm, kriechen, nichtlinear)
         zeile(te)
         ta = te
+    if M_danach is not None and q.loese(N, M_danach / 1000) is not None:
+        zeile(ta)
     return erg
 
 
-def stuetze(F, e, L, b, h, stahl, t0=28.0, dauer=18250.0, kriechen=True, schwinden=False, n=80, teile=8, streifen=100):
+def stuetze(F, e, L, b, h, stahl, t0=28.0, dauer=18250.0, kriechen=True, schwinden=False, n=80, teile=8, streifen=100, spann=()):
     """beidseitig gelenkig, Last F [kN] mit gleicher Ausmitte e [m] an beiden Enden, halbe Stütze mit teile Abschnitten (symmetrisch).
     Rückgabe: Verlauf (Alter, w in der Mitte [mm]) bis zum letzten Gleichgewicht"""
     F = F / 1000
     h0 = 2 * b * h / (2 * (b + h)) * 1000
-    q = [Schnitt(b, h, list(stahl), streifen) for _ in range(teile + 1)]
+    q = [Schnitt(b, h, list(stahl), streifen, spann=spann) for _ in range(teile + 1)]
     x = np.linspace(0, L / 2, teile + 1)
     dx = x[1]
     w = np.zeros(teile + 1)
@@ -390,6 +442,9 @@ def balken(q, L, **kw):
 
 S4 = ((12.566e-4, 0.45, 0),)
 S4D = ((12.566e-4, 0.45, 20),)
+SP_U = ((10e-4, 0.50, 1000.0, 2.5),)            # 10 cm² bei z = 50 cm, σ_p0 = 1000, ρ_1000 = 2,5 %
+S10 = ((10e-4, 0.55, 0),)
+V60 = dict(b=0.3, h=0.6, stahl=S10, spann=SP_U)
 STUETZE = ((6.2832e-4, 0.05, 0), (6.2832e-4, 0.25, 0))
 FAELLE = {
     'a1': lambda: querschnitt(0, 100),
@@ -406,6 +461,13 @@ FAELLE = {
     'e4': lambda: stuetze(900, 0.03, 8.0, 0.3, 0.3, STUETZE),
     'f1': lambda: balken(25, 6.0, stahl=S4D, schwinden=True, n=100, streifen=300),
     'g1': lambda: querschnitt(0, 60, schwinden=True, eps_e=1e-3),
+    's1': lambda: querschnitt(0, 420, schwinden=True, **V60),
+    's2': lambda: querschnitt(0, 330, schwinden=True, **V60),
+    's3': lambda: querschnitt(0, 420, kriechen=False, **V60),
+    's4': lambda: querschnitt(0, 150, schwinden=True, M_danach=420, **V60),
+    's5': lambda: querschnitt(0, 420, schwinden=True, t0=10.0, e_t=True, **V60),
+    's6': lambda: querschnitt(0, 200, schwinden=True, **V60),
+    's7': lambda: stuetze(500, 0.03, 8.0, 0.3, 0.3, STUETZE, schwinden=True, spann=((3e-4, 0.15, 1000.0, 2.5),)),
 }
 
 
@@ -424,7 +486,8 @@ if __name__ == '__main__':
                     print(f'   Alter {z[0]:9.1f}: w = {z[1]:.3f} mm')
                 else:
                     print(f'   Alter {z[0]:9.1f}: eps_m = {z[1] * 1e3:.5f} ‰, kappa = {z[2] * 1e3:.5f} ‰/m, s_co = {z[3]:.3f}, '
-                          f's_s = {z[4]:.3f}, Riss {z[5] * 100:.2f} cm, w = {z[6]:.4f} mm')
+                          f's_s = {z[4]:.3f}, Riss {z[5] * 100:.2f} cm, w = {z[6]:.4f} mm'
+                          + (f', s_p = {z[7]:.3f}, Relaxation {z[8]:.3f}' if len(z) > 7 else ''))
             if riss and riss is not erg[0]:
                 i = erg.index(riss)
                 print(f'   Erstriss zwischen Alter {erg[i - 1][0]:.1f} und {riss[0]:.1f}')

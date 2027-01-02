@@ -1301,6 +1301,7 @@ async function calculate() {
                 if (bau_modus === 2) {                                   // Kriechen und Schwinden; h0 = 0: 2 A / u in der Elementmitte
                     st.kr_beton = schicht_beton(sd.q)
                     st.kr_h0 = sd.q.beton && sd.q.beton.h0 > 0.0 ? sd.q.beton.h0 : h0_zeilen(zeilen_bei(sd, (sd.xa + sd.xe) / 2.0))
+                    if (!beton_aktiv(st.kr_beton) && st.hat_relaxation()) st.kr_beton = new TBeton()   // nur Relaxation des Spannstahls
                 }
                 st.initialisiereElementdaten(ielem)
                 continue
@@ -6963,7 +6964,18 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                 for (const ie of kr_el) if (el[ie].isActive) el[ie].kr_schritt(kr_zeit, T1, iKomb - 1)
                 setze(faktoren(k, lam))
                 verlauf_schritt(lam, 0.0)
-                const r = ie_riss !== undefined ? await iteriere_mit_rissen() : await iteriere(iKomb, false, false)
+                let r = ie_riss !== undefined ? await iteriere_mit_rissen() : await iteriere(iKomb, false, false)
+                // mit Rissen: Relaxation und Kriechen der Querschnitte aus Beton und Stahl vor der Entscheidung über den Schritt (Fixpunkt)
+                if (ie_riss !== undefined && hat_ideell) {
+                    let d = 1.0
+                    for (let it = 0; it < 50 && r.konvergiert && d >= 1e-6; it++) {
+                        d = 0.0
+                        for (const ie of kr_el) if (el[ie].isActive) d = Math.max(d, el[ie].kr_ideell_korrektur(iKomb - 1))
+                        setze(faktoren(k, lam))
+                        r = await iteriere_mit_rissen()
+                    }
+                    if (d >= 1e-6) r.konvergiert = false
+                }
                 if (r.abgebrochen) { grund = abbruch_grund(); break }
                 if (!r.konvergiert && ie_riss !== undefined) {
                     for (const [ie, s] of sicherung_kr) el[ie].kr_zurueck(s)
@@ -6978,7 +6990,7 @@ async function laststeigerung_rechnen(iKomb: number, glieder: number[], kombi_ei
                 if (schritte_in_folge >= 2 && teil < 1.0) { teil *= 2.0; schritte_in_folge = 0 }
                 if (!r.konvergiert) { grund = r.singulaer ? msg('Gleichungssystem singulär') : msg('keine Konvergenz'); break }
                 // Querschnitte aus Beton und Stahl: Kriechen des Zuwachses und Relaxation (Fixpunkt)
-                if (hat_ideell) {
+                if (hat_ideell && ie_riss === undefined) {
                     let d = 1.0
                     for (let it = 0; it < 50 && grund === ''; it++) {
                         d = 0.0

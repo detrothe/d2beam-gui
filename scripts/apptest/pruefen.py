@@ -6445,7 +6445,6 @@ PRUEFUNGEN.append(('t129b9_temperatur_s', 'Zwang aus Temperatur und Schwinden mi
 PRUEFUNGEN.append(('t129b9_temperatur_s', 'Zwang aus Temperatur und Schwinden mit Kriechen: M_A [kNm]', _M129, 0.1, lambda z: tabellenwert(z, 1, 'Stabendkräfte', '1', 3)))
 PRUEFUNGEN.append(('t129c1_voute', 'Voute: w = w_el (1 + φ/1,05) [mm]', 0.0, 0.03,
                    lambda z: tabellenwert(z, 2, 'Knotenverformungen', '2', 2) - tabellenwert(z, 1, 'Knotenverformungen', '2', 2) * (1 + _phi124(18260.0, 10.0, h0=300.0))))
-PRUEFUNGEN.append(('t129m1_meldung_spannglied', 'Meldung „Schichtenstab mit Spannglied: Kriechen …“', 1.0, 0.0, lambda z: float(zaehle(z, 'Schichtenstab mit Spannglied: Kriechen und Schwinden kommen') > 0)))
 
 # t130: Temperatur beim Timoshenko-Stab mit Bewehrung bzw. Spannglied (V4.26.1), Kommentare in modelle.py
 PRUEFUNGEN.append(('t129b9_temperatur_s', 'Temperatur mit Kriechen: Schichtenstab wie Timoshenko: größte Abweichung', 0.0, 0.0101, lambda z: _abstand127(zwilling('t129b9_temperatur_t'), z)))
@@ -6571,6 +6570,45 @@ for _m, _art in (('t131f2_balken_halber_schritt', 'halbe Schrittweite'), ('t131f
 PRUEFUNGEN.append(('t131f4_balken_ohne_zeit', 'ohne Dauer wie ohne Kriechwerte: größte Abweichung', 0.0, 0.0, lambda z: _abstand127(zwilling('t131f5_balken_ohne_kriechwerte'), z)))
 PRUEFUNGEN.append(('t131h1_bauphasen', 'Bauphasen wie Kette von Kombinationen, Ende [mm]', 0.0, 0.0011, lambda z: _verlauf131(z, 'B2')[-1][2] - _verlauf131(zwilling('t131h2_kette'), 'K2')[-1][2]))
 PRUEFUNGEN.append(('t131i_weg', 'Formulierung „weg“ wie gemischt [mrad]', 0.0, 0.0021, lambda z: _verlauf131(z)[-1][2] - _verlauf131(zwilling('t131a4_m30_schwinden'))[-1][2]))
+
+# t132: Spannglied im Verbund mit Kriechen, Schwinden und Relaxation beim Schichtenstab (V4.28.0), Kommentare in modelle.py
+for _q in ('t124a_zeit_zentrisch', 't124b_zeit_relaxation', 't124c_nur_relaxation', 't124g_unendlich', 't124m_e_t', 't124j_th2_kriechen'):
+    PRUEFUNGEN.append(('t132a_' + _q.split('_')[0], 'Spannglied in der Schwerachse: Schichtenstab wie Timoshenko: größte Abweichung', 0.0, 0.0201 if 't124j' in _q else 0.0101,
+                       lambda z, q=_q: _abstand127(zwilling(q), z)))
+    if _q != 't124j_th2_kriechen':
+        for _i, _t in ((6, 'Δσ_p,c+s'), (7, 'Δσ_p,r'), (8, 'σ_p')):
+            PRUEFUNGEN.append(('t132a_' + _q.split('_')[0], f'{_t} wie Timoshenko [N/mm²]', 0.0, 0.0101,
+                               lambda z, q=_q, i=_i: sg_tab(z, _K124, 0.0, i) - sg_tab(zwilling(q), _K124, 0.0, i)))
+PRUEFUNGEN.append(('t132a_t124b', 'Verluste gegen EN 1992-1-1, Gl. (5.46) [N/mm²]', _gl546(), 3.0, lambda z: -sg_tab(z, _K124, 0.0, 6) - sg_tab(z, _K124, 0.0, 7)))
+# exzentrisch, mit der Kopplung von Dehnung und Krümmung
+for _s, _M in ((0.0, 0.0), (2.5, 187.5), (5.0, 250.0)):
+    _e132 = _schnitt124(_M, zp=0.5, stahl=_ST124, relax=True)
+    PRUEFUNGEN.append(('t132b_t124d', f'Spannglied exzentrisch, s = {_s:g} m: σ_p, Querschnittsrechnung [N/mm²]', _e132['sp'], 0.05, lambda z, s=_s: sg_tab(z, _K124, s, 8)))
+    PRUEFUNGEN.append(('t132b_t124d', f'Spannglied exzentrisch, s = {_s:g} m: Relaxation, Querschnittsrechnung [N/mm²]', -_e132['sr'], 0.02, lambda z, s=_s: sg_tab(z, _K124, s, 7)))
+PRUEFUNGEN.append(('t132b_t124f', 'Zwangmoment nach Kriechen, Schwinden, Relaxation: |B| = 2 X/L [kN]', 2 * _X124 / 10, 0.02, lambda z: abs(wert(z, 'Lagerreaktionen', '2', 2, _K124))))
+for _i, _t in ((6, 'Δσ_p,c+s'), (7, 'Δσ_p,r')):
+    PRUEFUNGEN.append(('t132b_t124l', f'Kette: {_t} in K2 wie in K1 [N/mm²]', 0.0, 0.001,
+                       lambda z, i=_i: sg_tab(z, '## Kombination 2', 5.0, i) - sg_tab(z, _K124, 5.0, i)))
+# mit Rissen: nachrechnung/schicht_kriechen_riss.py, Fälle s1 bis s7: Enddrehung κ L/2 [mrad], σ_p und Relaxation [N/mm²]
+for _m, _art, _kap, _sp, _sr in (
+        ('t132c1_gerissen', 'M = 420 kNm', 4.98729, 1020.370, 20.792), ('t132c2_riss_durch_verluste', 'M = 330 kNm, reißt später', 2.87491, 933.778, 15.227),
+        ('t132c3_nur_relaxation', 'M = 420 kNm, nur Relaxation', 1.80529, 1026.801, 21.251), ('t132c5_junger_beton', 'M = 420 kNm, 10 Tage, E(t)', 5.77576, 1020.901, 20.830),
+        ('t132c6_ungerissen', 'M = 200 kNm, ungerissen', 0.84470, 868.725, 12.057), ('t132c8_weg', 'Formulierung „weg“', 4.98729, 1020.370, 20.792)):
+    _langsam = 5.0 if 't132c2' in _m else 1.0         # langsam wachsender Riss: Krümmung 1,5 % kleiner, feste Höhen zu grob (Entwurf, Umsetzung K4)
+    PRUEFUNGEN.append((_m, f'{_art}: Enddrehung [mrad]', 3 * _kap, 0.03 * _langsam, lambda z: abs(tabellenwert(z, 1, 'Knotenverformungen', '1', 3))))
+    PRUEFUNGEN.append((_m, f'{_art}: σ_p [N/mm²]', _sp, 0.2 * _langsam, lambda z: sg_tab(z, _K124, 3.0, 8)))
+    PRUEFUNGEN.append((_m, f'{_art}: Relaxation [N/mm²]', -_sr, 0.04 * _langsam, lambda z: sg_tab(z, _K124, 3.0, 7)))
+    PRUEFUNGEN.append((_m, 'Summe σ_p0 + Δσ_p + Δσ_p,c+s + Δσ_p,r − σ_p [N/mm²]', 0.0, 0.021, lambda z: sum(sg_tab(z, _K124, 3.0, i) for i in (4, 5, 6, 7)) - sg_tab(z, _K124, 3.0, 8)))
+PRUEFUNGEN.append(('t132c2_riss_durch_verluste', 'Riss durch die Verluste nach … Tagen', 210.0, 15.0, lambda z: _tage131([v for v in _verlauf131(z) if 'Riss' in v[3]][0][3])))
+PRUEFUNGEN.append(('t132c4_kette', 'M = 420 kNm erst nach den Verlusten: Enddrehung [mrad]', 3 * 2.99896, 0.03, lambda z: abs(tabellenwert(z, 2, 'Knotenverformungen', '1', 3))))
+PRUEFUNGEN.append(('t132c4_kette', 'M = 420 kNm erst nach den Verlusten: σ_p [N/mm²]', 993.995, 0.5, lambda z: sg_tab(z, '## Kombination 2', 3.0, 8)))
+PRUEFUNGEN.append(('t132c4_kette', 'Relaxation in K2 [N/mm²]', -11.121, 0.05, lambda z: sg_tab(z, '## Kombination 2', 3.0, 7)))
+PRUEFUNGEN.append(('t132c7_stuetze', 'Stütze mit Spannglied, Th. II. O.: w am Anfang [mm]', 6.154, 0.02, lambda z: [v for v in _verlauf131(z) if 't = ' not in v[3]][-1][2]))
+PRUEFUNGEN.append(('t132c7_stuetze', 'Stütze mit Spannglied, Th. II. O.: w am Ende [mm]', 20.775, 0.05, lambda z: _verlauf131(z)[-1][2]))
+PRUEFUNGEN.append(('t132c9_unendlich', 't = ∞: Relaxation, Endwert nach 500 000 h [N/mm²]', -21.813, 0.05, lambda z: sg_tab(z, _K124, 3.0, 7)))
+PRUEFUNGEN.append(('t132c1_gerissen', 'PDF: Tabelle Spannglieder mit Δσ_p,c+s', 1.0, 0.0, lambda z: float(zaehle(z[z.index('=====PDF====='):], 'Zeitschritten gerechnet: Δσ_p,c+s') > 0)))
+PRUEFUNGEN.append(('t132d2_balken_halber_schritt', 'halbe Schrittweite: Durchbiegung gegen d1 [mm]', 0.0, 0.05, lambda z: _verlauf131(z)[-1][2] - _verlauf131(zwilling('t132d1_balken'))[-1][2]))
+PRUEFUNGEN.append(('t132m1_meldung_bauphasen', 'Meldung „Schichtenstab mit Spannglied: Bauphasen …“', 1.0, 0.0, lambda z: float(zaehle(z, 'Schichtenstab mit Spannglied: Bauphasen kommen') > 0)))
 
 
 def main():

@@ -449,7 +449,7 @@ Anmerkungen:
 11. nur Theorie I. Ordnung, linear, am Endsystem; nicht mit Spanngliedern ohne Verbund (Kapitel 23)
 12. nur für „Zug + Druck“; die Last steht in den Knoten
 13. nicht mit Spanngliedern; auch nichtlinear mit gerissenem Beton (Kapitel 17)
-14. nicht mit Spanngliedern; mit nichtlinearem Material auch mit gerissenem Beton (Kapitel 20)
+14. mit Spanngliedern im Verbund, aber ohne Bauphasen; mit nichtlinearem Material auch mit gerissenem Beton (Kapitel 20)
 
 Verschiedene Stabarten darfst du in einem System mischen. Bei der Dynamik zählt dann das ganze System: Schon ein einziger Rubin-Stab
 schließt den Zeitverlauf und das Antwortspektrum aus.
@@ -5305,8 +5305,9 @@ Abschnitt dieses Kapitels, „Bernoulli-Stab mit normalem Querschnitt“. Kurz z
   sofortigem Verbund und Spannschloss“ unten, dazu Spannglieder ohne Verbund, auch mit
   nichtlinearem Material und nach Th. II. O. (Abschnitte „Spannglied ohne Verbund“).
 - Bauphasen gibt es ohne Spannglieder, auch mit gerissenem Beton (Kapitel 17, „Bauphasen beim Schichtenstab“).
-- Kriechen und Schwinden gibt es ohne Spannglieder, auch mit gerissenem Beton (Abschnitte „Kriechen und Schwinden beim
-  Schichtenstab“ und „Kriechen und Schwinden mit Rissen“).
+- Kriechen und Schwinden gibt es auch mit gerissenem Beton und mit Spanngliedern im Verbund, dort mit der Relaxation des
+  Spannstahls (Abschnitte „Kriechen und Schwinden beim Schichtenstab“, „Kriechen und Schwinden mit Rissen“ und „Spannglied im
+  Verbund mit Kriechen, Schwinden und Relaxation“).
 - Noch nicht möglich ist Vorspannung mit nachträglichem Verbund.
 
 ## Querschnitt aus Schichten
@@ -6201,7 +6202,7 @@ Theorie I. Ordnung. Im Beispiel mit dem zentrischen Spannglied, $q = 20$ kN/m un
 $59{,}54$ mm und $M(L/2)$ auf $250 + 500\cdot 0{,}05954 = 279{,}8$ kNm (Test t124j).
 
 **Grenzen.** Nicht möglich sind Bauphasen zusammen mit einem Spannglied, Spannglieder ohne Verbund mit Kriechen sowie Kriechen beim Rubin-Stab und
-beim Bernoulli-Stab mit normalem Querschnitt. Den Schichtenstab behandelt der nächste Abschnitt.
+beim Bernoulli-Stab mit normalem Querschnitt. Den Schichtenstab behandeln die nächsten Abschnitte, auch mit Spannglied.
 
 ## Kriechen und Schwinden beim Schichtenstab
 
@@ -6267,8 +6268,6 @@ Element auf 0,01 mrad genau.
 **Hohe Druckspannung.** Ist die Betondruckspannung größer als $0{,}45\,f_{ck}(t_0)$, steht wie beim Timoshenko-Stab ein Hinweis im Protokoll. Mit dem Häkchen
 „Nichtlinear kriechen“ erhöht d2beam die Kriechzahl nach EN 1992-1-1, Gl. (3.7), beim Schichtenstab in jeder Höhe mit der Spannung, die dort herrscht.
 Beim Timoshenko-Stab gilt ein Faktor für den ganzen Querschnitt (Kapitel 18).
-
-**Grenzen.** Legst du ein Spannglied in den Schichtenstab, lehnt d2beam Kriechen und Schwinden ab.
 
 ## Kriechen und Schwinden mit Rissen
 
@@ -6342,7 +6341,55 @@ der Risse. In der Tabelle der Laststeigerung steht bei jedem Riss das Betonalter
 Kriechknicken etwa 1 %). Halbe Schrittweite und halbe Schichtdicke ändern die Durchbiegung eines Balkens um etwa 0,1 % (Tests t131f).
 
 **Grenzen.** Versagt Beton auf Druck, fällt er mit Kriechen dauerhaft aus. Für Stahl, der nach dem Fließen entlastet wird, fehlt weiter die bleibende Dehnung.
-Spannglieder gehen noch nicht.
+
+## Spannglied im Verbund mit Kriechen, Schwinden und Relaxation
+
+Liegt ein Spannglied im Verbund im Schichtenstab, verkürzt sich der Beton durch Kriechen und Schwinden, und das Spannglied verliert Zug. Dazu kommt die
+Relaxation des Spannstahls nach EN 1992-1-1, 3.3.2. Das geht mit linearem und mit nichtlinearem Material, nach Theorie I. und II. Ordnung.
+
+**Was du eingibst.** Du brauchst dasselbe wie beim Timoshenko-Stab mit Spannglied: am Querschnitt die Werte für Kriechen und Schwinden, im Spannstahlsatz die
+Relaxationsklasse mit $\rho_{1000}$ und in der Kombination eine Dauer. Die Relaxation wirkt auch allein, wenn der Beton weder kriecht noch schwindet.
+
+**Spannung im Spannglied.** Das Spannglied macht die Gesamtdehnung auf seiner Höhe $z_p$ mit und behält seine Vordehnung. Davon geht der Verlust
+$\Delta\sigma_{pr}$ aus der Relaxation ab:
+
+$$
+\sigma_p = E_p\left(\varepsilon_{ref} + z_p\,\kappa - \alpha_{T,p}\,T + \frac{\sigma_{p0}}{E_p} - \frac{\Delta\sigma_{pr}}{E_p}\right) .
+$$
+
+Mit nichtlinearem Material steht an der Stelle von $E_p\,(\dots)$ die Kennlinie des Spannstahls.
+
+**Zeitschritt.** In jedem Integrationspunkt rechnet d2beam $\Delta\sigma_{pr}$ mit der äquivalenten Zeit aus der Spannung ohne Relaxationsverluste, dem Mittel aus
+Anfang und Ende des Schritts. Die Spannung am Ende hängt selbst vom Verlust ab, darum wiederholt d2beam Gleichgewicht und Relaxation, bis sich nichts mehr ändert.
+Reißt der Beton, wächst die Spannung im Spannglied, und der Spannstahl relaxiert stärker.
+
+**Beispiel (Tests t132c).** Rechteck $30/60$ cm, C30/37, Spannglied $A_p = 10$ cm² bei $\bar z = 50$ cm mit $\sigma_{p0} = 1000$ N/mm² (St 1660/1860, Klasse 2,
+$\rho_{1000} = 2{,}5$ %), dazu Betonstahl $10$ cm² bei $\bar z = 55$ cm. Belastet im Alter von 28 Tagen mit konstantem Moment, $RH = 50$ %, nichtlineares Material:
+
+| | $M = 200$ kNm | $M = 330$ kNm | $M = 420$ kNm |
+|:------------------------------------------|------:|------:|------:|
+| Zustand | ungerissen | reißt nach rund 200 Tagen | sofort gerissen |
+| $\sigma_p$ sofort [N/mm²] | 971,5 | 996,2 | 1042,5 |
+| $\Delta\sigma_{p,c+s}$ [N/mm²] | −90,7 | −49,8 | −1,5 |
+| $\Delta\sigma_{p,r}$ [N/mm²] | −12,1 | −15,1 | −20,8 |
+| $\sigma_p$ nach 50 Jahren [N/mm²] | 868,7 | 933,2 | 1020,2 |
+| $\kappa$ sofort [1/km] | 0,06 | 0,76 | 1,72 |
+| $\kappa$ nach 50 Jahren [1/km] | 0,84 | 2,83 | 4,98 |
+
+Ungerissen verliert das Spannglied rund 10 % seiner Spannung. Bei $M = 330$ kNm hält der Querschnitt zuerst. Die Verluste verkleinern die Druckkraft im Beton, und
+nach rund 200 Tagen reißt er. Im Zustand II zieht die wachsende Krümmung das Spannglied wieder lang und gleicht das Schwinden fast aus. Die Spannkraft sagt dann wenig, schau
+auf die Krümmung: Sie wächst auf fast das Dreifache.
+
+**Ausgabe.** Die Tabelle „Spannglieder“ zeigt wie beim Timoshenko-Stab $\Delta\sigma_{p,c+s}$ und $\Delta\sigma_{p,r}$ getrennt. In $\Delta\sigma_{p,c+s}$ steckt alles, was
+sich während der Zeit an der Dehnung des Spannglieds ändert, also auch ein Riss.
+
+**Kontrolle.** Liegt das Spannglied in der Schwerachse, gibt der Schichtenstab dieselben Werte wie der schubstarre Timoshenko-Stab (Tests t132a), und die Verluste
+passen zu EN 1992-1-1, Gl. (5.46): $161{,}5$ gegen $162{,}3$ N/mm². Liegt es außerhalb, enthält der Schichtenstab auch die Kopplung von Normalkraft und Biegung, die beim
+Timoshenko-Stab fehlt. Eine unabhängige Querschnittsrechnung gibt dann $\sigma_p$ auf 0,02 N/mm² genau (Tests t132b). Mit Rissen stimmt die Krümmung mit einer
+Rechnung mit 400 Streifen auf 0,1 % überein, wenn der Riss langsam wächst ($M = 330$ kNm), auf 1,5 %. Dünnere Schichten verkleinern diesen Unterschied.
+
+**Grenzen.** Bauphasen mit einem Spannglied und Spannglieder ohne Verbund mit Kriechen gehen noch nicht. Fließt der Spannstahl, ist seine Relaxation nicht richtig
+gerechnet. Unter Gebrauchslast kommt das nicht vor.
 
 ## Tabelle Spannglieder
 
@@ -6688,7 +6735,7 @@ Der Boden bleibt dabei linear, auch bei nichtlinearem Material des Stabes.
 **Was es noch nicht gibt.**
 
 - Vorspannung mit nachträglichem Verbund,
-- Kriechen und Schwinden mit Spanngliedern, Bauphasen mit Spanngliedern,
+- Bauphasen mit Spanngliedern, Kriechen und Schwinden mit Spanngliedern ohne Verbund,
 - Schubverformung und Schubtragfähigkeit (Bügel, Druckstreben). Die Hauptspannungen sind nur eine Anzeige,
 - Schlupf der Bewehrung am Stabende (Verankerung): Eine Lage wirkt ab ihrem Anfang sofort mit voller Fläche.
 

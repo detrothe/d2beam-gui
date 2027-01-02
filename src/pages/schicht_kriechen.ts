@@ -31,6 +31,8 @@ export interface TKriechStand {
     xi: number[]; zbar: number[][]; eps: number[][]; schwind: number;
     // mit Rissen: Gedächtnis je Integrationspunkt und Festigkeiten im erreichten Alter (Faktoren auf f_cm und f_ctm)
     riss?: TRissGedaechtnis[]; f_druck: number; f_zug: number;
+    // Spannglieder im Verbund, je Lage und Stelle [N/mm²]: Relaxationsverlust (positiv) und Änderung aus Kriechen und Schwinden
+    relax: number[][]; verlust_cs: number[][];
 }
 
 //------------------------------------------------------------------------------------------------
@@ -210,6 +212,21 @@ export function naechste_stelle(sd: TSchichtElement, stand: TKriechStand, x: num
         if (Math.abs(stand.xi[i] - t) < Math.abs(stand.xi[best] - t)) best = i;
     }
     return best;
+}
+
+//------------------------------------------------------------------------------------------------
+// Wert an der Stelle x [m im elastischen Stabteil] aus den Werten der Integrationspunkte (je Lage eine Zeile)
+export function kriech_lagenwerte(sd: TSchichtElement, stand: TKriechStand, x: number, werte: number[][]): number[] {
+    const t = lage_im_element(sd, x);
+    let g = lagrange_gewichte(stand.xi, t);
+    if (stand.riss) g = lineare_gewichte(stand.xi, t);
+    const erg: number[] = [];
+    for (const zeile of werte) {
+        let summe = 0.0;
+        for (let s = 0; s < g.length; s++) summe += g[s] * zeile[s];
+        erg.push(summe);
+    }
+    return erg;
 }
 
 //------------------------------------------------------------------------------------------------

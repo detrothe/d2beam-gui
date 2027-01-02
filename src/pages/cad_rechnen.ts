@@ -483,9 +483,6 @@ export function cad_rechnen(nur_pruefen = false) {
         }
         if (hat_schicht) {
             // nichtlineares Material (Stufe 4b), nach Th. II. O. mit Art B (von Kármán, Stufe 4c)
-            if (hat_zeiteffekte(nkombinationen)) {
-                if (schicht_vorsp) fehler(msg('Schichtenstab mit Spannglied: Kriechen und Schwinden kommen in einer späteren Ausbaustufe'))
-            }
             if (schicht_vorsp && hat_bauphasen(nkombinationen)) fehler(msg('Schichtenstab mit Spannglied: Bauphasen kommen in einer späteren Ausbaustufe'))
             // Entlastung und Wiederbelastung des Materials sind nicht zyklisch beschrieben (Entwurf Zeitintegration, Stufe 6)
             if (zeitintegration && matprop_zv > 0) fehler(msg('Schichtenstab: bei der Zeitintegration nur mit linearen Materialeigenschaften, es fehlen Materialgesetze für wechselnde Belastung'))

@@ -4806,12 +4806,6 @@ for q in m["schichtquerschnitte"]: q["beton"] = beton(fck=30, h0=300)
 m["combination"] = [["K1", "1"], ["K2", "1"]]; m["ncombinations"] = 2
 k2 = knl(); k2.update({"dauer": 18250, "dphi": 0.02}); m["kombination_nl"] = [knl(), k2]
 json.dump(m, open("t129c1_voute.d2beam", "w"), indent=1)
-#   m) Meldung: Spannglied
-d = json.load(open("t59a_spann_gerade.d2beam")); d["version"] = 27
-d["combination"] = [["K1"] + ["1"] * d["nloadcases"]]; d["ncombinations"] = 1
-for q in d["schichtquerschnitte"]: q["beton"] = beton(fck=30)
-k1 = knl(); k1.update({"dauer": 100}); d["kombination_nl"] = [k1]
-json.dump(d, open("t129m1_meldung_spannglied.d2beam", "w"), indent=1)
 # t130: Temperatur beim Timoshenko-Stab mit Bewehrung bzw. Spannglied: T_s in der ideellen Schwerachse, Stahl mit eigenem α_T = 1,2e-5
 #   Rechteck 30/60, 10 cm² unten, L = 10 m, LF 1: T_o/T_u = 0/20 K, LF 2: 20/20 K und q = 20 kN/m, K1 = LF 1 + 0,5 LF 2, Zwillinge _t (Timoshenko), _s (Schichtenstab)
 #   a) beidseitig eingespannt, b) Einfeldträger (Eigenspannungen), c) wie b nach Th. II. O. mit F = 1500 kN; a und c auch als Rubin-Stab
@@ -4907,3 +4901,59 @@ def kette131(name, bauphasen):
 kette131("t131h1_bauphasen", True); kette131("t131h2_kette", False)
 #   i) wie a4 mit der Formulierung „weg“
 m = riss131("t131i_weg", 30.0, _B131S); m.d["apptest"] = {"schicht_formulierung": "weg"}; m.save("t131i_weg.d2beam")
+
+# t132: Spannglied im Verbund mit Kriechen, Schwinden und Relaxation beim Schichtenstab (Stufe K4)
+#   a) Zwillinge von t124 mit dem Spannglied in der Schwerachse, Schichtenstab 2: gleiche Werte wie der Timoshenko-Stab
+#   b) exzentrisch (Kopplung der Dehnung mit der Krümmung, beim Timoshenko-Stab vernachlässigt): gegen die Querschnittsrechnung
+T132A = ("t124a_zeit_zentrisch", "t124b_zeit_relaxation", "t124c_nur_relaxation", "t124g_unendlich", "t124m_e_t")
+T132B = ("t124d_zeit_exzentrisch", "t124f_zweifeld", "t124l_kette")
+for _q in T132A + T132B:
+    d = json.load(open(_q + ".d2beam"))
+    if len(d["qswerte"][0]) < 20: d["qswerte"][0].append(beton(kriechen=False, fck=30))     # nur Relaxation
+    d["epsForce_tol"] = "1e-9"
+    _schicht129(d)
+    _ab = "a" if _q in T132A else "b"
+    json.dump(d, open("t132" + _ab + "_" + _q.split("_")[0] + ".d2beam", "w"), indent=1)
+d = json.load(open("t124j_th2_kriechen.d2beam")); _schicht129(d)
+json.dump(d, open("t132a_t124j.d2beam", "w"), indent=1)
+#   c) mit Rissen, Sollwerte aus nachrechnung/schicht_kriechen_riss.py (s1 bis s7): 30/60, C30/37, A_p = 10 cm² bei z = 50 cm,
+#      σ_p0 = 1000 N/mm², Klasse 2 mit 2,5 %, 10 cm² blank unten, M konstant, L = 6 m, Alter 28 Tage, 18250 Tage
+#      c1 M = 420 kNm gerissen, c2 M = 330 reißt durch die Verluste, c3 wie c1 nur Relaxation, c4 M = 150 mit Zeit, danach 420 ohne Zeit,
+#      c5 wie c1 im Alter von 10 Tagen mit E(t), c6 M = 200 bleibt ungerissen, c8 wie c1 mit „weg“, c9 wie c1 bis t = ∞
+def spann132(name, M, bet=_B131S, relax=(2, 2.5), **kw):
+    m = riss131(name, M, bet, **{"h": 60, "As": 10, "dz": 1, **kw})
+    m.d["bewehrungssaetze"].append(dict(SPANN, relaxation={"klasse": relax[0], "rho1000": relax[1]}))
+    m.d["spannglieder"] = [{"name": "SG1", "satz": "Litze", "xa": 0.0, "za": 0.0, "xe": kw.get("L", 6.0), "ze": 0.0, "bezug": "o",
+                            "punkte": [{"s": 0, "z": 50, "waagerecht": False, "w": 0.5}, {"s": kw.get("L", 6.0), "z": 50, "waagerecht": False, "w": 0.5}],
+                            "lpt_a": 0.0, "lpt_e": 0.0}]
+    st = [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][0]
+    vorspannung(m, st, 1, 1000.0)
+    m.save(name + ".d2beam")
+    return m
+m = spann132("t132c1_gerissen", 420.0); m.d["apptest"] = {"sp": [[1, 3.0, 1, 0]], "pdf": True}; m.save("t132c1_gerissen.d2beam")
+spann132("t132c2_riss_durch_verluste", 330.0)
+spann132("t132c3_nur_relaxation", 420.0, bet=beton(kriechen=False, fck=30, alter=28))
+m = spann132("t132c4_kette", 150.0)
+m.d.update({"nloadcases": 2, "max_Lastfall": 2, "loadcases": [[""], [""]], "max_value_lasten": [{"eload": 0}, {"eload": 0}], "ncombinations": 2,
+            "combination": [["K1", "1", "0"], ["K2", "0", "1"]]})
+m.knotenlast(0, 2, 0.0, 0.0, -270.0); m.knotenlast(1, 2, 0.0, 0.0, 270.0)
+m.d["kombination_nl"].append(knl(ausgang=1)); m.save("t132c4_kette.d2beam")
+spann132("t132c5_junger_beton", 420.0, bet=dict(beton(fck=30, alter=10, schwinden=True), e_t=True))
+spann132("t132c6_ungerissen", 200.0)
+m = spann132("t132c8_weg", 420.0); m.d["apptest"] = {"schicht_formulierung": "weg"}; m.save("t132c8_weg.d2beam")
+m = spann132("t132c9_unendlich", 420.0); m.d["kombination_nl"][0]["bis_unendlich"] = True; m.save("t132c9_unendlich.d2beam")
+#      c7 Stütze wie t131e3 mit Spannglied in der Achse (A_p = 3 cm², P = 300 kN), F = 500 kN, Kriechen, Schwinden und Relaxation, Th. II. O.
+m = stuetze131("t132c7_stuetze", 500.0, L=8.0)
+m.d["schichtquerschnitte"][0]["beton"] = _B131S
+m.d["bewehrungssaetze"].append(dict(SPANN, relaxation={"klasse": 2, "rho1000": 2.5}, lagen=[{"n": None, "d": None, "As": 3, "z": 0, "bezug": "o"}]))
+m.d["spannglieder"] = [{"name": "SG1", "satz": "Litze", "xa": 0.0, "za": 0.0, "xe": 8.0, "ze": 0.0, "bezug": "o", "lpt_a": 0.0, "lpt_e": 0.0,
+                        "punkte": [{"s": 0, "z": 15, "waagerecht": False, "w": 0.5}, {"s": 8, "z": 15, "waagerecht": False, "w": 0.5}]}]
+vorspannung(m, [e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][0], 1, 1000.0); m.save("t132c7_stuetze.d2beam")
+#   d) Einfeldträger 10 m mit Parabel, q = 34 kN/m, gerissen in Feldmitte; d2 halbe Schrittweite
+for _n, _dphi in (("t132d1_balken", 0.05), ("t132d2_balken_halber_schritt", 0.025)):
+    m = spann132(_n, 0.0, L=10.0, nTeil=10, dphi=_dphi, dz=2)
+    m.d["spannglieder"][0]["punkte"] = [{"s": s_, "z": z_, "waagerecht": w_, "w": a_} for s_, z_, w_, a_ in _PP]
+    m.streckenlast([e for e in m.d["elements"] if e["className"] == "TCAD_Stab"][0], 1, 1, 34.0, 34.0); m.save(_n + ".d2beam")
+#   m) Meldung: Spannglied und Bauphasen
+d = json.load(open("t132c6_ungerissen.d2beam")); bau(d["kombination_nl"][0])
+json.dump(d, open("t132m1_meldung_bauphasen.d2beam", "w"), indent=1)

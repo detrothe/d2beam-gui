@@ -9727,17 +9727,9 @@ The file is saved in the default download folder</target>
   <source>3: Stäbe</source>
   <target>3: bars</target>
 </trans-unit>
-<trans-unit id="sab24375202d23b19">
-  <source>Wirkt nur beim Timoshenko-Stab mit Spannglied im Verbund, wenn die Kombination eine Dauer hat.</source>
-  <target>Only has an effect for the Timoshenko beam with a bonded tendon, if the combination has a duration.</target>
-</trans-unit>
 <trans-unit id="s797a23c3220f6616">
   <source>Dafür braucht der Stahl Festigkeiten: Wähle eine Sorte oder „eigene Werte“.</source>
   <target>The steel needs strengths for this: choose a grade or “own values”.</target>
-</trans-unit>
-<trans-unit id="s3d4d5d386ce6a1f0">
-  <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Timoshenko-Stab, Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
-  <target>Creep, shrinkage and relaxation are not included here. Give the combination a duration (Timoshenko beam, bonded tendon) or account for them with the factor of the prestress.</target>
 </trans-unit>
 <trans-unit id="s891fd647043f00f4">
   <source>Spannglied <x id="0" equiv-text="${namen}"/>: ohne Relaxation gerechnet, im Spannstahlsatz ist keine Relaxationsklasse gewählt oder die Festigkeit fehlt.</source>
@@ -9811,10 +9803,6 @@ The file is saved in the default download folder</target>
   <source>Der Stahl macht nur die Summe der drei Anteile mit, darum lagert sich die Last vom Beton auf den Stahl um. Mit E(t) enthält der Anteil aus dem Kriechen auch die größere Verformung des jungen Betons.</source>
   <target>The steel only follows the sum of the three parts, so the load is redistributed from the concrete to the steel. With E(t) the creep part also contains the larger deformation of the young concrete.</target>
 </trans-unit>
-<trans-unit id="sf6270f9fc1183f6a">
-  <source>Schichtenstab mit Spannglied: Kriechen und Schwinden kommen in einer späteren Ausbaustufe</source>
-  <target>Layered beam with a tendon: creep and shrinkage will follow in a later expansion stage</target>
-</trans-unit>
 <trans-unit id="s4b778f9b3e0bf591">
   <source>mit Kriechen und Schwinden nur ungerissen (Zustand I)</source>
   <target>with creep and shrinkage only uncracked (state I)</target>
@@ -9826,10 +9814,6 @@ The file is saved in the default download folder</target>
 <trans-unit id="sebaacb07737a3f99">
   <source>E-Modul und Festigkeit abhängig vom Betonalter (EC 2, 3.1.2)</source>
   <target>Modulus of elasticity and strength depending on concrete age (EC 2, 3.1.2)</target>
-</trans-unit>
-<trans-unit id="s6e5d3d5bf3a5c273">
-  <source>Wirkt nur bei Kombinationen mit einer Dauer und nicht zusammen mit einem Spannglied. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
-  <target>Only effective for combinations with a duration and not together with a tendon. The concrete creeps and shrinks, the steel does not, so the load is redistributed to the steel. With linear material properties the concrete remains uncracked; with nonlinear ones it can crack, even at a later time due to shrinkage; cracked concrete does not creep. The strength at the concrete age only matters with nonlinear material properties. E_cm above applies at 28 days. h0 = 0: d2beam calculates 2A/u from the cross-section, with the whole perimeter drying.</target>
 </trans-unit>
 <trans-unit id="s2633dbff0a9ef24c">
   <source>aus σ und Rissen</source>
@@ -9854,6 +9838,18 @@ The file is saved in the default download folder</target>
 <trans-unit id="s2c4d005bf37c9cd7">
   <source><x id="0" equiv-text="${komb_titel(k)}"/>: Abbruch beim Kriechen nach t = <x id="1" equiv-text="${t_ende}"/> Tagen (<x id="2" equiv-text="${grund}"/>)</source>
   <target><x id="0" equiv-text="${komb_titel(k)}"/>: stopped during creep after t = <x id="1" equiv-text="${t_ende}"/> days (<x id="2" equiv-text="${grund}"/>)</target>
+</trans-unit>
+<trans-unit id="s3c7056270de1675c">
+  <source>Wirkt nur beim Spannglied im Verbund (Timoshenko-Stab und Schichtenstab), wenn die Kombination eine Dauer hat.</source>
+  <target>Only has an effect for bonded tendons (Timoshenko beam and layered beam), if the combination has a duration.</target>
+</trans-unit>
+<trans-unit id="sdb65c1a17d7c63ca">
+  <source>Wirkt nur bei Kombinationen mit einer Dauer. Mit einem Spannglied geht es im Verbund und ohne Bauphasen, die Relaxation des Spannstahls stellst du im Spannstahlsatz ein. Der Beton kriecht und schwindet, der Stahl nicht, deshalb lagert sich die Last auf den Stahl um. Mit linearen Materialeigenschaften bleibt der Beton ungerissen, mit nichtlinearen kann er reißen, auch erst später durch das Schwinden; gerissener Beton kriecht nicht. Die Festigkeit im Betonalter zählt nur mit nichtlinearen Materialeigenschaften. E_cm oben gilt mit 28 Tagen. h0 = 0: d2beam berechnet 2A/u aus dem Querschnitt, der ganze Umfang trocknet dabei aus.</source>
+  <target>Only effective for combinations with a duration. With a tendon it works if the tendon is bonded and there are no construction stages; you set the relaxation of the prestressing steel in the prestressing steel set. The concrete creeps and shrinks, the steel does not, so the load is redistributed to the steel. With linear material properties the concrete remains uncracked; with nonlinear ones it can crack, even at a later time due to shrinkage; cracked concrete does not creep. The strength at the concrete age only matters with nonlinear material properties. E_cm above applies at 28 days. h0 = 0: d2beam calculates 2A/u from the cross-section, with the whole perimeter drying.</target>
+</trans-unit>
+<trans-unit id="s0007257d4151b796">
+  <source>Kriechen, Schwinden und Relaxation sind hier nicht enthalten. Gib der Kombination dafür eine Dauer (Spannglied im Verbund) oder erfasse sie über den Faktor der Vorspannung.</source>
+  <target>Creep, shrinkage and relaxation are not included here. Give the combination a duration (bonded tendon) or account for them with the factor of the prestress.</target>
 </trans-unit>
 </body>
 </file>

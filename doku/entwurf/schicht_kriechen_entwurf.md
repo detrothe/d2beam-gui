@@ -1,6 +1,6 @@
 ---
 title: "Entwurf: Kriechen, Schwinden und Bauphasen beim Schichtenstab"
-subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2), K1 (V4.25.0), K2 (V4.26.0) und K3 (V4.27.0) umgesetzt"
+subtitle: "Stand 2. Januar 2027 – alle Fragen entschieden, Stufen K0 (V4.24.2), K1 (V4.25.0), K2 (V4.26.0), K3 (V4.27.0) und K4 für das Spannglied im Verbund (V4.28.0) umgesetzt"
 lang: de
 ---
 
@@ -269,6 +269,21 @@ Zuggurt mit $\lambda = 2/3$ entspricht etwa $k_t = \lambda/2 = 0{,}33$, liegt al
 - **Abgewiesen** mit Meldung: Spannglied (K4).
 - **Tests t131** gegen `nachrechnung/schicht_kriechen_riss.py` (Streifen, Halbieren, unabhängig von d2beam): Querschnitt, Zuggurt, Stütze, Balken, abfallender Ast,
   meist unter 0,1 %. Größte Abweichung 1,1 % bei einer Stütze kurz vor dem Kriechknicken, mit 0,25 cm statt 1 cm Schichtdicke 0,6 %.
+
+# Umsetzung K4, Spannglied im Verbund (V4.28.0, 2. Januar 2027)
+
+- **Umfang:** Spannglied im Verbund mit Kriechen, Schwinden und Relaxation, linear und gerissen, Th. I. und II. O., Ketten von Kombinationen. Auch nur
+  Relaxation (dann ohne Kriechwerte am Querschnitt).
+- **Relaxationsverlust** $\Delta\sigma_{pr}$ je Lage und Integrationspunkt (`kr_relax`), äquivalente Zeit wie beim Timoshenko-Stab (`relaxation_schritt`). Gerissen geht
+  er als `relax` in `TZwang` von der Vordehnung ab, linear als Schnittgröße in `kr_kraft` ein.
+- **Fixpunkt** im Zeitschritt (`kr_ideell_korrektur`). Mit Rissen läuft er vor der Entscheidung, ob der Schritt gilt, er wird also mit halbiert.
+- **Ausgabe:** $\Delta\sigma_{p,c+s}$ und $\Delta\sigma_{p,r}$ in der Tabelle „Spannglieder“ und im PDF, Hauptspannungen mit dem Gefälle der Verluste. Keine neue Dateiversion.
+- **Abgewiesen** mit Meldung: Bauphasen mit Spannglied, Spannglied ohne Verbund mit Kriechen.
+- **Tests t132:** Zwillinge der Timoshenko-Modelle t124 (Spannglied in der Schwerachse: gleich), exzentrisch gegen die Querschnittsrechnung, Gl. (5.46), gerissen gegen die
+  erweiterte `nachrechnung/schicht_kriechen_riss.py`.
+- **Genauigkeit:** Wächst der Riss langsam (t132c2), ist die Krümmung 1,5 % zu klein, mit 1/8 der Schichtdicke 0,5 %. Ursache sind die festen Höhen: An der Risspitze
+  wird das Kriechen über eine halbe Teilschicht interpoliert.
+- **Fehlt noch von K4:** Spannglied mit Bauphasen, danach Spannglied ohne Verbund mit Kriechen.
 
 # Was nicht dazugehört
 

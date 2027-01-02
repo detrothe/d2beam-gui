@@ -36,7 +36,8 @@ export interface TSchichtLage {
 // (Spannschloss: δ_s / L, der Stab will um δ_s kürzer sein)
 // vd_zuwachs = davon der Anteil aus ΔP der Spannglieder ohne Verbund (nur für die Ausgabe von σ_p0)
 // frei = freie Dehnung des Betons aus Kriechen und Schwinden über die Höhe (Stahl ohne sie), fehlt = keine
-export interface TZwang { vd?: number[]; vd_zuwachs?: number[]; ef?: number; frei?: TFreieDehnung }
+// relax = Relaxationsverlust Δσ_pr / E_p je Lage an der betrachteten Stelle, geht von der Vordehnung ab
+export interface TZwang { vd?: number[]; vd_zuwachs?: number[]; ef?: number; frei?: TFreieDehnung; relax?: number[] }
 
 // Freie Dehnung des Betons an festen Höhen z̄ [cm ab Oberkante, aufsteigend], dazwischen linear. Zwei gleiche Höhen: Sprung
 // (Fuge zwischen zwei Betonen), es gilt die Seite des Stücks
@@ -126,8 +127,9 @@ export interface TSchichtSpannungen {
     so: number; su: number;          // Beton oben und unten
     eps0: number; kappa: number;     // Gesamtdehnung in der Bezugsachse, Krümmung [1/m]
     stahl: { z: number; zbar: number; s: number; As: number; satz: string; fliesst?: boolean; bruch?: boolean
-        riss?: boolean; sr?: number; w?: number; Ac?: number; spann?: string; s0?: number }[];
+        riss?: boolean; sr?: number; w?: number; Ac?: number; spann?: string; s0?: number; cs?: number; pr?: number }[];
     // spann: Name des Spannglieds, s0: dort die eingeprägte Vorspannung σ_p0 · Anteil (Übertragungslänge) [N/mm²]
+    // mit Zeitschritten: cs = Änderung aus Kriechen und Schwinden, pr = Relaxation (negativ) [N/mm²]
     // nichtlinear: s im Riss, Rissabstand, Rissbreite [mm], A_c,wirk [cm²]   // As [cm²], z̄ [cm] ab Oberkante
     zeilen: { z: number; zbar: number; b: number; s: number; e: number }[];   // Polygonzeilen: z [m], z̄ [cm], b [m], σ Beton, mechanische Dehnung
     // nur nichtlinear: Betonspannung über die Höhe (Ränder und Mitte jedes Stücks, am Riss beide Seiten) und Zustand
@@ -300,9 +302,25 @@ export function lineare_abschnitte(q: TQuerschnittZustand, z1: number, z2: numbe
 }
 // (Spannglied ohne Verbund: nur die Vordehnung, die Dehnung des Querschnitts an der Stelle x geht nicht ein)
 function eps_stahl(q: TQuerschnittZustand, z: number, l: TSchichtLage, j: number): number {
-    const vordehnung = (q.zw.vd?.[j] ?? 0) * (l.vd_anteil ? l.vd_anteil(q.x) : 1)
+    const vordehnung = (q.zw.vd?.[j] ?? 0) * (l.vd_anteil ? l.vd_anteil(q.x) : 1) - (q.zw.relax?.[j] ?? 0)
     if (l.ohne_verbund) return vordehnung
     return q.eps0 + z * q.kappa - (l.alphaT ?? ALPHA_T_STAHL) * temp_bei(q, z) + (q.zw.ef ?? 0) + vordehnung
+}
+
+// Spannung der Spannglieder im Verbund [N/mm²] ohne ihren Relaxationsverlust je Lage (Betonstahl 0) zum Zustand q
+export function spannstahl_ohne_verlust(q: TQuerschnittZustand, mat: TSchichtMaterial): number[] {
+    const erg: number[] = []
+    for (let j = 0; j < q.sd.lagen.length; j++) {
+        const l = q.sd.lagen[j]
+        if (!l.spann || l.ohne_verbund) {
+            erg.push(0.0)
+            continue
+        }
+        const z = lage_z_m(q, l)
+        const sigma = mat.stahl(eps_stahl(q, z, l, j), l, eps_beton(q, z), q).s
+        erg.push(sigma + (q.zw.relax?.[j] ?? 0) * l.Es)
+    }
+    return erg
 }
 
 // Spannstahl ohne Verbund: Spannung aus der Vordehnung σ_p / E_p, Zustand aus der Spannung
@@ -595,11 +613,11 @@ function hauptspannung(sx: number, tau: number): { s1: number; s2: number; theta
 // Verschiebungsansatz des Elements.
 export function hauptspannungen(sd: TSchichtElement, x: number, N: number, M: number, dN: number, V: number,
     zs: number[], To = 0, Tu = 0, mat: TSchichtMaterial = material_linear(sd), zw: TZwang = {},
-    frei_bei: ((x: number) => TFreieDehnung) | null = null): THauptspannung[] {
-    // frei_bei: freie Dehnung aus Kriechen und Schwinden, sie ändert sich entlang des Stabes und gehört deshalb mit zu dF/dx
+    zeit_bei: ((x: number) => TZwang) | null = null): THauptspannung[] {
+    // zeit_bei: Kriechen, Schwinden und Relaxation, sie ändern sich entlang des Stabes und gehören deshalb mit zu dF/dx
     const zwang_bei = (xx: number): TZwang => {
-        if (!frei_bei) return zw
-        return { ...zw, frei: frei_bei(xx) }
+        if (!zeit_bei) return zw
+        return { ...zw, ...zeit_bei(xx) }
     }
     const d = 1e-4 * Math.max(sd.L, 1)
     let xa = x - d, xb = x + d

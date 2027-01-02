@@ -304,7 +304,7 @@
 				<li>nicht mit Spanngliedern ohne Verbund; beim Fachwerkstab nur für „Zug + Druck“</li>
 				<li>Zeitintegration nur mit linearem Material</li>
 				<li>nicht mit Spanngliedern</li>
-				<li>nicht mit Spanngliedern; mit nichtlinearem Material auch mit gerissenem Beton</li>
+				<li>mit Spanngliedern im Verbund, aber ohne Bauphasen; mit nichtlinearem Material auch mit gerissenem Beton</li>
 			</ol>
 
 			<h3 id="polygon">Querschnittsart Polygon</h3>
@@ -389,8 +389,8 @@
 				länger, zeigt ein Dialog den Fortschritt. Dort kannst du abbrechen, der letzte erreichte Zustand wird dann ausgegeben.
 			</p>
 			<p>
-				<b>Grenzen:</b> Der Schichtenstab ist schubstarr. Kriechen, Schwinden und
-				Bauphasen gehen mit ihm nur ohne Spannglieder. Die
+				<b>Grenzen:</b> Der Schichtenstab ist schubstarr. Kriechen und Schwinden gehen auch mit
+				Spanngliedern im Verbund, Bauphasen nur ohne Spannglieder. Die
 				Zeitintegration rechnet ihn nur mit linearem Material. Spannglieder beschreibt der Abschnitt
 				<a href="#vorspannung">Vorspannung</a>, die Theorie das
 				<a href="Theorie_Timoshenko_deutsch.html#schichtenstab-1" target="_blank">Theorie-Handbuch</a> in Kapitel 20.
@@ -1210,7 +1210,7 @@
 				keine Rolle. Bei nichtlinearem Material gilt auch hier die Reihenfolge von oben.
 			</p>
 			<p>
-				<b>Zeitabhängige Verluste:</b> Beim Timoshenko-Stab mit Spannglied im Verbund rechnet d2beam die Verluste aus Kriechen und Schwinden des Betons und aus der Relaxation des Spannstahls (EN 1992-1-1, 3.3.2). Gib am Querschnitt die Betonparameter ein, im Spannstahlsatz die Relaxationsklasse und in der Kombination eine Dauer. Die Tabelle „Spannglieder“ zeigt die Anteile dann getrennt: Δσ<sub>p,c+s</sub> aus Kriechen und Schwinden, Δσ<sub>p,r</sub> aus der Relaxation. Auch Betonstahl im Timoshenko-Stab nimmt an der Umlagerung teil. Ohne Dauer erfasst du die Verluste über den Faktor der Vorspannung, zum Beispiel 0,85.
+				<b>Zeitabhängige Verluste:</b> Beim Timoshenko-Stab und beim Schichtenstab (linear und gerissen) mit Spannglied im Verbund rechnet d2beam die Verluste aus Kriechen und Schwinden des Betons und aus der Relaxation des Spannstahls (EN 1992-1-1, 3.3.2). Gib am Querschnitt die Betonparameter ein, im Spannstahlsatz die Relaxationsklasse und in der Kombination eine Dauer. Die Tabelle „Spannglieder“ zeigt die Anteile dann getrennt: Δσ<sub>p,c+s</sub> aus Kriechen und Schwinden, Δσ<sub>p,r</sub> aus der Relaxation. Auch Betonstahl nimmt an der Umlagerung teil. Ohne Dauer erfasst du die Verluste über den Faktor der Vorspannung, zum Beispiel 0,85.
 			</p>
 			<p>
 				Beim <b>Timoshenko-Stab</b> rechnet d2beam linear mit ideellen Querschnittswerten (Spannstahl und
