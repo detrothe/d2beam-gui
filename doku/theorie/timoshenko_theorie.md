@@ -4759,6 +4759,11 @@ $0$ und $-\ell_a$). In d2beam enthält $\mathbf{e}$ beides, starres Ende und Ver
 Transformation in `transformation_aufstellen` damit neu auf. Der Versatz ist abschaltbar (dann wird der Stab
 zwischen den Sollknoten eingebaut, nur spannungslos), z. B. zum Vergleich mit Programmen, die ihn nicht kennen.
 
+**Theorie II. Ordnung: kein Versatz.** Hier steht das Gleichgewicht schon an den verschobenen Knoten, denn die Stäbe, die vorher da waren,
+rechnen $N\cdot\Delta w$ mit ihrer ganzen Verschiebung. Der neue Stab beginnt am verschobenen Knoten, sein Hebelarm gegenüber
+diesem Knoten ist null. Länge und Richtung kommen weiter aus der Lage beim Einbau. Ein Versatz zählte die Kraft des neuen Stabes mal
+der Verschiebung beim Einbau doppelt.
+
 **Neue Knoten.** Altknoten, die schon an einem aktiven Stab hängen, haben ihre Verschiebung aus der Rechnung. Für
 Knoten, die erst mit dem Stab dazukommen, legt der **Einbau-Modus** der Phase fest, wo sie liegen:
 
@@ -4776,6 +4781,14 @@ gegenüber der Sollgeometrie.
 verschiebt sich dort um 44,4 mm. Danach wird ein Kragriegel von 6 m angeschlossen und an seiner Spitze mit
 $V = 50$ kN belastet. Mit „Soll“ liegt die Spitze bei $x = 6$ m, das Einspannmoment ist $400 + 50 \cdot 6 = 700$ kNm.
 Mit „Lage folgt“ ist die Spitze um 44,4 mm mitgewandert: $400 + 50 \cdot 6{,}0444 = 702{,}22$ kNm.
+
+Dasselbe nach Theorie II. Ordnung mit „Soll“ und zusätzlich $P = 200$ kN am Stützenkopf (Test t128a1): In $B_1$ verschiebt sich der Kopf um
+$45{,}66$ mm, in $B_2$ insgesamt um $97{,}38$ mm. Der Riegel ist beim Einbau $6 - 0{,}04566 = 5{,}95434$ m lang, sein Anfangsmoment ist
+$50\cdot 5{,}95434 = 297{,}72$ kNm. In der Stütze wirken jetzt $250$ kN:
+
+$$
+M_A = 100\cdot 4 + 250\cdot 0{,}09738 + 297{,}72 = 722{,}06\ \mathrm{kNm} .
+$$
 
 ## Lager und Gelenke
 

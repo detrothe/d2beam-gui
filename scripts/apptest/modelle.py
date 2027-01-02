@@ -4725,3 +4725,19 @@ m = riss127("t127m1", [30.0], [["K1", "1"]], "keine"); _k = knl(); _k.update({"d
 m.save("t127m1_meldung_kriechen.d2beam")
 d = json.load(open("t59a_spann_gerade.d2beam")); d["bauablauf"] = json.load(open("t127b1_riss_eine_phase.d2beam"))["bauablauf"]
 json.dump(d, open("t127m2_meldung_spannglied.d2beam", "w"), indent=1)
+
+# t128: Th. II. O., Stab an einen schon verschobenen Knoten einbauen (nachrechnung/t128_nachrechnung.py). Stiel A(0,0)-B(0,-4)
+#       eingespannt, EI = 48000, B1: H = 100 kN und P1 am Kopf; B2: a Riegel B-C(6,-4) mit V = 50 kN an C,
+#       b zweiter Stiel B-C(0,-8) mit P2 = 300 kN an C. 1: P1 = 200 kN, 2: P1 = 0 (die Druckkraft kommt erst mit dem neuen Stab)
+for _f, _xc, _zc, _v in (("a", 6, -4, 50.0), ("b", 0, -8, 300.0)):
+    for _i, _p1 in ((1, 200.0), (2, 0.0)):
+        for _a in "tbsn":
+            m = M("t128" + _f, nlf=2, kombis=[["Stiel", "1", ""], ["neuer Stab", "", "1"]])
+            A = m.knoten(0, 0); B = m.knoten(0, -4); C = m.knoten(_xc, _zc)
+            m.stab(A, B, nTeil=8); m.stab(B, C); m.lager(A, (1, 1, 1))
+            m.knotenlast(B, 1, 100.0, _p1); m.knotenlast(C, 2, 0.0, _v)
+            m.d["version"] = 13; m.d["THIIO_flag"] = "1"; m.d["epsForce_tol"] = "1e-9"
+            m.d["kombination_nl"] = [bau(knl(), ein="1"), bau(knl(ausgang=1), ein="2")]
+            if _a != "t": _stabtyp127(m.d, _a)
+            if _a == "n": m.d["matprop_flag"] = "1"
+            m.save(f"t128{_f}{_i}_einbau_th2_{_a}.d2beam")

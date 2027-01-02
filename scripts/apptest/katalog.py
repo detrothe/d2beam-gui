@@ -125,6 +125,7 @@ THEMEN = [
         ("t119", "Rubin-Stab: Voute mit I-Querschnitt, konisches Rohr"),
         ("t120", "Rubin-Stab: Voute mit gerader Ober- oder Unterkante"),
         ("t121", "Rubin-Stab: Versatz der Schwerachse mit eigenen Werten"),
+        ("t122", "Versatz der Schwerachse nach Theorie II. Ordnung"),
         ("t83", "Stoßkörper in der Animation, Achsen der Zeitverlaufsdiagramme"),
         ("t84", "Überschrift der Zeitverlaufseingabe im PDF"),
         ("t88", "Zeitverlauf: Trägheitskräfte der Stabmasse in den Schnittgrößen"),
@@ -142,7 +143,12 @@ THEMEN = [
     ]),
     ("Bauzustände, Kriechen und Schwinden", [
         ("t30", "Bauzustände"),
+        ("t127", "Bauphasen beim Bernoulli- und Schichtenstab"),
+        ("t128", "Einbau an einen verschobenen Knoten nach Theorie II. Ordnung"),
         ("t31", "Kriechen und Schwinden nach EC 2"),
+        ("t124", "Zeitabhängige Verluste: Kriechen, Schwinden und Relaxation mit Stahl"),
+        ("t125", "Hinweis zu hoher Betondruckspannung beim Kriechen"),
+        ("t126", "Nichtlineares Kriechen nach EN 1992-1-1, Gl. (3.7)"),
         ("t52", "Faktor auf den Bauablauf nach Kategorie"),
     ]),
     ("Schichtenstab linear: Schnittgrößen, Spannungen, Zustand II", [

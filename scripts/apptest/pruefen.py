@@ -6370,6 +6370,19 @@ for _m, _soll in (('t127b7_fliessen_entlasten', 1.0), ('t127b8_fliessen_ohne_ent
 for _m, _text in (('t127m1_meldung_kriechen', 'Schichtenstab: Kriechen und Schwinden kommen'), ('t127m2_meldung_spannglied', 'Schichtenstab mit Spannglied: Bauphasen kommen')):
     PRUEFUNGEN.append((_m, f'Meldung „{_text} …“', 1.0, 0.0, lambda z, t=_text: float(zaehle(z, t) > 0)))
 
+# t128: Th. II. O., Stab an einen schon verschobenen Knoten einbauen, Sollwerte aus nachrechnung/t128_nachrechnung.py
+for _m, _ma, _mb, _ub1, _ub2 in (('t128a1', 722.062, 297.717, 45.663, 97.381), ('t128a2', 702.514, 297.778, 44.444, 94.719),
+                                 ('t128b1', 407.629, -14.852, 45.663, 44.962), ('t128b2', 398.692, -14.444, 44.444, 43.785)):
+    for _a in 'tbsn':
+        _name = f'{_m}_einbau_th2_{_a}'
+        PRUEFUNGEN.append((_name, f'{_ART127[_a]}: B2: M_A [kNm]', -_ma, 0.03, lambda z: tabellenwert(z, 2, 'Lagerreaktionen', '1', 3)))
+        PRUEFUNGEN.append((_name, f'{_ART127[_a]}: B2: Moment am Anfang des neuen Stabs [kNm]', -_mb, 0.03, lambda z: tabellenwert(z, 2, 'Stabendkräfte', '2', 3)))
+        PRUEFUNGEN.append((_name, f'{_ART127[_a]}: B1: u_B [mm]', _ub1, 0.02, lambda z: tabellenwert(z, 1, 'Knotenverformungen', '2', 1)))
+        PRUEFUNGEN.append((_name, f'{_ART127[_a]}: B2: u_B [mm]', _ub2, 0.02, lambda z: tabellenwert(z, 2, 'Knotenverformungen', '2', 1)))
+for _a in 'tbsn':
+    PRUEFUNGEN.append((f't127a_t30a_2{_a}', f'Th. II. O.: {_ART127[_a]}: B2: M_A wie t128a1 [kNm]', -722.062, 0.03,
+                       lambda z: tabellenwert(z, 2, 'Lagerreaktionen', '1', 3)))
+
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else 'neu'

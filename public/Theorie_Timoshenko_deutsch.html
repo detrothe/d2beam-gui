@@ -11042,6 +11042,14 @@ in <code>transformation_aufstellen</code> damit neu auf. Der Versatz ist
 abschaltbar (dann wird der Stab zwischen den Sollknoten eingebaut, nur
 spannungslos), z. B. zum Vergleich mit Programmen, die ihn nicht
 kennen.</p>
+<p><strong>Theorie II. Ordnung: kein Versatz.</strong> Hier steht das
+Gleichgewicht schon an den verschobenen Knoten, denn die Stäbe, die
+vorher da waren, rechnen
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>⋅</mo><mi mathvariant="normal">Δ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">N\cdot\Delta w</annotation></semantics></math>
+mit ihrer ganzen Verschiebung. Der neue Stab beginnt am verschobenen
+Knoten, sein Hebelarm gegenüber diesem Knoten ist null. Länge und
+Richtung kommen weiter aus der Lage beim Einbau. Ein Versatz zählte die
+Kraft des neuen Stabes mal der Verschiebung beim Einbau doppelt.</p>
 <p><strong>Neue Knoten.</strong> Altknoten, die schon an einem aktiven
 Stab hängen, haben ihre Verschiebung aus der Rechnung. Für Knoten, die
 erst mit dem Stab dazukommen, legt der <strong>Einbau-Modus</strong> der
@@ -11104,6 +11112,26 @@ m, das Einspannmoment ist
 kNm. Mit „Lage folgt“ ist die Spitze um 44,4 mm mitgewandert:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mo>+</mo><mn>50</mn><mo>⋅</mo><mn>6</mn><mo>,</mo><mn>0444</mn><mo>=</mo><mn>702</mn><mo>,</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">400 + 50 \cdot 6{,}0444 = 702{,}22</annotation></semantics></math>
 kNm.</p>
+<p>Dasselbe nach Theorie II. Ordnung mit „Soll“ und zusätzlich
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">P = 200</annotation></semantics></math>
+kN am Stützenkopf (Test t128a1): In
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>1</mn></msub><annotation encoding="application/x-tex">B_1</annotation></semantics></math>
+verschiebt sich der Kopf um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mo>,</mo><mn>66</mn></mrow><annotation encoding="application/x-tex">45{,}66</annotation></semantics></math>
+mm, in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>2</mn></msub><annotation encoding="application/x-tex">B_2</annotation></semantics></math>
+insgesamt um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>97</mn><mo>,</mo><mn>38</mn></mrow><annotation encoding="application/x-tex">97{,}38</annotation></semantics></math>
+mm. Der Riegel ist beim Einbau
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>04566</mn><mo>=</mo><mn>5</mn><mo>,</mo><mn>95434</mn></mrow><annotation encoding="application/x-tex">6 - 0{,}04566 = 5{,}95434</annotation></semantics></math>
+m lang, sein Anfangsmoment ist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mo>⋅</mo><mn>5</mn><mo>,</mo><mn>95434</mn><mo>=</mo><mn>297</mn><mo>,</mo><mn>72</mn></mrow><annotation encoding="application/x-tex">50\cdot 5{,}95434 = 297{,}72</annotation></semantics></math>
+kNm. In der Stütze wirken jetzt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>250</mn><annotation encoding="application/x-tex">250</annotation></semantics></math>
+kN:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>A</mi></msub><mo>=</mo><mn>100</mn><mo>⋅</mo><mn>4</mn><mo>+</mo><mn>250</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><mn>09738</mn><mo>+</mo><mn>297</mn><mo>,</mo><mn>72</mn><mo>=</mo><mn>722</mn><mo>,</mo><mn>06</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">m</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M_A = 100\cdot 4 + 250\cdot 0{,}09738 + 297{,}72 = 722{,}06\ \mathrm{kNm} .
+</annotation></semantics></math></p>
 <h2 data-number="17.5" id="lager-und-gelenke"><span class="header-section-number">17.5</span> Lager und Gelenke</h2>
 <p><strong>Lager setzen und entfernen.</strong> Ein Lager mit Bauphase
 wird intern wie ein starres Lager mit Ausfall behandelt (Abschnitt

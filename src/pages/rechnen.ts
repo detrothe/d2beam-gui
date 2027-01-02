@@ -7241,7 +7241,11 @@ async function nonlinear_intern(stiff: number[][], R: number[], u: number[], new
                 if (bau_versatz) {
                     // Stab zwischen den Knoten in ihrer Lage beim Einbau, Versatz gegenüber der Bezugslage
                     const g1 = knoten_global(n1), g2 = knoten_global(n2)
-                    el[ie].einbauen(u, [g1[0], g1[1], g2[0], g2[1]], [g1[0] - b1[0], g1[1] - b1[1], g2[0] - b2[0], g2[1] - b2[1]])
+                    let versatz = [g1[0] - b1[0], g1[1] - b1[1], g2[0] - b2[0], g2[1] - b2[1]]
+                    // Th. II. O.: das Gleichgewicht steht schon am verschobenen Knoten (N·Δw der vorhandenen Stäbe mit der
+                    // Gesamtverschiebung), dort beginnt auch der neue Stab. Ein Versatz zählte ΔN·u_akt doppelt.
+                    if (THIIO_flag === 1) versatz = [0.0, 0.0, 0.0, 0.0]
+                    el[ie].einbauen(u, [g1[0], g1[1], g2[0], g2[1]], versatz)
                 } else {
                     el[ie].einbauen(u, [b1[0], b1[1], b2[0], b2[1]], [0.0, 0.0, 0.0, 0.0])
                 }
